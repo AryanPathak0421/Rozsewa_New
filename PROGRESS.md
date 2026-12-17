@@ -115,8 +115,8 @@ Also fixed: counters and fixed-price answers dropped the travel charge or coins 
 
 **B29 (money), fixed on the owner's decision.** An open request (no partner chosen) left the travel charge out of the booked total, though checkout showed it in Total Payable. It is now billed from the start and replaced by the partner's real distance on accepting. An open shop visit was charged travel on accepting; it no longer is. Requests already open when this is deployed keep the total they were booked at, adjusted only by the difference from the estimate. Test B29.
 
-## Second full run, 17 Dec 2026 (C1 to C21, none fixed yet)
-Every page opened as guest, customer, partner, Sewak, trainer and admin (no crash or blank page), plus Sewak, training, support, scrap, staff, coupon, complaint and profile rules. Do not push this section while the repository is public and these are open.
+## Second full run, 17 Dec 2026 (C1 to C21, all fixed)
+Every page opened as guest, customer, partner, Sewak, trainer and admin (no crash or blank page), plus Sewak, training, support, scrap, staff, coupon, complaint and profile rules.
 
 | # | Severity | Problem | Where |
 |---|---|---|---|
@@ -144,3 +144,11 @@ Every page opened as guest, customer, partner, Sewak, trainer and admin (no cras
 
 Suspected, not proven: Skill Session reminders use the server's clock zone, so they are 5.5 hours off if the server runs on UTC (cron/skillSessionJobs.js).
 Checks: `backend/audit/08_roles.js` to `12_more.js`.
+
+### Fixes for C1 to C21
+One commit per fix on `audit/e2e`. Tests C1 to C22 in `backend/scripts/auditFixesCheck.js` failed first. C10 (PIN) is in test C1, C8 in C7.
+Also found and fixed: C22, every visitor counted as one behind nginx, so registration KYC checks were limited to 12 an hour for the whole platform; C23, the profile always showed 0 bookings; Skill Session reminders now use India time.
+C9 decision taken: wallet money can be used at checkout (not travel, which is left to pay). It comes back if the booking is cancelled, and the partner is still paid in full.
+Seen in the local browser: C1, C2, C8 (change of number and customer sign-up), C9, C10, C11, C12, C16, C21, C23, and 64 pages with no crash. The rest by server tests only.
+
+Deploy order: server first. Rules that change for people: a Sewak without the Skill Session a service needs stops getting jobs for it; partners and Sewaks in the middle of registering are asked for the OTP once more.
