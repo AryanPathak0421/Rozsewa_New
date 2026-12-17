@@ -972,6 +972,19 @@ const tests = {
         assert.strictEqual(r.code, 200, JSON.stringify(r.body).slice(0, 160));
         assert.strictEqual(r.body.ready, false, 'one free used of one allowed -> not ready');
         assert.ok((r.body.problems || []).some(pr => pr.code === 'low_balance'), 'free allowance is exhausted at the configured count, not at 3');
+    }],
+    R9: ['a cash booking cannot be paid online (bill is settled as cash)', async () => {
+        const c = await user(), p = await partner(), s = await service(p);
+        const cash = await book(c, p, s); // paymentMode 'after' (cash) by default
+        // The cash guard rejects before the gateway; without it createOrder would
+        // reach Razorpay (blocked in the harness -> 500), so 400 marks the fix.
+        const r = await payOrder(c, cash);
+        assert.strictEqual(r.code, 400, `cash bill blocked before the gateway, got ${r.code} ${JSON.stringify(r.body).slice(0, 120)}`);
+        assert.ok(/cash booking/i.test(r.body.message || ''), 'tells the customer to pay in cash');
+
+        const online = await book(c, p, s, { paymentMode: 'now' });
+        const ro = await payOrder(c, online);
+        assert.ok(!(ro.code === 400 && /cash booking/i.test(ro.body.message || '')), 'an online booking is not blocked by the cash guard');
     }]
 };
 

@@ -159,7 +159,7 @@ const createOrder = async (req, res) => {
 
         if (bookingId) {
             const Booking = require('../models/Booking');
-            booking = await Booking.findById(bookingId).select('totalAmount welfareFundAmount extraCharges userId providerId status paymentStatus');
+            booking = await Booking.findById(bookingId).select('totalAmount welfareFundAmount extraCharges userId providerId status paymentStatus paymentMode');
             if (!booking) {
                 return res.status(404).json({ message: 'Booking not found' });
             }
@@ -198,6 +198,18 @@ const createOrder = async (req, res) => {
                 return res.status(400).json({ message: 'A tip can be added once the service is completed.' });
             }
             amount += tipAmount;
+        }
+
+        // A "pay after" (cash) booking is collected in cash by the partner and
+        // settled as cash at completion; paying its bill online would be
+        // mis-settled as cash and underpay the partner. Only a tip may be paid
+        // online on such a booking.
+        if (booking && booking.paymentMode && booking.paymentMode !== 'now') {
+            if (tipAmount > 0) {
+                amount = tipAmount;
+            } else {
+                return res.status(400).json({ message: 'This is a cash booking — please pay the professional directly. Online payment here is only for a tip.' });
+            }
         }
 
         // A lead unlock is priced by the lead itself, not by what the caller says,
