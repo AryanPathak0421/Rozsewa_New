@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { useToast } from "@/components/ui/use-toast";
 import { useAuth } from "@/context/AuthContext";
+import { geocodeAddress } from "@/lib/geocodeAddress";
 import API from "@/lib/api";
 import useServicePincodes, { pincodeMessage } from "@/hooks/useServicePincodes";
 
@@ -1009,7 +1010,8 @@ const LeadRequirementForm = () => {
           setCoordinates([pos.coords.longitude, pos.coords.latitude]);
           sessionStorage.setItem("rozsewa_user_location", JSON.stringify({ lat: pos.coords.latitude, lng: pos.coords.longitude }));
         },
-        () => setCoordinates([77.209, 28.613])
+        // Unknown stays unknown: the typed address is looked up on submit.
+        () => {}
       );
     }
   }, []);
@@ -1154,15 +1156,19 @@ const LeadRequirementForm = () => {
   }, [coordinates]);
 
   const captureGPS = () => {
+    if (!navigator.geolocation) {
+      toast({ title: 'GPS Location unavailable', description: 'No problem, we will use the address you type.' });
+      return;
+    }
     setGettingGPS(true);
-    navigator.geolocation?.getCurrentPosition(
+    navigator.geolocation.getCurrentPosition(
       pos => {
         setCoordinates([pos.coords.longitude, pos.coords.latitude]);
         setGettingGPS(false);
         toast({ title: 'GPS Location Locked', description: 'Address updated based on your coordinates.' });
       },
       () => {
-        toast({ title: 'GPS Location unavailable', variant: 'destructive' });
+        toast({ title: 'GPS Location unavailable', description: 'No problem, we will use the address you type.' });
         setGettingGPS(false);
       }
     );
@@ -1207,14 +1213,14 @@ const LeadRequirementForm = () => {
       toast({ title: 'Invalid Phone Number', description: 'Please enter a valid 10-digit mobile number starting with 6, 7, 8, or 9.', variant: 'destructive' });
       return;
     }
-    if (!coordinates) {
-      toast({ title: 'Location coordinate capture is required', variant: 'destructive' });
-      return;
-    }
-
     setLoading(true);
     try {
-      await API.post('/leads', buildPayload('submit'));
+      const position = coordinates || await geocodeAddress(locationDetail);
+      if (!position) {
+        toast({ title: 'We could not find your address', description: 'Please check the street, city and pincode, or turn on location and tap Lock GPS Location.', variant: 'destructive' });
+        return;
+      }
+      await API.post('/leads', { ...buildPayload('submit'), location: { type: 'Point', coordinates: position } });
       if (draftId) {
         localStorage.removeItem(`lead_draft_id_${selectedCategoryId}`);
       }
@@ -1557,7 +1563,7 @@ const LeadRequirementForm = () => {
                           <span className="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-amber-400 animate-ping" />
                         </div>
                       )}
-                      <span>{gettingGPS ? 'Capturing Precise GPS...' : coordinates ? 'Update GPS Location' : 'Lock GPS Location *'}</span>
+                      <span>{gettingGPS ? 'Capturing Precise GPS...' : coordinates ? 'Update GPS Location' : 'Lock GPS Location'}</span>
                     </button>
                     {coordinates && (
                       <div className="shrink-0 text-xs font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-3.5 py-3 rounded-2xl border border-emerald-200/50 flex items-center gap-1.5">
@@ -1567,6 +1573,9 @@ const LeadRequirementForm = () => {
                     )}
                   </div>
 
+                  {!coordinates && (
+                    <p className="text-xs font-medium text-slate-500 dark:text-slate-400">No GPS? We will find partners near the address you type above.</p>
+                  )}
                   {coordinates && (
                     <div className="overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 shadow-inner">
                       <iframe
