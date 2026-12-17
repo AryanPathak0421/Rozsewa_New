@@ -12,6 +12,14 @@ const normalizeKey = (v) => (typeof v === 'string' ? v.trim().toLowerCase() : ''
 
 const ACTIVE_STATUSES = ['pending', 'scheduled'];
 
+/** Today in India, as YYYY-MM-DD, whatever the server's own clock zone. */
+const todayIST = () => new Date(Date.now() + 5.5 * 60 * 60 * 1000).toISOString().slice(0, 10);
+
+/** Attendance is for a session that has come round. */
+const tooEarly = (session) => (session.scheduledDate && session.scheduledDate > todayIST()
+    ? `This session is on ${session.scheduledDate}. Attendance can be marked from that day.`
+    : null);
+
 /**
  * Skill-session config for a service, read from the category catalog.
  * Falls back to the standalone Service doc when the catalog has no entry.
@@ -153,6 +161,18 @@ const getEligibility = async (req, res) => {
 // @route   POST /api/skill-sessions/book
 // @access  Private (Sewak/Provider)
 const bookSession = async (req, res) => {
+    // One booking at a time per Sewak: several taps together each found no
+    // session yet, and each took a seat. The lock is in the database, so it
+    // holds across servers, and lapses by itself if this one stops.
+    const RequestLock = require('../models/RequestLock');
+    const lockId = `skill-session:${req.user._id}`;
+    try {
+        await RequestLock.deleteOne({ _id: lockId, expiresAt: { $lte: new Date() } });
+        await RequestLock.create({ _id: lockId, expiresAt: new Date(Date.now() + 30 * 1000) });
+    } catch (err) {
+        if (err.code === 11000) return res.status(409).json({ message: 'Your session is already being booked. Please wait a moment.' });
+        return res.status(500).json({ message: err.message });
+    }
     try {
         const { serviceName, preferredDate, preferredTimeOfDay } = req.body;
         let { categoryId } = req.body;
@@ -169,6 +189,9 @@ const bookSession = async (req, res) => {
         }
         if (!preferredDate || !/^\d{4}-\d{2}-\d{2}$/.test(preferredDate)) {
             return res.status(400).json({ message: 'Please choose a preferred date' });
+        }
+        if (preferredDate < todayIST()) {
+            return res.status(400).json({ message: 'Please choose today or a later date' });
         }
         if (!['morning', 'afternoon', 'evening'].includes(preferredTimeOfDay)) {
             return res.status(400).json({ message: 'Please choose a preferred time' });
@@ -276,6 +299,8 @@ const bookSession = async (req, res) => {
         res.status(201).json(populated);
     } catch (error) {
         res.status(500).json({ message: error.message });
+    } finally {
+        await RequestLock.deleteOne({ _id: lockId }).catch(() => {});
     }
 };
 
@@ -647,6 +672,9 @@ const markAttendance = async (req, res) => {
             return res.status(400).json({ message: `Attendance can only be marked on a scheduled session (this one is ${session.status})` });
         }
 
+        const early = tooEarly(session);
+        if (early) return res.status(400).json({ message: early });
+
         const populated = await markAttendanceCore(session, attendance, req.user._id);
         res.json(populated);
     } catch (error) {
@@ -752,6 +780,7 @@ const getSkillSessionReports = async (req, res) => {
 };
 
 module.exports = {
+    tooEarly,
     getEligibility,
     bookSession,
     getMySessions,

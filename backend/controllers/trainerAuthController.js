@@ -4,6 +4,7 @@ const SkillSession = require('../models/SkillSession');
 const generateToken = require('../utils/generateToken');
 const {
     markAttendanceCore,
+    tooEarly,
     createReSessionCore
 } = require('./skillSessionController');
 
@@ -92,6 +93,9 @@ const markAttendanceAsTrainer = async (req, res) => {
         if (session.status !== 'scheduled') {
             return res.status(400).json({ message: `Attendance can only be marked on a scheduled session (this one is ${session.status})` });
         }
+
+        const early = tooEarly(session);
+        if (early) return res.status(400).json({ message: early });
 
         const populated = await markAttendanceCore(session, attendance, req.trainer._id);
         res.json(populated);
