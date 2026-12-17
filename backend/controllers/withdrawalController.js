@@ -379,6 +379,7 @@ const getProviderWithdrawals = async (req, res) => {
 };
 
 module.exports = {
+    MIN_WITHDRAWAL,
     requestWithdrawal,
     getWithdrawals,
     updateWithdrawalStatus,

@@ -800,8 +800,13 @@ const deleteUserAccount = async (req, res) => {
         }
 
         if (user) {
+            const { reasonToKeepAccount, cancelOpenRequests } = require('../utils/accountClosing');
+            const reason = await reasonToKeepAccount(user, isProvider);
+            if (reason) return res.status(400).json({ message: reason });
+            await cancelOpenRequests(user, isProvider);
+
             // Delete wallet as well
-            await Wallet.deleteOne({ userId: user._id });
+            await Wallet.deleteOne(isProvider ? { providerId: user._id } : { userId: user._id });
 
             if (isProvider) {
                 await Provider.deleteOne({ _id: user._id });
