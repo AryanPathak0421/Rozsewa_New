@@ -60,8 +60,11 @@ const applyKitWalletMovement = async ({
     const previousBalance = wallet.balance;
     const delta = direction === 'debit' ? -Math.abs(amount) : Math.abs(amount);
 
+    // One balance only: `balance` is the prepaid wallet and dues, which is what
+    // instalments and refunds belong to. availableBalance is job earnings, a
+    // separate sum; moving both took every instalment, and gave back every
+    // refund, twice.
     wallet.balance += delta;
-    wallet.availableBalance = (wallet.availableBalance || 0) + delta;
     wallet.updatedAt = new Date();
     await wallet.save({ session: session || undefined });
 
