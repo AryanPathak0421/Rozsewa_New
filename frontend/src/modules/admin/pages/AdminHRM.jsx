@@ -375,7 +375,7 @@ const AdminHRM = ({ view }) => {
     const openEditModal = (emp) => {
         setFormData({
             name: emp.name, email: emp.email, mobile: emp.mobile,
-            password: emp.userId?.plainPassword || emp.plainPassword || "********",
+            password: "********",
             role: emp.role || "employee", supervisorCode: emp.supervisorCode || "",
             registrationCommission: emp.registrationCommission, panCard: emp.panCard || "", aadharCard: emp.aadharCard || "",
             state: emp.state || emp.userId?.state || "Delhi",

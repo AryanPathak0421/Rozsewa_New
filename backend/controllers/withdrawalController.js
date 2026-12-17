@@ -245,6 +245,15 @@ const updateWithdrawalStatus = async (req, res) => {
         // refunded the partner twice.
         const update = { status };
         if (reason) update.reason = String(reason).slice(0, 300);
+        // Requests the old weekly job raised never held any money (they carry no
+        // bank account). They must not be paid out, and rejecting one must not
+        // "refund" earnings that were never taken.
+        const asked = await Withdrawal.findById(req.params.id).select('bankDetails status').lean();
+        const neverHeld = !!asked && !asked.bankDetails?.accountNumber;
+        if (neverHeld && status === 'approved' && asked.status === 'pending') {
+            return res.status(400).json({ message: 'No money was held for this automatic request. Please reject it.' });
+        }
+
         const withdrawal = await Withdrawal.findOneAndUpdate(
             { _id: req.params.id, status: 'pending' },
             { $set: update },
@@ -280,7 +289,7 @@ const updateWithdrawalStatus = async (req, res) => {
                     tx.description = `Payout completed to linked bank account ending in ${lastFour}`;
                     await tx.save();
                 }
-            } else {
+            } else if (!neverHeld) {
                 // Rejected: the held earnings go back, and the ledger row fails.
                 const refunded = await Wallet.findOneAndUpdate(
                     { providerId: withdrawal.providerId },

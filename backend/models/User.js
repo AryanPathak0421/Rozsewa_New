@@ -47,10 +47,6 @@ const userSchema = new mongoose.Schema({
         unique: true,
         sparse: true,
     },
-    plainPassword: {
-        type: String,
-        default: "",
-    },
     avatar: {
         type: String,
         default: null,

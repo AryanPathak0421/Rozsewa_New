@@ -1252,6 +1252,12 @@ const updateBooking = async (req, res) => {
 
             const { status, bookingDate, bookingTime } = req.body;
 
+            // The only status a customer sets here is a cancellation; every
+            // other step belongs to the partner and the OTPs.
+            if (status && status !== 'cancelled' && status !== booking.status) {
+                return res.status(400).json({ message: 'You can only cancel or reschedule a booking.' });
+            }
+
             if (status === 'cancelled' && booking.status !== 'pending') {
                 return res.status(400).json({ message: 'Once an order is approved, it cannot be cancelled.' });
             }
@@ -1848,6 +1854,10 @@ const updateBookingStatusByProvider = async (req, res) => {
                 // ---- CASH PAYMENT CONFIRMATION (paymentMode === 'after') ----
                 // Providers may only confirm cash collection after booking is completed.
                 if (requestedStatus === 'paid' && booking.paymentMode === 'after') {
+                    // Whoever receives the cash confirms it, never the customer.
+                    if (!isProvider && !isAdmin && !isStaff) {
+                        return res.status(403).json({ message: 'Only the partner can confirm that cash was collected.' });
+                    }
                     const blocked = CashSettlementService.checkCollectable(booking);
                     if (blocked) {
                         return res.status(blocked.status).json({ message: blocked.message });
@@ -2009,6 +2019,13 @@ const updateBookingStatusByProvider = async (req, res) => {
                 }
             }
 
+            // Start and completion are only ever reached through their OTP
+            // endpoints; this one must not jump a booking to either.
+            if ((newStatus === 'started' && booking.status !== 'started')
+                || (newStatus === 'completed' && !['started', 'completed'].includes(booking.status))) {
+                return res.status(400).json({ message: 'This step needs the OTP from the customer.' });
+            }
+
             // Generate OTP if status is changed to 'on_the_way'
             if (newStatus === 'on_the_way' && !booking.startOTP) {
                 const otp = newOtp();
@@ -2082,6 +2099,12 @@ const updateBookingStatusByProvider = async (req, res) => {
             }
             booking.status = newStatus;
             const updatedBooking = await booking.save();
+
+            // Cash taken for a job that was to be paid online: settle it as cash.
+            if (updatedBooking.onlinePayoutHeld && updatedBooking.paymentStatus === 'paid') {
+                await require('../services/HeldPayoutService').settleHeldPayout(updatedBooking._id)
+                    .catch(err => console.error('[Held payout] Settlement failed, the sweep will retry:', err.message));
+            }
 
             // WhatsApp: booking status update (on_the_way)
             if (newStatus === 'on_the_way') {
@@ -2328,10 +2351,8 @@ const verifyStartOTP = async (req, res) => {
                 return res.status(401).json({ message: 'Not authorized' });
             }
 
-            // Payment check for Online Payments (Commented out for testing)
-            // if (booking.paymentMode === 'now' && booking.paymentStatus !== 'paid') {
-            //     return res.status(400).json({ message: 'Customer has not paid yet. Please ask them to pay from their app.' });
-            // }
+            // An unpaid online booking may start and finish: the customer can pay
+            // afterwards. The partner's payout is what waits (see verifyEndOTP).
 
             if (booking.startOTP === otp) {
                 booking.status = 'started';
@@ -2725,6 +2746,7 @@ const verifyEndOTP = async (req, res) => {
                     let transactionType = 'credit';
                     let transactionTitle = '';
 
+                    const payoutHeld = bookingSession.paymentMode === 'now' && bookingSession.paymentStatus !== 'paid';
                     const prevDuesBalance = wallet.balance;
                     const prevAvailableBalance = wallet.availableBalance || 0;
 
@@ -2767,6 +2789,10 @@ const verifyEndOTP = async (req, res) => {
                                 platformSubsidy
                             }
                         }], { session });
+                    } else if (payoutHeld) {
+                        // Nobody has paid yet: no credit, no ledger row. Settled by
+                        // HeldPayoutService once the bill is paid.
+                        bookingSession.onlinePayoutHeld = true;
                     } else {
                         wallet.availableBalance = prevAvailableBalance + providerPayout;
 
@@ -2809,7 +2835,9 @@ const verifyEndOTP = async (req, res) => {
                     const transactionsToCreate = [];
 
                     // 1. Service Earnings
-                    if (transactionType === 'credit') {
+                    if (payoutHeld) {
+                        // Written when the payout is released.
+                    } else if (transactionType === 'credit') {
                         transactionsToCreate.push({
                             providerId: provider._id,
                             title: transactionTitle,
@@ -2833,7 +2861,7 @@ const verifyEndOTP = async (req, res) => {
                     }
 
                     // 2. Travel Charge
-                    if (bookingSession.travelCharge && (bookingSession.travelCharge.status === 'final' || bookingSession.travelCharge.status === 'fallback') && bookingSession.travelCharge.amount > 0) {
+                    if (!payoutHeld && bookingSession.travelCharge && (bookingSession.travelCharge.status === 'final' || bookingSession.travelCharge.status === 'fallback') && bookingSession.travelCharge.amount > 0) {
                         transactionsToCreate.push({
                             providerId: provider._id,
                             title: `Travel Charge: ${booking.serviceName}`,
@@ -3017,7 +3045,8 @@ const verifyEndOTP = async (req, res) => {
                     });
 
                 } catch (error) {
-                    await session.abortTransaction();
+                    // Aborting after a commit throws, and would hide the real error.
+                    if (session.inTransaction()) await session.abortTransaction();
                     session.endSession();
                     throw error;
                 }

@@ -771,7 +771,7 @@ const resolveProviderReport = async (req, res) => {
         const { id } = req.params;
         const { actionTaken, notes, blockUser } = req.body;
 
-        const booking = await Booking.findById(id).populate('userId');
+        const booking = await Booking.findById(id).populate('userId', '-password -plainPassword -fcmTokens -fcmTokenMobile');
         if (!booking) return res.status(404).json({ message: 'Booking not found' });
 
         booking.adminRequest.status = 'resolved';
@@ -1167,7 +1167,7 @@ const getUsers = async (req, res) => {
     try {
         const query = adminUserScope(req.query);
         const users = await paginate(
-            User.find(query).select('-password').sort({ createdAt: -1 }),
+            User.find(query).select('-password -plainPassword').sort({ createdAt: -1 }),
             pageParams(req)
         );
 
@@ -2005,7 +2005,7 @@ async function getEmployees(req, res) {
 
         const employees = await paginate(
             Employee.find(query)
-                .populate('userId')
+                .populate('userId', '-password -plainPassword -fcmTokens -fcmTokenMobile')
                 .populate('managedBy')
                 .populate({ path: 'createdBy', select: 'name role' })
                 .sort({ createdAt: -1 })
@@ -2126,7 +2126,6 @@ async function addEmployee(req, res) {
             email,
             mobile,
             password: password || '123456',
-            plainPassword: password || '123456',
             role: role || 'employee',
             city: city || 'Delhi',
             state: state || 'Delhi',
@@ -2160,7 +2159,7 @@ async function addEmployee(req, res) {
             address: address || ''
         });
 
-        const populated = await Employee.findById(employee._id).populate('userId').populate('managedBy');
+        const populated = await Employee.findById(employee._id).populate('userId', '-password -plainPassword -fcmTokens -fcmTokenMobile').populate('managedBy');
         res.status(201).json({
             message: `${role || 'Staff'} created successfully`,
             employee: populated,
@@ -2244,12 +2243,11 @@ async function updateEmployee(req, res) {
                 user.address = address !== undefined ? address : user.address;
                 if (password && password !== "********") {
                     user.password = password;
-                    user.plainPassword = password;
                 }
                 await user.save();
             }
         }
-        const populated = await Employee.findById(updated._id).populate('userId').populate('managedBy');
+        const populated = await Employee.findById(updated._id).populate('userId', '-password -plainPassword -fcmTokens -fcmTokenMobile').populate('managedBy');
         res.json(populated);
     } catch (error) {
         res.status(500).json({ message: error.message });
@@ -2332,7 +2330,7 @@ const deleteEmergencyAlert = async (req, res) => {
 const getAllAdmins = async (req, res) => {
     try {
         const admins = await User.find({ role: { $in: ['admin', 'superadmin'] } })
-            .select('-password')
+            .select('-password -plainPassword')
             .sort({ createdAt: -1 })
             .limit(500);
         res.json(admins);

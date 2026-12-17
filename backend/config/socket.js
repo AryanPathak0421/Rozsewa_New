@@ -110,15 +110,16 @@ const initSocket = (server) => {
 
                         try {
                             const { notifyUser } = require('../config/notificationService');
-                            const User = require('../models/User');
-                            const user = await User.findById(booking.userId);
-                            if (user) {
-                                await notifyUser(user, 'booking_cancelled', {
-                                    title: 'Booking Cancelled',
-                                    body: `Your service request for ${booking.serviceName} was declined by the provider.`,
-                                    data: { bookingId: booking._id.toString() }
-                                });
-                            }
+                            await notifyUser({
+                                userId: booking.userId,
+                                userRole: 'user',
+                                title: 'Booking Cancelled',
+                                message: actReason === 'timeout'
+                                    ? `The provider did not respond to your request for ${booking.serviceName} in time.`
+                                    : `Your service request for ${booking.serviceName} was declined by the provider.`,
+                                type: 'cancel',
+                                bookingId: booking._id
+                            });
                         } catch (notifErr) {
                             console.error("Error sending cancellation notification:", notifErr);
                         }

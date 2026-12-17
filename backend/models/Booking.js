@@ -112,6 +112,9 @@ const bookingSchema = new mongoose.Schema({
         default: 'pending',
     },
     // Operational collection status — separate from financial paymentStatus
+    // Completed before the online bill was paid: the partner's payout waits
+    // until it is (see services/HeldPayoutService).
+    onlinePayoutHeld: { type: Boolean, default: false },
     collectionStatus: {
         type: String,
         enum: ['not_collected', 'cash_collected', 'online_verified', 'staff_verified'],

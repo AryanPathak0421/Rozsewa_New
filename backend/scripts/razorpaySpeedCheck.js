@@ -53,7 +53,7 @@ console.log('\nPayment verification responds as soon as the booking is actually 
 
 check('the customer and provider payment notifications are not awaited', () => {
     const controller = read('controllers/paymentController.js');
-    const fn = controller.slice(controller.indexOf('const verifyPayment'), controller.indexOf('const verifySubscriptionPayment'));
+    const fn = controller.slice(controller.indexOf('const completeBookingPayment'), controller.indexOf('const verifySubscriptionPayment'));
     assert.ok(!/await notifyUser\(/.test(fn),
         'notifyUser chains a live FCM push (and, for the provider leg, an SMTP email and an SMS gateway call) — awaiting it holds the HTTP response hostage to those round-trips');
     assert.ok(/notifyUser\(\{[\s\S]*?\}\)\.catch\(/.test(fn),

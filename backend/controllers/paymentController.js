@@ -277,121 +277,153 @@ const createOrder = async (req, res) => {
     }
 };
 
+/**
+ * Marks a booking paid for an order that has just been claimed. Shared by the
+ * app's confirmation and the webhook, so a customer who pays and closes the app
+ * still settles the bill (and releases the partner's payout).
+ */
+const completeBookingPayment = async (order, paymentId) => {
+    const Booking = require('../models/Booking');
+    const PaymentAudit = require('../models/PaymentAudit');
+    const booking = await Booking.findById(order.bookingId);
+    if (booking) {
+        const prevPaymentStatus = booking.paymentStatus;
+        const prevCollectionStatus = booking.collectionStatus;
+
+        booking.paymentStatus = 'paid';
+        booking.collectionStatus = 'online_verified';
+        booking.paymentCollectedBy = 'razorpay_auto';
+        booking.paymentCollectedAt = new Date();
+        try {
+            await booking.save();
+        } catch (err) {
+            // Not recorded: give the claim back so a retry can finish it.
+            await PaymentOrder.updateOne({ orderId: order.orderId, consumedBy: paymentId }, { consumedBy: null, consumedAt: null }).catch(() => {});
+            throw err;
+        }
+
+        // The job was finished before it was paid: release the partner's payout.
+        if (booking.onlinePayoutHeld) {
+            await require('../services/HeldPayoutService').settleHeldPayout(booking._id)
+                .catch(err => console.error('[Held payout] Release failed, the sweep will retry:', err.message));
+        }
+
+        // Immutable audit record — Razorpay webhook is the sole authority for online payments
+        await PaymentAudit.create({
+            bookingId: booking._id,
+            action: 'online_verified',
+            amount: booking.totalAmount,
+            paymentMethod: 'razorpay',
+            previousPaymentStatus: prevPaymentStatus,
+            newPaymentStatus: 'paid',
+            previousCollectionStatus: prevCollectionStatus,
+            newCollectionStatus: 'online_verified',
+            note: `Razorpay payment verified. Payment ID: ${paymentId}`
+        });
+
+        // A tip paid with the bill goes to the professional in full —
+        // once, as the order it rode on can only be claimed once.
+        if (order.meta?.tipAmount > 0) {
+            try {
+                const { creditTip } = require('./tipController');
+                await creditTip({
+                    booking, amount: order.meta.tipAmount, customerId: booking.userId,
+                    orderId: order.orderId, paymentId: paymentId, triggerPoint: 'payment_screen'
+                });
+            } catch (tipErr) {
+                console.error('Tip with bill could not be credited:', order.orderId, tipErr.message);
+            }
+        }
+
+        // Logged only the first time this booking is verified paid —
+        // claimPayment's order-consume already stops a signature being
+        // replayed, but this guards against ever double-counting a gift.
+        if (booking.welfareFundAmount > 0 && prevPaymentStatus !== 'paid') {
+            const WelfareFundContribution = require('../models/WelfareFundContribution');
+            await WelfareFundContribution.create({
+                contributorType: 'customer',
+                userId: booking.userId,
+                amount: booking.welfareFundAmount,
+                note: `Added at checkout with booking #${booking._id.toString().slice(-6)}`,
+                paymentMethod: 'razorpay',
+                razorpayPaymentId: paymentId,
+                bookingId: booking._id
+            });
+        }
+
+        // Fired without awaiting: notifyUser's own chain (FCM push, plus
+        // SMTP email and an SMS gateway call for the provider leg) is
+        // several real network round-trips. Blocking the payment-verify
+        // response on all of that is what customers were feeling as
+        // "Razorpay is slow" — the money had already cleared; only the
+        // notification fan-out was still running. notifyUser already
+        // swallows its own errors and never needs to affect this response.
+        const { notifyUser } = require('../config/notificationService');
+        notifyUser({
+            userId: booking.userId,
+            userRole: 'user',
+            title: 'Payment Successful',
+            message: `Payment of ₹${booking.totalAmount} for ${booking.serviceName} was successful.`,
+            type: 'payment',
+            bookingId: booking._id
+        }).catch(notiErr => console.error('[Notification Trigger Error] Failed to send payment success notification to customer:', notiErr));
+
+        if (booking.providerId) {
+            try {
+                const { emitToProvider, emitToUser } = require('../config/socket');
+                emitToProvider(booking.providerId, 'PAYMENT_COMPLETED', { bookingId: booking._id });
+                emitToUser(booking.userId, 'PAYMENT_COMPLETED', { bookingId: booking._id });
+
+                notifyUser({
+                    userId: booking.providerId,
+                    userRole: 'provider',
+                    title: 'Payment Received',
+                    message: `Payment of ₹${booking.totalAmount} for ${booking.serviceName} has been received.`,
+                    type: 'payment',
+                    bookingId: booking._id
+                }).catch(notiErr => console.error('[Notification Trigger Error] Failed to send payment received notification to provider:', notiErr));
+            } catch (notiErr) {
+                console.error('[Notification Trigger Error] Failed to send payment received notification to provider:', notiErr);
+            }
+        }
+    }
+};
+
 // @desc    Verify Razorpay Payment
 // @route   POST /api/payment/verify
 // @access  Public / Private
 const verifyPayment = async (req, res) => {
-    const { razorpay_payment_id, bookingId } = req.body;
+    const { razorpay_order_id, razorpay_payment_id, bookingId } = req.body;
 
-    const claim = await claimPayment(req);
-    if (claim.error) {
-        return res.status(claim.status).json({ message: claim.error, success: false });
-    }
+    try {
+        const claim = await claimPayment(req);
+        if (claim.error) {
+            // The webhook may have settled this very payment first: that is a
+            // success for the customer. (409 is only reached with a valid signature.)
+            if (claim.status === 409 && bookingId && mongoose.Types.ObjectId.isValid(String(bookingId))) {
+                const done = await PaymentOrder.exists({
+                    orderId: String(razorpay_order_id), consumedBy: String(razorpay_payment_id), bookingId
+                });
+                if (done) return res.json({ message: "Payment verified successfully", success: true });
+            }
+            return res.status(claim.status).json({ message: claim.error, success: false });
+        }
 
-    {
         // A booking is marked paid only by the payment raised for that booking.
         // Without this, one captured signature settled any booking in the
         // system, as many times as it was sent.
         if (bookingId) {
-            const Booking = require('../models/Booking');
-            const PaymentAudit = require('../models/PaymentAudit');
             if (!claim.order.bookingId || claim.order.bookingId.toString() !== bookingId.toString()) {
                 return res.status(400).json({
                     message: 'This payment was not raised for that booking.', success: false
                 });
             }
-            const booking = await Booking.findById(bookingId);
-            if (booking) {
-                const prevPaymentStatus = booking.paymentStatus;
-                const prevCollectionStatus = booking.collectionStatus;
-
-                booking.paymentStatus = 'paid';
-                booking.collectionStatus = 'online_verified';
-                booking.paymentCollectedBy = 'razorpay_auto';
-                booking.paymentCollectedAt = new Date();
-                await booking.save();
-
-                // Immutable audit record — Razorpay webhook is the sole authority for online payments
-                await PaymentAudit.create({
-                    bookingId: booking._id,
-                    action: 'online_verified',
-                    amount: booking.totalAmount,
-                    paymentMethod: 'razorpay',
-                    previousPaymentStatus: prevPaymentStatus,
-                    newPaymentStatus: 'paid',
-                    previousCollectionStatus: prevCollectionStatus,
-                    newCollectionStatus: 'online_verified',
-                    note: `Razorpay payment verified. Payment ID: ${razorpay_payment_id}`
-                });
-
-                // A tip paid with the bill goes to the professional in full —
-                // once, as the order it rode on can only be claimed once.
-                if (claim.order.meta?.tipAmount > 0) {
-                    try {
-                        const { creditTip } = require('./tipController');
-                        await creditTip({
-                            booking, amount: claim.order.meta.tipAmount, customerId: booking.userId,
-                            orderId: claim.order.orderId, paymentId: razorpay_payment_id, triggerPoint: 'payment_screen'
-                        });
-                    } catch (tipErr) {
-                        console.error('Tip with bill could not be credited:', claim.order.orderId, tipErr.message);
-                    }
-                }
-
-                // Logged only the first time this booking is verified paid —
-                // claimPayment's order-consume already stops a signature being
-                // replayed, but this guards against ever double-counting a gift.
-                if (booking.welfareFundAmount > 0 && prevPaymentStatus !== 'paid') {
-                    const WelfareFundContribution = require('../models/WelfareFundContribution');
-                    await WelfareFundContribution.create({
-                        contributorType: 'customer',
-                        userId: booking.userId,
-                        amount: booking.welfareFundAmount,
-                        note: `Added at checkout with booking #${booking._id.toString().slice(-6)}`,
-                        paymentMethod: 'razorpay',
-                        razorpayPaymentId: razorpay_payment_id,
-                        bookingId: booking._id
-                    });
-                }
-
-                // Fired without awaiting: notifyUser's own chain (FCM push, plus
-                // SMTP email and an SMS gateway call for the provider leg) is
-                // several real network round-trips. Blocking the payment-verify
-                // response on all of that is what customers were feeling as
-                // "Razorpay is slow" — the money had already cleared; only the
-                // notification fan-out was still running. notifyUser already
-                // swallows its own errors and never needs to affect this response.
-                const { notifyUser } = require('../config/notificationService');
-                notifyUser({
-                    userId: booking.userId,
-                    userRole: 'user',
-                    title: 'Payment Successful',
-                    message: `Payment of ₹${booking.totalAmount} for ${booking.serviceName} was successful.`,
-                    type: 'payment',
-                    bookingId: booking._id
-                }).catch(notiErr => console.error('[Notification Trigger Error] Failed to send payment success notification to customer:', notiErr));
-
-                if (booking.providerId) {
-                    try {
-                        const { emitToProvider, emitToUser } = require('../config/socket');
-                        emitToProvider(booking.providerId, 'PAYMENT_COMPLETED', { bookingId: booking._id });
-                        emitToUser(booking.userId, 'PAYMENT_COMPLETED', { bookingId: booking._id });
-
-                        notifyUser({
-                            userId: booking.providerId,
-                            userRole: 'provider',
-                            title: 'Payment Received',
-                            message: `Payment of ₹${booking.totalAmount} for ${booking.serviceName} has been received.`,
-                            type: 'payment',
-                            bookingId: booking._id
-                        }).catch(notiErr => console.error('[Notification Trigger Error] Failed to send payment received notification to provider:', notiErr));
-                    } catch (notiErr) {
-                        console.error('[Notification Trigger Error] Failed to send payment received notification to provider:', notiErr);
-                    }
-                }
-            }
+            await completeBookingPayment(claim.order, razorpay_payment_id);
         }
         res.json({ message: "Payment verified successfully", success: true });
+    } catch (error) {
+        console.error('verifyPayment failed:', error.message);
+        res.status(500).json({ message: 'Could not confirm the payment. Please try again.', success: false });
     }
 };
 
@@ -816,9 +848,10 @@ const razorpayWebhook = async (req, res) => {
                 if (outcome === 'amount_mismatch') console.error('Razorpay webhook amount mismatch for Insta order', pay.order_id, pay.amount);
                 if (outcome !== 'unknown') return res.json({ received: true });
                 const recorded = await PaymentOrder.findOne({ orderId: pay.order_id }).lean();
-                // Wallet / dues and lead-unlock orders are settled here; every
+                // Wallet / dues, lead-unlock and booking orders are settled here; every
                 // other purpose has its own confirmation and is left to it.
-                if (recorded && (recorded.purpose === 'wallet' || recorded.purpose === 'lead')) {
+                const isBooking = recorded?.purpose === 'booking' && recorded.bookingId;
+                if (recorded && (recorded.purpose === 'wallet' || recorded.purpose === 'lead' || isBooking)) {
                     // What Razorpay captured must be what the order was raised for.
                     if (Math.round(Number(recorded.amount) * 100) !== Number(pay.amount)) {
                         console.error('Razorpay webhook amount mismatch for', pay.order_id, pay.amount, recorded.amount);
@@ -827,7 +860,8 @@ const razorpayWebhook = async (req, res) => {
                         // the app (or reconcile) already credited is not credited twice.
                         const order = await PaymentOrder.consume(pay.order_id, pay.id);
                         if (order) {
-                            if (recorded.purpose === 'lead') await completeLeadPayment(order, pay.id);
+                            if (isBooking) await completeBookingPayment(order, pay.id);
+                            else if (recorded.purpose === 'lead') await completeLeadPayment(order, pay.id);
                             else await creditWalletRecharge(order, pay.id, PAYMENT_METHODS[pay.method] || 'Razorpay');
                         }
                     }

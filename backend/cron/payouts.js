@@ -15,27 +15,78 @@ const getConfig = async () => {
 };
 
 // 1. Weekly Payout Processor (Every Monday at 12:00 AM)
+const MIN_WEEKLY_PAYOUT = 500;
+
+/**
+ * Raises a payout request for each partner's withdrawable earnings
+ * (availableBalance), holding the money exactly as a manual request does.
+ *
+ * This used to request `balance` — prepaid money and cash dues, not earnings —
+ * without holding anything, again every Monday.
+ */
+const runWeeklyPayouts = async () => {
+    const mongoose = require('mongoose');
+    const { Transaction } = require('../models/Wallet');
+    const Withdrawal = require('../models/Withdrawal');
+    const KitDue = require('../models/KitDue');
+
+    const wallets = await Wallet.find({ providerId: { $ne: null }, availableBalance: { $gte: MIN_WEEKLY_PAYOUT } })
+        .select('providerId availableBalance balance').lean();
+    let created = 0;
+    for (const { providerId, availableBalance: amount, balance } of wallets) {
+        const session = await mongoose.startSession();
+        try {
+            // Same conditions as a manual withdrawal.
+            const provider = await Provider.findById(providerId).select('kycVerified bankDetails').lean();
+            if (!provider?.kycVerified || !provider.bankDetails?.accountNumber) continue;
+            if (balance < 0 && await KitDue.exists({ sewakId: providerId, status: 'active' })) continue;
+            if (await Withdrawal.exists({ providerId, status: 'pending' })) continue;
+
+            let raised = false;
+            await session.withTransaction(async () => {
+                raised = false;
+                const held = await Wallet.findOneAndUpdate(
+                    { providerId, availableBalance: { $gte: amount } },
+                    { $inc: { availableBalance: -amount }, $set: { updatedAt: new Date() } },
+                    { new: true, session }
+                );
+                if (!held) return;
+                const [withdrawal] = await Withdrawal.create([{ providerId, amount, bankDetails: provider.bankDetails }], { session });
+                await Transaction.create([{
+                    providerId,
+                    title: 'Withdrawal Requested',
+                    amount,
+                    type: 'debit',
+                    status: 'pending',
+                    withdrawalId: withdrawal._id,
+                    description: `Weekly payout to linked bank account ending in ${String(provider.bankDetails.accountNumber).slice(-4)}`
+                }], { session });
+                raised = true;
+            });
+            if (raised) created += 1;
+        } catch (err) {
+            console.error(`Weekly payout failed for provider ${providerId}:`, err.message);
+        } finally {
+            await session.endSession();
+        }
+    }
+    return created;
+};
+
 cron.schedule('0 0 * * 1', async () => {
     try {
-        console.log('Running weekly payout cron job...');
-        // Find wallets with balance >= 500 (Minimum Cash Limit)
-        const wallets = await Wallet.find({ balance: { $gte: 500 } }).populate('providerId');
-
-        const Withdrawal = require('../models/Withdrawal'); 
-
-        for (const wallet of wallets) {
-            if(Withdrawal) {
-                await Withdrawal.create({
-                    providerId: wallet.providerId._id,
-                    amount: wallet.balance,
-                    status: 'pending',
-                    requestDate: new Date()
-                });
-                console.log(`Generated payout request for ${wallet.providerId.name}: ₹${wallet.balance}`);
-            }
-        }
+        console.log(`Weekly payout cron: ${await runWeeklyPayouts()} request(s) raised.`);
     } catch (err) {
         console.error('Error in weekly payout cron:', err);
+    }
+});
+
+// 1b. Retry payouts of paid bookings that could not be settled at the time (hourly)
+cron.schedule('20 * * * *', async () => {
+    try {
+        await require('../services/HeldPayoutService').sweepHeldPayouts();
+    } catch (err) {
+        console.error('Error in held payout sweep:', err);
     }
 });
 
@@ -111,6 +162,7 @@ cron.schedule('0 0 * * *', async () => {
 });
 
 module.exports = {
+    runWeeklyPayouts,
     startCronJobs: () => {
         console.log('Partner Program Cron Jobs Initialized.');
     }
