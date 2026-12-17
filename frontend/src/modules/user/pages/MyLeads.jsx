@@ -88,7 +88,7 @@ const LeadCard = ({ lead, onEdit, onView }) => {
       </div>
 
       {/* Metrics Strip */}
-      <div className="px-5 pb-3 grid grid-cols-3 gap-3">
+      <div className="px-5 pb-3 grid grid-cols-2 gap-3">
         <div className="text-center p-2 bg-slate-50 rounded-xl">
           <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Unlocks</p>
           <p className="text-sm font-black text-slate-900">{lead.unlockCount || 0} / {lead.maxUnlockLimit || 1}</p>
@@ -96,10 +96,6 @@ const LeadCard = ({ lead, onEdit, onView }) => {
         <div className="text-center p-2 bg-slate-50 rounded-xl">
           <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Views</p>
           <p className="text-sm font-black text-slate-900">{lead.viewCount || 0}</p>
-        </div>
-        <div className="text-center p-2 bg-slate-50 rounded-xl">
-          <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Price</p>
-          <p className="text-sm font-black text-slate-900">₹{lead.leadPrice || 0}</p>
         </div>
       </div>
 
@@ -402,11 +398,7 @@ const MyLeads = () => {
               </div>
 
               {/* Metrics Strip */}
-              <div className="grid grid-cols-3 gap-3 p-4 bg-slate-50 border border-slate-100 rounded-2xl text-center">
-                <div>
-                  <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Price</p>
-                  <p className="text-sm font-black text-slate-900 mt-0.5">₹{selectedLead.leadPrice || 0}</p>
-                </div>
+              <div className="grid grid-cols-2 gap-3 p-4 bg-slate-50 border border-slate-100 rounded-2xl text-center">
                 <div>
                   <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Unlocks</p>
                   <p className="text-sm font-black text-slate-900 mt-0.5">{selectedLead.unlockCount || 0} / {selectedLead.maxUnlockLimit || 1}</p>
