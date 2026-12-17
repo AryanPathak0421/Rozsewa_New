@@ -33,11 +33,11 @@ const ChatModal = ({ isOpen, onClose, bookingId, userType, recipientName }) => {
 
     const messagesEndRef = useRef(null);
     const { socket } = useSocket();
-    const { user, provider } = useContext(AuthContext);
+    const { user } = useContext(AuthContext);
     const { toast } = useToast();
 
-    const currentUser = userType === 'Provider' ? provider : user;
-    const currentUserId = currentUser?._id;
+    // Whoever is signed in, partner or customer.
+    const currentUserId = user?._id;
 
     // Extract recipient name from messages if not passed
     let derivedRecipientName = recipientName;
