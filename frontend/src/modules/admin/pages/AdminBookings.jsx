@@ -16,7 +16,7 @@ const STATUS_CONFIG = {
 };
 
 const PAYMENT_LABELS = {
-  now: "Prepaid",
+  now: "Online, unpaid",
   after: "Pay After",
 };
 
@@ -182,7 +182,7 @@ const AdminBookings = () => {
       b.providerId?.shopName || 'Provider',
       b.serviceName,
       b.totalAmount,
-      b.paymentMode === 'after' ? 'COD' : 'Prepaid',
+      b.paymentMode === 'after' ? 'COD' : b.paymentStatus === 'paid' ? 'Prepaid' : b.paymentStatus === 'refunded' ? 'Refunded' : 'Online, unpaid',
       b.status
     ]);
 
