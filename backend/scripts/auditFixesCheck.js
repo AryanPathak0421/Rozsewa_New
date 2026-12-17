@@ -439,5 +439,7 @@ const tests = {
         }
     }
     log(failed ? `\n${failed} failing` : '\nall passing');
+    await mongoose.disconnect();
+    await wait(300);
     process.exit(failed ? 1 : 0);
 })().catch(e => { err(e); process.exit(1); });
