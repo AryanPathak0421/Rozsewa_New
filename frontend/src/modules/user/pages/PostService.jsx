@@ -700,6 +700,10 @@ const PostService = () => {
             <motion.button
               whileTap={{ scale: 0.97 }}
               onClick={async () => {
+                if (!rating) {
+                  toast({ title: "Please choose a star rating", variant: "destructive" });
+                  return;
+                }
                 try {
                   await API.post(`/bookings/${booking._id}/review`, {
                     rating,
@@ -708,9 +712,10 @@ const PostService = () => {
                   });
                   toast({ title: "Review submitted!" });
                   navigate("/");
-                } catch {
+                } catch (err) {
                   toast({
                     title: "Failed to submit review",
+                    description: err.response?.data?.message,
                     variant: "destructive",
                   });
                 }
