@@ -183,25 +183,30 @@ A fresh code audit of master `07115dd` (six areas, read in full). Everything the
 - R4 removes three endpoints the UI never called; no screen is affected.
 - R5 and parts of the lead flow are frontend (Vercel on push) + backend (server deploy); the rest of R1 to R7 are backend-only.
 
-### Still open from this round (not fixed — only the 7 Critical/High were done)
-Medium (mostly SUSPECTED, need a runtime check):
-- Lead free-unlock allowance hardcoded to 3 instead of admin-editable `PartnerProgram.freeServiceCount` (leadController.js:45). CONFIRMED.
-- SSO (Google/Apple) links onto a local account by unverified email — pre-registration hijack (authController.js googleSignIn/appleAuth, updateUserProfile; email never verified at register).
-- A cash (`paymentMode:'after'`) booking paid online is settled as cash at completion — partner underpaid (paymentController createOrder has no guard; bookingController.js verifyEndOTP).
-- Bazaar unlock can double-charge the wallet on concurrent requests (bazaarController.js unlockLead): the unique index dedupes the record, not the money move.
-- Admin coin debit drains lots before the atomic balance guard, no rollback (adminCoinController.js adjustWallet).
-- Lead dynamic-form answers shown before unlock (leadController.js:934, getLeadDetails) — a "phone/address" form field defeats the paywall.
-- adminGlobalSearch / getAdminNotifications return platform-wide data to any employee/supervisor, unscoped (adminController.js:3777, 3812).
+### Round-4 Medium/Low fixes (R8 to R21, all fixed)
+A second pass fixed the remaining Medium/Low findings. Same branch `audit/round4-fixes`, one commit per fix, failing test first (R8 to R21 in `auditFixesCheck.js`, with `digits.test.js` on the frontend). Full suite, all 144 `*Check.js` and 33 frontend tests pass.
 
-Low:
-- updateComplaintStatus accepts any status (no enum), skewing complaint stats.
-- submitReview can be re-submitted repeatedly; replyReview 500s on a null providerId.
-- acceptCounterOffer (legacy) has no race guard — now unreachable since R4 removed its route.
-- Coupon cannot be re-enabled the same day it was created (create vs toggle expiry semantics differ).
-- walletController.addMoney mutates balance read-then-save (admin-only).
-- CoinService.release counts never-spent holds as totalRefunded (reporting only).
-- InstaWork.jsx:387 Razorpay prefill uses /D/g instead of /\D/g.
-- Checkout.jsx:2166 address highlight compares `.id` while saved addresses carry `_id`.
-- noOperators stops scanning past nesting depth 12 (latent; no live query consumes input that deep).
+| # | Severity | Fix | Where | Commit |
+|---|---|---|---|---|
+| R8 | Medium | Lead free-service allowance reads the admin setting (`PartnerProgram.freeServiceCount`), not a hardcoded 3 | leadController.js `freeLeftOf`/`freeServiceBase` | `7d41a0e` |
+| R9 | Medium | A cash (`paymentMode:'after'`) booking's bill cannot be paid online (only a tip can) | paymentController.js createOrder | `35fb249` |
+| R10 | Medium | Bazaar unlock claims the unique record before debiting, so concurrent taps cannot double-charge | bazaarController.js unlockLead | `ee37be6` |
+| R11 | Medium | Admin coin debit decrements the balance (atomic guard) before draining lots | adminCoinController.js adjustWallet | `473dec5` |
+| R12 | Medium | Lead form answers (dynamicAnswers/preview) are hidden until the partner unlocks | leadController.js getNearbyLeads/getLeadDetails | `7aa1dc2` |
+| R13 | Medium | Global search and admin notifications are admin-only, not for all staff | adminRoutes.js /search, /notifications | `e245f17` |
+| R14 | Medium | Admin-created staff get a strong random password, not `123456` | adminController.js addEmployee | `4bd0102` |
+| R15 | Low | Complaint status update validates the value and returns a clean 400 | complaintController.js updateComplaintStatus | `a04fd87` |
+| R16 | Low | A review is one-time; replying to a partnerless booking returns 403 not 500 | bookingController.js submitReview/replyReview | `36aaa5d` |
+| R17 | Low | noOperators refuses bodies nested deeper than it can vet (was waved through past depth 12) | middleware/noOperators.js | `22c2ce2` |
+| R19 | Low | walletController.addMoney credits atomically via addToWallet | walletController.js | `ae78e1c` |
+| R20 | Low | A coupon expiring today can still be toggled today (toggle uses creation's grace, blocks only enabling) | adminController.js toggleCouponStatus | `b4f5d2c` |
+| R21 | Low | Releasing a never-committed coin hold no longer inflates totalRefunded | services/CoinService.js release | `2c03d14` |
+| L14 | Low | Razorpay prefill strips all non-digits (onlyDigits helper), not just the letter 'D' | frontend InstaWork.jsx / lib/digits.js | `c8d7134` |
+| L15 | Low | Checkout address list key and highlight compare `_id`, not `id` | frontend Checkout.jsx | `0d4f5f2` |
 
-Known gaps carried over (still true): admin/supervisor creating staff with no password still gets `123456` (adminController.js:2120, 2160); Skill Session timezone is approximate at day edges.
+Also: `9c26f07`, `4a5d4a9` only reword two source-level `*Check.js` to match legitimately-changed code (adminBookingScope condition, freeLeftOf signature) — no behaviour change.
+
+### Still deferred / not done
+- **M2 — SSO links onto a local account by an unverified email (pre-registration hijack)** (authController.js googleSignIn/appleAuth, registerUser, updateUserProfile). NOT fixed: both SSO link-points already guard on the provider's `email_verified`, so the residual risk is a local account created with an email its owner never proved. Closing it safely needs email verification at registration/profile (a coordinated frontend email-OTP step, mirroring mobileProof) — enforcing it server-side alone would break the current onboarding, which has no email-OTP step. Needs a product decision + frontend change.
+- Legacy `acceptCounterOffer` race guard — moot: R4 removed its route, so it is unreachable.
+- Skill Session timezone is approximate at day edges (cron/skillSessionJobs.js) — carried over, not addressed.
