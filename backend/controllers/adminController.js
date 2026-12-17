@@ -2115,12 +2115,17 @@ async function addEmployee(req, res) {
 
         const ownCode = `${prefix}${1000 + count + 1}`;
 
+        // A staff login must never fall back to a shared, guessable password.
+        // When the admin leaves it blank we mint a strong one and return it in
+        // the response for them to hand over.
+        const staffPassword = password || ('Rs' + require('crypto').randomBytes(6).toString('hex'));
+
         // 5. Create User Account for Login
         const user = await User.create({
             name,
             email,
             mobile,
-            password: password || '123456',
+            password: staffPassword,
             role: role || 'employee',
             city: city || 'Delhi',
             state: state || 'Delhi',
@@ -2160,7 +2165,7 @@ async function addEmployee(req, res) {
             employee: populated,
             credentials: {
                 email,
-                password: password || '123456'
+                password: staffPassword
             }
         });
     } catch (error) {

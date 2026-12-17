@@ -1060,6 +1060,21 @@ const tests = {
         }
         assert.strictEqual((await http('GET', '/admin/search?q=test', { token: adm.token })).code, 200, 'admin can search');
         assert.strictEqual((await http('GET', '/admin/notifications', { token: adm.token })).code, 200, 'admin can read notifications');
+    }],
+    R14: ['an admin-created staff account gets a strong password, not 123456', async () => {
+        const adm = await user('admin');
+        const m = mob();
+        const r = await http('POST', '/admin/employees', { token: adm.token, body: {
+            name: 'Field Person', mobile: m, email: `fp${m}@t.co`, role: 'employee',
+            panCard: 'ABCDE1234F', aadharCard: '123412341234', panCardPhoto: 'x', aadharCardPhoto: 'y',
+            state: 'MP', city: 'Indore', address: 'A St'
+        } });
+        assert.strictEqual(r.code, 201, JSON.stringify(r.body).slice(0, 160));
+        const pwd = r.body.credentials?.password;
+        assert.ok(pwd && pwd !== '123456' && pwd.length >= 8, 'a generated password, not the weak default');
+        const u = await model('User').findOne({ mobile: m });
+        assert.strictEqual(await u.matchPassword('123456'), false, 'the account cannot be logged into with 123456');
+        assert.strictEqual(await u.matchPassword(pwd), true, 'the returned credentials actually work');
     }]
 };
 
