@@ -279,6 +279,15 @@ const InstaWork = () => {
     }
   };
 
+  // With one kind of worker there is nothing to choose, so it is picked for the
+  // customer, and loaded as it would be had they tapped it.
+  const onlySupply = service?.availableFor.length === 1 ? service.availableFor[0] : null;
+  const readyForSupply = step === "configure" && place.confirmed && (mode !== "scheduled" || !!scheduledFor);
+  useEffect(() => {
+    if (onlySupply && readyForSupply) chooseSupply(onlySupply);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [onlySupply, readyForSupply, service?._id, place.lat, place.lng, scheduledFor]);
+
   const choosePartner = (p) => {
     setChosenPartner(p);
     refreshQuote(service, quantity, "partner", p.rate);
