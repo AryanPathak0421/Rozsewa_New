@@ -44,7 +44,7 @@ const getMyWallet = async (req, res) => {
                     expiryDate: { $lte: soon }
                 }
             },
-            { $group: { _id: null, remaining: { $sum: '$remaining' } } }
+            { $group: { _id: null, remaining: { $sum: '$remaining' }, next: { $min: '$expiryDate' } } }
         ]);
 
         const expiringSoon = expiring?.remaining || 0;
@@ -62,7 +62,7 @@ const getMyWallet = async (req, res) => {
             isFrozen: wallet.isFrozen,
             freezeReason: wallet.freezeReason,
             expiringSoon,
-            nextExpiryDate: expiringLots.length ? expiringLots[0].expiryDate : null,
+            nextExpiryDate: expiring?.next || null,
             // What these coins may be spent on, so the UI never has to guess.
             redeemableFor: wallet.ownerType === 'customer' ? 'order' : 'subscription',
             config: CoinService.publicConfig(config, wallet.ownerType)
