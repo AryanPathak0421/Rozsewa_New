@@ -21,7 +21,8 @@ const mongoose = require('mongoose');
 const stub = (file, exports) => { const id = require.resolve(file); require.cache[id] = { id, filename: id, loaded: true, exports }; };
 const sent = [];
 stub('../config/firebase', {});
-stub('../config/notificationService', { notifyUser: async () => {}, sendNotificationToUser: async (id, role, m) => { sent.push(m); } });
+const told = [];
+stub('../config/notificationService', { notifyUser: async (m) => { told.push(m); }, sendNotificationToUser: async (id, role, m) => { sent.push(m); } });
 stub('../utils/emailService', { sendEmail: async () => ({ success: true }) });
 const log = console.log;
 const err = console.error;
@@ -100,6 +101,17 @@ const pay = async (id, amount) => http('POST', '/payment/verify', { body: await 
 const payOrder = (c, id) => http('POST', '/payment/order', { token: c.token, body: { bookingId: id, purpose: 'booking' } });
 const refused = (r, why) => assert.ok(r.code >= 400 && r.code < 500, `${why}: got ${r.code} ${JSON.stringify(r.body).slice(0, 120)}`);
 const offered = async (p) => (await http('GET', '/bookings/provider', { token: p.token })).body;
+/** Every socket message sent while `run` works. */
+const emitted = async (run) => {
+    const io = require('../config/socket').getIO();
+    const proto = Object.getPrototypeOf(io.to('x'));
+    const out = [];
+    const [room, all] = [proto.emit, io.emit];
+    proto.emit = function (name, data) { out.push({ name, data }); return room.apply(this, arguments); };
+    io.emit = function (name, data) { out.push({ name, data }); return all.apply(this, arguments); };
+    try { await run(); await wait(100); } finally { proto.emit = room; delete io.emit; if (io.emit !== all) io.emit = all; }
+    return out;
+};
 const SORRY = { status: 'cancelled', cancellationReason: 'cannot come today sorry' };
 
 const tests = {
@@ -539,6 +551,113 @@ const tests = {
         sent.length = 0;
         assert.strictEqual((await http('POST', '/provider/offers', { token: p.token, body: { title: 'Diwali', type: 'percentage', value: 10, expiry: day(9) } })).code, 201);
         assert.ok(sent.some(x => x.title === 'New Offer Request'));
+    }],
+    B3: ['a cancelled request is withdrawn from the partner, who cannot accept it', async () => {
+        const c = await user(), p = await partner(), s = await service(p);
+        const id = await book(c, p, s);
+        const out = await emitted(() => put(c, id, { status: 'cancelled' }));
+        assert.ok(out.some(e => e.name === 'BOOKING_TAKEN' && e.data.bookingId === String(id)), 'withdrawn');
+        assert.strictEqual((await patch(p, id, { status: 'confirmed' })).code, 409);
+    }],
+    B7: ['a partner is told when the customer moves a confirmed booking', async () => {
+        const c = await user(), p = await partner(), s = await service(p);
+        const id = await book(c, p, s);
+        await patch(p, id, { status: 'confirmed' });
+        await model('Booking').updateOne({ _id: id }, { remindersSent: [60] });
+        told.length = 0;
+        assert.strictEqual((await put(c, id, { bookingDate: day(8), bookingTime: '15:00' })).code, 200);
+        const m = told.find(x => String(x.userId) === p.id);
+        assert.ok(m && m.message.includes('15:00'), 'partner told the new time');
+        assert.strictEqual((await get(id)).remindersSent.length, 0, 'reminders go out again for the new time');
+        told.length = 0;
+        await put(c, id, { bookingDate: day(8), bookingTime: '15:00' });
+        assert.ok(!told.length, 'nothing changed, nothing sent');
+    }],
+    B8: ['an Insta Work alert never carries the full address', async () => {
+        const src = fs.readFileSync(path.join(__dirname, '../controllers/instaCustomerController.js'), 'utf8');
+        assert.ok(!/at \$\{job\.address\}/.test(src));
+        assert.strictEqual((src.match(/at \$\{areaOf\(job\.address\)\}/g) || []).length, 2);
+    }],
+    B9: ['notes typed at checkout reach the partner once they accept', async () => {
+        const c = await user(), p = await partner(), s = await service(p);
+        const id = await book(c, p, s, { customerNotes: '  Ring 7100000000, blue gate  ' });
+        assert.strictEqual((await get(id)).customerNotes, 'Ring 7100000000, blue gate');
+        assert.ok(!JSON.stringify(await offered(p)).includes('blue gate'), 'not before accepting');
+        await patch(p, id, { status: 'confirmed' });
+        assert.ok(JSON.stringify(await offered(p)).includes('blue gate'));
+        assert.strictEqual((await get(await book(c, p, s, { customerNotes: { $gt: '' } }))).customerNotes, '');
+    }],
+    B11: ['home shows each partner\'s own lowest price', async () => {
+        const p = await partner();
+        await service(p, { price: 750 });
+        await service(p, { name: 'Sofa', price: 640 });
+        const list = (await http('GET', '/public/featured-providers')).body;
+        const me = (Array.isArray(list) ? list : []).find(x => x._id === p.id);
+        assert.ok(me, 'listed');
+        assert.strictEqual(me.startingPrice, 640);
+    }],
+    B15: ['an offer stays what the customer typed, and a counter keeps the travel charge', async () => {
+        await model('Category').updateOne({ _id: cat._id }, { gstPercent: 18, platformFee: 10 });
+        try {
+            const c = await user(), p = await partner(), s = await service(p);
+            const id = await book(c, p, s, { customerOffer: 700 });
+            const b = await get(id);
+            const travel = b.travelCharge.amount;
+            assert.ok(travel > 0, 'has travel');
+            assert.strictEqual(b.customerOffer, 700);
+            assert.strictEqual(b.totalAmount, 700 + 126 + 10 + travel);
+            refused(await patch(p, id, { offerDecision: 'counter', counterAmount: 1001 }), 'above the service price');
+            assert.strictEqual((await patch(p, id, { offerDecision: 'counter', counterAmount: 800 })).code, 200);
+            assert.strictEqual((await get(id)).partnerCounterTotal, 800 + 144 + 10 + travel);
+            assert.strictEqual((await put(c, id, { counterDecision: 'accept' })).code, 200);
+            assert.strictEqual((await get(id)).totalAmount, 800 + 144 + 10 + travel);
+            // Coins already spent on the bill stay spent on it.
+            const two = await book(c, p, s, { customerOffer: 700 });
+            await model('Booking').updateOne({ _id: two }, { $inc: { totalAmount: -50 }, coinDiscount: 50 });
+            await patch(p, two, { offerDecision: 'counter', counterAmount: 800 });
+            assert.strictEqual((await get(two)).partnerCounterTotal, 800 + 144 + 10 + travel - 50);
+            const three = await book(c, p, s, { customerOffer: 700 });
+            await model('Booking').updateOne({ _id: three }, { $inc: { totalAmount: -50 }, coinDiscount: 50 });
+            assert.strictEqual((await patch(p, three, { status: 'confirmed', offerDecision: 'fixed_price' })).code, 200);
+            assert.strictEqual((await get(three)).totalAmount, 1000 + 180 + 10 + travel - 50);
+        } finally { await model('Category').updateOne({ _id: cat._id }, { gstPercent: 0, platformFee: 0 }); }
+    }],
+    B18: ['the dashboard counts every booking in progress as active', async () => {
+        const a = await user('admin'), c = await user(), p = await partner(), s = await service(p);
+        const active = async () => (await http('GET', '/admin/stats', { token: a.token })).body.activeBookings;
+        const id = await book(c, p, s);
+        const before = await active();
+        assert.ok(before > 0, 'counts a new one');
+        await patch(p, id, { status: 'confirmed' });
+        assert.strictEqual(await active(), before, 'still active once accepted');
+    }],
+    B20: ['the request popup is sent every part of the bill', async () => {
+        await model('Category').updateOne({ _id: cat._id }, { gstPercent: 18, platformFee: 10 });
+        try {
+            const c = await user(), p = await partner(), s = await service(p);
+            const out = await emitted(async () => { await book(c, p, s); });
+            const d = out.find(e => e.name === 'NEW_BOOKING_REQUEST' && e.data).data;
+            assert.strictEqual(d.taxesAndFees, 190);
+            assert.strictEqual(d.amount, 1000 + d.travelAmount + d.taxesAndFees);
+        } finally { await model('Category').updateOne({ _id: cat._id }, { gstPercent: 0, platformFee: 0 }); }
+    }],
+    B22: ['an unreachable payment gateway gives a plain message', async () => {
+        const c = await user(), p = await partner(), s = await service(p);
+        const id = await book(c, p, s, { paymentMode: 'now' });
+        await patch(p, id, { status: 'confirmed' });
+        const r = await payOrder(c, id);
+        assert.ok(r.code >= 500);
+        assert.ok(/No money was taken/.test(r.body.message), r.body.message);
+        assert.ok(!r.body.details);
+    }],
+    B25: ['a cash job lists no credit that never reached the wallet', async () => {
+        const c = await user(), p = await partner(), s = await service(p);
+        const id = await book(c, p, s);
+        assert.ok((await get(id)).travelCharge.amount > 0);
+        await start(p, id);
+        assert.strictEqual((await finish(p, id)).code, 200);
+        const rows = await model('Wallet').Transaction.find({ providerId: p.id }).lean();
+        assert.ok(rows.length && rows.every(t => t.type === 'debit'), JSON.stringify(rows.map(t => [t.title, t.type])));
     }]
 };
 
