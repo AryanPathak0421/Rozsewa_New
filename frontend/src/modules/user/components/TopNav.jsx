@@ -298,7 +298,7 @@ const libraries = ['places'];
 
         {/* Mobile Navbar */}
         <div className={`md:hidden ${location.pathname === '/' ? 'hidden' : ''}`}>
-          <div className="px-4 flex h-[68px] items-center justify-between">
+          <div className="px-3 sm:px-4 flex h-[68px] items-center justify-between">
             <Link to="/" onClick={(e) => {
               if (location.pathname === "/") {
                 e.preventDefault();
@@ -310,19 +310,19 @@ const libraries = ['places'];
 
             <button
               onClick={() => setShowLocationModal(true)}
-              className="flex items-center justify-center gap-1.5 rounded-full border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 px-2.5 sm:px-3.5 py-2 text-[13px] font-bold text-slate-900 dark:text-white transition-colors hover:bg-slate-100 dark:hover:bg-slate-800 shadow-sm min-w-0 -ml-3 mr-1.5"
+              className="flex items-center justify-center gap-1 sm:gap-1.5 rounded-full border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 px-2 sm:px-3.5 py-2 text-[13px] font-bold text-slate-900 dark:text-white transition-colors hover:bg-slate-100 dark:hover:bg-slate-800 shadow-sm min-w-0 -ml-3 mr-1"
             >
               <MapPin className="h-4 w-4 shrink-0 text-blue-600" />
               <span className="max-w-[90px] truncate">
                 {city ? city.replace(" (Detected)", "").replace(" (Map)", "") : "Select Location"}
               </span>
-              <ChevronDown className="h-3 w-3 shrink-0 text-slate-400" />
+              <ChevronDown className="h-3 w-3 shrink-0 text-slate-400 max-[380px]:hidden" />
             </button>
 
             <div className="flex shrink-0 items-center gap-1 sm:gap-2">
               <Link
                 to="/notifications"
-                className="relative flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 transition-all shadow-sm"
+                className="relative flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 transition-all shadow-sm"
               >
                 <Bell className="h-5 w-5 text-slate-700 dark:text-slate-300" />
                 {unreadCount > 0 && (
@@ -331,17 +331,17 @@ const libraries = ['places'];
                   </span>
                 )}
               </Link>
-              <LanguageSwitcher className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 transition-all shadow-sm text-slate-700 dark:text-slate-300" />
+              <LanguageSwitcher className="flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 transition-all shadow-sm text-slate-700 dark:text-slate-300" />
               <motion.button
                 whileTap={{ scale: 0.9 }}
                 onClick={toggleTheme}
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 transition-all shadow-sm"
+                className="flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 transition-all shadow-sm"
               >
                 {isDark ? <Sun className="h-5 w-5 text-amber-500" /> : <Moon className="h-5 w-5 text-slate-700" />}
               </motion.button>
               <button
                 onClick={handleProfileClick}
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-blue-100 dark:border-blue-900/50 bg-blue-50 dark:bg-blue-500/20 text-blue-600 dark:text-blue-400 transition-colors hover:bg-blue-100 dark:hover:bg-blue-500/30 shadow-sm"
+                className="flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-full border border-blue-100 dark:border-blue-900/50 bg-blue-50 dark:bg-blue-500/20 text-blue-600 dark:text-blue-400 transition-colors hover:bg-blue-100 dark:hover:bg-blue-500/30 shadow-sm"
               >
                 <User className="h-5 w-5" />
               </button>
