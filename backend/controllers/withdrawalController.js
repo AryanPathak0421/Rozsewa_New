@@ -279,40 +279,49 @@ const updateWithdrawalStatus = async (req, res) => {
             }).sort({ createdAt: -1 }));
         const lastFour = String(withdrawal.bankDetails?.accountNumber || '').slice(-4);
 
-        try {
-            if (status === 'approved') {
-                // The money was held when it was requested; approving completes the row.
+        // Marking the ledger row is cosmetic and must never undo the money move
+        // or the status: if it fails we log and carry on, so a refund that has
+        // already happened can never be repeated by rejecting again.
+        const markLedger = async (apply) => {
+            try {
                 const tx = await pendingTx();
-                if (tx) {
-                    tx.status = 'completed';
-                    tx.title = 'Withdrawal Processed';
-                    tx.description = `Payout completed to linked bank account ending in ${lastFour}`;
-                    await tx.save();
-                }
-            } else if (!neverHeld) {
-                // Rejected: the held earnings go back, and the ledger row fails.
-                const refunded = await Wallet.findOneAndUpdate(
+                if (tx) { apply(tx); await tx.save(); }
+            } catch (e) {
+                console.error('[withdrawal] ledger row update failed (non-fatal):', e.message);
+            }
+        };
+
+        if (status === 'approved') {
+            // The money was held when it was requested; approving completes the row.
+            await markLedger((tx) => {
+                tx.status = 'completed';
+                tx.title = 'Withdrawal Processed';
+                tx.description = `Payout completed to linked bank account ending in ${lastFour}`;
+            });
+        } else if (!neverHeld) {
+            // Rejected: the held earnings go back. This is the only money move,
+            // and the pending->rejected claim above already ran once, so the
+            // refund runs at most once. Only a failed refund rolls the request
+            // back to pending so it can be decided again.
+            let refunded;
+            try {
+                refunded = await Wallet.findOneAndUpdate(
                     { providerId: withdrawal.providerId },
                     { $inc: { availableBalance: withdrawal.amount }, $set: { updatedAt: Date.now() } },
                     { new: true }
                 );
                 if (!refunded) throw new Error('Wallet not found for refund');
-                emitWalletUpdated(withdrawal.providerId, refunded.balance);
-
-                const tx = await pendingTx();
-                if (tx) {
-                    tx.status = 'failed';
-                    tx.title = 'Withdrawal Rejected';
-                    tx.description = `Payout rejected. Reason: ${reason || 'N/A'}`;
-                    await tx.save();
-                }
+            } catch (err) {
+                await Withdrawal.updateOne({ _id: withdrawal._id }, { $set: { status: 'pending' }, $unset: { reason: 1 } });
+                throw err;
             }
-        } catch (err) {
-            // Nothing is left half done: the request goes back to pending so
-            // it can be decided again, rather than staying "rejected" without
-            // the refund having happened.
-            await Withdrawal.updateOne({ _id: withdrawal._id }, { $set: { status: 'pending' }, $unset: { reason: 1 } });
-            throw err;
+            emitWalletUpdated(withdrawal.providerId, refunded.balance);
+
+            await markLedger((tx) => {
+                tx.status = 'failed';
+                tx.title = 'Withdrawal Rejected';
+                tx.description = `Payout rejected. Reason: ${reason || 'N/A'}`;
+            });
         }
 
         // Push Notification for Provider (in background)

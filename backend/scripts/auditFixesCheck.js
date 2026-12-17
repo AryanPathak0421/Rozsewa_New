@@ -846,6 +846,29 @@ const tests = {
         // Admin keeps full control.
         const adm = await user('admin');
         assert.strictEqual((await http('PUT', `/admin/employees/${victimEmp._id}`, { token: adm.token, body: { name: 'AdminEdit' } })).code, 200, 'admin unaffected');
+    }],
+    R2: ['a rejected withdrawal refunds the held earnings at most once', async () => {
+        const { Wallet, Transaction } = model('Wallet');
+        const p = await partner();
+        // 500 already held: availableBalance is 0 and the request is pending.
+        await Wallet.create({ providerId: p.id, balance: 0, availableBalance: 0 });
+        const w = await model('Withdrawal').create({ providerId: p.id, amount: 500, status: 'pending', bankDetails: { accountNumber: '1234567890' } });
+        await Transaction.create({ providerId: p.id, amount: 500, type: 'debit', status: 'pending', title: 'Withdrawal', withdrawalId: w._id });
+        const adm = await user('admin');
+
+        // The cosmetic ledger-row write throws on the first reject. A refund that
+        // already happened must never be repeated by rejecting again.
+        const realSave = Transaction.prototype.save;
+        let boom = true;
+        Transaction.prototype.save = function (...a) { if (boom) { boom = false; return Promise.reject(new Error('ledger down')); } return realSave.apply(this, a); };
+        try {
+            await http('PATCH', `/admin/withdrawals/${w._id}`, { token: adm.token, body: { status: 'rejected', reason: 'bad details' } });
+            await http('PATCH', `/admin/withdrawals/${w._id}`, { token: adm.token, body: { status: 'rejected', reason: 'again' } });
+        } finally {
+            Transaction.prototype.save = realSave;
+        }
+        assert.strictEqual((await wallet(p.id)).availableBalance, 500, 'refunded exactly once');
+        assert.strictEqual((await model('Withdrawal').findById(w._id)).status, 'rejected', 'stays rejected');
     }]
 };
 
