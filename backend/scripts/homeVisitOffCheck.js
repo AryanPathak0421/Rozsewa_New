@@ -29,7 +29,7 @@ const SID = '6ac76093cf93d73a2e8a0c02';
 const partner = (homeOn) => ({ _id: PID, status: 'verified', isOnline: true, providerCategory: 'partner', isHomeVisitAvailable: homeOn });
 const call = (body) => new Promise((resolve) => {
     const res = { code: 200, status(c) { this.code = c; return this; }, json(b) { resolve({ code: this.code, body: b }); } };
-    createBooking({ body: { serviceName: 'Geyser Repair', providerId: PID, serviceId: SID, totalAmount: 399, paymentMode: 'after', items: [{ id: SID }], ...body }, user: { _id: 'u1', role: 'customer' } }, res)
+    createBooking({ body: { serviceName: 'Geyser Repair', providerId: PID, serviceId: SID, totalAmount: 399, paymentMode: 'after', items: [{ id: SID }], address: 'A', bookingDate: 'ASAP', bookingTime: 'ASAP', ...body }, user: { _id: 'u1', role: 'customer' } }, res)
         .catch(e => resolve({ code: 500, body: { message: e.message } }));
 });
 

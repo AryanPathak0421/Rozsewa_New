@@ -137,7 +137,7 @@ const webhook = (b, paise = 100000) => {
         }
         assert.strictEqual((await call(bookings.updateBookingStatusByProvider, { id: b._id, body: { status: 'on_the_way' }, user: me })).code, 200);
         const p = await job({ status: 'pending' });
-        assert.strictEqual((await call(bookings.updateBooking, { id: p._id, body: { bookingDate: '2026-02-02', bookingTime: '11:00' }, user: customer })).code, 200);
+        assert.strictEqual((await call(bookings.updateBooking, { id: p._id, body: { bookingDate: new Date(Date.now() + 3 * 864e5).toISOString().slice(0, 10), bookingTime: '11:00' }, user: customer })).code, 200);
         assert.strictEqual((await call(bookings.updateBooking, { id: p._id, body: { status: 'cancelled' }, user: customer })).body.status, 'cancelled');
     });
     await check('weekly payout: earnings only, held, once; rejecting returns them', async () => {
