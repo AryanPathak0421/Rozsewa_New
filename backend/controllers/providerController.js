@@ -1410,7 +1410,8 @@ const submitKYC = async (req, res) => {
         // Set status based on review progress
         if (provider.kycStatus === 'draft' || provider.kycStatus === 'rejected') {
             provider.kycStatus = 'submitted';
-            provider.status = 'pending';
+            // Only an admin ends a suspension.
+            if (provider.status !== 'suspended') provider.status = 'pending';
         }
 
         await provider.save();

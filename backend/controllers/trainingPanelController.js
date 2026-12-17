@@ -521,6 +521,11 @@ const completeTraining = async (req, res) => {
         if (record.trainingCompleted) {
             return res.status(400).json({ message: 'Training is already complete for this Sewak' });
         }
+        // Completing training makes the profile live, which is not a trainer's
+        // call for someone an admin has suspended.
+        if (provider.status === 'suspended') {
+            return res.status(400).json({ message: 'This Sewak is suspended. An admin has to lift the suspension first.' });
+        }
         if (!provider.kycVerified) {
             return res.status(400).json({ message: 'KYC must be approved before training can be completed' });
         }
