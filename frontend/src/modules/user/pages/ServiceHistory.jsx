@@ -194,7 +194,8 @@ const ServiceHistory = () => {
     toast({ title: "Downloading Invoice", description: "Generating printable invoice..." });
     setTimeout(() => {
       const taxes = taxesOf(selectedBooking);
-      const basePrice = selectedBooking.total - taxes - (selectedBooking.travelCharge?.amount || 0) - (selectedBooking.extraCharges?.filter(c => c.status !== 'declined').reduce((sum, c) => sum + (c.amount || 0), 0) || 0);
+      const fromWallet = selectedBooking.walletPaid || 0;
+      const basePrice = selectedBooking.total + fromWallet - taxes - (selectedBooking.travelCharge?.amount || 0) - (selectedBooking.extraCharges?.filter(c => c.status !== 'declined').reduce((sum, c) => sum + (c.amount || 0), 0) || 0);
       const htmlContent = `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -280,12 +281,16 @@ const ServiceHistory = () => {
         <div class="totals">
             <div class="total-row">
                 <span>Subtotal</span>
-                <span>₹${selectedBooking.total - taxes}</span>
+                <span>₹${selectedBooking.total + fromWallet - taxes}</span>
             </div>
             <div class="total-row">
                 <span>Taxes & Fees</span>
                 <span>₹${taxes}</span>
-            </div>
+            </div>${fromWallet > 0 ? `
+            <div class="total-row">
+                <span>Paid from Wallet</span>
+                <span>-₹${fromWallet}</span>
+            </div>` : ''}
             <div class="total-row grand-total">
                 <span>Total Paid</span>
                 <style>
@@ -663,7 +668,7 @@ const ServiceHistory = () => {
                         const extraItemsOnly = selectedBooking.extraCharges?.filter(c => c.item && c.status !== 'declined' && !c.item.toLowerCase().includes('travel charge')) || [];
                         const extraSum = extraItemsOnly.reduce((sum, c) => sum + (c.amount || 0), 0);
                         const travelAmt = selectedBooking.travelCharge?.amount || 0;
-                        const servicePrice = Math.max(0, selectedBooking.total - travelAmt - extraSum - taxesOf(selectedBooking));
+                        const servicePrice = Math.max(0, selectedBooking.total + (selectedBooking.walletPaid || 0) - travelAmt - extraSum - taxesOf(selectedBooking));
 
                         return (
                           <>
@@ -694,6 +699,9 @@ const ServiceHistory = () => {
                       })()}
 
                       <div className="flex justify-between text-sm"><span className="text-muted-foreground">Taxes & Fee</span><span className="font-semibold">₹{taxesOf(selectedBooking)}</span></div>
+                      {selectedBooking.walletPaid > 0 && (
+                        <div className="flex justify-between text-sm"><span className="text-muted-foreground">Paid from Wallet</span><span className="font-semibold">-₹{selectedBooking.walletPaid}</span></div>
+                      )}
                       
                       {selectedBooking.paymentMode === 'after' && selectedBooking.status !== 'completed' ? (
                         <div className="border-t border-border mt-3 pt-3 flex justify-between items-center">
