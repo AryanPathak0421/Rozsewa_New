@@ -12,6 +12,7 @@ import {
   CheckCircle,
 } from "lucide-react";
 import api from "@/lib/api";
+import { tryWalletUnlock } from "@/lib/bazaarUnlock";
 import { useAuth } from "@/context/AuthContext";
 import { useSocket } from "@/context/SocketContext";
 
@@ -328,7 +329,7 @@ const BazaarOfferChat = () => {
     }
   };
 
-  // ── Wallet-based unlock ──────────────────────────────────────────────────
+  // ── Online payment (used only when the wallet can't cover the fee) ───────
   const loadRazorpayScript = () =>
     new Promise((resolve) => {
       if (window.Razorpay) return resolve(true);
@@ -339,7 +340,7 @@ const BazaarOfferChat = () => {
       document.body.appendChild(script);
     });
 
-  const handlePayToUnlock = async () => {
+  const unlockViaRazorpay = async () => {
     if (!offerThread) return;
     setIsUnlocking(true);
     try {
@@ -400,6 +401,25 @@ const BazaarOfferChat = () => {
     } finally {
       setIsUnlocking(false);
     }
+  };
+
+  // ── Unlock: wallet first, online only if the wallet can't cover it ────────
+  const handlePayToUnlock = async () => {
+    if (!offerThread) return;
+    setIsUnlocking(true);
+    const r = await tryWalletUnlock(api, id, offerThread._id);
+    if (r.ok) {
+      showToast("🎉 Contact unlocked successfully!");
+      setIsUnlocking(false);
+      fetchData();
+      return;
+    }
+    if (r.needOnline) {
+      // Not enough wallet balance — pay online instead (keeps isUnlocking true).
+      return unlockViaRazorpay();
+    }
+    showToast(r.message || "Failed to unlock contact", true);
+    setIsUnlocking(false);
   };
 
   // ── Loading / Error states ───────────────────────────────────────────────
