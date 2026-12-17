@@ -113,7 +113,7 @@ const Checkout = () => {
   useEffect(() => {
     if (!isCustomer) return;
     API.get("/wallet")
-      .then(({ data }) => setWalletBalance(Math.max(0, Number(data.balance) || 0)))
+      .then(({ data }) => setWalletBalance(data.usableAtCheckout ? Math.max(0, Number(data.balance) || 0) : 0))
       .catch(() => setWalletBalance(0));
   }, [isCustomer]);
   // When the basket came from an offer card, whether coins may stack on it is

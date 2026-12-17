@@ -608,6 +608,7 @@ const tests = {
     C9: ['wallet money pays for a booking, comes back if it is cancelled, and the partner is paid in full', async () => {
         const give = (c, n) => model('Wallet').Wallet.updateOne({ userId: c.id }, { $set: { balance: n } }, { upsert: true });
         const c = await user(), p = await partner(), s = await service(p); await give(c, 150);
+        assert.strictEqual((await http('GET', '/wallet', { token: c.token })).body.usableAtCheckout, true);
         const id = await book(c, p, s, { useWallet: true }); let b = await get(id); const full = 1000 + b.travelCharge.amount;
         assert.strictEqual(b.walletPaid, 150); assert.strictEqual(b.totalAmount, full - 150); assert.strictEqual((await wallet(c.id)).balance, 0);
         await put(c, id, { status: 'cancelled' }); await put(c, id, { status: 'cancelled' }); await wait(500);
