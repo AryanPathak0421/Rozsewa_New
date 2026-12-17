@@ -1,4 +1,5 @@
 import { Toaster } from "@/components/ui/toaster";
+import MobileOtpDialog from "@/components/MobileOtpDialog";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -200,6 +201,7 @@ const App = () => (
               <TooltipProvider>
                 <ConfirmDialogProvider>
                   <Toaster />
+                  <MobileOtpDialog />
                   {/* Top, like the other toasts: at the bottom these live
                       notifications sat over the bottom nav and booking buttons. */}
                   <Sonner position="top-right" expand={true} richColors />
