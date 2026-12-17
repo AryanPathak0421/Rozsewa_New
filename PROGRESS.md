@@ -3,12 +3,12 @@
 Branch `audit/e2e` (worktree `.claude/worktrees/audit`), based on master `4ba74e8`. Not pushed. No app code changed yet.
 
 ## State
-- Steps 1-7 done for critical and high bugs (#1-#20), one commit per fix on `audit/e2e`. Nothing pushed or deployed.
+- Steps 1-7 done: every real bug (#1-#29) is fixed, one commit per fix on `audit/e2e`. Nothing pushed or deployed.
 - #17 was withdrawn: `models/StarterKitItem.js` says stock goes below zero on purpose (backorders).
 - Also fixed, same mistakes elsewhere: Insta Work contact details shown before accepting (as #8); tips and
   cancellation penalties overwriting other wallet changes (as #4).
-- All checks pass: 144 backend scripts (including `scripts/auditFixesCheck.js`), 23 frontend tests, build, 72 screens swept.
-- Next: the owner decides on #21-#29, then Step 8 (deploy) only when told to.
+- All checks pass: 144 backend scripts (including `scripts/auditFixesCheck.js`), 23 frontend tests, build, 53 screens swept after the last fixes.
+- Next: Step 8 (deploy), only when the owner says "deploy".
 - `origin/bugfix` still carries malware. Never check it out.
 
 ## Before deploying
@@ -16,6 +16,7 @@ Branch `audit/e2e` (worktree `.claude/worktrees/audit`), based on master `4ba74e
 - Old records are not corrected: past unrefunded cancellations, unpaid extras, doubled kit refunds/instalments and
   double-settled Insta Work jobs need a review on the live data.
 - Open bookings made before the deploy have no category, so they are still offered to every category until taken.
+- Bookings with an expired or used-up coupon are now refused with a message instead of going through at full price.
 - Staff whose HRM record is inactive or not yet verified can no longer log in.
 
 ## Baseline
@@ -24,7 +25,7 @@ Branch `audit/e2e` (worktree `.claude/worktrees/audit`), based on master `4ba74e
   2 (`tipInTotalCheck`, `welfareFundPaymentCheck`) look for exact wording in `verifyPayment` that commit 4ba74e8 moved
   to `completeBookingPayment`; the checks need updating, not the app.
 
-## Bugs: #1-#20 fixed, #21-#29 open (line numbers are from before the fixes; C = confirmed by running it, S = suspected from code)
+## Bugs: all fixed (line numbers are from before the fixes; C = confirmed by running it, S = suspected from code)
 | # | Severity | Problem | Where (backend/ unless noted) | Found |
 |---|---|---|---|---|
 | 1 | Critical | Job starts and completes with `otp: null` before any OTP exists | controllers/bookingController.js:2357, 2592 | C |
@@ -55,7 +56,7 @@ Branch `audit/e2e` (worktree `.claude/worktrees/audit`), based on master `4ba74e
 | 26 | Medium | Invalid or employee referral code gives a server error | controllers/homeController.js:749 | C |
 | 27 | Medium | Bazaar category Active/Inactive button does nothing | frontend/src/modules/admin/pages/AdminBazaar.jsx:781 | C |
 | 28 | Medium | Insta Work commission records are never saved | models/CommissionLog.js:4 | C |
-| 29 | Low | Admins are not alerted about new partner offers | controllers/offerController.js:43 | S |
+| 29 | Low | Admins are not alerted about new partner offers | controllers/offerController.js:43 | C |
 
 ## Re-running the tests
 `TEST_DB_URI="mongodb://127.0.0.1:27119/fixes?replicaSet=rs0" node backend/scripts/auditFixesCheck.js [number ...]` is the
