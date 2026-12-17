@@ -257,6 +257,9 @@ const bookingSchema = new mongoose.Schema({
         type: Number,
         default: 0
     },
+    // Paid from the customer's wallet, already taken off totalAmount.
+    walletPaid: { type: Number, default: 0 },
+    walletReturned: { type: Boolean, default: false },
     totalDiscount: {
         type: Number,
         default: 0
@@ -435,12 +438,26 @@ const fireCouponReturn = (bookingId) => {
     });
 };
 
+/** A cancelled booking gives back what was paid from the wallet. */
+const fireWalletReturn = (bookingId) => {
+    if (!bookingId) return;
+    setImmediate(() => {
+        require('../services/CustomerWalletService').returnForCancelled(bookingId)
+            .catch(err => console.error('[Wallet] Return after cancellation failed:', err.message));
+    });
+};
+
 const isReversalState = (status, paymentStatus) =>
     status === 'cancelled' || paymentStatus === 'refunded';
 
 // Promise-style hook (no `next`), matching the convention used elsewhere in
 // these models — this Mongoose version does not pass a callback here.
 bookingSchema.pre('save', async function () {
+    // The wallet covered the whole bill: nothing is left to pay online.
+    if (this.walletPaid > 0 && this.totalAmount <= 0 && this.paymentMode === 'now' && this.paymentStatus === 'pending'
+        && ['confirmed', 'on_the_way', 'started'].includes(this.status)) {
+        this.paymentStatus = 'paid';
+    }
     this.$locals.refundDue = this.isModified('status') && this.status === 'cancelled';
     // Recorded in pre-save because modifiedPaths() is cleared by the time the
     // post-save hook runs.
@@ -453,6 +470,7 @@ bookingSchema.post('save', function (doc) {
     if (this.$locals && this.$locals.refundDue) {
         fireRefund(doc._id);
         fireCouponReturn(doc._id);
+        fireWalletReturn(doc._id);
     }
     if (this.$locals && this.$locals.coinReversal) {
         fireCoinReversal(doc._id, doc.status === 'cancelled' ? 'Booking cancelled' : 'Booking refunded');
@@ -467,6 +485,7 @@ bookingSchema.post(['findOneAndUpdate', 'updateOne'], function (result) {
         const cancelledId = (result && result._id) || (this.getQuery() || {})._id;
         fireRefund(cancelledId);
         fireCouponReturn(cancelledId);
+        fireWalletReturn(cancelledId);
     }
     if (isReversalState(fields.status, fields.paymentStatus)) {
         const id = (result && result._id) || (this.getQuery() || {})._id;

@@ -105,6 +105,17 @@ const Checkout = () => {
   // RozSewa Coins hold reserved for this checkout, or null. Only the id is
   // ever sent onward — the server re-derives the discount from it.
   const [coinRedemption, setCoinRedemption] = useState(null);
+  // The customer's wallet, spent only when they tick it. The server works out
+  // the amount again from the real balance.
+  const [walletBalance, setWalletBalance] = useState(0);
+  const [useWallet, setUseWallet] = useState(false);
+  const isCustomer = user?.role === "customer" || user?.role === "user";
+  useEffect(() => {
+    if (!isCustomer) return;
+    API.get("/wallet")
+      .then(({ data }) => setWalletBalance(data.usableAtCheckout ? Math.max(0, Number(data.balance) || 0) : 0))
+      .catch(() => setWalletBalance(0));
+  }, [isCustomer]);
   // When the basket came from an offer card, whether coins may stack on it is
   // an admin decision per offer. The server enforces it; this only hides the
   // control so the customer isn't offered something that will be rejected.
@@ -778,7 +789,10 @@ const Checkout = () => {
   // Cash bookings never touch this — the provider collects cash directly,
   // and a platform contribution must never pass through their hands.
   const welfareFundAmount = (paymentMode === "now" && contributeWelfare) ? WELFARE_FUND_AMOUNT : 0;
-  const total = Math.max(0, grossTotal - coinDiscount) + welfareFundAmount;
+  // Travel is settled on the partner's distance, so the wallet covers the rest.
+  const walletCovers = Math.min(walletBalance, Math.max(0, grossTotal - estimatedTravelCharge - coinDiscount));
+  const walletUsed = useWallet ? Math.round(walletCovers * 100) / 100 : 0;
+  const total = Math.max(0, Math.round((grossTotal - coinDiscount - walletUsed) * 100) / 100) + welfareFundAmount;
 
   // Calculate minimum allowed offer (e.g. max 30% discount on subtotal)
   const minAllowedOffer = Math.floor(subtotal * 0.7);
@@ -1017,6 +1031,7 @@ const Checkout = () => {
         discountAmount: totalDiscount,
         customerOffer: hasCustomOffer ? payableSubtotal : null,
         coinRedemptionId: coinRedemption?.redemptionId || null,
+        useWallet: walletUsed > 0,
         items: checkoutData.items || [],
         userProposedAmount: userProposedAmount
           ? Number(userProposedAmount)
@@ -1950,6 +1965,12 @@ const Checkout = () => {
                   <span className="font-black">-₹{coinDiscount}</span>
                 </div>
               )}
+              {walletUsed > 0 && (
+                <div className="flex justify-between text-sm text-blue-600 dark:text-blue-400">
+                  <span className="font-bold">Paid from Wallet</span>
+                  <span className="font-black">-₹{walletUsed}</span>
+                </div>
+              )}
               {totalDiscount > 0 && (
                 <div className="flex justify-between text-sm text-emerald-600 font-bold">
                   <span className="font-bold">Total Savings</span>
@@ -1971,6 +1992,19 @@ const Checkout = () => {
                 <p className="rounded-xl bg-slate-100 dark:bg-slate-800 px-4 py-3 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
                   RozSewa Coins cannot be combined with this offer.
                 </p>
+              )}
+              {walletCovers > 0 && (
+                <label className={`flex items-center gap-3 p-3.5 rounded-2xl border-2 cursor-pointer transition-all ${useWallet
+                    ? 'border-blue-500 bg-blue-50/60 dark:bg-blue-950/30'
+                    : 'border-slate-200 dark:border-slate-800 bg-slate-50/40 dark:bg-slate-950/40'
+                  }`}>
+                  <input type="checkbox" checked={useWallet} disabled={isProcessing} onChange={(e) => setUseWallet(e.target.checked)} className="sr-only" />
+                  <div className={`h-5 w-5 shrink-0 rounded-md border-2 flex items-center justify-center transition-colors ${useWallet ? 'bg-blue-600 border-blue-600' : 'border-slate-300 dark:border-slate-700'}`}>
+                    {useWallet && <Check className="h-3 w-3 text-white stroke-[3]" />}
+                  </div>
+                  <Wallet className="h-4 w-4 text-blue-600 shrink-0" />
+                  <span className="text-xs font-bold text-slate-700 dark:text-slate-300">Use ₹{Math.round(walletCovers * 100) / 100} from your wallet (balance ₹{walletBalance})</span>
+                </label>
               )}
               {paymentMode === "now" && (
                 <label className={`flex items-center gap-3 p-3.5 rounded-2xl border-2 cursor-pointer transition-all ${contributeWelfare

@@ -263,7 +263,7 @@ export const SocketProvider = ({ children }) => {
 
         newSocket.on("NEW_SOS_ALERT", (data) => {
             console.log("Global Socket: New SOS Alert received", data);
-            const isAdmin = user && (user.role === 'admin' || user.role === 'superadmin' || user.role === 'supervisor');
+            const isAdmin = user && (user.role === 'admin' || user.role === 'superadmin');
             if (isAdmin) {
                 setActiveSosAlerts(prev => {
                     if (prev.some(alert => alert._id === data._id)) return prev;
@@ -280,7 +280,7 @@ export const SocketProvider = ({ children }) => {
 
         newSocket.on("NEW_WITHDRAWAL_REQUEST", (data) => {
             console.log("Global Socket: New Withdrawal Request received", data);
-            const isAdmin = user && (user.role === 'admin' || user.role === 'superadmin' || user.role === 'supervisor');
+            const isAdmin = user && (user.role === 'admin' || user.role === 'superadmin');
             if (isAdmin) {
                 // Only increment if not currently viewing withdrawals page
                 if (window.location.pathname !== "/admin/withdrawals") {
@@ -301,7 +301,7 @@ export const SocketProvider = ({ children }) => {
 
         newSocket.on("WITHDRAWAL_STATUS_UPDATED", (data) => {
             console.log("Global Socket: Withdrawal status updated", data);
-            const isAdmin = user && (user.role === 'admin' || user.role === 'superadmin' || user.role === 'supervisor');
+            const isAdmin = user && (user.role === 'admin' || user.role === 'superadmin');
             if (isAdmin) {
                 // Refresh updated count
                 const fetchPendingWithdrawals = async () => {
@@ -328,7 +328,7 @@ export const SocketProvider = ({ children }) => {
     }, [user ? user._id : null, user ? user.role : null]);
 
     useEffect(() => {
-        const isAdmin = user && (user.role === 'admin' || user.role === 'superadmin' || user.role === 'supervisor');
+        const isAdmin = user && (user.role === 'admin' || user.role === 'superadmin');
         if (isAdmin && user.token) {
             const fetchPendingSOS = async () => {
                 try {

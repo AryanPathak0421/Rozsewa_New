@@ -25,7 +25,8 @@ const toDateTime = (isoDate, hhmm) => {
     const [y, m, d] = isoDate.split('-').map(Number);
     const [h, min] = hhmm.split(':').map(Number);
     if (!y || !m || !d || isNaN(h) || isNaN(min)) return null;
-    return new Date(y, m - 1, d, h, min);
+    // The session is at this time in India; the server's clock may be on UTC.
+    return new Date(Date.UTC(y, m - 1, d, h, min) - 5.5 * 60 * 60 * 1000);
 };
 
 /**

@@ -38,11 +38,12 @@ const IncomingRequestModal = ({ request, onAction }) => {
     const nightCharge = request.extraCharges?.find(c => c.item && c.item.includes('Night Charge'));
     const travelChargeAmount = request.travelAmount || 0;
     const taxesAndFees = request.taxesAndFees || 0;
+    const walletPaid = request.walletPaid || 0;
     const nightChargeAmount = nightCharge ? (nightCharge.amount || 0) : 0;
     const totalDiscount = request.discountAmount || 0;
     const totalAmount = request.amount || 0;
     // The service price before any discount: every line below adds up to the total.
-    const basePrice = Math.max(0, totalAmount + totalDiscount - travelChargeAmount - nightChargeAmount - taxesAndFees);
+    const basePrice = Math.max(0, totalAmount + totalDiscount + walletPaid - travelChargeAmount - nightChargeAmount - taxesAndFees);
 
     const notificationRef = useRef(null);
 
@@ -368,6 +369,13 @@ const IncomingRequestModal = ({ request, onAction }) => {
                                                 </div>
                                             )}
                                             
+                                            {walletPaid > 0 && (
+                                                <div className="flex justify-between text-slate-500">
+                                                    <span>Paid from customer's wallet</span>
+                                                    <span className="text-foreground">- ₹{walletPaid}</span>
+                                                </div>
+                                            )}
+
                                             <div className="flex justify-between items-center pt-2 border-t border-border text-sm font-black text-foreground">
                                                 <span className="flex items-center gap-1.5">
                                                     Total Billed

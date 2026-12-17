@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
+import { isStaffRole } from "@/lib/staffRoles";
 import API from "@/lib/api";
 
 const AuthContext = createContext(null);
@@ -40,7 +41,7 @@ export const AuthProvider = ({ children }) => {
 
     const isCustomerPanelMatch = auth && !isPageProvider && !isPageAdmin;
     const isProviderPanelMatch = (auth?.role === 'provider' || auth?.role === 'sewak') && isPageProvider;
-    const isAdminPanelMatch = (auth?.role === 'admin' || auth?.role === 'superadmin' || auth?.role === 'supervisor') && isPageAdmin;
+    const isAdminPanelMatch = isStaffRole(auth?.role) && isPageAdmin;
 
     const isMatch = isCustomerPanelMatch || isProviderPanelMatch || isAdminPanelMatch;
 
@@ -191,12 +192,18 @@ export const AuthProvider = ({ children }) => {
   useEffect(() => {
     const checkAuthStatus = async () => {
       const path = location.pathname;
+      // Trainer pages keep their own login. Checking this one from there sent
+      // the trainer's token to the wrong place, and the refusal signed them out.
+      if (path.startsWith("/trainer")) {
+        setLoading(false);
+        return;
+      }
       const isPageAdmin = path.startsWith("/admin");
       const isPageProvider = path.startsWith("/provider");
 
       let expectedRole = "customer";
       if (isPageAdmin) {
-        expectedRole = (auth?.role === 'superadmin' || auth?.role === 'supervisor') ? auth.role : "admin";
+        expectedRole = isStaffRole(auth?.role) ? auth.role : "admin";
       } else if (isPageProvider) {
         expectedRole = "provider";
       }
@@ -204,7 +211,7 @@ export const AuthProvider = ({ children }) => {
       // Check if current auth role is valid for the current panel
       const isCustomerPanelMatch = (auth?.role === 'customer' || auth?.role === 'user') && !isPageProvider && !isPageAdmin;
       const isProviderPanelMatch = (auth?.role === 'provider' || auth?.role === 'sewak') && isPageProvider;
-      const isAdminPanelMatch = (auth?.role === 'admin' || auth?.role === 'superadmin' || auth?.role === 'supervisor') && isPageAdmin;
+      const isAdminPanelMatch = isStaffRole(auth?.role) && isPageAdmin;
 
       const isMatch = isCustomerPanelMatch || isProviderPanelMatch || isAdminPanelMatch;
 
@@ -264,7 +271,7 @@ export const AuthProvider = ({ children }) => {
       const role = auth.role;
       let key = "rozsewa_auth";
       if (role === 'provider' || role === 'sewak') key = "rozsewa_auth_provider";
-      else if (role === 'admin' || role === 'superadmin' || role === 'supervisor') key = "rozsewa_auth_admin";
+      else if (isStaffRole(role)) key = "rozsewa_auth_admin";
       localStorage.setItem(key, JSON.stringify(auth));
     } else if (auth === null) {
       const key = getStorageKey(location.pathname);

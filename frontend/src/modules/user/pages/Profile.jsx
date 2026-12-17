@@ -120,8 +120,12 @@ const Profile = () => {
     fetchOfferRequests();
   }, []);
 
-  const bookings = JSON.parse(localStorage.getItem("rozsewa_bookings") || "[]");
-  const completed = bookings.filter(b => b.status === "completed").length;
+  const [bookingCount, setBookingCount] = useState(null);
+  useEffect(() => {
+    API.get("/bookings?limit=1")
+      .then((res) => setBookingCount(Number(res.headers["x-total-count"] ?? res.data?.length) || 0))
+      .catch(() => {});
+  }, []);
 
   const handleLogout = async () => {
     const ok = await confirm("Are you sure you want to sign out?", { title: "Sign Out", confirmLabel: "Sign Out", destructive: true });
@@ -386,7 +390,7 @@ const Profile = () => {
         {/* Stats Grid */}
         <div className="grid grid-cols-2 gap-3 mb-6">
           {[
-            { label: "Bookings", value: completed.toString(), icon: Clock, color: "text-blue-600 dark:text-blue-400", bg: "bg-blue-100 dark:bg-blue-500/20", path: "/my-bookings" },
+            { label: "Bookings", value: bookingCount === null ? "–" : String(bookingCount), icon: Clock, color: "text-blue-600 dark:text-blue-400", bg: "bg-blue-100 dark:bg-blue-500/20", path: "/my-bookings" },
             { label: "Favorites", value: (user?.favorites?.length || 0).toString(), icon: Heart, color: "text-rose-600 dark:text-rose-400", bg: "bg-rose-100 dark:bg-rose-500/20", path: "/favorites" },
           ].map((stat, i) => (
             <motion.div key={stat.label} initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: i * 0.1 }}

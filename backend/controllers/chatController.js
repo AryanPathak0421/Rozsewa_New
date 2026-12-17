@@ -99,7 +99,7 @@ const sendMessage = async (req, res) => {
             senderModel = 'User';
             senderName = req.user.name;
         } else {
-            return res.status(401).json({ message: 'Unauthorized' });
+            return res.status(403).json({ message: 'Unauthorized' });
         }
 
         const found = await loadChatBooking(req, bookingId);

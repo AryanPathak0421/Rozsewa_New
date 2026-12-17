@@ -17,6 +17,7 @@ const statusColors = {
 const AdminDashboard = () => {
     const { setTitle } = useOutletContext();
     const { user } = useAuth();
+    const isTeamView = user?.role === 'supervisor' || user?.role === 'employee';
     const [recentBookings, setRecentBookings] = useState([]);
     const [stats, setStats] = useState({
         totalUsers: 0,
@@ -39,6 +40,12 @@ const AdminDashboard = () => {
                 const { data: statsData } = await API.get("/admin/stats");
                 setStats(statsData);
 
+                // The full bookings list is for admins; staff get their team's
+                // latest ones with their figures.
+                if (isTeamView) {
+                    setRecentBookings(statsData.recentBookings || []);
+                    return;
+                }
                 const { data: bookingsData } = await API.get("/admin/bookings?limit=5");
                 const bookings = (bookingsData.bookings || bookingsData || []).slice(0, 5);
                 setRecentBookings(bookings);
@@ -47,7 +54,7 @@ const AdminDashboard = () => {
             }
         };
         fetchData();
-    }, [setTitle]);
+    }, [setTitle, isTeamView]);
 
     const formattedDate = currentTime.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' });
     const formattedTime = currentTime.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
@@ -59,7 +66,7 @@ const AdminDashboard = () => {
                 <div>
                     <h2 className="text-2xl font-black text-gray-900 tracking-tight">Welcome back, {user?.name || "Admin"} 👋</h2>
                     <p className="mt-1 text-sm text-gray-500 font-medium">
-                        {user?.role === 'supervisor' 
+                        {isTeamView 
                             ? "Here's the activity and status of the team under you today."
                             : "Here's the overall activity and status on RozSewa today."}
                     </p>

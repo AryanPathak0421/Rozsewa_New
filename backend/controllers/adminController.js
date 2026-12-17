@@ -407,7 +407,9 @@ const updateProviderCategory = async (req, res) => {
 const IN_FLIGHT = ['pending', 'confirmed', 'on_the_way', 'started'];
 const getAdminStats = async (req, res) => {
     try {
-        if (req.user.role === 'supervisor') {
+        // Field and office staff see what they and their team brought in, never
+        // the platform's figures.
+        if (['supervisor', 'employee'].includes(req.user.role)) {
             const team = await teamCodesFor(req.user._id);
             if (!team) {
                 return res.json({
@@ -448,23 +450,13 @@ const getAdminStats = async (req, res) => {
             ]);
             const revenue = (revenueData[0]?.total || 0) + (instaRevenueData[0]?.total || 0);
 
-            const recentBookingsRaw = await Booking.find({ providerId: { $in: sewakIds } })
+            const recentBookings = await Booking.find({ providerId: { $in: sewakIds } })
+                .select('userId providerId serviceName totalAmount status bookingDate bookingTime createdAt')
                 .populate('userId', 'name')
                 .populate('providerId', 'shopName')
                 .sort({ createdAt: -1 })
                 .limit(5)
                 .lean();
-
-            const recentBookings = recentBookingsRaw.map(b => ({
-                id: b.bookingId || b._id.toString().slice(-6).toUpperCase(),
-                user: b.userId?.name || 'Customer',
-                provider: b.providerId?.shopName || 'Provider',
-                service: b.serviceName || 'Service',
-                amount: b.amount,
-                status: b.status,
-                date: new Date(b.createdAt).toLocaleDateString(),
-                time: new Date(b.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-            }));
 
             return res.json({
                 // Counted, not measured off a list that is now capped.
@@ -2706,7 +2698,7 @@ const verifySuperAdminPin = async (req, res) => {
         if (pin === actualPin) {
             res.json({ success: true });
         } else {
-            res.status(401).json({ success: false, message: 'Invalid PIN' });
+            res.status(403).json({ success: false, message: 'Invalid PIN' });
         }
     } catch (error) {
         res.status(500).json({ message: error.message });
@@ -4197,18 +4189,34 @@ const getAdminCoupons = async (req, res) => {
 // @desc    Create new coupon
 // @route   POST /api/admin/coupons
 // @access  Private/Admin
+/** What is wrong with a new coupon, or null. Checkout reads "20%", "₹100" or "100". */
+const couponProblem = ({ code, discount, expiryDate, maxUsage }) => {
+    if (typeof code !== 'string' || !code.trim()) return 'Enter a coupon code.';
+    const m = /^₹?\s*(\d+(?:\.\d+)?)\s*(%?)$/.exec(String(discount ?? '').trim());
+    if (!m || !(Number(m[1]) > 0)) return 'Discount must be a percentage like 20% or an amount like 100.';
+    if (m[2] && Number(m[1]) > 100) return 'A percentage discount cannot be more than 100%.';
+    const expiry = new Date(expiryDate);
+    // The date is the last day it works, so today is allowed.
+    if (Number.isNaN(expiry.getTime()) || expiry.getTime() + 24 * 60 * 60 * 1000 <= Date.now()) return 'Expiry date must be today or later.';
+    if (![undefined, null, ''].includes(maxUsage) && !(Number.isInteger(Number(maxUsage)) && Number(maxUsage) >= 1)) return 'Maximum uses must be 1 or more.';
+    return null;
+};
+
 const createCoupon = async (req, res) => {
     try {
         const { code, discount, description, expiryDate, maxUsage, minOrderAmount, maxDiscountAmount, targetCategory, applicableTo } = req.body;
 
-        const existing = await Coupon.findOne({ code: code.toUpperCase() });
+        const problem = couponProblem(req.body);
+        if (problem) return res.status(400).json({ message: problem });
+
+        const existing = await Coupon.findOne({ code: code.trim().toUpperCase() });
         if (existing) {
             return res.status(400).json({ message: 'Coupon code already exists' });
         }
 
         const newCoupon = new Coupon({
-            code: code.toUpperCase(),
-            discount,
+            code: code.trim().toUpperCase(),
+            discount: String(discount).trim(),
             description,
             expiryDate,
             maxUsage,

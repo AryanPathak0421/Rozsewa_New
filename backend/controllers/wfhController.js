@@ -29,6 +29,10 @@ const verifyVendor = async (req, res) => {
             return res.status(404).json({ message: 'Vendor not found' });
         }
 
+        if (provider.status === 'suspended') {
+            return res.status(400).json({ message: 'This account is suspended. An admin has to lift the suspension first.' });
+        }
+
         provider.isWFHVerified = true;
         provider.wfhVerifiedBy = req.user._id;
 

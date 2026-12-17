@@ -35,7 +35,7 @@ const createStaff = async (req, res) => {
 
         res.status(201).json(staff);
     } catch (error) {
-        res.status(500).json({ message: error.message });
+        require('../utils/answerError')(res, error);
     }
 };
 
@@ -48,7 +48,7 @@ const deleteStaff = async (req, res) => {
 
         if (staff) {
             if (staff.providerId.toString() !== req.user._id.toString()) {
-                return res.status(401).json({ message: 'Not authorized' });
+                return res.status(403).json({ message: 'Not authorized' });
             }
 
             await Staff.deleteOne({ _id: req.params.id });
@@ -70,7 +70,7 @@ const toggleStaffStatus = async (req, res) => {
 
         if (staff) {
             if (staff.providerId.toString() !== req.user._id.toString()) {
-                return res.status(401).json({ message: 'Not authorized' });
+                return res.status(403).json({ message: 'Not authorized' });
             }
 
             staff.status = staff.status === 'Active' ? 'On Leave' : 'Active';

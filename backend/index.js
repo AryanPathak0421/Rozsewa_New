@@ -46,6 +46,9 @@ const { initSocket } = require('./config/socket');
 connectDB();
 
 const app = express();
+// nginx on this machine passes requests on. Without this every visitor looks
+// like 127.0.0.1, and limits meant for one person were shared by everybody.
+app.set('trust proxy', 'loopback');
 const server = http.createServer(app);
 
 // Initialize Socket.io

@@ -1,4 +1,5 @@
 import axios from "axios";
+import { proveMobile } from "@/lib/mobileOtp";
 
 const API = axios.create({
     baseURL: import.meta.env.VITE_API_URL || "http://localhost:5000/api",
@@ -59,7 +60,15 @@ const endSessionOf = (config) => {
 // Add a response interceptor to handle token expiration/401 unauthorized errors globally
 API.interceptors.response.use(
     (response) => response,
-    (error) => {
+    async (error) => {
+        // The number in this request has to be proved first: ask for the OTP,
+        // then send the same request again.
+        const sentAs = error.config;
+        if (error.response?.status === 403 && error.response.data?.code === "MOBILE_NOT_VERIFIED" && !sentAs?.askedForOtp) {
+            let mobile;
+            try { mobile = JSON.parse(sentAs.data).mobile; } catch { /* not a form with a number */ }
+            if (await proveMobile(mobile)) return API({ ...sentAs, askedForOtp: true });
+        }
         if (error.response && error.response.status === 401) {
             const path = window.location.pathname;
             // Prevent redirect loop if already on login pages

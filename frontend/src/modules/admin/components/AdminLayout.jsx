@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate, Outlet, useLocation } from "react-router-dom";
+import { isStaffRole, staffMayOpen } from "@/lib/staffRoles";
 import AdminSidebar from "./AdminSidebar";
 import AdminTopNav from "./AdminTopNav";
 import AdminMobileNav from "./AdminMobileNav";
@@ -13,19 +14,23 @@ const AdminLayout = () => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   useEffect(() => {
-    const isAdmin = role === 'admin' || role === 'superadmin' || role === 'supervisor';
     
     if (!loading) {
-      if (!user || !isAdmin) {
+      if (!user || !isStaffRole(role)) {
         navigate("/admin/login", { state: { from: location } });
+        return;
+      }
+      if (!staffMayOpen(user, location.pathname)) {
+        navigate("/admin");
         return;
       }
     }
 
     // Permission check for regular admins
-    if (!loading && role === 'admin' && location.pathname !== '/admin') {
+    // None saved means all, as in the menu and on the server.
+    if (!loading && role === 'admin' && user.permissions?.length && location.pathname !== '/admin') {
       const currentPath = location.pathname;
-      const isAllowed = user.permissions?.some(p => currentPath === p || currentPath.startsWith(`${p}/`));
+      const isAllowed = user.permissions.some(p => currentPath === p || currentPath.startsWith(`${p}/`));
       if (!isAllowed) {
         navigate("/admin"); // Redirect to dashboard
       }

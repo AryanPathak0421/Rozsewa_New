@@ -18,7 +18,7 @@ const createComplaint = async (req, res) => {
             return res.status(404).json({ message: 'Booking not found' });
         }
         if (booking.userId.toString() !== req.user._id.toString()) {
-            return res.status(401).json({ message: 'Not authorized' });
+            return res.status(403).json({ message: 'Not authorized' });
         }
 
         const complaint = new Complaint({
@@ -29,9 +29,23 @@ const createComplaint = async (req, res) => {
         });
 
         await complaint.save();
-        res.status(201).json(complaint);
+
+        // Told in the background: the complaint is in either way.
+        (async () => {
+            const { adminRecipients } = require('../utils/adminRecipients');
+            const { sendNotificationToUser } = require('../config/notificationService');
+            for (const admin of await adminRecipients()) {
+                await sendNotificationToUser(admin._id, 'admin', {
+                    title: 'New Complaint',
+                    body: `${issueType} on booking #${String(booking._id).slice(-6).toUpperCase()} (${booking.serviceName}).`,
+                    data: { type: 'complaint', id: complaint._id.toString(), link: '/admin/reports' }
+                });
+            }
+        })().catch(err => console.log('Admin complaint notification failed (skipping):', err.message));
+
+        res.status(201).json(await complaint.populate('bookingId', 'serviceName status'));
     } catch (error) {
-        res.status(500).json({ message: error.message });
+        require('../utils/answerError')(res, error);
     }
 };
 

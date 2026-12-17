@@ -45,7 +45,7 @@ const settleHeldPayout = async (bookingId) => {
             const subsidy = (Number(booking.coinDiscount) || 0) + (Number(booking.offerSubsidy) || 0);
             const online = booking.paymentMode === 'now';
             // Cash: same rule as completion — commission less what RozSewa funded.
-            const change = online ? payout + extras : subsidy - commission;
+            const change = online ? payout + extras : subsidy + (Number(booking.walletPaid) || 0) - commission;
             const field = online ? 'availableBalance' : 'balance';
 
             const wallet = await Wallet.findOneAndUpdate(

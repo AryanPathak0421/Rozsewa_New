@@ -25,7 +25,8 @@ class EarningsAnalyticsService {
      * above them. Matches grossOrderAmount in the settlement engine.
      */
     static grossValue(b) {
-        return (b.totalAmount || 0) + this.platformSubsidy(b);
+        // walletPaid: the part of the bill the customer paid from their wallet.
+        return (b.totalAmount || 0) + (b.walletPaid || 0) + this.platformSubsidy(b);
     }
 
     /**
@@ -42,6 +43,7 @@ class EarningsAnalyticsService {
         return {
             $add: [
                 { $ifNull: ["$totalAmount", 0] },
+                { $ifNull: ["$walletPaid", 0] },
                 subsidy('coinSubsidy', 'coinDiscount'),
                 subsidy('offerSubsidy', 'offerSubsidy')
             ]

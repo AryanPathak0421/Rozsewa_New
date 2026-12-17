@@ -265,7 +265,7 @@ const WalletPage = () => {
                 toast({
                   title: "Notice",
                   description:
-                    "Withdrawal is temporarily disabled for standard accounts.",
+                    "Wallet money cannot be sent to a bank. Use it to pay when you book a service.",
                 })
               }
               className="flex items-center justify-center gap-1.5 rounded-xl bg-white/10 py-2.5 text-xs font-black text-white border border-white/20 backdrop-blur-md hover:bg-white/20 transition-all hover:scale-[1.02]"

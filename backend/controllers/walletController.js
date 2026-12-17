@@ -33,6 +33,9 @@ const getWallet = async (req, res) => {
 
         res.json({
             balance: wallet ? wallet.balance : 0,
+            // The website can go live before this server does; checkout offers
+            // the wallet only once it sees this.
+            usableAtCheckout: req.user.role === 'customer',
             availableBalance: wallet ? wallet.availableBalance : 0,
             transactions: transactions,
             // How many there are in total, so a statement showing one page can

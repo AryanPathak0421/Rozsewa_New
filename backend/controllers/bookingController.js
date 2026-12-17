@@ -18,6 +18,7 @@ const CashSettlementService = require('../services/CashSettlementService');
 const { sendEmail } = require('../utils/emailService');
 const { adminRecipients } = require('../utils/adminRecipients');
 const { areaOf } = require('../utils/hideBookingOtps');
+const { gatedServices, missingSessions } = require('../utils/skillGate');
 const otpGuard = require('../utils/otpGuard');
 const { bookingProblem, scheduleProblem } = require('../utils/bookingInput');
 const { serviceScopeFor, comboInScope } = require('../utils/providerServiceScope');
@@ -798,10 +799,22 @@ const createBooking = async (req, res) => {
             newBooking.couponHeld = true;
         }
 
+        // Last, so nothing after it can refuse the booking. Travel is added once
+        // the partner's distance is known, and is left to pay.
+        const customerWallet = require('../services/CustomerWalletService');
+        let walletPaid = 0;
+        if (req.body.useWallet === true && req.user.role === 'customer') {
+            walletPaid = await customerWallet.take(req.user._id, finalTotalAmount);
+            newBooking.walletPaid = walletPaid;
+            newBooking.totalAmount = Math.round((finalTotalAmount - walletPaid) * 100) / 100;
+        }
+
         let booking;
         try {
             booking = await newBooking.save();
+            if (walletPaid) await customerWallet.record(booking).catch(err => console.error('[Wallet] Statement row failed:', err.message));
         } catch (err) {
+            if (walletPaid) await customerWallet.putBack(req.user._id, walletPaid);
             if (couponToUse) await Coupon.updateOne({ _id: couponToUse._id }, { $inc: { usageCount: -1 } }).catch(() => {});
             throw err;
         }
@@ -910,7 +923,7 @@ const createBooking = async (req, res) => {
                             ? { isHomeVisitAvailable: { $ne: false } }
                             : {})
                     })
-                        .select('location serviceRadius serviceModes vendorType fcmTokens ownerName shopName mobile email')
+                        .select('location serviceRadius serviceModes vendorType providerCategory skillCertifications fcmTokens ownerName shopName mobile email')
                         .limit(DISPATCH_FANOUT_CAP)
                         .lean();
                 } else {
@@ -962,7 +975,7 @@ const createBooking = async (req, res) => {
                             }
                         }
                     })
-                        .select('location serviceRadius serviceModes vendorType fcmTokens ownerName shopName mobile email')
+                        .select('location serviceRadius serviceModes vendorType providerCategory skillCertifications fcmTokens ownerName shopName mobile email')
                         .limit(DISPATCH_FANOUT_CAP)
                         .lean();
 
@@ -998,6 +1011,10 @@ const createBooking = async (req, res) => {
             }
 
 
+            if (!providerId && requiredProviderCategory === 'sewak') {
+                const gated = await gatedServices(booking.requiredCategoryId);
+                providersToNotify = providersToNotify.filter(p => !missingSessions(p, booking, gated).length);
+            }
             console.log(`Providers Found: ${providersToNotify.length}`);
 
             // Filter out providers who have exceeded their cash limit
@@ -1052,6 +1069,7 @@ const createBooking = async (req, res) => {
                     amount: booking.totalAmount,
                     discountAmount: (booking.discountAmount || 0) + (booking.coinDiscount || 0),
                     travelAmount: booking.travelCharge?.amount || 0,
+                    walletPaid: booking.walletPaid || 0,
                     taxesAndFees: (booking.gstAmount || 0) + (booking.platformFee || 0),
                     address: areaOf(booking.address),
                     userName: req.user.name,
@@ -1474,7 +1492,13 @@ const eligiblePendingFor = async (provider) => {
     const bLat = provider.location?.coordinates?.[1];
     const providerRadius = provider.serviceRadius || 15;
 
+    const gated = provider.providerCategory === 'sewak'
+        ? await gatedServices(provider.vendorType?._id || provider.vendorType)
+        : [];
+
     return pendingBookings.filter(b => {
+        if (missingSessions(provider, b, gated).length) return false;
+
         // Debt limit check per booking
         let bookingLimit = catLimitOverride !== null ? catLimitOverride : defaultLimit;
         const bookingServiceId = b.serviceId ? b.serviceId.toString() : null;
@@ -1704,6 +1728,16 @@ const updateBookingStatusByProvider = async (req, res) => {
             if (isAccepting && !booking.providerId && req.user.role === 'provider' && !worksInCategory(req.user, booking)) {
                 return res.status(403).json({ message: 'This job is for a different service category.' });
             }
+            // An open request is for a Local Expert or for a Sewak, as the customer chose.
+            if (isAccepting && !booking.providerId && (booking.requiredProviderCategory || 'partner') !== (req.user.providerCategory || 'partner')) {
+                return res.status(403).json({ message: `This request is for a ${booking.requiredProviderCategory === 'sewak' ? 'Sewak' : 'Local Expert'}.` });
+            }
+            if (isAccepting && !booking.providerId && req.user.providerCategory === 'sewak') {
+                const missing = missingSessions(req.user, booking, await gatedServices(req.user.vendorType?._id || req.user.vendorType));
+                if (missing.length) {
+                    return res.status(403).json({ message: `Complete the Skill Session for ${missing.join(', ')} before taking this job.` });
+                }
+            }
 
             if (isAccepting && !booking.providerId) {
                 const refusal = await refuseHomeBookingIfHomeVisitOff(req, booking);
@@ -1716,7 +1750,7 @@ const updateBookingStatusByProvider = async (req, res) => {
                 (booking.providerId && booking.providerId.toString() === req.user._id.toString()) ||
                 (booking.userId && booking.userId.toString() === req.user._id.toString());
             if (!isAuthorized) {
-                return res.status(401).json({ message: 'Not authorized for this booking' });
+                return res.status(403).json({ message: 'Not authorized for this booking' });
             }
 
             const newStatus = req.body.offerDecision === 'counter' ? 'pending' : (req.body.status || booking.status);
@@ -1837,7 +1871,7 @@ const updateBookingStatusByProvider = async (req, res) => {
                             }
                             return charge;
                         });
-                        booking.totalAmount = Math.max(0, booking.originalFixedPrice - (booking.coinDiscount || 0));
+                        booking.totalAmount = Math.max(0, booking.originalFixedPrice - (booking.coinDiscount || 0) - (booking.walletPaid || 0));
                         booking.bargainDiscount = 0;
                         booking.totalDiscount = booking.couponDiscount;
                         booking.offerStatus = 'rejected_fixed_price';
@@ -2472,7 +2506,7 @@ const verifyStartOTP = async (req, res) => {
         if (booking) {
             // Allow both User and Provider to verify
             if (!isOnBooking(booking, req.user._id)) {
-                return res.status(401).json({ message: 'Not authorized' });
+                return res.status(403).json({ message: 'Not authorized' });
             }
             if (booking.status !== 'on_the_way') {
                 return res.status(400).json({ message: 'This job cannot be started now.' });
@@ -2714,7 +2748,7 @@ const verifyEndOTP = async (req, res) => {
     try {
         const booking = await Booking.findById(req.params.id);
         if (booking) {
-            if (!isOnBooking(booking, req.user._id)) return res.status(401).json({ message: 'Not authorized' });
+            if (!isOnBooking(booking, req.user._id)) return res.status(403).json({ message: 'Not authorized' });
             if (!['started', 'completed'].includes(booking.status)) {
                 return res.status(400).json({ message: 'Start the job before completing it.' });
             }
@@ -2790,7 +2824,10 @@ const verifyEndOTP = async (req, res) => {
                     const coinSubsidy = booking.coinDiscount || 0;
                     const offerSubsidy = booking.offerSubsidy || 0;
                     const platformSubsidy = coinSubsidy + offerSubsidy;
-                    const grossOrderAmount = booking.totalAmount + platformSubsidy;
+                    // Wallet money is the customer's own, already with RozSewa: it is
+                    // part of the order's value, and not the platform's cost.
+                    const walletPaid = booking.walletPaid || 0;
+                    const grossOrderAmount = booking.totalAmount + platformSubsidy + walletPaid;
                     const commissionableAmount = Math.max(0, grossOrderAmount - travelChargeAmount);
 
                     // Slab boundaries are matched against the gross total (what the admin configured
@@ -2897,14 +2934,15 @@ const verifyEndOTP = async (req, res) => {
                         //
                         // A negative figure means the discounts exceeded the commission and
                         // RozSewa owes the partner — the wallet is credited instead.
-                        const settlementDue = adminCommission - platformSubsidy;
+                        // What was paid from the wallet is owed to them too.
+                        const settlementDue = adminCommission - platformSubsidy - walletPaid;
 
                         wallet.balance -= settlementDue;
                         transactionAmount = Math.abs(settlementDue);
                         transactionType = settlementDue >= 0 ? 'debit' : 'credit';
                         transactionTitle = settlementDue >= 0
                             ? `Commission Deducted: ${booking.serviceName}`
-                            : `Platform Discount Reimbursed: ${booking.serviceName}`;
+                            : `${walletPaid > 0 ? 'Wallet Payment Received' : 'Platform Discount Reimbursed'}: ${booking.serviceName}`;
 
                         await FinancialLedger.create([{
                             transactionId: txnId,
@@ -3346,7 +3384,7 @@ const submitReview = async (req, res) => {
         }
 
         if (booking.userId.toString() !== req.user._id.toString()) {
-            return res.status(401).json({ message: 'Not authorized' });
+            return res.status(403).json({ message: 'Not authorized' });
         }
 
         if (booking.status !== 'completed') {
@@ -3495,7 +3533,7 @@ const acceptSchedule = async (req, res) => {
 
         // Must be the user
         if (booking.userId.toString() !== req.user._id.toString()) {
-            return res.status(401).json({ message: 'Not authorized' });
+            return res.status(403).json({ message: 'Not authorized' });
         }
 
         if (booking.status !== 'pending') {
@@ -3574,7 +3612,7 @@ const rejectSchedule = async (req, res) => {
         }
 
         if (booking.userId.toString() !== req.user._id.toString()) {
-            return res.status(401).json({ message: 'Not authorized' });
+            return res.status(403).json({ message: 'Not authorized' });
         }
 
         const providerId = booking.proposedSchedule.providerId;
@@ -3904,7 +3942,7 @@ const replyReview = async (req, res) => {
         }
 
         if (booking.providerId.toString() !== req.user._id.toString()) {
-            return res.status(401).json({ message: 'Not authorized' });
+            return res.status(403).json({ message: 'Not authorized' });
         }
 
         booking.providerReply = reply;
