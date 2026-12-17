@@ -10,6 +10,7 @@ import {
 import { useToast } from "@/components/ui/use-toast";
 import { useAuth } from "@/context/AuthContext";
 import { geocodeAddress } from "@/lib/geocodeAddress";
+import { buildLeadPayload } from "@/lib/leadPayload";
 import API from "@/lib/api";
 import useServicePincodes, { pincodeMessage } from "@/hooks/useServicePincodes";
 
@@ -1063,24 +1064,26 @@ const LeadRequirementForm = () => {
     return answers;
   };
 
-  const buildPayload = (mode = 'submit') => ({
+  const buildPayload = (mode = 'submit') => buildLeadPayload({
+    mode,
     categoryId: selectedCategoryId,
-    subcategoryId: selectedSubcategoryId || null,
-    serviceId: selectedServiceId || null,
-    subServiceId: selectedServiceId || null,
+    subcategoryId: selectedSubcategoryId,
+    serviceId: selectedServiceId,
     formId,
     formVersion,
     requirementTitle,
     requirementDesc,
     dynamicAnswers: buildDynamicAnswers(),
+    contactName,
+    contactPhone,
+    contactEmail,
     preferredDate,
     preferredTime,
     isDateFlexible,
     isTimeFlexible,
-    location: coordinates ? { type: 'Point', coordinates } : undefined,
+    coordinates,
     locationDetail,
-    attachments: [],
-    draftId: mode === 'submit' ? draftId : undefined
+    draftId
   });
 
   const parseGeocodeAddress = (components) => {

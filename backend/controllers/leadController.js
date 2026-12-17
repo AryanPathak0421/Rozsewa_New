@@ -23,6 +23,20 @@ const { serviceScopeFor, serviceNameKey } = require('../utils/providerServiceSco
 // the ones most likely to take it.
 const LEAD_FANOUT_CAP = 500;
 
+// The contact a partner should see once they unlock a lead: whoever the customer
+// said to call, which may differ from their account. Applied only to an unlocked
+// view (never before), over the account contact the partner UI reads.
+const unlockedContact = (customer, contact) => {
+    const base = customer && typeof customer === 'object'
+        ? (typeof customer.toObject === 'function' ? customer.toObject() : { ...customer })
+        : {};
+    if (!contact) return base;
+    if (contact.name)  base.name   = contact.name;
+    if (contact.phone) base.mobile = contact.phone;
+    if (contact.email) base.email  = contact.email;
+    return base;
+};
+
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
 /**
@@ -479,6 +493,7 @@ const createLead = async (req, res) => {
         preferredDate, preferredTime, isDateFlexible, isTimeFlexible,
         coordinates, location, locationDetail,
         attachments, formId, formVersion,
+        contactName, contactPhone, contactEmail, contact,
         // legacy support
         requirementDescription, address, images, serviceName
     } = req.body;
@@ -537,6 +552,11 @@ const createLead = async (req, res) => {
             requirementTitle: title,
             requirementDesc:  desc,
             dynamicAnswers:   dynamicAnswers || [],
+            contact: {
+                name:  contactName  || contact?.name  || '',
+                phone: contactPhone || contact?.phone || '',
+                email: contactEmail || contact?.email || ''
+            },
             preferredDate:    preferredDate || '',
             preferredTime:    preferredTime || '',
             isDateFlexible:   isDateFlexible || false,
@@ -942,6 +962,7 @@ const getNearbyLeads = async (req, res) => {
                 lead.requirementForm = { ...l.requirementForm, address: 'Masked until unlocked' };
                 lead.isUnlocked = false;
             } else {
+                lead.customer = unlockedContact(lead.customer, l.contact);
                 lead.isUnlocked = true;
             }
 
@@ -1184,7 +1205,9 @@ const unlockLead = async (req, res) => {
             });
         } catch {}
 
-        res.json({ success: true, message: 'Lead unlocked! Customer details are now visible.', lead: populatedLead });
+        const unlockedView = populatedLead.toObject();
+        unlockedView.customer = unlockedContact(unlockedView.customer, unlockedView.contact);
+        res.json({ success: true, message: 'Lead unlocked! Customer details are now visible.', lead: unlockedView });
     } catch (err) {
         try { await session.abortTransaction(); } catch (e) { /* already ended */ }
         session.endSession();
@@ -1250,7 +1273,9 @@ const getLeadDetails = async (req, res) => {
             return res.json(leadObj);
         }
 
-        res.json({ ...lead.toObject(), isUnlocked: true });
+        const unlocked = lead.toObject();
+        unlocked.customer = unlockedContact(unlocked.customer, unlocked.contact);
+        res.json({ ...unlocked, isUnlocked: true });
     } catch (err) {
         console.error('[getLeadDetails]', err);
         res.status(500).json({ message: err.message });

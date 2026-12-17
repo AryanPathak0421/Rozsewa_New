@@ -85,6 +85,15 @@ const leadSchema = new mongoose.Schema({
     // Typed dynamic answers from form schema
     dynamicAnswers: { type: [dynamicAnswerSchema], default: [] },
 
+    // Who the customer asked partners to contact. May differ from their account
+    // (they can correct the pre-filled number), so it travels with the lead and
+    // is shown only after a partner unlocks it.
+    contact: {
+        name:  { type: String, default: '' },
+        phone: { type: String, default: '' },
+        email: { type: String, default: '' }
+    },
+
     // Legacy flat form kept for backward compat
     requirementForm: {
         description:   { type: String, default: '' },

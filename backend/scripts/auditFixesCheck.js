@@ -908,6 +908,33 @@ const tests = {
         assert.ok(!(await get(id)).providerId, 'open booking is not locked to a partner');
         assert.strictEqual((await http('PATCH', `/bookings/${id}/accept-counter`, { token: c.token, body: {} })).code, 404, 'accept-counter retired');
         assert.strictEqual((await http('PATCH', `/bookings/${id}/reject-counter`, { token: c.token, body: {} })).code, 404, 'reject-counter retired');
+    }],
+    R5: ['a lead carries the contact the customer entered, shown to a partner after unlock', async () => {
+        const Lead = model('Lead');
+        const leadCat = await model('Category').create({ name: 'Tutoring', businessModel: 'lead', defaultLeadPrice: 50 });
+        const c = await user(), p = await partner();
+        const diffPhone = '9888877766';
+        assert.notStrictEqual(diffPhone, c.mobile);
+
+        const r = await http('POST', '/leads', { token: c.token, body: {
+            categoryId: String(leadCat._id),
+            requirementTitle: 'Need a maths tutor now',
+            requirementDesc: 'Class 10 maths, twice a week please',
+            coordinates: [75.85, 22.71], locationDetail: { city: 'Indore' },
+            contactName: 'Alt Name', contactPhone: diffPhone, contactEmail: 'alt@t.co'
+        } });
+        assert.strictEqual(r.code, 201, JSON.stringify(r.body).slice(0, 160));
+        const leadId = r.body.leadId;
+        const stored = await Lead.findById(leadId).lean();
+        assert.strictEqual(stored.contact?.phone, diffPhone, 'the entered phone is stored on the lead');
+
+        // After unlock the partner must see the entered contact, not the account one.
+        await Lead.updateOne({ _id: leadId }, { $set: { unlockedProviders: [p.id], status: 'available' } });
+        const seen = await http('GET', `/leads/${leadId}`, { token: p.token });
+        assert.strictEqual(seen.code, 200, JSON.stringify(seen.body).slice(0, 160));
+        assert.strictEqual(seen.body.isUnlocked, true);
+        assert.strictEqual(seen.body.customer.mobile, diffPhone, 'partner sees the entered number');
+        assert.strictEqual(seen.body.customer.name, 'Alt Name', 'partner sees the entered name');
     }]
 };
 
