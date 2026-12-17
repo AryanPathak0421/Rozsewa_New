@@ -2213,25 +2213,12 @@ const updateBookingStatusByProvider = async (req, res) => {
                         : 100;
                     creditAmount = penalty / 2;
 
-                    const { Wallet, Transaction } = require('../models/Wallet');
-                    const Provider = require('../models/Provider');
+                    const { Transaction } = require('../models/Wallet');
                     const User = require('../models/User');
+                    const addToWallet = require('../utils/addToWallet');
 
                     // 1. Deduct penalty from provider's wallet
-                    let wallet = await Wallet.findOne({ providerId: req.user._id });
-                    if (!wallet) {
-                        wallet = await Wallet.create({ providerId: req.user._id, balance: 0 });
-                    }
-                    wallet.balance -= penalty;
-                    wallet.updatedAt = Date.now();
-                    await wallet.save();
-
-                    // Sync provider's wallet balance
-                    const provider = await Provider.findById(req.user._id);
-                    if (provider) {
-                        provider.walletBalance = wallet.balance;
-                        await provider.save();
-                    }
+                    await addToWallet({ providerId: req.user._id }, 'balance', -penalty);
 
                     await Transaction.create({
                         providerId: req.user._id,
@@ -2244,13 +2231,7 @@ const updateBookingStatusByProvider = async (req, res) => {
                     });
 
                     // 2. Send compensation to the user (customer)
-                    let userWallet = await Wallet.findOne({ userId: booking.userId });
-                    if (!userWallet) {
-                        userWallet = await Wallet.create({ userId: booking.userId, balance: 0 });
-                    }
-                    userWallet.balance += creditAmount;
-                    userWallet.updatedAt = Date.now();
-                    await userWallet.save();
+                    await addToWallet({ userId: booking.userId }, 'balance', creditAmount);
                     compensated = creditAmount;
 
                     await Transaction.create({
@@ -2266,13 +2247,7 @@ const updateBookingStatusByProvider = async (req, res) => {
                     // 3. Send platform share to admin
                     const adminUser = await User.findOne({ role: { $in: ['superadmin', 'admin'] } });
                     if (adminUser) {
-                        let adminWallet = await Wallet.findOne({ userId: adminUser._id });
-                        if (!adminWallet) {
-                            adminWallet = await Wallet.create({ userId: adminUser._id, balance: 0 });
-                        }
-                        adminWallet.balance += creditAmount;
-                        adminWallet.updatedAt = Date.now();
-                        await adminWallet.save();
+                        await addToWallet({ userId: adminUser._id }, 'balance', creditAmount);
 
                         await Transaction.create({
                             userId: adminUser._id,

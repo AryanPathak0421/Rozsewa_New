@@ -108,16 +108,7 @@ const creditTip = async ({ booking, amount, customerId, orderId, paymentId, trig
         // Tip always lands in the Provider's own wallet — there is no separate
         // staff-level wallet in the system. When professionalType is 'staff',
         // staffId is preserved on the Tip record so the Partner knows who it's for.
-        let wallet = await Wallet.findOne({ providerId: provider._id });
-        if (!wallet) {
-            wallet = await Wallet.create({ providerId: provider._id, balance: 0 });
-        }
-        wallet.availableBalance = (wallet.availableBalance || 0) + tipAmount;
-        wallet.updatedAt = Date.now();
-        await wallet.save();
-
-        provider.walletBalance = wallet.balance;
-        await provider.save();
+        await require('../utils/addToWallet')({ providerId: provider._id }, 'availableBalance', tipAmount);
 
         const tipTitle = staffId ? 'Customer Tip (for staff-completed job)' : 'Customer Tip';
         await Transaction.create({
