@@ -1130,6 +1130,19 @@ const tests = {
         const on = await http('PUT', `/admin/coupons/${id}/toggle`, { token: adm.token });
         assert.strictEqual(on.code, 200, 're-enabling the same day is allowed');
         assert.strictEqual(on.body.isActive, true, 'coupon is active again');
+    }],
+    R21: ['releasing a never-spent coin hold does not inflate totalRefunded', async () => {
+        const CoinService = require('../services/CoinService');
+        const CoinWallet = model('CoinWallet');
+        const owner = await user();
+        const seed = { ownerId: owner.id, ownerType: 'customer', ownerModel: 'User' };
+        await CoinService.credit({ ...seed, coins: 50, source: 'ADMIN_ADJUSTMENT', referenceId: null, description: 'seed' });
+        const { redemption } = await CoinService.hold({ ...seed, coins: 5, amount: 1000, purpose: 'order' });
+        assert.ok(redemption && redemption._id, 'hold created');
+        await CoinService.release(redemption._id, 'cart abandoned');
+        const w = await CoinWallet.findOne({ ownerId: owner.id }).lean();
+        assert.strictEqual(w.totalRefunded || 0, 0, 'a released (never-committed) hold refunds nothing to the stat');
+        assert.strictEqual(w.balance, 50, 'the held coins are back in the balance');
     }]
 };
 

@@ -564,9 +564,17 @@ const release = async (redemptionId, reason = 'Payment not completed') => {
         restored += c.coins;
     }
 
-    const incs = { totalRefunded: redemption.coins };
-    if (wasCommitted) incs.totalUsed = -redemption.coins;
-    await CoinWallet.updateOne({ _id: redemption.walletId }, { $inc: incs });
+    // Only a committed redemption was ever spent, so only its reversal is a
+    // refund. Releasing a still-held hold (an abandoned cart) spent nothing, so
+    // it must not inflate totalRefunded.
+    const incs = {};
+    if (wasCommitted) {
+        incs.totalRefunded = redemption.coins;
+        incs.totalUsed = -redemption.coins;
+    }
+    if (Object.keys(incs).length > 0) {
+        await CoinWallet.updateOne({ _id: redemption.walletId }, { $inc: incs });
+    }
 
     const wallet = await CoinWallet.findById(redemption.walletId);
 
