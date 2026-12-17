@@ -3,9 +3,20 @@
 Branch `audit/e2e` (worktree `.claude/worktrees/audit`), based on master `4ba74e8`. Not pushed. No app code changed yet.
 
 ## State
-- Steps 1-6 done. Waiting for the owner to choose which bugs to fix (Step 7). Nothing deployed.
-- Safety check: no hidden code, all installed packages match the lock files, GitHub master matched at the start.
+- Steps 1-7 done for critical and high bugs (#1-#20), one commit per fix on `audit/e2e`. Nothing pushed or deployed.
+- #17 was withdrawn: `models/StarterKitItem.js` says stock goes below zero on purpose (backorders).
+- Also fixed, same mistakes elsewhere: Insta Work contact details shown before accepting (as #8); tips and
+  cancellation penalties overwriting other wallet changes (as #4).
+- All checks pass: 144 backend scripts (including `scripts/auditFixesCheck.js`), 23 frontend tests, build, 72 screens swept.
+- Next: the owner decides on #21-#29, then Step 8 (deploy) only when told to.
 - `origin/bugfix` still carries malware. Never check it out.
+
+## Before deploying
+- Cancelling a paid booking now sends a REAL Razorpay refund by itself. Try one in Razorpay test mode first.
+- Old records are not corrected: past unrefunded cancellations, unpaid extras, doubled kit refunds/instalments and
+  double-settled Insta Work jobs need a review on the live data.
+- Open bookings made before the deploy have no category, so they are still offered to every category until taken.
+- Staff whose HRM record is inactive or not yet verified can no longer log in.
 
 ## Baseline
 - Frontend: 23/23 tests, build OK, lint 0 errors / 145 warnings.
@@ -13,7 +24,7 @@ Branch `audit/e2e` (worktree `.claude/worktrees/audit`), based on master `4ba74e
   2 (`tipInTotalCheck`, `welfareFundPaymentCheck`) look for exact wording in `verifyPayment` that commit 4ba74e8 moved
   to `completeBookingPayment`; the checks need updating, not the app.
 
-## Bugs (C = confirmed by running it, S = suspected from code)
+## Bugs: #1-#20 fixed, #21-#29 open (line numbers are from before the fixes; C = confirmed by running it, S = suspected from code)
 | # | Severity | Problem | Where (backend/ unless noted) | Found |
 |---|---|---|---|---|
 | 1 | Critical | Job starts and completes with `otp: null` before any OTP exists | controllers/bookingController.js:2357, 2592 | C |
@@ -32,7 +43,7 @@ Branch `audit/e2e` (worktree `.claude/worktrees/audit`), based on master `4ba74e
 | 14 | High | Coins page fails for everyone | controllers/coinController.js:65 | C |
 | 15 | High | Admin > Provider Subscriptions is a blank page | frontend/src/modules/admin/pages/AdminProviderSubscriptions.jsx:36 | C |
 | 16 | High | Instalment job run by two servers at once charges twice | cron/kitDuesJobs.js:33 | C |
-| 17 | High | Kit stock goes below zero | controllers/kitOrderController.js:559 | C |
+| 17 | - | NOT A BUG: kit stock goes below zero on purpose (backorders) | controllers/kitOrderController.js:559 | - |
 | 18 | High | Repeated taps create duplicate bookings (checkout and lead) | createBooking; controllers/leadController.js:1754 | C |
 | 19 | High | Any partner can propose a time on someone else's booking; accepting revives a cancelled one | bookingController.js:3257, 3320 | C |
 | 20 | High | Rating 1000 accepted, and reviews before the job is done | bookingController.js:3198 | C |
@@ -47,6 +58,9 @@ Branch `audit/e2e` (worktree `.claude/worktrees/audit`), based on master `4ba74e
 | 29 | Low | Admins are not alerted about new partner offers | controllers/offerController.js:43 | S |
 
 ## Re-running the tests
+`TEST_DB_URI="mongodb://127.0.0.1:27119/fixes?replicaSet=rs0" node backend/scripts/auditFixesCheck.js [number ...]` is the
+regression suite for the fixes (scratch local replica set, real API, nothing sent out).
+
 `backend/audit/01_bookings.js`, `02_rest.js`, `03_more.js`, `06_insta.js` need the server on :5098 with a scratch replica-set
 database on :27119 and dummy keys in `backend/.env`. `lib.js` holds the addresses. In 02, the kit order-placing and
 withdrawal-reject lines call wrong addresses and do not count; 03 covers kit confirmation.
