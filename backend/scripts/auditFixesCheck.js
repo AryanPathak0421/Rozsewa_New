@@ -19,8 +19,9 @@ const fs = require('fs');
 const path = require('path');
 const mongoose = require('mongoose');
 const stub = (file, exports) => { const id = require.resolve(file); require.cache[id] = { id, filename: id, loaded: true, exports }; };
+const sent = [];
 stub('../config/firebase', {});
-stub('../config/notificationService', { notifyUser: async () => {}, sendNotificationToUser: async () => {} });
+stub('../config/notificationService', { notifyUser: async () => {}, sendNotificationToUser: async (id, role, m) => { sent.push(m); } });
 stub('../utils/emailService', { sendEmail: async () => ({ success: true }) });
 const log = console.log;
 const err = console.error;
@@ -439,6 +440,105 @@ const tests = {
         ]);
         const w = await wallet(p.id);
         assert.deepStrictEqual([w.balance, w.availableBalance, (await wallet(c.id)).balance], [-500, 50, 250]);
+    }],
+    21: ['a coupon is used only as often as allowed, and comes back when the booking is cancelled', async () => {
+        const c = await user(), p = await partner(), s = await service(p);
+        const code = `ONE${n}`;
+        const used = async () => (await model('Coupon').findOne({ code })).usageCount;
+        await model('Coupon').create({ code, discount: '50%', expiryDate: new Date(Date.now() + 864e5), maxUsage: 1 });
+        const r = await Promise.all([1, 2, 3, 4].map(() => http('POST', '/bookings', { token: c.token, body: bodyFor(p, s, { couponCode: code }) })));
+        const made = r.filter(x => x.body.booking?.couponDiscount > 0);
+        assert.strictEqual(made.length, 1, `one discount (${r.map(x => x.code)})`);
+        for (const x of r) if (!made.includes(x)) refused(x, 'the others are told, not charged full price unasked');
+        assert.strictEqual(await used(), 1);
+        await Promise.all([1, 2].map(() => put(c, made[0].body.booking._id, { status: 'cancelled' })));
+        await wait(500);
+        assert.strictEqual(await used(), 0, 'returned once');
+        refused(await http('POST', '/bookings', { token: c.token, body: bodyFor(p, s, { couponCode: code, customerOffer: -5 }) }), 'bad offer');
+        assert.strictEqual(await used(), 0, 'a refused booking does not use it up');
+    }],
+    22: ['an account with money owed, money due or work open cannot be deleted', async () => {
+        const del = (who) => http('DELETE', '/auth/profile', { token: who.token });
+        const W = model('Wallet').Wallet;
+        for (const w of [{ balance: -1200, availableBalance: 0 }, { balance: 0, availableBalance: 900 }]) {
+            const p = await partner();
+            await W.create({ providerId: p.id, ...w });
+            refused(await del(p), JSON.stringify(w));
+            assert.ok(await model('Provider').findById(p.id));
+        }
+        const c = await user(), p = await partner(), s = await service(p);
+        const id = await book(c, p, s);
+        await patch(p, id, { status: 'confirmed' });
+        refused(await del(c), 'customer with a job on');
+        refused(await del(p), 'partner with a job on');
+        await start(p, id);
+        await finish(p, id);
+        await patch(p, id, { status: 'completed', paymentStatus: 'paid' });
+        assert.strictEqual((await del(c)).code, 200, 'customer, once it is done');
+        const q = await partner();
+        assert.strictEqual((await del(q)).code, 200, 'partner with nothing open');
+    }],
+    23: ['bookings need a real future time, whole quantities and services that exist', async () => {
+        const c = await user(), p = await partner(), s = await service(p);
+        const item = (x) => ({ items: [{ id: String(s._id), qty: 1, ...x }] });
+        const bad = {
+            past: { bookingDate: '2020-01-01' }, junk: { bookingDate: 'hello', bookingTime: 'zz' }, 'no such day': { bookingDate: `${new Date().getFullYear() + 1}-02-31` },
+            'bad time': { bookingTime: '25:00' }, 'far future': { bookingDate: '2999-01-01' }, 'qty 0.01': item({ qty: 0.01 }), 'qty -1': item({ qty: -1 }), 'qty 1e12': item({ qty: 1e12 }),
+            invented: { items: [{ id: 'custom-1', qty: 1, price: 1 }], serviceId: 'custom-1' }, 'invented, no items': { items: [], serviceId: 'DEMO-ID' }, 'offer 0': { customerOffer: 0 }, 'no address': { address: '' }
+        };
+        for (const [why, x] of Object.entries(bad)) refused(await http('POST', '/bookings', { token: c.token, body: bodyFor(p, s, x) }), why);
+        for (const x of [{ bookingDate: 'ASAP', bookingTime: 'ASAP' }, { bookingTime: '09:00 AM' }, { bookingTime: '18:30' }]) await book(c, p, s, x);
+        const id = await book(c, p, s);
+        refused(await put(c, id, { bookingDate: '2020-01-01', bookingTime: '10:00' }), 'reschedule to the past');
+        refused(await put(c, id, { bookingTime: 'nonsense' }), 'reschedule to nonsense');
+        assert.strictEqual((await put(c, id, { bookingDate: day(9), bookingTime: '11:00' })).code, 200);
+        await start(p, id);
+        refused(await put(c, id, { bookingDate: day(10), bookingTime: '11:00' }), 'reschedule a started job');
+    }],
+    24: ['customer screens say so when the server cannot be reached', async () => {
+        const page = (f) => fs.readFileSync(path.join(__dirname, '../../frontend/src/modules/user/pages', f), 'utf8');
+        for (const f of ['ServiceHistory.jsx', 'Wallet.jsx', 'LiveTracking.jsx']) assert.ok(/<LoadError/.test(page(f)) && /setLoadFailed\(true\)/.test(page(f)), f);
+    }],
+    25: ['an expired login ends only itself', async () => {
+        const src = fs.readFileSync(path.join(__dirname, '../../frontend/src/lib/api.js'), 'utf8');
+        const fn = src.slice(src.indexOf('response.status === 401'));
+        assert.ok(/endSessionOf\(/.test(fn) && !/localStorage\.removeItem\("rozsewa_auth/.test(fn));
+    }],
+    26: ['referral codes are looked up without an error', async () => {
+        const look = (code) => http('GET', `/public/verify-referral/${code}`);
+        assert.strictEqual((await look('NOPE')).code, 404);
+        await model('Employee').create({ name: 'Field Person', employeeId: `REMP${n}`, ownCode: `REMP${n}`, email: `r${n}@t.co`, mobile: mob() });
+        const r = await look(`remp${n - 1}`);
+        assert.deepStrictEqual([r.code, r.body.name, r.body.type], [200, 'Field Person', 'employee']);
+    }],
+    27: ['an admin can switch a Bazaar category off and on again', async () => {
+        const a = await user('admin'), c = await user();
+        const id = String((await model('BazaarCategory').create({ name: `Cat ${n}` }))._id);
+        const has = async (url, who) => (await http('GET', url, { token: who.token })).body.data?.some(x => x._id === id);
+        assert.strictEqual((await http('PUT', `/bazaar/admin/categories/${id}`, { token: a.token, body: { isActive: false } })).code, 200);
+        assert.strictEqual(await has('/bazaar/categories', c), false, 'customers no longer see it');
+        assert.strictEqual(await has('/bazaar/admin/categories', a), true, 'the admin still does, to switch it back on');
+        refused(await http('GET', '/bazaar/admin/categories', { token: c.token }), 'customer');
+        const src = fs.readFileSync(path.join(__dirname, '../../frontend/src/modules/admin/pages/AdminBazaar.jsx'), 'utf8');
+        assert.ok(/const handleToggleActive = /.test(src) && /\/bazaar\/admin\/categories'\)/.test(src));
+    }],
+    28: ['Insta Work commission is recorded', async () => {
+        const c = await user(), q = await partner();
+        const j = await model('InstaJob').create({
+            jobCode: `C${Date.now()}`, customerId: c.id, providerId: q.id, supplyModel: 'partner', serviceId: new mongoose.Types.ObjectId(), serviceName: 'H', pricingType: 'per_hour',
+            rate: 200, bookedQuantity: 1, address: 'a', finalAmount: 200, status: 'CUSTOMER_CONFIRMED', paymentMode: 'cash'
+        });
+        assert.strictEqual((await http('PATCH', `/insta/jobs/${j._id}/pay`, { token: c.token, body: {} })).code, 200);
+        const l = await model('CommissionLog').findOne({ provider: q.id }).lean();
+        assert.deepStrictEqual([l?.platformEarnings, l?.providerEarnings, String(l?.instaJob)], [20, 180, String(j._id)]);
+        await assert.rejects(model('CommissionLog').create({ provider: q.id, appliedRule: 'x', appliedPercentage: 1, platformEarnings: 1, providerEarnings: 1, triggerEvent: 'BOOKING_COMPLETED' }), 'a row still has to belong to some job');
+    }],
+    29: ['admins are told about a new partner offer', async () => {
+        await user('admin');
+        const p = await partner();
+        sent.length = 0;
+        assert.strictEqual((await http('POST', '/provider/offers', { token: p.token, body: { title: 'Diwali', type: 'percentage', value: 10, expiry: day(9) } })).code, 201);
+        assert.ok(sent.some(x => x.title === 'New Offer Request'));
     }]
 };
 
