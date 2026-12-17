@@ -1612,7 +1612,27 @@ const updateBookingStatusByProvider = async (req, res) => {
             }
 
             const newStatus = req.body.offerDecision === 'counter' ? 'pending' : (req.body.status || booking.status);
-            const wasPending = booking.status === 'pending';
+            const previousStatus = booking.status;
+            const wasPending = previousStatus === 'pending';
+
+            // A job moves one step forward at a time, or is cancelled. Finished
+            // and cancelled are final: reopening or re-cancelling one charged the
+            // penalty and paid the compensation again.
+            if (newStatus !== previousStatus) {
+                const STEPS = ['pending', 'confirmed', 'on_the_way', 'started', 'completed'];
+                if (['completed', 'cancelled'].includes(previousStatus)) {
+                    return res.status(400).json({ message: `This booking is already ${previousStatus}.` });
+                }
+                if (newStatus !== 'cancelled' && STEPS.indexOf(newStatus) !== STEPS.indexOf(previousStatus) + 1) {
+                    return res.status(400).json({ message: 'That is not the next step for this booking.' });
+                }
+                const isItsPartner = booking.providerId && booking.providerId.toString() === req.user._id.toString();
+                if (['confirmed', 'on_the_way'].includes(newStatus) && !isItsPartner && !(isAccepting && !booking.providerId)) {
+                    return res.status(403).json({ message: 'Only the partner can update this booking.' });
+                }
+            } else if (req.body.status === 'cancelled') {
+                return res.status(400).json({ message: 'This booking is already cancelled.' });
+            }
 
             if (newStatus === 'cancelled' && booking.status !== 'pending' && req.user.role === 'provider') {
                 const reason = (req.body.cancellationReason || '').trim();
@@ -2096,6 +2116,14 @@ const updateBookingStatusByProvider = async (req, res) => {
 
             if (newStatus === 'on_the_way' && booking.status !== 'on_the_way') {
                 booking.onTheWayAt = Date.now();
+            }
+            if (newStatus === 'cancelled' && previousStatus !== 'cancelled') {
+                // Several taps at once: only the one that changes the status goes on
+                // to the penalty and the customer's compensation.
+                const mine = await Booking.updateOne({ _id: booking._id, status: previousStatus }, { $set: { status: 'cancelled' } });
+                if (!mine.modifiedCount) {
+                    return res.status(409).json({ message: 'This booking was just updated. Please refresh.' });
+                }
             }
             booking.status = newStatus;
             const updatedBooking = await booking.save();
