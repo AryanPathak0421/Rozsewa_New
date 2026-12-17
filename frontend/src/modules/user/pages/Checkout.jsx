@@ -2163,12 +2163,12 @@ const Checkout = () => {
                 {!showNewAddressForm &&
                   addresses.map((addr) => (
                     <button
-                      key={addr.id}
+                      key={addr._id}
                       onClick={() => {
                         setSelectedAddress(addr);
                         setShowAddressModal(false);
                       }}
-                      className={`w-full flex items-center gap-4 rounded-[20px] border-2 p-4 text-left transition-all ${selectedAddress?.id === addr.id
+                      className={`w-full flex items-center gap-4 rounded-[20px] border-2 p-4 text-left transition-all ${selectedAddress?._id === addr._id
                           ? "border-blue-600 bg-blue-50 dark:bg-blue-900/20 shadow-md shadow-blue-600/5"
                           : "border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:bg-slate-800 hover:border-slate-200 dark:border-slate-700/80"
                         }`}
