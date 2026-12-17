@@ -767,7 +767,7 @@ const updateUserProfile = async (req, res) => {
         }
     } catch (error) {
         console.error("Profile Update Error:", error);
-        res.status(500).json({ message: error.message });
+        require('../utils/answerError')(res, error);
     }
 };
 
@@ -891,6 +891,10 @@ const verifyCredentials = async (req, res) => {
 const addAddress = async (req, res) => {
     const { label, address, icon, location } = req.body;
     try {
+        const at = location?.coordinates;
+        if (at && !(Math.abs(Number(at[0])) <= 180 && Math.abs(Number(at[1])) <= 90)) {
+            return res.status(400).json({ message: 'Please pick the location again.' });
+        }
         const user = await User.findById(req.user._id);
         if (!user) return res.status(404).json({ message: 'User not found' });
 
@@ -899,7 +903,7 @@ const addAddress = async (req, res) => {
 
         res.status(201).json(user.addresses);
     } catch (error) {
-        res.status(500).json({ message: error.message });
+        require('../utils/answerError')(res, error);
     }
 };
 
@@ -920,6 +924,10 @@ const deleteAddress = async (req, res) => {
 const updateAddress = async (req, res) => {
     const { label, address, icon, location } = req.body;
     try {
+        const at = location?.coordinates;
+        if (at && !(Math.abs(Number(at[0])) <= 180 && Math.abs(Number(at[1])) <= 90)) {
+            return res.status(400).json({ message: 'Please pick the location again.' });
+        }
         const user = await User.findById(req.user._id);
         if (!user) return res.status(404).json({ message: 'User not found' });
 
@@ -934,7 +942,7 @@ const updateAddress = async (req, res) => {
         await user.save();
         res.json(user.addresses);
     } catch (error) {
-        res.status(500).json({ message: error.message });
+        require('../utils/answerError')(res, error);
     }
 };
 

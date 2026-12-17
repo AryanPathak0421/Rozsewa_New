@@ -35,7 +35,7 @@ const createStaff = async (req, res) => {
 
         res.status(201).json(staff);
     } catch (error) {
-        res.status(500).json({ message: error.message });
+        require('../utils/answerError')(res, error);
     }
 };
 

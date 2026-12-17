@@ -31,7 +31,7 @@ const createComplaint = async (req, res) => {
         await complaint.save();
         res.status(201).json(complaint);
     } catch (error) {
-        res.status(500).json({ message: error.message });
+        require('../utils/answerError')(res, error);
     }
 };
 

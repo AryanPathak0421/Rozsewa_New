@@ -160,7 +160,7 @@ const createTicket = async (req, res) => {
 
         res.status(201).json(ticket);
     } catch (error) {
-        res.status(500).json({ message: error.message });
+        require('../utils/answerError')(res, error);
     }
 };
 
@@ -282,13 +282,18 @@ const createPublicTicket = async (req, res) => {
             }
         };
 
-        // Raised while logged out: attach it to the partner registered with
-        // that mobile, so admin sees who it is. Their own ticket list shows
-        // it too once they log in.
+        // Raised while logged out, so nothing shows the number is theirs: admin
+        // is told which partner has it, but it is not put in that partner's list.
         const cleanMobile = String(mobile || '').replace(/\D/g, '').slice(-10);
         if (cleanMobile.length === 10 && role !== 'customer') {
-            const partner = await Provider.findOne({ mobile: cleanMobile }).select('_id').lean();
-            if (partner) ticketData.providerId = partner._id;
+            const partner = await Provider.findOne({ mobile: cleanMobile }).select('shopName ownerName vendorCode').lean();
+            if (partner) {
+                ticketData.messages = [{
+                    sender: 'system',
+                    senderName: 'RozSewa',
+                    text: `Sent without logging in. This number belongs to ${partner.shopName || partner.ownerName} (${partner.vendorCode}). Confirm it is them before sharing account details.`
+                }];
+            }
         }
 
         const ticket = await SupportTicket.create(ticketData);
@@ -317,7 +322,7 @@ const createPublicTicket = async (req, res) => {
 
         res.status(201).json(ticket);
     } catch (error) {
-        res.status(500).json({ message: error.message });
+        require('../utils/answerError')(res, error);
     }
 };
 
