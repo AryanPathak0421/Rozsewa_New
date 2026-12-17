@@ -90,11 +90,13 @@ const partnerOnly = (req, res, next) => (req.user?.role === 'provider'
     ? next()
     : res.status(403).json({ message: 'Only a partner can do this.' }));
 
+// Signed in, but not allowed: 403. The app treats 401 as an ended login and
+// signs the person out.
 const admin = (req, res, next) => {
     if (req.user && (req.user.role === 'admin' || req.user.role === 'superadmin')) {
         next();
     } else {
-        res.status(401).json({ message: 'Not authorized as an admin' });
+        res.status(403).json({ message: 'Not authorized as an admin' });
     }
 };
 
@@ -102,7 +104,7 @@ const superadmin = (req, res, next) => {
     if (req.user && req.user.role === 'superadmin') {
         next();
     } else {
-        res.status(401).json({ message: 'Not authorized as a super admin' });
+        res.status(403).json({ message: 'Not authorized as a super admin' });
     }
 };
 
@@ -110,7 +112,7 @@ const wfh = (req, res, next) => {
     if (req.user && (req.user.role === 'wfh' || req.user.role === 'admin' || req.user.role === 'superadmin')) {
         next();
     } else {
-        res.status(401).json({ message: 'Not authorized as a WFH staff' });
+        res.status(403).json({ message: 'Not authorized as a WFH staff' });
     }
 };
 
@@ -118,7 +120,7 @@ const supervisor = (req, res, next) => {
     if (req.user && (req.user.role === 'supervisor' || req.user.role === 'admin' || req.user.role === 'superadmin')) {
         next();
     } else {
-        res.status(401).json({ message: 'Not authorized as a supervisor' });
+        res.status(403).json({ message: 'Not authorized as a supervisor' });
     }
 };
 
@@ -126,7 +128,7 @@ const employee = (req, res, next) => {
     if (req.user && (req.user.role === 'employee' || req.user.role === 'supervisor' || req.user.role === 'admin' || req.user.role === 'superadmin')) {
         next();
     } else {
-        res.status(401).json({ message: 'Not authorized as an employee' });
+        res.status(403).json({ message: 'Not authorized as an employee' });
     }
 };
 

@@ -1716,7 +1716,7 @@ const updateBookingStatusByProvider = async (req, res) => {
                 (booking.providerId && booking.providerId.toString() === req.user._id.toString()) ||
                 (booking.userId && booking.userId.toString() === req.user._id.toString());
             if (!isAuthorized) {
-                return res.status(401).json({ message: 'Not authorized for this booking' });
+                return res.status(403).json({ message: 'Not authorized for this booking' });
             }
 
             const newStatus = req.body.offerDecision === 'counter' ? 'pending' : (req.body.status || booking.status);
@@ -2472,7 +2472,7 @@ const verifyStartOTP = async (req, res) => {
         if (booking) {
             // Allow both User and Provider to verify
             if (!isOnBooking(booking, req.user._id)) {
-                return res.status(401).json({ message: 'Not authorized' });
+                return res.status(403).json({ message: 'Not authorized' });
             }
             if (booking.status !== 'on_the_way') {
                 return res.status(400).json({ message: 'This job cannot be started now.' });
@@ -2714,7 +2714,7 @@ const verifyEndOTP = async (req, res) => {
     try {
         const booking = await Booking.findById(req.params.id);
         if (booking) {
-            if (!isOnBooking(booking, req.user._id)) return res.status(401).json({ message: 'Not authorized' });
+            if (!isOnBooking(booking, req.user._id)) return res.status(403).json({ message: 'Not authorized' });
             if (!['started', 'completed'].includes(booking.status)) {
                 return res.status(400).json({ message: 'Start the job before completing it.' });
             }
@@ -3346,7 +3346,7 @@ const submitReview = async (req, res) => {
         }
 
         if (booking.userId.toString() !== req.user._id.toString()) {
-            return res.status(401).json({ message: 'Not authorized' });
+            return res.status(403).json({ message: 'Not authorized' });
         }
 
         if (booking.status !== 'completed') {
@@ -3495,7 +3495,7 @@ const acceptSchedule = async (req, res) => {
 
         // Must be the user
         if (booking.userId.toString() !== req.user._id.toString()) {
-            return res.status(401).json({ message: 'Not authorized' });
+            return res.status(403).json({ message: 'Not authorized' });
         }
 
         if (booking.status !== 'pending') {
@@ -3574,7 +3574,7 @@ const rejectSchedule = async (req, res) => {
         }
 
         if (booking.userId.toString() !== req.user._id.toString()) {
-            return res.status(401).json({ message: 'Not authorized' });
+            return res.status(403).json({ message: 'Not authorized' });
         }
 
         const providerId = booking.proposedSchedule.providerId;
@@ -3904,7 +3904,7 @@ const replyReview = async (req, res) => {
         }
 
         if (booking.providerId.toString() !== req.user._id.toString()) {
-            return res.status(401).json({ message: 'Not authorized' });
+            return res.status(403).json({ message: 'Not authorized' });
         }
 
         booking.providerReply = reply;

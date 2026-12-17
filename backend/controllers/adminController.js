@@ -2706,7 +2706,7 @@ const verifySuperAdminPin = async (req, res) => {
         if (pin === actualPin) {
             res.json({ success: true });
         } else {
-            res.status(401).json({ success: false, message: 'Invalid PIN' });
+            res.status(403).json({ success: false, message: 'Invalid PIN' });
         }
     } catch (error) {
         res.status(500).json({ message: error.message });

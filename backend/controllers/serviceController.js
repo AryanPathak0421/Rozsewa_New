@@ -349,7 +349,7 @@ const updateService = async (req, res) => {
 
         if (service) {
             if (service.providerId.toString() !== req.user._id.toString()) {
-                return res.status(401).json({ message: 'Not authorized' });
+                return res.status(403).json({ message: 'Not authorized' });
             }
 
             if (req.body.name !== undefined && normalizeKey(String(req.body.name)) !== normalizeKey(service.name)) {
@@ -426,7 +426,7 @@ const deleteService = async (req, res) => {
 
         if (service) {
             if (service.providerId.toString() !== req.user._id.toString()) {
-                return res.status(401).json({ message: 'Not authorized' });
+                return res.status(403).json({ message: 'Not authorized' });
             }
 
             await Service.deleteOne({ _id: req.params.id });
@@ -478,7 +478,7 @@ const updateCombo = async (req, res) => {
 
         if (combo) {
             if (combo.providerId.toString() !== req.user._id.toString()) {
-                return res.status(401).json({ message: 'Not authorized' });
+                return res.status(403).json({ message: 'Not authorized' });
             }
 
             combo.name = req.body.name || combo.name;
@@ -508,7 +508,7 @@ const deleteCombo = async (req, res) => {
 
         if (combo) {
             if (combo.providerId.toString() !== req.user._id.toString()) {
-                return res.status(401).json({ message: 'Not authorized' });
+                return res.status(403).json({ message: 'Not authorized' });
             }
 
             await Combo.deleteOne({ _id: req.params.id });
