@@ -47,9 +47,13 @@ router.patch('/:id/propose-schedule', protect, partnerOnly, verifiedPartner, pro
 router.patch('/:id/accept-schedule', protect, acceptSchedule);
 router.patch('/:id/reject-schedule', protect, rejectSchedule);
 
-router.patch('/:id/counter-offer', protect, partnerOnly, verifiedPartner, counterOfferBooking);
-router.patch('/:id/accept-counter', protect, acceptCounterOffer);
-router.patch('/:id/reject-counter', protect, rejectCounterOffer);
+// Legacy "negotiation" counter-offer endpoints removed: nothing ever populated
+// booking.negotiation, so the UI uses the real flow instead (provider counters
+// via PATCH /:id/status with offerDecision, customer resolves via PUT /:id with
+// counterDecision). Left exposed, /counter-offer let any verified partner pin an
+// open booking to themselves (locking it out of dispatch, no expiry) and
+// /accept-counter set totalAmount to a raw amount with no GST/fee/travel. The
+// controller functions stay for the unit check that calls them directly.
 
 // Dedicated payment collection endpoint (enforces all business rules)
 router.patch('/:id/collect-payment', protect, collectPayment);

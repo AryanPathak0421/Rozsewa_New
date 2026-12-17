@@ -899,6 +899,15 @@ const tests = {
         const adm = await user('admin');
         const allIds = asIds(await http('GET', '/admin/bookings', { token: adm.token }));
         assert.ok(allIds.includes(String(myBooking._id)) && allIds.includes(String(otherBooking._id)), 'admin sees all');
+    }],
+    R4: ['the orphaned legacy counter-offer endpoints are not exposed', async () => {
+        const c = await user(), p = await partner(), s = await service(p);
+        const id = await book(c, null, s); // open: no partner chosen yet
+        const r = await http('PATCH', `/bookings/${id}/counter-offer`, { token: p.token, body: { amount: 1 } });
+        assert.strictEqual(r.code, 404, 'counter-offer route retired (cannot hijack/underprice)');
+        assert.ok(!(await get(id)).providerId, 'open booking is not locked to a partner');
+        assert.strictEqual((await http('PATCH', `/bookings/${id}/accept-counter`, { token: c.token, body: {} })).code, 404, 'accept-counter retired');
+        assert.strictEqual((await http('PATCH', `/bookings/${id}/reject-counter`, { token: c.token, body: {} })).code, 404, 'reject-counter retired');
     }]
 };
 
