@@ -60,10 +60,15 @@ const runKitDueDeductions = async () => {
             // miss, and retry next cycle rather than bricking the account.
             const debtLimit = await getDebtLimitFor(provider);
             if (currentBalance - amount <= -debtLimit) {
+                const dueOn = due.nextDeductionDate;
                 due.missedCount += 1;
                 due.lastAttemptAt = now;
-                due.nextDeductionDate = advanceDueDate(due.nextDeductionDate, due.frequency);
-                await due.save();
+                due.nextDeductionDate = advanceDueDate(dueOn, due.frequency);
+                const mine = await KitDue.updateOne(
+                    { _id: due._id, status: 'active', nextDeductionDate: dueOn },
+                    { $set: { missedCount: due.missedCount, lastAttemptAt: now, nextDeductionDate: due.nextDeductionDate } }
+                );
+                if (!mine.modifiedCount) continue;
 
                 console.log(`[KitDuesCron] skipped ${due._id} — would breach debt limit (-${debtLimit})`);
 
@@ -81,8 +86,30 @@ const runKitDueDeductions = async () => {
             // Wallet write + due write must land together, or a crash between them
             // double-charges on the next run.
             const session = await mongoose.startSession();
+            const dueOn = due.nextDeductionDate;
+            const left = due.balance - amount;
+            let taken = false;
             try {
                 await session.withTransaction(async () => {
+                    taken = false;
+                    // Claimed by its due date: another server running this same
+                    // job finds the date already moved on, and takes nothing.
+                    const claim = await KitDue.updateOne(
+                        { _id: due._id, status: 'active', nextDeductionDate: dueOn, balance: due.balance },
+                        {
+                            $set: {
+                                balance: Math.max(0, left),
+                                lastAttemptAt: now,
+                                ...(left <= 0
+                                    ? { status: 'cleared', clearedAt: new Date() }
+                                    : { nextDeductionDate: advanceDueDate(dueOn, due.frequency) })
+                            },
+                            $inc: { paidSoFar: amount }
+                        },
+                        { session }
+                    );
+                    if (!claim.modifiedCount) return;
+
                     await applyKitWalletMovement({
                         providerId: due.sewakId,
                         amount,
@@ -93,23 +120,11 @@ const runKitDueDeductions = async () => {
                         metadata: { dueId: due._id.toString(), orderId: due.orderId?.toString() },
                         session
                     });
-
-                    due.paidSoFar += amount;
-                    due.balance -= amount;
-                    due.lastAttemptAt = now;
-
-                    if (due.balance <= 0) {
-                        due.balance = 0;
-                        due.status = 'cleared';
-                        due.clearedAt = new Date();
-                    } else {
-                        due.nextDeductionDate = advanceDueDate(due.nextDeductionDate, due.frequency);
-                    }
-
-                    await due.save({ session });
+                    taken = true;
                 });
+                if (!taken) continue;
 
-                if (due.status === 'cleared') {
+                if (left <= 0) {
                     await notify(
                         due.sewakId,
                         'Kit Dues Cleared',
@@ -120,7 +135,7 @@ const runKitDueDeductions = async () => {
                     await notify(
                         due.sewakId,
                         'Kit Instalment Deducted',
-                        `₹${amount} was deducted towards your starter kit. Remaining balance: ₹${due.balance}.`,
+                        `₹${amount} was deducted towards your starter kit. Remaining balance: ₹${left}.`,
                         due._id
                     );
                 }
