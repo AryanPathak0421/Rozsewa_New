@@ -789,8 +789,14 @@ const updateProviderProfile = async (req, res) => {
             provider.ownerName = req.body.ownerName || provider.ownerName;
             provider.shopName = req.body.shopName || provider.shopName;
             provider.email = req.body.email || provider.email;
-            const targetCategory = req.body.category || req.body.vendorType;
+            // The app may send back the category it loaded, with its name.
+            const sentCategory = req.body.category || req.body.vendorType;
+            const targetCategory = sentCategory ? String(sentCategory._id || sentCategory) : '';
             if (targetCategory && targetCategory !== (provider.vendorType ? provider.vendorType.toString() : '')) {
+                // They were checked for the trade they have.
+                if (provider.status !== 'pending') {
+                    return res.status(403).json({ message: 'Please contact support to change your service category.' });
+                }
                 provider.vendorType = targetCategory;
                 // Selections from the old category mean nothing in the new one;
                 // an empty selection is "the whole category" until they pick.
