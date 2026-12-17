@@ -869,6 +869,36 @@ const tests = {
         }
         assert.strictEqual((await wallet(p.id)).availableBalance, 500, 'refunded exactly once');
         assert.strictEqual((await model('Withdrawal').findById(w._id)).status, 'rejected', 'stays rejected');
+    }],
+    R3: ['an employee sees only their own team bookings, not the whole platform', async () => {
+        const Booking = model('Booking');
+        const eU = await user('employee');
+        const code = `REMP${eU.mobile}`;
+        await model('Employee').create({ name: 'E', employeeId: code, ownCode: code, email: `e${eU.mobile}@t.co`, mobile: eU.mobile, userId: eU.id, role: 'employee' });
+
+        const c = await user();
+        const mkBooking = (prov) => Booking.create({
+            userId: c.id, providerId: prov.id, serviceName: 'Deep Clean', serviceId: 'svc',
+            bookingDate: day(2), bookingTime: '10:00', totalAmount: 500, address: 'A', status: 'completed'
+        });
+        const mine = await partner({ providerCategory: 'sewak', referredBy: code });
+        const myBooking = await mkBooking(mine);
+        const other = await partner({ providerCategory: 'sewak', referredBy: 'OTHER_CODE' });
+        const otherBooking = await mkBooking(other);
+
+        const asIds = (r) => (Array.isArray(r.body) ? r.body : []).map(b => String(b._id));
+        const mineList = await http('GET', '/admin/bookings', { token: eU.token });
+        assert.strictEqual(mineList.code, 200);
+        const ids = asIds(mineList);
+        assert.ok(ids.includes(String(myBooking._id)), 'sees own team booking');
+        assert.ok(!ids.includes(String(otherBooking._id)), 'does not see another team booking');
+
+        const stats = await http('GET', '/admin/bookings/stats', { token: eU.token });
+        assert.strictEqual(stats.body.statusCounts.all, 1, 'stats scoped to own team');
+
+        const adm = await user('admin');
+        const allIds = asIds(await http('GET', '/admin/bookings', { token: adm.token }));
+        assert.ok(allIds.includes(String(myBooking._id)) && allIds.includes(String(otherBooking._id)), 'admin sees all');
     }]
 };
 

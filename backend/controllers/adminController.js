@@ -591,7 +591,10 @@ const adminBookingScope = async (req, { includeSearch = false } = {}) => {
         query.$or = or;
     }
 
-    if (req.user.role === 'supervisor') {
+    if (['supervisor', 'employee'].includes(req.user.role)) {
+        // Both field and office staff are bounded to their team's sewaks, the
+        // same way the admin dashboard (getAdminStats) scopes them. Without this
+        // an employee saw every booking on the platform with customer contacts.
         const team = await teamCodesFor(req.user._id);
         // No employee record means no team, which means nothing to see —
         // not everything.
