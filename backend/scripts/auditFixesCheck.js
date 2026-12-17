@@ -985,6 +985,26 @@ const tests = {
         const online = await book(c, p, s, { paymentMode: 'now' });
         const ro = await payOrder(c, online);
         assert.ok(!(ro.code === 400 && /cash booking/i.test(ro.body.message || '')), 'an online booking is not blocked by the cash guard');
+    }],
+    R10: ['two concurrent bazaar unlocks charge the wallet only once', async () => {
+        const { Wallet, Transaction } = model('Wallet');
+        const seller = await user(), buyer = await user();
+        const ad = await model('BazaarAd').create({
+            sellerId: seller.id, title: 'Old bicycle for sale', description: 'Good condition bicycle, barely used, selling cheap.',
+            category: 'Vehicles', price: 2000, images: ['a.jpg', 'b.jpg'],
+            location: { type: 'Point', coordinates: [75.85, 22.71], areaName: 'MG Road', city: 'Indore' },
+            status: 'live', contactDetails: { phone: '9876543210' }
+        });
+        await model('BazaarOffer').create({ adId: ad._id, buyerId: buyer.id, sellerId: seller.id, status: 'deal_locked' });
+        await Wallet.create({ userId: buyer.id, balance: 1000, availableBalance: 0 });
+
+        const call = () => http('POST', '/bazaar/unlock', { token: buyer.token, body: { adId: String(ad._id) } });
+        const [r1, r2] = await Promise.all([call(), call()]);
+        assert.strictEqual([r1, r2].filter(r => r.code === 200).length, 1, 'exactly one unlock succeeds');
+        const w = await Wallet.findOne({ userId: buyer.id }).lean();
+        const debits = await Transaction.find({ userId: buyer.id, type: 'debit', title: 'Bazaar Contact Unlock' }).lean();
+        assert.strictEqual(debits.length, 1, 'wallet debited exactly once');
+        assert.strictEqual(w.balance, 1000 - debits[0].amount, 'only one fee left the wallet');
     }]
 };
 

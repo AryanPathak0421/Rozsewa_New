@@ -1241,7 +1241,31 @@ exports.unlockLead = async (req, res) => {
       });
     }
 
-    // ATOMIC wallet deduction — use $gte guard to prevent race conditions
+    // Claim the unlock FIRST: the unique (buyerId, adId) index rejects a second
+    // concurrent request here, before any money moves, so two taps can no longer
+    // both debit the wallet for a single unlock. Recording, notifying the seller
+    // and the live update all happen in finaliseUnlock (shared with the gateway).
+    let unlockRecord, alreadyUnlocked;
+    try {
+      ({ record: unlockRecord, alreadyUnlocked } = await finaliseUnlock({
+        buyerId, ad, offerId, amount: fee, paymentMode: 'wallet'
+      }));
+    } catch (e) {
+      // The other half of a concurrent double-tap lost the unique-index race.
+      if (e.code === 11000) {
+        return res.status(400).json({ success: false, message: 'You have already unlocked this ad' });
+      }
+      throw e;
+    }
+    // Or it committed just before this one read: this request did not claim the
+    // unlock, so it must not be charged.
+    if (alreadyUnlocked) {
+      return res.status(400).json({ success: false, message: 'You have already unlocked this ad' });
+    }
+
+    // ATOMIC wallet deduction — $gte guard. If it cannot be charged (a concurrent
+    // debit drained the balance after the check above), release the unlock just
+    // claimed so the buyer is neither charged twice nor left with a free unlock.
     const updatedWallet = await Wallet.findOneAndUpdate(
       { userId: buyerId, balance: { $gte: fee } },
       {
@@ -1252,6 +1276,7 @@ exports.unlockLead = async (req, res) => {
     );
 
     if (!updatedWallet) {
+      await BazaarUnlockTransaction.deleteOne({ _id: unlockRecord._id }).catch(() => {});
       return res.status(402).json({
         success: false,
         message: 'Insufficient balance. Please add funds and try again.',
@@ -1268,12 +1293,6 @@ exports.unlockLead = async (req, res) => {
       type: 'debit',
       status: 'completed',
       description: `Unlocked contact for Bazaar ad: "${ad.title}"`
-    });
-
-    // Recording the unlock, notifying the seller and the live update all happen
-    // in one place, shared with the gateway path.
-    const { record: unlockRecord } = await finaliseUnlock({
-      buyerId, ad, offerId, amount: fee, paymentMode: 'wallet'
     });
 
     // Return contact details immediately after successful payment
