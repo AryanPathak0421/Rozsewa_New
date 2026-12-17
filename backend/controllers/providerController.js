@@ -1,4 +1,5 @@
 const otpGuard = require('../utils/otpGuard');
+const mobileProof = require('../utils/mobileProof');
 const Provider = require('../models/Provider');
 const { isModelFor } = require('../config/partnerModels');
 const generateToken = require('../utils/generateToken');
@@ -66,6 +67,8 @@ const registerProvider = async (req, res) => {
         if (!mobile || !/^\d{10}$/.test(mobile)) {
             return res.status(400).json({ message: 'Valid 10-digit mobile number is required' });
         }
+        const weak = mobileProof.passwordProblem(password);
+        if (weak) return res.status(400).json({ message: weak });
 
         // PIN code is optional for older app builds; when sent it must be 6 digits.
         if (pincode && !/^\d{6}$/.test(String(pincode).trim())) {
@@ -106,6 +109,8 @@ const registerProvider = async (req, res) => {
             }
             return res.status(400).json(ALREADY_REGISTERED);
         }
+
+        if (!await mobileProof.isProved(mobile)) return res.status(403).json(mobileProof.NOT_PROVED);
 
         if (existingChecks.length > 0) {
             const providerExists = await Provider.findOne({ $or: existingChecks });
@@ -179,7 +184,7 @@ const registerProvider = async (req, res) => {
                 ownerName,
                 email,
                 shopName: finalShopName,
-                password: password || "123456",
+                password,
                 businessType,
                 ...(accountType ? { accountType } : {}),
                 vendorType,
@@ -270,6 +275,8 @@ const registerSewak = async (req, res) => {
         if (!mobile || !/^\d{10}$/.test(mobile)) {
             return res.status(400).json({ message: 'Valid 10-digit mobile number is required' });
         }
+        const weak = mobileProof.passwordProblem(password);
+        if (weak) return res.status(400).json({ message: weak });
 
         // PIN code is optional for older app builds; when sent it must be 6 digits.
         if (pincode && !/^\d{6}$/.test(String(pincode).trim())) {
@@ -308,6 +315,8 @@ const registerSewak = async (req, res) => {
                 }
             }
         }
+
+        if (!await mobileProof.isProved(mobile)) return res.status(403).json(mobileProof.NOT_PROVED);
 
         // Generate a vendor code for Sewak (sequential, same pattern as admin-created Sewaks)
         const lastSewak = await Provider.findOne({ vendorCode: /^RSSEW\d+$/ }).sort({ vendorCode: -1 }).lean();
@@ -374,7 +383,7 @@ const registerSewak = async (req, res) => {
             ownerName,
             email,
             shopName: shopName || `${ownerName} (Sewak)`,
-            password: password || "123456",
+            password,
             businessType,
             vendorType,
             subServices,

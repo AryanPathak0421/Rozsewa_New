@@ -6,6 +6,7 @@ const generateToken = require('../utils/generateToken');
 const OTP = require('../models/OTP');
 const { sendSMSOTP } = require('../utils/smsService');
 const otpGuard = require('../utils/otpGuard');
+const mobileProof = require('../utils/mobileProof');
 const { sendEmail } = require('../utils/emailService');
 const LoginLog = require('../models/LoginLog');
 
@@ -87,6 +88,7 @@ const verifyOTP = async (req, res) => {
             otpGuard.clearFails(mobile);
             // Delete OTP after verification
             await OTP.deleteOne({ _id: otpDoc._id });
+            await mobileProof.remember(mobile);
             res.json({ success: true, message: 'OTP verified successfully' });
         } else {
             otpGuard.recordFail(mobile);
@@ -107,6 +109,8 @@ const registerUser = async (req, res) => {
     if (!mobile || !/^\d{10}$/.test(mobile)) {
         return res.status(400).json({ message: 'Valid 10-digit mobile number is required' });
     }
+    const weak = mobileProof.passwordProblem(password);
+    if (weak) return res.status(400).json({ message: weak });
 
     try {
         const existQuery = email ? { $or: [{ email }, { mobile }] } : { mobile };
@@ -119,6 +123,8 @@ const registerUser = async (req, res) => {
         if (providerExists) {
             return res.status(400).json({ message: providerExists.mobile === mobile ? 'Mobile number is already registered as a Provider' : 'Email is already registered as a Provider' });
         }
+
+        if (!await mobileProof.isProved(mobile)) return res.status(403).json(mobileProof.NOT_PROVED);
 
         const user = await User.create({
             name,
@@ -135,6 +141,7 @@ const registerUser = async (req, res) => {
         });
 
         if (user) {
+            await mobileProof.use(mobile);
             // Create user wallet
             await Wallet.create({
                 userId: user._id,
@@ -699,6 +706,8 @@ const updateUserProfile = async (req, res) => {
                 if (dupUser || dupProvider) {
                     return res.status(400).json({ message: 'This mobile number is already registered' });
                 }
+                if (!await mobileProof.isProved(mobile)) return res.status(403).json(mobileProof.NOT_PROVED);
+                await mobileProof.use(mobile);
             }
 
             if (isProvider) {
