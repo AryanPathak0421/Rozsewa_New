@@ -5,6 +5,10 @@ const Provider = require('../models/Provider');
 const Notification = require('../models/Notification');
 const { sendNotificationToUser } = require('../config/notificationService');
 
+/** The owner, the partner collecting it, and admins; nobody else sees the address. */
+const canSee = (scrap, user) => ['admin', 'superadmin'].includes(user.role)
+  || [scrap.userId, scrap.providerId].some(p => p && String(p._id || p) === String(user._id));
+
 // Create a new scrap item (User)
 exports.createScrap = async (req, res) => {
   try {
@@ -188,7 +192,8 @@ exports.getScrapById = async (req, res) => {
       .populate('userId', 'name phone email')
       .populate('providerId', 'name phone');
 
-    if (!scrap) {
+    // Same answer either way, so ids cannot be probed.
+    if (!scrap || !canSee(scrap, req.user)) {
       return res.status(404).json({ success: false, message: 'Scrap not found' });
     }
 
@@ -205,7 +210,8 @@ exports.deleteScrap = async (req, res) => {
     const { id } = req.params;
     
     const scrap = await Scrap.findById(id);
-    if (!scrap) return res.status(404).json({ success: false, message: 'Scrap item not found' });
+    const mine = scrap && (String(scrap.userId) === String(req.user._id) || ['admin', 'superadmin'].includes(req.user.role));
+    if (!mine) return res.status(404).json({ success: false, message: 'Scrap item not found' });
 
     await Scrap.findByIdAndDelete(id);
 
