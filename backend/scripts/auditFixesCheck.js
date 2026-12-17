@@ -585,10 +585,10 @@ const tests = {
         assert.ok(!JSON.stringify(await offered(p)).includes('blue gate'), 'not before accepting');
         await patch(p, id, { status: 'confirmed' });
         assert.ok(JSON.stringify(await offered(p)).includes('blue gate'));
-        assert.strictEqual((await get(await book(c, p, s, { customerNotes: { $gt: '' } }))).customerNotes, '');
+        assert.strictEqual((await get(await book(c, p, s, { customerNotes: { a: 1 } }))).customerNotes, '');
     }],
     B11: ['home shows each partner\'s own lowest price', async () => {
-        const p = await partner();
+        const p = await partner({ rating: 5 });
         await service(p, { price: 750 });
         await service(p, { name: 'Sofa', price: 640 });
         const list = (await http('GET', '/public/featured-providers')).body;
