@@ -31,14 +31,16 @@ const initSocket = (server) => {
 
             const User = require('../models/User');
             const Provider = require('../models/Provider');
-            let principal = await User.findById(decoded.id).select('role isActive');
+            let principal = await User.findById(decoded.id).select('role isActive passwordChangedAt');
             let role = principal ? (principal.role || 'customer') : null;
             if (!principal) {
-                principal = await Provider.findById(decoded.id).select('_id');
+                principal = await Provider.findById(decoded.id).select('_id passwordChangedAt');
                 role = principal ? 'provider' : null;
             }
             if (!principal) return next(new Error('Not authorized, user not found'));
-            if (role === 'customer' && principal.isActive === false) return next(new Error('Account blocked'));
+            const { accountProblem, isFromBeforePasswordChange } = require('../utils/sessionCheck');
+            if (role !== 'provider' && await accountProblem(principal)) return next(new Error('Account blocked'));
+            if (isFromBeforePasswordChange(principal, decoded)) return next(new Error('Not authorized, please log in again'));
 
             socket.data.id = principal._id.toString();
             socket.data.role = role;

@@ -47,6 +47,8 @@ const userSchema = new mongoose.Schema({
         unique: true,
         sparse: true,
     },
+    // Logins made before this no longer work (utils/sessionCheck).
+    passwordChangedAt: { type: Date },
     avatar: {
         type: String,
         default: null,
@@ -188,6 +190,7 @@ userSchema.pre('save', async function () {
     if (!this.isModified('password')) {
         return;
     }
+    if (!this.isNew) this.passwordChangedAt = new Date();
     
     // If it's already a hash (starts with $2a$ or $2b$), don't hash it again
     if (this.password && (this.password.startsWith('$2a$') || this.password.startsWith('$2b$'))) {

@@ -19,6 +19,10 @@ const protectBoth = async (req, res, next) => {
 
             // Check if it's a User
             const user = await User.findById(decoded.id).select('-password');
+            const { accountProblem, isFromBeforePasswordChange } = require('../utils/sessionCheck');
+            if (user && (await accountProblem(user) || isFromBeforePasswordChange(user, decoded))) {
+                return res.status(401).json({ message: 'Please log in again.' });
+            }
             if (user) {
                 req.user = user;
                 return next();
@@ -26,6 +30,9 @@ const protectBoth = async (req, res, next) => {
 
             // Check if it's a Provider
             const provider = await Provider.findById(decoded.id).select('-password');
+            if (provider && isFromBeforePasswordChange(provider, decoded)) {
+                return res.status(401).json({ message: 'Please log in again.' });
+            }
             if (provider) {
                 req.provider = provider;
                 return next();

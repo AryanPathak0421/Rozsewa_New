@@ -1,3 +1,4 @@
+const { accountProblem } = require('../utils/sessionCheck');
 const User = require('../models/User');
 const Provider = require('../models/Provider');
 const { Wallet } = require('../models/Wallet');
@@ -511,9 +512,8 @@ const loginWithOTP = async (req, res) => {
             return res.status(404).json({ message: 'No account found with this mobile number' });
         }
 
-        if (!isProvider && user.role === 'customer' && user.isActive === false) {
-            return res.status(403).json({ message: 'Your account has been blocked. Please contact support.' });
-        }
+        const problem = isProvider ? null : await accountProblem(user);
+        if (problem) return res.status(403).json({ message: problem });
 
         res.json({
             success: true,
@@ -565,9 +565,8 @@ const authUser = async (req, res) => {
                 // being flipped by the admin Block button but nothing ever
                 // read it at login, so a blocked account could keep using the
                 // app exactly as before.
-                if (user.role === 'customer' && user.isActive === false) {
-                    return res.status(403).json({ message: 'Your account has been blocked. Please contact support.' });
-                }
+                const problem = await accountProblem(user);
+                if (problem) return res.status(403).json({ message: problem });
 
                 recordStaffLogin(user, req);
 
@@ -777,7 +776,8 @@ const updatePassword = async (req, res) => {
         if (isMatch) {
             user.password = newPassword;
             await user.save();
-            res.json({ message: 'Password updated successfully' });
+            // Every other login ends here; this device goes on with a new token.
+            res.json({ message: 'Password updated successfully', token: generateToken(user._id) });
         } else {
             res.status(401).json({ message: 'Invalid current password' });
         }

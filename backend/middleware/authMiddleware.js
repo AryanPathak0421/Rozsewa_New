@@ -1,5 +1,6 @@
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
+const { accountProblem, isFromBeforePasswordChange } = require('../utils/sessionCheck');
 
 const protect = async (req, res, next) => {
     let token;
@@ -46,8 +47,10 @@ const protect = async (req, res, next) => {
             // every other rejection in this function, so the frontend's
             // existing interceptor logs them out and redirects instead of
             // just failing every request from here on.
-            if (principal.role === 'customer' && principal.isActive === false) {
-                return res.status(401).json({ message: 'Your account has been blocked. Please contact support.' });
+            const problem = principal.role === 'provider' ? null : await accountProblem(principal);
+            if (problem) return res.status(401).json({ message: problem });
+            if (isFromBeforePasswordChange(principal, decoded)) {
+                return res.status(401).json({ message: 'Your password was changed. Please log in again.' });
             }
 
             req.user = principal;
@@ -181,6 +184,9 @@ const protectAdminOrTrainer = async (req, res, next) => {
         // Try admin first.
         const user = await User.findById(decoded.id).select('-password');
         if (user && ['admin', 'superadmin'].includes(user.role)) {
+            if (await accountProblem(user) || isFromBeforePasswordChange(user, decoded)) {
+                return res.status(401).json({ message: 'Please log in again.' });
+            }
             req.user = user;
             req.actor = { id: user._id, model: 'User', name: user.name || 'Admin', isAdmin: true };
             return next();
