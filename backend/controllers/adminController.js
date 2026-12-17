@@ -4189,18 +4189,34 @@ const getAdminCoupons = async (req, res) => {
 // @desc    Create new coupon
 // @route   POST /api/admin/coupons
 // @access  Private/Admin
+/** What is wrong with a new coupon, or null. Checkout reads "20%", "₹100" or "100". */
+const couponProblem = ({ code, discount, expiryDate, maxUsage }) => {
+    if (typeof code !== 'string' || !code.trim()) return 'Enter a coupon code.';
+    const m = /^₹?\s*(\d+(?:\.\d+)?)\s*(%?)$/.exec(String(discount ?? '').trim());
+    if (!m || !(Number(m[1]) > 0)) return 'Discount must be a percentage like 20% or an amount like 100.';
+    if (m[2] && Number(m[1]) > 100) return 'A percentage discount cannot be more than 100%.';
+    const expiry = new Date(expiryDate);
+    // The date is the last day it works, so today is allowed.
+    if (Number.isNaN(expiry.getTime()) || expiry.getTime() + 24 * 60 * 60 * 1000 <= Date.now()) return 'Expiry date must be today or later.';
+    if (![undefined, null, ''].includes(maxUsage) && !(Number.isInteger(Number(maxUsage)) && Number(maxUsage) >= 1)) return 'Maximum uses must be 1 or more.';
+    return null;
+};
+
 const createCoupon = async (req, res) => {
     try {
         const { code, discount, description, expiryDate, maxUsage, minOrderAmount, maxDiscountAmount, targetCategory, applicableTo } = req.body;
 
-        const existing = await Coupon.findOne({ code: code.toUpperCase() });
+        const problem = couponProblem(req.body);
+        if (problem) return res.status(400).json({ message: problem });
+
+        const existing = await Coupon.findOne({ code: code.trim().toUpperCase() });
         if (existing) {
             return res.status(400).json({ message: 'Coupon code already exists' });
         }
 
         const newCoupon = new Coupon({
-            code: code.toUpperCase(),
-            discount,
+            code: code.trim().toUpperCase(),
+            discount: String(discount).trim(),
             description,
             expiryDate,
             maxUsage,
