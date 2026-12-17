@@ -1098,6 +1098,18 @@ const tests = {
         const open = await book(c, null, s); // no partner ever accepted it
         const r = await http('POST', `/bookings/${open}/reply`, { token: p.token, body: { reply: 'thanks' } });
         assert.strictEqual(r.code, 403, `replying to a booking with no provider is a clean 403, got ${r.code}`);
+    }],
+    R17: ['a database operator buried deep in the body is still refused', async () => {
+        const noOperators = require('../middleware/noOperators');
+        const run = (body) => new Promise((resolve) => {
+            const res = { status: () => ({ json: () => resolve('400') }) };
+            noOperators({ body }, res, () => resolve('next'));
+        });
+        assert.strictEqual(await run({ identifier: { $ne: null } }), '400', 'a shallow operator is refused');
+        let deep = { $ne: null };
+        for (let i = 0; i < 15; i += 1) deep = { a: deep };
+        assert.strictEqual(await run(deep), '400', 'a deeply nested operator is not waved through');
+        assert.strictEqual(await run({ name: 'Asha', mobile: '9876543210' }), 'next', 'a normal body passes');
     }]
 };
 
