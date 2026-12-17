@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useScrollLock } from "@/lib/scrollLock";
+import LoadError from "@/components/LoadError";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   ArrowLeft,
@@ -82,6 +83,10 @@ const WalletPage = () => {
   useScrollLock(showAddMoney);
   const [isLoading, setIsLoading] = useState(true);
 
+  const [loadFailed, setLoadFailed] = useState(false);
+  // Nothing has loaded yet, so there is no figure to show.
+  const unknown = loadFailed && transactions.length === 0;
+
   const fetchWalletData = async (page = 1) => {
     try {
       const { data } = await API.get("/wallet", { params: { page, limit: itemsPerPage } });
@@ -89,8 +94,10 @@ const WalletPage = () => {
       setTransactions(data.transactions);
       setTotals({ totalEarned: data.totalEarned || 0, totalSpent: data.totalSpent || 0 });
       setTransactionsTotal(data.transactionsTotal ?? data.transactions.length);
+      setLoadFailed(false);
     } catch (err) {
       console.error("Failed to fetch wallet data", err);
+      setLoadFailed(true);
     } finally {
       setIsLoading(false);
     }
@@ -236,7 +243,7 @@ const WalletPage = () => {
                 Available Balance
               </p>
               <h2 className="text-4xl font-black flex items-center gap-1 tracking-tight">
-                ₹{Math.max(0, balance).toLocaleString()}
+                {unknown ? "—" : `₹${Math.max(0, balance).toLocaleString()}`}
               </h2>
             </div>
             <div className="rounded-xl bg-white/10 p-2.5 backdrop-blur-md border border-white/20 shadow-inner">
@@ -280,7 +287,7 @@ const WalletPage = () => {
                 Total Earned
               </p>
               <p className="text-xl md:text-2xl font-black text-foreground tracking-tight truncate">
-                ₹{totalEarned.toLocaleString()}
+                {unknown ? "—" : `₹${totalEarned.toLocaleString()}`}
               </p>
             </div>
           </div>
@@ -294,7 +301,7 @@ const WalletPage = () => {
                 Total Spent
               </p>
               <p className="text-xl md:text-2xl font-black text-foreground tracking-tight truncate">
-                ₹{totalSpent.toLocaleString()}
+                {unknown ? "—" : `₹${totalSpent.toLocaleString()}`}
               </p>
             </div>
           </div>
@@ -332,7 +339,9 @@ const WalletPage = () => {
           </div>
 
           <div className="space-y-3">
-            {transactions.length === 0 ? (
+            {unknown ? (
+              <LoadError what="your wallet" onRetry={() => fetchWalletData(currentPage)} />
+            ) : transactions.length === 0 ? (
               <div className="text-center py-10 bg-muted/20 border-2 border-dashed border-border rounded-2xl">
                 <p className="text-sm font-semibold text-muted-foreground">
                   No transactions yet.

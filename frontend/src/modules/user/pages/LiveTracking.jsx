@@ -1,3 +1,4 @@
+import LoadError from "@/components/LoadError";
 import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import {
@@ -38,6 +39,7 @@ const LiveTracking = () => {
     setBookingDetails(details);
   };
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [currentStep, setCurrentStep] = useState(0);
 
   const getDynamicSteps = () => {
@@ -203,6 +205,7 @@ const LiveTracking = () => {
   const fetchBookingStatus = async () => {
     try {
       const { data } = await API.get("/bookings");
+      setLoadFailed(false);
       let dismissed = [];
       try {
         dismissed = JSON.parse(localStorage.getItem("rozsewa_dismissed_bookings") || "[]");
@@ -267,6 +270,7 @@ const LiveTracking = () => {
       }
     } catch (err) {
       console.error("Failed to fetch booking status", err);
+      setLoadFailed(true);
     } finally {
       setLoading(false);
     }
@@ -566,6 +570,20 @@ const LiveTracking = () => {
       }
     }
   };
+
+  // Never loaded: say so, rather than "Finding a Sewak" for a booking we
+  // cannot see. Once it has loaded, a missed refresh keeps the last state.
+  if (loadFailed && !bookingDetails) {
+    return (
+      <div className="min-h-screen bg-slate-50 dark:bg-slate-950 pb-24 md:pb-0">
+        <TopNav />
+        <main className="container max-w-2xl px-5 sm:px-8 py-6">
+          <LoadError what="your booking" onRetry={fetchBookingStatus} />
+        </main>
+        <BottomNav />
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950 pb-24 md:pb-0">

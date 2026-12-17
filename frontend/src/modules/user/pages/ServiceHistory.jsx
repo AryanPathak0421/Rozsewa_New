@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useScrollLock } from "@/lib/scrollLock";
+import LoadError from "@/components/LoadError";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowLeft, Clock, MapPin, RotateCcw, ChevronRight, CalendarDays, Package, Receipt, Info, Star, X, Download, AlertTriangle, Calendar, MessageCircle } from "lucide-react";
 import { useNavigate, useSearchParams } from "react-router-dom";
@@ -68,6 +69,8 @@ const ServiceHistory = () => {
 
   useScrollLock(!!selectedBooking || showCancel || showReschedule);
 
+  const [loadFailed, setLoadFailed] = useState(false);
+
   const fetchBookings = async () => {
     try {
       API.get("/insta/jobs").then(r => setInstaJobs(r.data?.jobs || [])).catch(() => {});
@@ -90,9 +93,11 @@ const ServiceHistory = () => {
         partnerName: b.providerId && typeof b.providerId === 'object' ? (b.providerId.shopName || b.providerId.ownerName || '') : '',
       }));
       setBookings(formatted);
+      setLoadFailed(false);
       return formatted;
     } catch (err) {
       console.error("Failed to fetch bookings", err);
+      setLoadFailed(true);
     } finally {
       setIsLoading(false);
     }
@@ -384,7 +389,8 @@ const ServiceHistory = () => {
 
         {/* List */}
         <div className="space-y-4">
-          {filtered.length === 0 && shownInsta.length === 0 && (
+          {loadFailed && bookings.length === 0 && <LoadError what="your bookings" onRetry={fetchBookings} />}
+          {!loadFailed && filtered.length === 0 && shownInsta.length === 0 && (
             <div className="flex flex-col items-center justify-center py-16 text-center border-2 border-dashed border-slate-200 dark:border-slate-800 rounded-3xl bg-slate-50 dark:bg-slate-900">
               <Package className="h-12 w-12 text-slate-300 dark:text-slate-700 mb-3" />
               <p className="text-sm font-semibold text-slate-500 dark:text-slate-400">No bookings found</p>
