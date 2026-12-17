@@ -1005,6 +1005,33 @@ const tests = {
         const debits = await Transaction.find({ userId: buyer.id, type: 'debit', title: 'Bazaar Contact Unlock' }).lean();
         assert.strictEqual(debits.length, 1, 'wallet debited exactly once');
         assert.strictEqual(w.balance, 1000 - debits[0].amount, 'only one fee left the wallet');
+    }],
+    R11: ['an admin coin debit does not drain lots when the balance guard fails', async () => {
+        const CoinWallet = model('CoinWallet'), CoinLot = model('CoinLot');
+        const adm = await user('admin'), owner = await user();
+        assert.strictEqual((await http('POST', '/admin/coins/adjust', { token: adm.token, body: { ownerId: owner.id, type: 'credit', coins: 100, reason: 'seed for test' } })).code, 200);
+        const w0 = await CoinWallet.findOne({ ownerId: owner.id }).lean();
+        assert.strictEqual(w0.balance, 100);
+        const remBefore = (await CoinLot.find({ walletId: w0._id, status: 'active' }).lean()).reduce((s, l) => s + l.remaining, 0);
+        assert.strictEqual(remBefore, 100);
+
+        // Simulate the atomic balance guard failing (as a concurrent debit would).
+        // The soonest-expiring lots must not have been drawn down.
+        const realFOU = CoinWallet.findOneAndUpdate.bind(CoinWallet);
+        let armed = true;
+        CoinWallet.findOneAndUpdate = function (filter, ...rest) {
+            if (armed && filter && filter.balance && filter.balance.$gte !== undefined) { armed = false; return Promise.resolve(null); }
+            return realFOU(filter, ...rest);
+        };
+        let res;
+        try {
+            res = await http('POST', '/admin/coins/adjust', { token: adm.token, body: { ownerId: owner.id, type: 'debit', coins: 100, reason: 'debit for test' } });
+        } finally {
+            CoinWallet.findOneAndUpdate = realFOU;
+        }
+        assert.ok(res.code >= 400, `debit refused when the guard fails, got ${res.code}`);
+        const remAfter = (await CoinLot.find({ walletId: w0._id, status: 'active' }).lean()).reduce((s, l) => s + l.remaining, 0);
+        assert.strictEqual(remAfter, 100, 'lots untouched when the balance guard refuses the debit');
     }]
 };
 

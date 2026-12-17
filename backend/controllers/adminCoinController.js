@@ -274,6 +274,17 @@ const adjustWallet = async (req, res) => {
             return res.status(400).json({ message: `Wallet only holds ${wallet.balance} coins.` });
         }
 
+        // Decrement the balance atomically FIRST — that guard is the source of
+        // truth and prevents an overdraft under concurrency. Only once it
+        // succeeds do we draw the coins down from the soonest-expiring lots, so a
+        // failed guard can never leave lots drained against a balance that stayed.
+        const updated = await CoinWallet.findOneAndUpdate(
+            { _id: wallet._id, balance: { $gte: amount } },
+            { $inc: { balance: -amount } },
+            { new: true }
+        );
+        if (!updated) return res.status(400).json({ message: 'Insufficient coin balance.' });
+
         let outstanding = amount;
         const lots = await CoinLot.find({
             walletId: wallet._id, status: 'active', remaining: { $gt: 0 }
@@ -287,13 +298,6 @@ const adjustWallet = async (req, res) => {
             await CoinLot.updateOne({ _id: lot._id }, update);
             outstanding -= take;
         }
-
-        const updated = await CoinWallet.findOneAndUpdate(
-            { _id: wallet._id, balance: { $gte: amount } },
-            { $inc: { balance: -amount } },
-            { new: true }
-        );
-        if (!updated) return res.status(400).json({ message: 'Insufficient coin balance.' });
 
         const entry = await CoinLedger.create({
             transactionId: CoinService.newTxnId('CA'),
