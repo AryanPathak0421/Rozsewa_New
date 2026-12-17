@@ -1118,6 +1118,18 @@ const tests = {
         await Promise.all([add(), add()]);
         const w = await Wallet.findOne({ userId: adm.id }).lean();
         assert.strictEqual(w.balance, 200, 'both concurrent credits landed (no lost update)');
+    }],
+    R20: ['a coupon that expires today can still be toggled today', async () => {
+        const adm = await user('admin');
+        const today = new Date().toISOString().slice(0, 10);
+        const r = await http('POST', '/admin/coupons', { token: adm.token, body: { code: `RS${mob()}`, discount: '20%', expiryDate: today, maxUsage: 5 } });
+        assert.strictEqual(r.code, 201, JSON.stringify(r.body).slice(0, 160));
+        const id = r.body._id;
+        const off = await http('PUT', `/admin/coupons/${id}/toggle`, { token: adm.token });
+        assert.strictEqual(off.code, 200, `toggling a coupon expiring today, got ${off.code} ${JSON.stringify(off.body).slice(0, 120)}`);
+        const on = await http('PUT', `/admin/coupons/${id}/toggle`, { token: adm.token });
+        assert.strictEqual(on.code, 200, 're-enabling the same day is allowed');
+        assert.strictEqual(on.body.isActive, true, 'coupon is active again');
     }]
 };
 

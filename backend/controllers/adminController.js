@@ -4271,7 +4271,11 @@ const toggleCouponStatus = async (req, res) => {
             return res.status(404).json({ message: 'Coupon not found' });
         }
 
-        if (coupon.expiryDate < new Date()) {
+        // Only block ENABLING an expired coupon, and use the same end-of-day
+        // grace as creation (the expiry date is the last day it works), so a
+        // coupon made today is not treated as already expired this afternoon.
+        const expired = coupon.expiryDate && (new Date(coupon.expiryDate).getTime() + 24 * 60 * 60 * 1000 <= Date.now());
+        if (!coupon.isActive && expired) {
             return res.status(400).json({ message: 'Cannot enable an expired coupon' });
         }
 
