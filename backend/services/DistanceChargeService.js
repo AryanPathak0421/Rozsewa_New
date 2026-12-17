@@ -167,11 +167,10 @@ class DistanceChargeService {
             if (booking.originalFixedPrice) {
                 booking.originalFixedPrice += chargeDifference;
             }
-            if (booking.customerOffer) {
-                booking.customerOffer += chargeDifference;
-            }
-            if (booking.negotiation && booking.negotiation.userProposedAmount) {
-                booking.negotiation.userProposedAmount += chargeDifference;
+            // The customer's offer is a service price and stays what they typed;
+            // travel goes on top of it, as it does on top of a counter.
+            if (booking.partnerCounterTotal) {
+                booking.partnerCounterTotal += chargeDifference;
             }
 
             await booking.save();

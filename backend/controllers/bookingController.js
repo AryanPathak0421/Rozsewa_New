@@ -66,7 +66,9 @@ const isNightTime = (timeStr, startStr, endStr) => {
 // any base price using the proportions the booking was created with, so the
 // total shown for a counter is exactly the total billed if it is accepted.
 const priceAtBase = (booking, base) => {
-    const offerBase = Number(booking.customerOffer) || 0;
+    // Until the offer is decided, baseServiceAmount is the offer as typed.
+    // customerOffer on older bookings has the travel charge added in.
+    const offerBase = Number(booking.baseServiceAmount) || Number(booking.customerOffer) || 0;
     const scale = (amount) => (offerBase ? Math.round(((amount || 0) / offerBase) * base) : 0);
     const nightCharge = (booking.extraCharges || []).find(c => c.item && c.item.startsWith('Night Charge'));
     const oldNight = nightCharge ? (nightCharge.amount || 0) : 0;
@@ -75,13 +77,17 @@ const priceAtBase = (booking, base) => {
     const night = booking.nightChargeMode === 'flat' ? oldNight : scale(oldNight);
     const gst = scale(booking.gstAmount);
     const fee = booking.platformFee || 0;
-    return { night, gst, fee, total: base + night + gst + fee };
+    // Whatever else is already on the bill (travel charge, less coins spent)
+    // does not depend on the service price and carries over as it is.
+    const onOffer = offerBase + oldNight + (booking.gstAmount || 0) + fee;
+    const rest = booking.totalAmount === undefined ? 0 : booking.totalAmount - onOffer;
+    return { night, gst, fee, total: Math.max(0, base + night + gst + fee + rest) };
 };
 
 // The customer's un-discounted service price: what they offered plus what
 // they asked to be knocked off. Valid while the offer is still being decided,
 // before an accepted decision overwrites bargainDiscount.
-const originalBasePrice = (booking) => (Number(booking.customerOffer) || 0) + (Number(booking.bargainDiscount) || 0);
+const originalBasePrice = (booking) => (Number(booking.baseServiceAmount) || Number(booking.customerOffer) || 0) + (Number(booking.bargainDiscount) || 0);
 
 /** The catalog category a booked service, combo or category sub-service belongs to. */
 const categoryIdOf = async (itemId) => {
@@ -1788,7 +1794,8 @@ const updateBookingStatusByProvider = async (req, res) => {
                     if (req.body.offerDecision === 'fixed_price') {
                         const nightCharge = booking.extraCharges && booking.extraCharges.find(c => c.item && c.item.startsWith('Night Charge'));
                         const oldAmount = nightCharge ? (nightCharge.amount || 0) : 0;
-                        const ratio = oldAmount && booking.customerOffer ? (oldAmount / booking.customerOffer) : 0;
+                        const offerBase = Number(booking.baseServiceAmount) || Number(booking.customerOffer) || 0;
+                        const ratio = oldAmount && offerBase ? (oldAmount / offerBase) : 0;
                         const newExtraCharges = booking.extraCharges.map(charge => {
                             if (charge.item && charge.item.startsWith('Night Charge')) {
                                 // A flat rupee amount was already baked into
@@ -1802,7 +1809,7 @@ const updateBookingStatusByProvider = async (req, res) => {
                             }
                             return charge;
                         });
-                        booking.totalAmount = booking.originalFixedPrice;
+                        booking.totalAmount = Math.max(0, booking.originalFixedPrice - (booking.coinDiscount || 0));
                         booking.bargainDiscount = 0;
                         booking.totalDiscount = booking.couponDiscount;
                         booking.offerStatus = 'rejected_fixed_price';
@@ -1813,8 +1820,9 @@ const updateBookingStatusByProvider = async (req, res) => {
                         if (!counterAmount || isNaN(counterAmount) || counterAmount <= 0) {
                             return res.status(400).json({ message: 'Counter offer must be a valid positive number.' });
                         }
-                        if (counterAmount <= booking.customerOffer) {
-                            return res.status(400).json({ message: `Counter offer must be greater than customer's offer of ₹${booking.customerOffer}.` });
+                        const offeredBase = Number(booking.baseServiceAmount) || booking.customerOffer;
+                        if (counterAmount <= offeredBase) {
+                            return res.status(400).json({ message: `Counter offer must be greater than customer's offer of ₹${offeredBase}.` });
                         }
                         const originalBase = originalBasePrice(booking);
                         if (counterAmount > originalBase) {
