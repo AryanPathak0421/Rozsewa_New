@@ -17,6 +17,7 @@ const DistanceChargeService = require('../services/DistanceChargeService');
 const CashSettlementService = require('../services/CashSettlementService');
 const { sendEmail } = require('../utils/emailService');
 const { adminRecipients } = require('../utils/adminRecipients');
+const { areaOf } = require('../utils/hideBookingOtps');
 const { serviceScopeFor, comboInScope } = require('../utils/providerServiceScope');
 
 // How many workers one booking may be offered to at once. A dispatch is a
@@ -988,7 +989,7 @@ const createBooking = async (req, res) => {
                     serviceName: booking.serviceName,
                     amount: booking.totalAmount,
                     discountAmount: booking.discountAmount || 0,
-                    address: booking.address,
+                    address: areaOf(booking.address),
                     userName: req.user.name,
                     paymentMode: booking.paymentMode,
                     bookingDate: booking.bookingDate,
@@ -1027,7 +1028,7 @@ const createBooking = async (req, res) => {
                             <p>You have received a new service request for <strong>${booking.serviceName}</strong>.</p>
                             <p><strong>Booking Date:</strong> ${new Date(booking.bookingDate).toLocaleDateString()}</p>
                             <p><strong>Booking Time:</strong> ${booking.bookingTime}</p>
-                            <p><strong>Location:</strong> ${booking.address}</p>
+                            <p><strong>Area:</strong> ${areaOf(booking.address)}</p>
                             <br>
                             <p>Please log in to your provider dashboard to accept the booking before it expires.</p>
                             <br>

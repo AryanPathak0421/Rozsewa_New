@@ -16,7 +16,9 @@ const mapEventDetails = (title, type, booking, provider) => {
     const serviceName = booking ? (booking.serviceName || 'Service') : 'Service';
     const dateStr = booking ? `${booking.bookingDate || 'N/A'} at ${booking.bookingTime || 'N/A'}` : 'N/A';
     const amountStr = booking ? `₹${booking.totalAmount || 0}` : '₹0';
-    const addressStr = booking ? (booking.address || 'N/A') : 'N/A';
+    // A request is not accepted yet: the partner gets the area, not the door.
+    const { areaOf } = require('../utils/hideBookingOtps');
+    const addressStr = booking ? (booking.status === 'pending' ? areaOf(booking.address) : (booking.address || 'N/A')) : 'N/A';
     const paymentStr = booking ? (booking.paymentMode === 'after' ? 'Cash on Delivery' : 'Online Payment') : 'N/A';
 
     const normalizedTitle = title ? title.toLowerCase() : '';
