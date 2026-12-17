@@ -489,8 +489,14 @@ const createBooking = async (req, res) => {
 
         // --- 2. Calculate Coupon Discount ---
         let couponDiscount = 0;
+        let couponToUse = null;
         if (couponCode) {
-            const coupon = await Coupon.findOne({ code: couponCode.toUpperCase(), isActive: true }).populate('targetCategory');
+            const coupon = await Coupon.findOne({ code: String(couponCode).toUpperCase(), isActive: true }).populate('targetCategory');
+            // The customer was shown a price with this coupon. Booking without it
+            // would quietly charge them more than they agreed to.
+            if (!coupon || new Date() > coupon.expiryDate || coupon.usageCount >= coupon.maxUsage) {
+                return res.status(409).json({ message: 'This coupon is no longer available. Please remove it and try again.', code: 'COUPON_UNAVAILABLE' });
+            }
             if (coupon && new Date() <= coupon.expiryDate && coupon.usageCount < coupon.maxUsage && subtotal >= coupon.minOrderAmount) {
 
                 let belongsToCategory = true;
@@ -549,9 +555,8 @@ const createBooking = async (req, res) => {
                     }
                     couponDiscount = Math.max(0, Math.min(couponDiscount, subtotal));
 
-                    // Increment usage count
-                    coupon.usageCount += 1;
-                    await coupon.save();
+                    // Counted only when the booking is really made, below.
+                    couponToUse = coupon;
                 } else if (!matchesProviderType) {
                     console.warn(`[COUPON REJECTED] Coupon ${couponCode} is restricted to ${coupon.applicableTo} providers, but this booking is${isSewakBooking ? '' : ' not'} with a Sewak.`);
                 } else {
@@ -770,7 +775,25 @@ const createBooking = async (req, res) => {
             nightChargeMode: appliedNightChargeMode
         });
 
-        let booking = await newBooking.save();
+        if (couponToUse) {
+            // Taken in one step, so the last use cannot go to two bookings.
+            const taken = await Coupon.updateOne(
+                { _id: couponToUse._id, isActive: true, $expr: { $lt: ['$usageCount', '$maxUsage'] } },
+                { $inc: { usageCount: 1 } }
+            );
+            if (!taken.modifiedCount) {
+                return res.status(409).json({ message: 'This coupon was just used up. Please remove it and try again.', code: 'COUPON_UNAVAILABLE' });
+            }
+            newBooking.couponHeld = true;
+        }
+
+        let booking;
+        try {
+            booking = await newBooking.save();
+        } catch (err) {
+            if (couponToUse) await Coupon.updateOne({ _id: couponToUse._id }, { $inc: { usageCount: -1 } }).catch(() => {});
+            throw err;
+        }
 
         // A booking that came from tapping a partner's banner counts towards
         // that banner's "orders" — only for the partner the banner belongs to.

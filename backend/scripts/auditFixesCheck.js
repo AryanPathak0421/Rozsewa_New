@@ -454,7 +454,7 @@ const tests = {
         await Promise.all([1, 2].map(() => put(c, made[0].body.booking._id, { status: 'cancelled' })));
         await wait(500);
         assert.strictEqual(await used(), 0, 'returned once');
-        refused(await http('POST', '/bookings', { token: c.token, body: bodyFor(p, s, { couponCode: code, customerOffer: -5 }) }), 'bad offer');
+        assert.ok((await http('POST', '/bookings', { token: c.token, body: bodyFor(p, s, { couponCode: code, address: '' }) })).code >= 400, 'no address');
         assert.strictEqual(await used(), 0, 'a refused booking does not use it up');
     }],
     22: ['an account with money owed, money due or work open cannot be deleted', async () => {

@@ -169,6 +169,8 @@ const bookingSchema = new mongoose.Schema({
         type: String,
         default: ''
     },
+    // This booking is using up one of the coupon's uses; given back if it is cancelled.
+    couponHeld: { type: Boolean, default: false },
     discountAmount: {
         type: Number,
         default: 0
@@ -416,6 +418,19 @@ const fireRefund = (bookingId) => {
     });
 };
 
+/** A cancelled booking gives its coupon back, once. */
+const fireCouponReturn = (bookingId) => {
+    if (!bookingId) return;
+    setImmediate(async () => {
+        try {
+            const held = await Booking.findOneAndUpdate({ _id: bookingId, status: 'cancelled', couponHeld: true }, { $set: { couponHeld: false } });
+            if (held) await require('./Coupon').updateOne({ code: String(held.couponCode).toUpperCase(), usageCount: { $gt: 0 } }, { $inc: { usageCount: -1 } });
+        } catch (err) {
+            console.error('[Coupon] Return after cancellation failed:', err.message);
+        }
+    });
+};
+
 const isReversalState = (status, paymentStatus) =>
     status === 'cancelled' || paymentStatus === 'refunded';
 
@@ -431,7 +446,10 @@ bookingSchema.pre('save', async function () {
 });
 
 bookingSchema.post('save', function (doc) {
-    if (this.$locals && this.$locals.refundDue) fireRefund(doc._id);
+    if (this.$locals && this.$locals.refundDue) {
+        fireRefund(doc._id);
+        fireCouponReturn(doc._id);
+    }
     if (this.$locals && this.$locals.coinReversal) {
         fireCoinReversal(doc._id, doc.status === 'cancelled' ? 'Booking cancelled' : 'Booking refunded');
     }
@@ -441,7 +459,11 @@ bookingSchema.post('save', function (doc) {
 bookingSchema.post(['findOneAndUpdate', 'updateOne'], function (result) {
     const update = this.getUpdate() || {};
     const fields = { ...(update.$set || {}), ...update };
-    if (fields.status === 'cancelled') fireRefund((result && result._id) || (this.getQuery() || {})._id);
+    if (fields.status === 'cancelled') {
+        const cancelledId = (result && result._id) || (this.getQuery() || {})._id;
+        fireRefund(cancelledId);
+        fireCouponReturn(cancelledId);
+    }
     if (isReversalState(fields.status, fields.paymentStatus)) {
         const id = (result && result._id) || (this.getQuery() || {})._id;
         fireCoinReversal(id, fields.status === 'cancelled' ? 'Booking cancelled' : 'Booking refunded');
