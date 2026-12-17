@@ -945,7 +945,7 @@ const InstaWork = () => {
             )}
 
             {/* Partner list */}
-            {supply === "partner" && (
+            {supply === "partner" && readyForSupply && (
               <div className="rounded-2xl border border-border bg-card p-5">
                 <h3 className="text-sm font-black uppercase tracking-wider text-foreground">
                   Available Partners
