@@ -29,7 +29,21 @@ const createComplaint = async (req, res) => {
         });
 
         await complaint.save();
-        res.status(201).json(complaint);
+
+        // Told in the background: the complaint is in either way.
+        (async () => {
+            const { adminRecipients } = require('../utils/adminRecipients');
+            const { sendNotificationToUser } = require('../config/notificationService');
+            for (const admin of await adminRecipients()) {
+                await sendNotificationToUser(admin._id, 'admin', {
+                    title: 'New Complaint',
+                    body: `${issueType} on booking #${String(booking._id).slice(-6).toUpperCase()} (${booking.serviceName}).`,
+                    data: { type: 'complaint', id: complaint._id.toString(), link: '/admin/reports' }
+                });
+            }
+        })().catch(err => console.log('Admin complaint notification failed (skipping):', err.message));
+
+        res.status(201).json(await complaint.populate('bookingId', 'serviceName status'));
     } catch (error) {
         require('../utils/answerError')(res, error);
     }
