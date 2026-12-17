@@ -38,6 +38,24 @@ API.interceptors.request.use(
     (error) => Promise.reject(error)
 );
 
+const SESSION_KEYS = ["rozsewa_auth", "rozsewa_auth_admin", "rozsewa_auth_provider", "rozsewa_auth_user", "rozsewa_auth_trainer"];
+
+/**
+ * Forgets only the login the server turned down. The customer, partner and
+ * admin logins in one browser are separate; one ending used to end them all.
+ */
+const endSessionOf = (config) => {
+    const token = String(config?.headers?.Authorization || "").replace(/^Bearer /, "");
+    if (!token) return;
+    for (const key of SESSION_KEYS) {
+        try {
+            if (JSON.parse(localStorage.getItem(key) || "null")?.token === token) localStorage.removeItem(key);
+        } catch {
+            localStorage.removeItem(key); // unreadable, so of no use to anyone
+        }
+    }
+};
+
 // Add a response interceptor to handle token expiration/401 unauthorized errors globally
 API.interceptors.response.use(
     (response) => response,
@@ -46,11 +64,7 @@ API.interceptors.response.use(
             const path = window.location.pathname;
             // Prevent redirect loop if already on login pages
             if (!path.includes("/login")) {
-                localStorage.removeItem("rozsewa_auth");
-                localStorage.removeItem("rozsewa_auth_admin");
-                localStorage.removeItem("rozsewa_auth_provider");
-                localStorage.removeItem("rozsewa_auth_user");
-                localStorage.removeItem("rozsewa_auth_trainer");
+                endSessionOf(error.config);
 
                 let redirectPath = "/login";
                 if (path.startsWith("/admin")) {
