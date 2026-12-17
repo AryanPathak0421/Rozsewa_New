@@ -7,6 +7,7 @@ const Coupon = require('../models/Coupon');
 const Zone = require('../models/Zone');
 const Combo = require('../models/Combo');
 const Subcategory = require('../models/Subcategory');
+const Employee = require('../models/Employee');
 const ProviderBanner = require('../models/ProviderBanner');
 const { serviceScopeFor, comboInScope, serviceNameKey } = require('../utils/providerServiceScope');
 const mongoose = require('mongoose');
