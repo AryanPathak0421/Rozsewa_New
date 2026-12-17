@@ -959,6 +959,19 @@ const tests = {
         // The admin-facing note is still stored for staff who read the ticket.
         const stored = await SupportTicket.findOne({ 'contactInfo.mobile': prov.mobile }).lean();
         assert.ok(stored && (stored.messages || []).some(m => String(m.text).includes(prov.vendorCode)), 'admin still sees the partner note');
+    }],
+    R8: ['the shared free-service allowance follows the admin setting, not a hardcoded 3', async () => {
+        await model('PartnerProgram').deleteMany({});
+        await model('PartnerProgram').create({ freeServiceCount: 1 });
+        const leadCat = await model('Category').create({ name: 'Plumbing', businessModel: 'lead' });
+        const p = await partner({ vendorType: leadCat._id, isOnline: true, canReceiveLead: true });
+        await model('Provider').updateOne({ _id: p.id }, { $set: { 'freeTrial.usedServices': 1 } });
+        // No wallet (zero balance): once the one allowed free lead is used, the
+        // readiness check must flag a low balance.
+        const r = await http('GET', '/leads/readiness', { token: p.token });
+        assert.strictEqual(r.code, 200, JSON.stringify(r.body).slice(0, 160));
+        assert.strictEqual(r.body.ready, false, 'one free used of one allowed -> not ready');
+        assert.ok((r.body.problems || []).some(pr => pr.code === 'low_balance'), 'free allowance is exhausted at the configured count, not at 3');
     }]
 };
 

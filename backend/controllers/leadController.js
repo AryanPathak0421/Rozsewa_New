@@ -56,8 +56,15 @@ const spendableOf = (wallet) => {
  * freeTrial.usedServices; leads were counted on their own, so a partner got
  * three of each.
  */
-const FREE_BASE = 3;
-const freeLeftOf = (p) => Math.max(0, FREE_BASE + (Number(p?.freeTrial?.extraFreeServices) || 0) - (Number(p?.freeTrial?.usedServices) || 0));
+// How many free services an account gets is an admin setting (PartnerProgram),
+// the same source bookings and Insta Work read. It was hardcoded to 3 here, so
+// changing the setting left leads counting against a different allowance.
+const freeServiceBase = async () => {
+    const program = await require('../models/PartnerProgram').findOne().select('freeServiceCount').lean().catch(() => null);
+    const n = program && Number(program.freeServiceCount);
+    return Number.isFinite(n) && n >= 0 ? n : 3;
+};
+const freeLeftOf = (p, base = 3) => Math.max(0, base + (Number(p?.freeTrial?.extraFreeServices) || 0) - (Number(p?.freeTrial?.usedServices) || 0));
 
 // The 4-digit code the customer gives the partner when they meet.
 const newMeetOtp = () => String(crypto.randomInt(1000, 10000));
@@ -145,7 +152,7 @@ const leadReadinessOf = async (provider) => {
     if (provider.vendorType && provider.vendorType.businessModel && provider.vendorType.businessModel !== 'lead') {
         add('not_lead_category', 'Your category earns from bookings, not leads.');
     }
-    if (freeLeftOf(provider) <= 0) {
+    if (freeLeftOf(provider, await freeServiceBase()) <= 0) {
         const min = Number(await getSettingVal('lead_min_wallet_balance', 200));
         const wallet = await Wallet.findOne({ providerId: provider._id }).select('balance availableBalance').lean();
         const balance = spendableOf(wallet);
@@ -261,6 +268,7 @@ const findEligibleProviders = async (lead, category) => {
     }
 
     const eligible = [];
+    const freeBase = await freeServiceBase();
     for (const p of candidates) {
         console.log(`[LeadTargeting] Checking candidate provider "${p.shopName || p.ownerName}" (ID: ${p._id})`);
 
@@ -283,7 +291,7 @@ const findEligibleProviders = async (lead, category) => {
         // Layer 8 — Wallet minimum
         const wallet = walletByProvider.get(String(p._id));
         const balance = spendableOf(wallet);
-        const hasFreeLeft = freeLeftOf(p) > 0;
+        const hasFreeLeft = freeLeftOf(p, freeBase) > 0;
         if (!hasFreeLeft && balance < minWalletBalance) {
             console.log(`  ➔ [Layer 8] Skip: Insufficient wallet balance (Has ₹${balance}, needs ₹${minWalletBalance}).`);
             continue;
@@ -873,7 +881,7 @@ const getNearbyLeads = async (req, res) => {
         if (!provider.vendorType || provider.providerCategory === 'sewak') return res.json({ leads: [], page, pages: 0, count: 0 });
 
         // The free allowance is one shared with bookings and Insta Work.
-        const hasFreeLeft = freeLeftOf(provider) > 0;
+        const hasFreeLeft = freeLeftOf(provider, await freeServiceBase()) > 0;
 
         // Wallet check - bypassed during free trial
         const minWalletBalance = await getSettingVal('lead_min_wallet_balance', 200);
@@ -1031,7 +1039,8 @@ const unlockLead = async (req, res) => {
         // Query successful unlocks to determine free trial status
         const LeadUnlockTransaction = require('../models/LeadUnlockTransaction');
         const trialProvider = await Provider.findById(req.user._id).select('freeTrial').session(session);
-        const hasFreeLeft = freeLeftOf(trialProvider) > 0;
+        const freeBase = await freeServiceBase();
+        const hasFreeLeft = freeLeftOf(trialProvider, freeBase) > 0;
         let freeUsedAfter = 0;
 
         // Wallet minimum check - bypassed during free trial
@@ -1069,7 +1078,7 @@ const unlockLead = async (req, res) => {
             // One of the three shared free services. Claimed in a single update, so
             // two unlocks racing for the last one cannot both take it.
             const claimed = await Provider.findOneAndUpdate(
-                { _id: req.user._id, $expr: { $lt: [{ $ifNull: ['$freeTrial.usedServices', 0] }, { $add: [FREE_BASE, { $ifNull: ['$freeTrial.extraFreeServices', 0] }] }] } },
+                { _id: req.user._id, $expr: { $lt: [{ $ifNull: ['$freeTrial.usedServices', 0] }, { $add: [freeBase, { $ifNull: ['$freeTrial.extraFreeServices', 0] }] }] } },
                 { $inc: { 'freeTrial.usedServices': 1 } },
                 { new: true, session }
             ).select('freeTrial');
@@ -1144,7 +1153,7 @@ const unlockLead = async (req, res) => {
             creditUsed:   unlockedVia === 'credit',
             freeServiceUsed: unlockedVia === 'free_trial',
             status: 'success',
-            notes: unlockedVia === 'free_trial' ? `Free service (${freeUsedAfter}/${FREE_BASE + (Number(trialProvider?.freeTrial?.extraFreeServices) || 0)})` : undefined
+            notes: unlockedVia === 'free_trial' ? `Free service (${freeUsedAfter}/${freeBase + (Number(trialProvider?.freeTrial?.extraFreeServices) || 0)})` : undefined
         }], { session });
 
         await session.commitTransaction();
