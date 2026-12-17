@@ -1622,7 +1622,10 @@ const updateBookingStatusByProvider = async (req, res) => {
 
             const isAccepting = req.body.status === 'confirmed' || req.body.offerDecision === 'counter';
 
-            if (isAccepting && req.user.role === 'provider' && req.user.status !== 'verified') {
+            if (isAccepting && req.user.role !== 'provider') {
+                return res.status(403).json({ message: 'Only a partner can accept a booking.' });
+            }
+            if (isAccepting && req.user.status !== 'verified') {
                 return res.status(403).json({ message: 'Your account must be verified before you can accept bookings.' });
             }
 

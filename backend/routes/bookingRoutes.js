@@ -12,7 +12,7 @@ const {
     requestWorkshop, verifyWorkshopPickup, requestWorkshopReturn, verifyWorkshopReturn, cancelWorkshop,
     remindExtraCharges
 } = require('../controllers/bookingController');
-const { protect, verifiedPartner } = require('../middleware/authMiddleware');
+const { protect, partnerOnly, verifiedPartner } = require('../middleware/authMiddleware');
 const { hideBookingOtpsFromProviders } = require('../utils/hideBookingOtps');
 
 // A partner's responses never carry the customer's OTPs.
@@ -41,11 +41,11 @@ router.get('/provider/reviews', protect, getProviderReviews);
 router.get('/provider/reviews/stats', protect, getProviderReviewStats);
 router.post('/:id/reply', protect, replyReview);
 
-router.patch('/:id/propose-schedule', protect, verifiedPartner, proposeSchedule);
+router.patch('/:id/propose-schedule', protect, partnerOnly, verifiedPartner, proposeSchedule);
 router.patch('/:id/accept-schedule', protect, acceptSchedule);
 router.patch('/:id/reject-schedule', protect, rejectSchedule);
 
-router.patch('/:id/counter-offer', protect, verifiedPartner, counterOfferBooking);
+router.patch('/:id/counter-offer', protect, partnerOnly, verifiedPartner, counterOfferBooking);
 router.patch('/:id/accept-counter', protect, acceptCounterOffer);
 router.patch('/:id/reject-counter', protect, rejectCounterOffer);
 

@@ -82,6 +82,11 @@ const verifiedPartner = (req, res, next) => {
     next();
 };
 
+/** Taking, pricing or re-timing a job is a partner's action, never a customer's. */
+const partnerOnly = (req, res, next) => (req.user?.role === 'provider'
+    ? next()
+    : res.status(403).json({ message: 'Only a partner can do this.' }));
+
 const admin = (req, res, next) => {
     if (req.user && (req.user.role === 'admin' || req.user.role === 'superadmin')) {
         next();
@@ -218,4 +223,4 @@ const supervisorWithAllScope = async (req, res, next) => {
     res.status(403).json({ message: 'Access denied: Requires supervisor permissions with "All" scope' });
 };
 
-module.exports = { protect, verifiedPartner, admin, superadmin, wfh, supervisor, employee, supervisorWithAllScope, protectTrainer, protectAdminOrTrainer };
+module.exports = { protect, partnerOnly, verifiedPartner, admin, superadmin, wfh, supervisor, employee, supervisorWithAllScope, protectTrainer, protectAdminOrTrainer };
