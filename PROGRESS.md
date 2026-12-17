@@ -114,3 +114,33 @@ Not seen on screen again (code and build only, or server test): the B5 paragraph
 Also fixed: counters and fixed-price answers dropped the travel charge or coins from the bill; Insta Work said "no partners" before the place was confirmed; any counter decision closed every partner's request popup.
 
 **B29 (money), fixed on the owner's decision.** An open request (no partner chosen) left the travel charge out of the booked total, though checkout showed it in Total Payable. It is now billed from the start and replaced by the partner's real distance on accepting. An open shop visit was charged travel on accepting; it no longer is. Requests already open when this is deployed keep the total they were booked at, adjusted only by the difference from the estimate. Test B29.
+
+## Second full run, 17 Dec 2026 (C1 to C21, none fixed yet)
+Every page opened as guest, customer, partner, Sewak, trainer and admin (no crash or blank page), plus Sewak, training, support, scrap, staff, coupon, complaint and profile rules. Do not push this section while the repository is public and these are open.
+
+| # | Severity | Problem | Where |
+|---|---|---|---|
+| C1 | High | Supervisor is logged out seconds after signing in: the live-alerts code asks for admin-only lists, gets 401, and 401 ends the session | SocketContext.jsx (isAdmin includes supervisor), authMiddleware.js:97 |
+| C2 | High | Employee cannot open the admin panel at all | AdminLayout.jsx:16 |
+| C3 | High | Completing training puts a suspended Sewak back live | trainingPanelController.js completeTraining |
+| C4 | High | A suspended account can send KYC again and move itself to pending (kycStatus draft or rejected) | providerController.js submitKYC |
+| C5 | High | A partner can accept a Sewak-only request by its id (it is not listed to them) | bookingController.js updateBookingStatusByProvider |
+| C6 | High | A Sewak without the required Skill Session is offered the job and can accept it | bookingController.js eligiblePendingFor, accept |
+| C7 | High | Registering without a password sets 123456 (partner and Sewak) | providerController.js registerSewak, registerProvider |
+| C8 | High | Server creates accounts, and changes a mobile number, without checking the OTP | authController.js registerUser, updateUserProfile; providerController.js |
+| C9 | High | Customer wallet money (recharge, 50 compensation) cannot pay for a booking or be withdrawn; only Bazaar unlock uses it | Checkout.jsx, Wallet.jsx:268 |
+| C10 | Medium | Wrong super-admin PIN logs the admin out | adminController.js:2709 |
+| C11 | Medium | An admin with no permissions saved sees all 54 menu links, every one returns to the dashboard | AdminLayout.jsx:26, AdminSidebar.jsx:86 |
+| C12 | Medium | Trainer is logged out when the same browser also has a customer, partner or admin login | AuthContext.jsx checkAuthStatus |
+| C13 | Medium | A verified partner can switch trade through the profile request and stay verified (not on screen) | providerController.js updateProviderProfile |
+| C14 | Medium | Skill Session: past dates accepted, a triple tap makes three sessions, attendance can be marked before the day | skillSessionController.js |
+| C15 | Medium | Coupons accept "abc", "-50", "500%", a past expiry and zero uses | adminController.js createCoupon |
+| C16 | Medium | Sell Scrap page never shows what was posted: posting goes to Bazaar, the page reads the old scrap list | pages/Scrap/index.jsx:35, AddScrap.jsx:274 |
+| C17 | Medium | Support tickets can be sent without login with no limit, and are filed under any partner whose number is typed | supportController.js createPublicTicket |
+| C18 | Medium | Nobody is told about a new complaint | complaintController.js createComplaint |
+| C19 | Low | Duplicate email on profile, empty ticket, staff or address give a raw database error; address accepts coordinates 999,999 | authController.js, supportController.js, staffController.js |
+| C20 | Low | New complaint shows "Booking: N/A" until reloaded | complaintController.js createComplaint |
+| C21 | Low | /booking-waiting is an unused demo screen with an invented partner ("Ramesh Services") | BookingWaiting.jsx |
+
+Suspected, not proven: Skill Session reminders use the server's clock zone, so they are 5.5 hours off if the server runs on UTC (cron/skillSessionJobs.js).
+Checks: `backend/audit/08_roles.js` to `12_more.js`.
