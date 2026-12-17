@@ -2995,7 +2995,9 @@ const verifyEndOTP = async (req, res) => {
                     }
 
                     // 2. Travel Charge
-                    if (!payoutHeld && bookingSession.travelCharge && (bookingSession.travelCharge.status === 'final' || bookingSession.travelCharge.status === 'fallback') && bookingSession.travelCharge.amount > 0) {
+                    // Only where the payout was credited: on a cash job the partner
+                    // already holds the travel charge in the cash they collected.
+                    if (!payoutHeld && booking.paymentMode === 'now' && bookingSession.travelCharge && (bookingSession.travelCharge.status === 'final' || bookingSession.travelCharge.status === 'fallback') && bookingSession.travelCharge.amount > 0) {
                         transactionsToCreate.push({
                             providerId: provider._id,
                             title: `Travel Charge: ${booking.serviceName}`,
