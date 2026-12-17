@@ -1333,10 +1333,30 @@ const updateBooking = async (req, res) => {
             if (status === 'cancelled' && booking.userId && booking.userId.toString() === req.user._id.toString()) {
                 booking.cancelledBy = 'user';
             }
+            const moved = (bookingDate && bookingDate !== booking.bookingDate) || (bookingTime && bookingTime !== booking.bookingTime);
             booking.bookingDate = bookingDate || booking.bookingDate;
             booking.bookingTime = bookingTime || booking.bookingTime;
+            // Reminders already sent were for the old time.
+            if (moved) booking.remindersSent = [];
 
             const updatedBooking = await booking.save();
+
+            if (moved && status !== 'cancelled' && booking.providerId) {
+                try {
+                    const { notifyUser } = require('../config/notificationService');
+                    await notifyUser({
+                        userId: booking.providerId,
+                        userRole: 'provider',
+                        title: 'Booking Rescheduled',
+                        message: `The customer moved ${booking.serviceName} (#${booking._id.toString().slice(-6)}) to ${booking.bookingDate} at ${booking.bookingTime}.`,
+                        type: 'booking',
+                        bookingId: booking._id,
+                        data: { link: '/provider/bookings', bookingId: booking._id.toString() }
+                    });
+                } catch (err) {
+                    console.log('Provider reschedule notification failed (skipping):', err.message);
+                }
+            }
 
             // Notify if cancelled
             if (status === 'cancelled') {
