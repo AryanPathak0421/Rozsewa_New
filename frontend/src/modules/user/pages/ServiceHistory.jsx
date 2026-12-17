@@ -149,7 +149,7 @@ const ServiceHistory = () => {
       setShowReschedule(false);
       fetchBookings();
     } catch (err) {
-      toast({ title: "Operation Failed", variant: "destructive" });
+      toast({ title: "Could not reschedule", description: err.response?.data?.message, variant: "destructive" });
     }
   };
 

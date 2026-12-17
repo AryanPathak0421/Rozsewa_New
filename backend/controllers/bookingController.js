@@ -19,6 +19,7 @@ const { sendEmail } = require('../utils/emailService');
 const { adminRecipients } = require('../utils/adminRecipients');
 const { areaOf } = require('../utils/hideBookingOtps');
 const otpGuard = require('../utils/otpGuard');
+const { bookingProblem, scheduleProblem } = require('../utils/bookingInput');
 const { serviceScopeFor, comboInScope } = require('../utils/providerServiceScope');
 
 // How many workers one booking may be offered to at once. A dispatch is a
@@ -164,6 +165,9 @@ const createBooking = async (req, res) => {
         userProposedAmount,
         serviceLocation = 'home',
         welfareFundAmount } = req.body;
+
+    const problem = bookingProblem(req.body);
+    if (problem) return res.status(400).json({ message: problem });
 
     // A cash ("after") booking has no online charge to bundle this into —
     // the provider collects cash directly, and this platform contribution
@@ -1307,6 +1311,14 @@ const updateBooking = async (req, res) => {
 
             if (status === 'cancelled' && booking.status !== 'pending') {
                 return res.status(400).json({ message: 'Once an order is approved, it cannot be cancelled.' });
+            }
+
+            if (bookingDate || bookingTime) {
+                if (!['pending', 'confirmed'].includes(booking.status)) {
+                    return res.status(400).json({ message: 'This booking can no longer be rescheduled.' });
+                }
+                const problem = scheduleProblem(bookingDate || booking.bookingDate, bookingTime || booking.bookingTime);
+                if (problem) return res.status(400).json({ message: problem });
             }
 
             booking.status = status || booking.status;
@@ -3366,6 +3378,8 @@ const proposeSchedule = async (req, res) => {
     try {
         const { date, time, message } = req.body;
         const providerId = req.user._id;
+        const problem = scheduleProblem(date, time);
+        if (problem) return res.status(400).json({ message: problem });
 
         const booking = await Booking.findById(req.params.id);
         if (!booking) {
