@@ -1,0 +1,443 @@
+/**
+ * Regression tests for the audit findings (see PROGRESS.md for the numbers).
+ *
+ *   TEST_DB_URI="mongodb://127.0.0.1:27119/fixes?replicaSet=rs0" node scripts/auditFixesCheck.js [number ...]
+ *
+ * Boots the real API in this process on a scratch LOCAL replica set, which it
+ * drops. Messages and the refund gateway are stubbed, keys are dummies.
+ */
+const uri = process.env.TEST_DB_URI || '';
+if (!/^mongodb:\/\/(127\.0\.0\.1|localhost)[:/]/.test(uri)) { console.error('Set TEST_DB_URI to a local scratch database.'); process.exit(1); }
+const PORT = process.env.TEST_PORT || '5097';
+Object.assign(process.env, {
+    MONGODB_URI: uri, PORT, JWT_SECRET: 'test', RAZORPAY_KEY_ID: 'rzp_test_x', RAZORPAY_KEY_SECRET: 'dummy', RAZORPAY_WEBHOOK_SECRET: 'hook',
+    WHATSAPP_API_KEY: '', SMSINDIAHUB_API_KEY: '', SMTP_HOST: '127.0.0.1', SMTP_PORT: '1', FIREBASE_SERVICE_ACCOUNT: ''
+});
+const assert = require('assert');
+const crypto = require('crypto');
+const fs = require('fs');
+const path = require('path');
+const mongoose = require('mongoose');
+const stub = (file, exports) => { const id = require.resolve(file); require.cache[id] = { id, filename: id, loaded: true, exports }; };
+stub('../config/firebase', {});
+stub('../config/notificationService', { notifyUser: async () => {}, sendNotificationToUser: async () => {} });
+stub('../utils/emailService', { sendEmail: async () => ({ success: true }) });
+const log = console.log;
+const err = console.error;
+console.log = () => {};
+console.error = () => {};
+
+const model = (name) => require(`../models/${name}`);
+const http = async (method, url, { token, body, headers = {} } = {}) => {
+    const r = await fetch(`http://127.0.0.1:${PORT}/api${url}`, {
+        method,
+        headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}), ...headers },
+        body: body === undefined ? undefined : (typeof body === 'string' ? body : JSON.stringify(body))
+    });
+    const t = await r.text();
+    let j;
+    try { j = JSON.parse(t); } catch { j = t; }
+    return { code: r.status, body: j };
+};
+const sign = (id) => require('jsonwebtoken').sign({ id }, 'test', { expiresIn: '1h' });
+const wait = (ms) => new Promise(r => setTimeout(r, ms));
+const day = (d = 3) => new Date(Date.now() + d * 864e5).toISOString().slice(0, 10);
+let n = 100000000;
+const mob = () => `7${++n}`;
+let cat;
+const user = async (role = 'customer') => {
+    const mobile = mob();
+    const u = await model('User').create({ name: role, mobile, email: `u${mobile}@t.co`, password: 'Secret12', role });
+    return { id: String(u._id), mobile, token: sign(u._id) };
+};
+const partner = async (extra = {}) => {
+    const mobile = mob();
+    const p = await model('Provider').create({
+        ownerName: 'P', shopName: 'P', mobile, password: 'Secret12', vendorCode: `V${mobile}`, address: 'A', city: 'Indore', state: 'MP',
+        status: 'verified', kycVerified: true, isHomeVisitAvailable: true, vendorType: cat._id,
+        location: { type: 'Point', coordinates: [75.85, 22.71] }, commissionOverride: { enabled: true, rate: 10 }, freeTrial: { usedServices: 9 }, ...extra
+    });
+    return { id: String(p._id), mobile, token: sign(p._id) };
+};
+const wallet = async (id) => (await model('Wallet').Wallet.findOne({ $or: [{ providerId: id }, { userId: id }] }).lean()) || { balance: 0, availableBalance: 0 };
+const get = (id) => model('Booking').findById(id).lean();
+const service = (p, extra = {}) => model('Service').create({ providerId: p?.id, name: 'Deep Clean', category: 'Cleaning', categoryId: cat._id, price: 1000, ...extra });
+let slot = 0;
+const bodyFor = (p, s, extra = {}) => {
+    slot += 1;
+    return {
+        providerId: p?.id, serviceName: 'Deep Clean', serviceId: String(s._id), items: [{ id: String(s._id), qty: 1 }],
+        bookingDate: day(2 + Math.floor(slot / 5)), bookingTime: `${10 + (slot % 5) * 2}:00`, totalAmount: 1,
+        address: 'Flat 4, Rose Apts, MG Road, Indore, MP', location: { type: 'Point', coordinates: [75.8512345, 22.7112345] }, paymentMode: 'after', ...extra
+    };
+};
+const book = async (c, p, s, extra) => {
+    const r = await http('POST', '/bookings', { token: c.token, body: bodyFor(p, s, extra) });
+    assert.strictEqual(r.code, 201, JSON.stringify(r.body));
+    return r.body.booking._id;
+};
+const patch = (who, id, body) => http('PATCH', `/bookings/${id}/status`, { token: who.token, body });
+const put = (who, id, body) => http('PUT', `/bookings/${id}`, { token: who.token, body });
+const otpStart = (p, id, otp) => http('POST', `/bookings/${id}/start`, { token: p.token, body: { otp } });
+const otpEnd = (p, id, otp) => http('POST', `/bookings/${id}/complete`, { token: p.token, body: { otp } });
+const start = async (p, id) => {
+    await patch(p, id, { status: 'confirmed' });
+    await patch(p, id, { status: 'on_the_way' });
+    return otpStart(p, id, (await get(id)).startOTP);
+};
+const finish = async (p, id) => {
+    await patch(p, id, { status: 'completed' });
+    return otpEnd(p, id, (await get(id)).endOTP);
+};
+const proof = async (id, amount) => {
+    const o = `order_${crypto.randomBytes(5).toString('hex')}`;
+    const p = `pay_${o}`;
+    await model('PaymentOrder').create({ orderId: o, amount, purpose: 'booking', bookingId: id });
+    return { razorpay_order_id: o, razorpay_payment_id: p, bookingId: id, razorpay_signature: crypto.createHmac('sha256', 'dummy').update(`${o}|${p}`).digest('hex') };
+};
+const pay = async (id, amount) => http('POST', '/payment/verify', { body: await proof(id, amount) });
+const payOrder = (c, id) => http('POST', '/payment/order', { token: c.token, body: { bookingId: id, purpose: 'booking' } });
+const refused = (r, why) => assert.ok(r.code >= 400 && r.code < 500, `${why}: got ${r.code} ${JSON.stringify(r.body).slice(0, 120)}`);
+const offered = async (p) => (await http('GET', '/bookings/provider', { token: p.token })).body;
+const SORRY = { status: 'cancelled', cancellationReason: 'cannot come today sorry' };
+
+const tests = {
+    1: ['a job cannot start or finish without the real OTP', async () => {
+        const c = await user(), p = await partner(), s = await service(p);
+        const id = await book(c, p, s);
+        await patch(p, id, { status: 'confirmed' });
+        for (const otp of [null, undefined, '', 0, {}, ['']]) refused(await otpStart(p, id, otp), 'start');
+        assert.strictEqual((await start(p, id)).code, 200);
+        for (const otp of [null, undefined, '']) refused(await otpEnd(p, id, otp), 'complete');
+        assert.strictEqual((await get(id)).status, 'started');
+        assert.strictEqual((await finish(p, id)).code, 200);
+        assert.strictEqual((await get(id)).status, 'completed');
+        refused(await otpStart(p, await book(c, null, s), null), 'no partner yet');
+    }],
+    2: ['cancelling a paid booking refunds it once; a cancelled booking cannot be paid', async () => {
+        const R = require('../services/BookingRefundService');
+        const calls = [];
+        let down = false;
+        R.gateway.refund = async (paymentId, o) => { calls.push(o.amount); if (down) throw new Error('gateway down'); return { id: `rfnd_${paymentId}` }; };
+        const c = await user(), p = await partner(), s = await service(p);
+        const online = { paymentMode: 'now' };
+
+        const a = await book(c, p, s, online);
+        await patch(p, a, { status: 'confirmed' });
+        const bill = (await get(a)).totalAmount;
+        await pay(a, bill);
+        refused(await payOrder(c, a), 'already paid');
+        assert.strictEqual((await patch(p, a, SORRY)).code, 200);
+        await wait(600);
+        assert.deepStrictEqual(calls, [bill * 100]);
+        assert.strictEqual((await get(a)).paymentStatus, 'refunded');
+        await Promise.all([R.refundCancelledBooking(a), R.refundCancelledBooking(a), R.sweepRefunds()]);
+        assert.strictEqual(calls.length, 1, 'refunded once');
+        refused(await payOrder(c, a), 'cancelled');
+
+        const b = await book(c, p, s, online);
+        await pay(b, 500);
+        down = true;
+        await put(c, b, { status: 'cancelled' });
+        await wait(600);
+        assert.strictEqual((await get(b)).paymentStatus, 'paid', 'not called refunded until it is');
+        down = false;
+        await R.sweepRefunds();
+        assert.strictEqual((await get(b)).paymentStatus, 'refunded', 'retried');
+
+        const d = await book(c, p, s, online);
+        const late = await proof(d, 700);
+        await put(c, d, { status: 'cancelled' });
+        await http('POST', '/payment/verify', { body: late });
+        await wait(600);
+        assert.strictEqual((await get(d)).paymentStatus, 'refunded', 'paid after cancelling');
+
+        const before = calls.length;
+        await put(c, await book(c, p, s), { status: 'cancelled' });
+        await wait(300);
+        assert.strictEqual(calls.length, before, 'unpaid: nothing to refund');
+    }],
+    3: ['extras the customer paid online reach the partner', async () => {
+        for (const paidWhen of ['after', 'before']) {
+            const c = await user(), p = await partner();
+            const id = await book(c, p, await service(p), { paymentMode: 'now' });
+            await patch(p, id, { status: 'confirmed' });
+            if (paidWhen === 'before') await pay(id, (await get(id)).totalAmount);
+            await start(p, id);
+            await patch(p, id, { extraStatus: 'pending', extraCharges: [{ item: 'Part', amount: 500 }] });
+            await patch(c, id, { extraStatus: 'approved' });
+            await finish(p, id);
+            const b = await get(id);
+            if (paidWhen === 'after') await pay(id, b.totalAmount + 500);
+            assert.strictEqual((await wallet(p.id)).availableBalance, b.providerPayout + (paidWhen === 'after' ? 500 : 0),
+                paidWhen === 'after' ? 'extra credited' : 'an extra nobody paid for is not credited');
+        }
+    }],
+    4: ['an Insta Work job settles once', async () => {
+        for (const mode of ['cash', 'online']) {
+            for (let i = 0; i < 4; i += 1) {
+                const c = await user(), q = await partner();
+                const orderId = `io${i}`, pid = `ip${i}`;
+                const j = await model('InstaJob').create({
+                    jobCode: `J${mode}${i}${Date.now()}`, customerId: c.id, providerId: q.id, supplyModel: 'partner', serviceId: new mongoose.Types.ObjectId(),
+                    serviceName: 'H', pricingType: 'per_hour', rate: 200, bookedQuantity: 1, address: 'a', finalAmount: 200, status: 'CUSTOMER_CONFIRMED',
+                    paymentMode: mode, ...(mode === 'online' ? { razorpayOrderId: orderId } : {})
+                });
+                const raw = JSON.stringify({ event: 'payment.captured', payload: { payment: { entity: { id: pid, order_id: orderId, amount: 20000 } } } });
+                const signature = crypto.createHmac('sha256', 'dummy').update(`${orderId}|${pid}`).digest('hex');
+                const tap = () => http('PATCH', `/insta/jobs/${j._id}/pay`, {
+                    token: c.token, body: mode === 'online' ? { razorpay_order_id: orderId, razorpay_payment_id: pid, razorpay_signature: signature } : {}
+                });
+                const hook = () => http('POST', '/payment/webhook', { body: raw, headers: { 'x-razorpay-signature': crypto.createHmac('sha256', 'hook').update(raw).digest('hex') } });
+                await Promise.all(mode === 'online' ? [tap(), hook(), hook()] : [tap(), tap(), tap()]);
+                const w = await wallet(q.id);
+                assert.deepStrictEqual([w.balance, w.availableBalance || 0], mode === 'online' ? [0, 180] : [-20, 0], mode);
+                assert.strictEqual(await model('FinancialLedger').countDocuments({ provider: q.id }), 1, `${mode}: one ledger row`);
+                const f = await model('InstaJob').findById(j._id).lean();
+                assert.strictEqual(f.status, 'CLOSED');
+                assert.ok(f.settlementSnapshot?.settledAt);
+            }
+        }
+    }],
+    5: ['kit money moves through one balance', async () => {
+        const { applyKitWalletMovement } = require('../utils/kitWallet');
+        const q = await partner({ providerCategory: 'sewak' });
+        await model('Wallet').Wallet.create({ providerId: q.id, balance: 1000, availableBalance: 1000 });
+        await applyKitWalletMovement({ providerId: q.id, amount: 100, direction: 'debit', ledgerType: 'KIT_EMI_DEDUCTION', title: 't' });
+        let w = await wallet(q.id);
+        assert.deepStrictEqual([w.balance, w.availableBalance], [900, 1000]);
+        await applyKitWalletMovement({ providerId: q.id, amount: 300, direction: 'credit', ledgerType: 'KIT_REFUND', title: 't' });
+        w = await wallet(q.id);
+        assert.deepStrictEqual([w.balance, w.availableBalance], [1200, 1000]);
+    }],
+    6: ['finished or cancelled jobs stay that way; one cancellation, one penalty', async () => {
+        const c = await user(), p = await partner(), s = await service(p);
+        const a = await book(c, p, s);
+        await patch(p, a, { status: 'confirmed' });
+        await Promise.all([1, 2, 3].map(() => patch(p, a, SORRY)));
+        refused(await patch(p, a, SORRY), 'cancel again');
+        assert.deepStrictEqual([(await wallet(p.id)).balance, (await wallet(c.id)).balance], [-100, 50]);
+
+        const b = await book(c, p, s);
+        await start(p, b);
+        await finish(p, b);
+        for (const x of [SORRY, { status: 'pending' }, { status: 'confirmed' }, { status: 'on_the_way' }]) refused(await patch(p, b, x), `completed -> ${x.status}`);
+        assert.strictEqual((await get(b)).status, 'completed');
+        assert.strictEqual((await patch(p, b, { status: 'completed', paymentStatus: 'paid' })).code, 200, 'cash collection still works');
+
+        const d = await book(c, p, s);
+        await start(p, d);
+        refused(await patch(p, d, { status: 'on_the_way' }), 'backwards');
+        const e = await book(c, p, s);
+        await patch(p, e, { status: 'confirmed' });
+        refused(await patch(c, e, { status: 'on_the_way' }), 'customer moves it');
+    }],
+    7: ['only verified partners take new work; a suspended one may finish what they started', async () => {
+        const c = await user(), p = await partner(), s = await service(p);
+        for (const status of ['pending', 'suspended', 'rejected']) {
+            const x = await partner({ status });
+            const id = await book(c, null, s);
+            refused(await patch(x, id, { status: 'confirmed' }), `${status} accepts`);
+            refused(await http('PATCH', `/bookings/${id}/propose-schedule`, { token: x.token, body: { date: day(9), time: '10:00' } }), 'propose');
+            for (const [m, u, body] of [['POST', `/leads/${id}/unlock`], ['PATCH', '/insta/provider/toggle', { enabled: true }], ['POST', '/provider/withdraw', { amount: 500 }]]) {
+                assert.strictEqual((await http(m, u, { token: x.token, body: body || {} })).code, 403, `${status} ${u}`);
+            }
+            assert.ok(!(await offered(x)).some(b => b._id === id), 'not offered');
+        }
+        const id = await book(c, p, s);
+        await start(p, id);
+        await model('Provider').updateOne({ _id: p.id }, { status: 'suspended' });
+        assert.strictEqual((await finish(p, id)).code, 200);
+    }],
+    8: ['customer phone and exact address stay hidden until the partner accepts', async () => {
+        const c = await user(), p = await partner(), s = await service(p);
+        const open = await book(c, null, s), direct = await book(c, p, s);
+        for (const id of [open, direct]) {
+            const b = (await offered(p)).find(x => x._id === id);
+            assert.ok(b, 'still offered');
+            const t = JSON.stringify(b);
+            assert.ok(!t.includes(c.mobile) && !t.includes('Flat 4') && !t.includes('75.8512345'), 'hidden before accepting');
+            assert.ok(/Indore/.test(b.address), 'area still shown');
+        }
+        await patch(p, direct, { status: 'confirmed' });
+        const b = (await offered(p)).find(x => x._id === direct);
+        assert.ok(JSON.stringify(b).includes(c.mobile) && b.address.includes('Flat 4'), 'shown after accepting');
+        assert.ok((await http('GET', '/bookings', { token: c.token })).body.find(x => x._id === open).address.includes('Flat 4'), 'customer sees their own');
+        const src = fs.readFileSync(path.join(__dirname, '../controllers/bookingController.js'), 'utf8');
+        assert.ok(!/address: booking\.address,\s+userName/.test(src) && !src.includes('<strong>Location:</strong> ${booking.address}'), 'live request and email too');
+    }],
+    9: ['open jobs go only to partners of that category', async () => {
+        const c = await user(), p = await partner(), s = await service(p);
+        const other = await model('Category').create({ name: `Plumbing ${n}` });
+        const x = await partner({ vendorType: other._id });
+        const id = await book(c, null, s);
+        assert.ok(!(await offered(x)).some(b => b._id === id), 'plumber not offered it');
+        refused(await patch(x, id, { status: 'confirmed' }), 'plumber accepts');
+        assert.ok((await offered(p)).some(b => b._id === id), 'cleaner offered it');
+        assert.strictEqual((await patch(p, id, { status: 'confirmed' })).code, 200);
+    }],
+    10: ['customers cannot take or lock a booking', async () => {
+        const c = await user(), o = await user(), s = await service(await partner());
+        const ways = [
+            id => patch(o, id, { status: 'confirmed' }),
+            id => patch(c, id, { status: 'confirmed' }),
+            id => http('PATCH', `/bookings/${id}/counter-offer`, { token: o.token, body: { amount: 5 } }),
+            id => http('PATCH', `/bookings/${id}/propose-schedule`, { token: o.token, body: { date: day(5), time: '10:00' } })
+        ];
+        for (const way of ways) {
+            const id = await book(c, null, s);
+            refused(await way(id), 'customer');
+            const b = await get(id);
+            assert.ok(!b.providerId && b.status === 'pending' && b.proposedSchedule?.status !== 'pending', 'booking untouched');
+        }
+    }],
+    11: ['guessing is limited, and logins take text only', async () => {
+        const c = await user(), p = await partner(), other = mob();
+        const codes = async (f) => { const s = new Set(); for (let i = 0; i < 14; i += 1) s.add((await f(i)).code); return s; };
+        assert.strictEqual((await http('POST', '/auth/login', { body: { identifier: { $ne: null }, password: 'Secret12' } })).code, 400);
+        assert.strictEqual((await http('POST', '/provider/login', { body: { mobile: { $gt: '' }, password: 'Secret12' } })).code, 400);
+        assert.strictEqual((await http('POST', '/auth/login', { body: { identifier: c.mobile, password: 'Secret12' } })).code, 200);
+        assert.ok((await codes(i => http('POST', '/auth/login', { body: { identifier: c.mobile, password: `x${i}` } }))).has(429), 'login');
+        assert.ok((await codes(i => http('POST', '/provider/login', { body: { mobile: p.mobile, password: `x${i}` } }))).has(429), 'partner login');
+        assert.ok((await codes(i => http('POST', '/auth/verify-credentials', { body: { mobile: other, password: `x${i}` } }))).has(429), 'verify-credentials');
+        const id = await book(c, p, await service(p));
+        await patch(p, id, { status: 'confirmed' });
+        await patch(p, id, { status: 'on_the_way' });
+        const bad = (await get(id)).startOTP === '1111' ? '2222' : '1111';
+        assert.ok((await codes(() => otpStart(p, id, bad))).has(429), 'job OTP');
+    }],
+    12: ['a password change ends old logins; switched-off staff are locked out', async () => {
+        const c = await user();
+        const login = (mobile, password) => http('POST', '/auth/login', { body: { identifier: mobile, password } });
+        const profile = async (token) => (await http('GET', '/auth/profile', { token })).code;
+        await wait(1100);
+        const r = await http('PUT', '/auth/password', { token: c.token, body: { currentPassword: 'Secret12', newPassword: 'Secret34' } });
+        assert.strictEqual(r.code, 200);
+        assert.strictEqual(await profile(c.token), 401, 'old login ended');
+        assert.strictEqual(await profile(r.body.token), 200, 'this device gets a new one');
+        assert.strictEqual((await login(c.mobile, 'Secret34')).code, 200);
+
+        const s = await user('supervisor');
+        assert.strictEqual(await profile(s.token), 200);
+        await model('Employee').create({ name: 's', employeeId: `E${n}`, ownCode: `E${n}`, email: `e${n}@t.co`, mobile: s.mobile, userId: s.id, role: 'supervisor', isActive: false });
+        refused(await login(s.mobile, 'Secret12'), 'switched-off staff login');
+        assert.strictEqual(await profile(s.token), 401);
+
+        const e = await user('employee');
+        await model('User').updateOne({ _id: e.id }, { isActive: false });
+        refused(await login(e.mobile, 'Secret12'), 'inactive account login');
+        assert.strictEqual(await profile(e.token), 401);
+    }],
+    13: ['a scrap listing belongs to its owner', async () => {
+        const c = await user(), o = await user(), a = await user('admin');
+        const id = (await http('POST', '/scrap', { token: c.token, body: { title: 'Fridge', address: { addressLine1: 'Secret lane' } } })).body.data._id;
+        refused(await http('GET', `/scrap/${id}`, { token: o.token }), 'stranger reads');
+        refused(await http('DELETE', `/scrap/${id}`, { token: o.token }), 'stranger deletes');
+        assert.strictEqual((await http('GET', `/scrap/${id}`, { token: c.token })).code, 200);
+        assert.strictEqual((await http('GET', `/scrap/${id}`, { token: a.token })).code, 200);
+        assert.strictEqual((await http('DELETE', `/scrap/${id}`, { token: c.token })).code, 200);
+    }],
+    14: ['the coin wallet opens and shows the next expiry', async () => {
+        const c = await user();
+        let r = await http('GET', '/coins/wallet', { token: c.token });
+        assert.strictEqual(r.code, 200);
+        assert.strictEqual(r.body.nextExpiryDate, null);
+        const w = await model('CoinWallet').findOne({ ownerId: c.id });
+        const inDays = (k) => new Date(Date.now() + k * 864e5);
+        for (const k of [9, 4, 40]) await model('CoinLot').create({ walletId: w._id, ownerId: c.id, coins: 5, remaining: 5, source: 'X', expiryDate: inDays(k) });
+        r = await http('GET', '/coins/wallet', { token: c.token });
+        assert.strictEqual(r.body.expiringSoon, 10);
+        assert.strictEqual(new Date(r.body.nextExpiryDate).toDateString(), inDays(4).toDateString());
+    }],
+    15: ['admin Provider Subscriptions defines everything it uses, and asks the server for its filters', async () => {
+        const s = fs.readFileSync(path.join(__dirname, '../../frontend/src/modules/admin/pages/AdminProviderSubscriptions.jsx'), 'utf8');
+        for (const v of ['currentPage', 'providersTotal', 'serverStats']) assert.ok(new RegExp(`const \\[${v},`).test(s), `${v} is declared`);
+        assert.ok(/const itemsPerPage =/.test(s));
+        assert.ok(/subscription: filter/.test(s) && /page: currentPage/.test(s) && /providers\/stats/.test(s));
+    }],
+    16: ['an instalment is taken once however many servers run the job', async () => {
+        const { runKitDueDeductions } = require('../cron/kitDuesJobs');
+        const q = await partner({ providerCategory: 'sewak' });
+        await model('Wallet').Wallet.create({ providerId: q.id, balance: 1000, availableBalance: 0 });
+        const d = await model('KitDue').create({
+            sewakId: q.id, orderId: new mongoose.Types.ObjectId(), categoryId: cat._id, totalDue: 500, balance: 500, paidSoFar: 0,
+            frequency: 'weekly', instalmentAmount: 100, nextDeductionDate: new Date(Date.now() - 1000), status: 'active'
+        });
+        await Promise.all([1, 2, 3].map(() => runKitDueDeductions()));
+        const f = await model('KitDue').findById(d._id);
+        assert.deepStrictEqual([f.balance, f.paidSoFar, (await wallet(q.id)).balance], [400, 100, 900]);
+    }],
+    18: ['repeated taps make one booking', async () => {
+        const c = await user(), p = await partner(), s = await service(p);
+        const body = bodyFor(p, s);
+        const count = () => model('Booking').countDocuments({ userId: c.id });
+        const r = await Promise.all([1, 2, 3, 4].map(() => http('POST', '/bookings', { token: c.token, body })));
+        assert.strictEqual(await count(), 1);
+        assert.strictEqual(new Set(r.map(x => x.body.booking?._id)).size, 1, `every tap gets the same booking (${r.map(x => x.code)})`);
+        await put(c, r[0].body.booking._id, { status: 'cancelled' });
+        assert.strictEqual((await http('POST', '/bookings', { token: c.token, body })).code, 201, 'can book again after cancelling');
+        assert.strictEqual(await count(), 2);
+
+        const lead = await model('Lead').create({
+            customer: c.id, categoryId: cat._id, location: { type: 'Point', coordinates: [75, 22] }, expiry: new Date(Date.now() + 1e8),
+            status: 'fully_unlocked', unlockedProviders: [p.id]
+        });
+        await Promise.all([1, 2, 3].map(() => http('POST', `/leads/${lead._id}/booking`, { token: p.token, body: { price: 500, bookingDate: day(2), bookingTime: '10:00 AM' } })));
+        assert.strictEqual(await model('Booking').countDocuments({ leadId: lead._id }), 1, 'one booking per lead');
+    }],
+    19: ['a time is proposed only on an open or own booking, and a cancelled one stays cancelled', async () => {
+        const c = await user(), p = await partner(), q = await partner(), s = await service(p);
+        const propose = (who, id) => http('PATCH', `/bookings/${id}/propose-schedule`, { token: who.token, body: { date: day(20), time: '15:00' } });
+        const accept = (id) => http('PATCH', `/bookings/${id}/accept-schedule`, { token: c.token });
+        const a = await book(c, p, s);
+        refused(await propose(q, a), 'on someone else\'s booking');
+        assert.strictEqual((await propose(p, a)).code, 200);
+        await put(c, a, { status: 'cancelled' });
+        refused(await accept(a), 'revive');
+        assert.strictEqual((await get(a)).status, 'cancelled');
+        const b = await book(c, null, s);
+        assert.strictEqual((await propose(q, b)).code, 200);
+        assert.strictEqual((await accept(b)).code, 200);
+        const f = await get(b);
+        assert.deepStrictEqual([f.status, String(f.providerId), f.bookingTime], ['confirmed', q.id, '15:00']);
+    }],
+    20: ['reviews are 1 to 5 stars, after the job', async () => {
+        const c = await user(), p = await partner();
+        const id = await book(c, p, await service(p));
+        const rate = (rating) => http('POST', `/bookings/${id}/review`, { token: c.token, body: { rating } });
+        refused(await rate(5), 'too early');
+        await start(p, id);
+        await finish(p, id);
+        for (const r of [1000, 0, -3, 'x', null, 5.5]) refused(await rate(r), `rating ${r}`);
+        assert.strictEqual((await rate(4)).code, 200);
+        assert.strictEqual((await model('Provider').findById(p.id)).rating, 4);
+    }]
+};
+
+(async () => {
+    const conn = await mongoose.createConnection(uri).asPromise();
+    await conn.dropDatabase();
+    await conn.close();
+    require('../index.js');
+    for (let i = 0; i < 60 && mongoose.connection.readyState !== 1; i += 1) await wait(200);
+    // Every collection and index first: building one mid-transaction conflicts with it.
+    const dir = path.join(__dirname, '../models');
+    fs.readdirSync(dir).forEach(f => require(path.join(dir, f)));
+    for (const m of Object.values(mongoose.models)) { await m.createCollection().catch(() => {}); await m.syncIndexes(); }
+    cat = await model('Category').create({ name: 'Cleaning' });
+
+    const only = process.argv.slice(2);
+    let failed = 0;
+    for (const [k, [title, run]] of Object.entries(tests)) {
+        if (only.length && !only.includes(k)) continue;
+        try {
+            await run();
+            log(`  ok    #${k} ${title}`);
+        } catch (e) {
+            failed += 1;
+            log(`  FAIL  #${k} ${title}\n          ${String(e.message).split('\n')[0].slice(0, 200)}`);
+        }
+    }
+    log(failed ? `\n${failed} failing` : '\nall passing');
+    process.exit(failed ? 1 : 0);
+})().catch(e => { err(e); process.exit(1); });
