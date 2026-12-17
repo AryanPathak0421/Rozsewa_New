@@ -5,6 +5,7 @@ import {
   Zap, Loader2, ArrowLeft, MapPin, Star, Clock, CheckCircle2, AlertTriangle, CalendarDays, Repeat, ChevronRight,
 } from "lucide-react";
 import InstaLocationPicker, { EMPTY_PLACE, formatAddress } from "@/modules/user/components/InstaLocationPicker";
+import { onlyDigits } from "@/lib/digits";
 import { useNavigate } from "react-router-dom";
 import TopNav from "@/modules/user/components/TopNav";
 import BottomNav from "@/modules/user/components/BottomNav";
@@ -384,7 +385,7 @@ const InstaWork = () => {
         description: `Insta Work ${order.jobCode}`,
         order_id: order.orderId,
         // Who is paying, so the checkout does not ask for it again.
-        prefill: { name: user?.name, email: user?.email, contact: (user?.mobile || "").replace(/D/g, "").slice(-10) },
+        prefill: { name: user?.name, email: user?.email, contact: onlyDigits(user?.mobile).slice(-10) },
         // When the payment goes through a bank page and this page is not told
         // (the app's browser closed, a redirect), the server settles the job
         // there and sends the customer back here.
