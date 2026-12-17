@@ -310,16 +310,16 @@ const libraries = ['places'];
 
             <button
               onClick={() => setShowLocationModal(true)}
-              className="flex items-center justify-center gap-1.5 rounded-full border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 px-3.5 py-2 text-[13px] font-bold text-slate-900 dark:text-white transition-colors hover:bg-slate-100 dark:hover:bg-slate-800 shadow-sm -ml-3"
+              className="flex items-center justify-center gap-1.5 rounded-full border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 px-2.5 sm:px-3.5 py-2 text-[13px] font-bold text-slate-900 dark:text-white transition-colors hover:bg-slate-100 dark:hover:bg-slate-800 shadow-sm min-w-0 -ml-3 mr-1.5"
             >
-              <MapPin className="h-4 w-4 text-blue-600" />
+              <MapPin className="h-4 w-4 shrink-0 text-blue-600" />
               <span className="max-w-[90px] truncate">
                 {city ? city.replace(" (Detected)", "").replace(" (Map)", "") : "Select Location"}
               </span>
-              <ChevronDown className="h-3 w-3 text-slate-400" />
+              <ChevronDown className="h-3 w-3 shrink-0 text-slate-400" />
             </button>
 
-            <div className="flex shrink-0 items-center gap-2">
+            <div className="flex shrink-0 items-center gap-1 sm:gap-2">
               <Link
                 to="/notifications"
                 className="relative flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 transition-all shadow-sm"
