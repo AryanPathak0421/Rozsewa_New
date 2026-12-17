@@ -121,6 +121,25 @@ export const SocketProvider = ({ children }) => {
         };
     }, []);
 
+    // A request kept from before a reload is shown again only to the partner it
+    // was sent to, and only while the booking is still waiting for an answer.
+    const accountId = user?._id;
+    const isProviderAccount = user?.role === 'provider' || user?.role === 'sewak';
+    useEffect(() => {
+        if (!accountId || !isProviderAccount || !incomingRequest) return;
+        const drop = () => {
+            sessionStorage.removeItem('activeRequest');
+            setIncomingRequest(prev => (prev?.bookingId === incomingRequest.bookingId ? null : prev));
+        };
+        if (incomingRequest.forUser !== accountId) { drop(); return; }
+        API.get('/bookings/provider').then(({ data }) => {
+            const still = (Array.isArray(data) ? data : []).some(b => b._id === incomingRequest.bookingId && b.status === 'pending');
+            if (!still) drop();
+        }).catch(() => {});
+        // Once per account: a request arriving live is fresh already.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [accountId, isProviderAccount]);
+
     // Stop alarm automatically when request is cleared
     useEffect(() => {
         if (!incomingRequest) {
@@ -143,9 +162,13 @@ export const SocketProvider = ({ children }) => {
         setSocket(newSocket);
 
         newSocket.on("NEW_BOOKING_REQUEST", (data) => {
+            // Sent without a booking, this only asks the lists to refresh.
+            if (!data?.bookingId) return;
             console.log("Global Socket: New booking received", data);
-            sessionStorage.setItem('activeRequest', JSON.stringify(data));
-            setIncomingRequest(data);
+            // Kept for the partner it was sent to, not whoever logs in next.
+            const request = { ...data, forUser: user._id };
+            sessionStorage.setItem('activeRequest', JSON.stringify(request));
+            setIncomingRequest(request);
 
             const path = window.location.pathname;
             if (path.startsWith('/provider') || path.startsWith('/sewak')) {

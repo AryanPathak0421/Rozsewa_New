@@ -1334,6 +1334,8 @@ const updateBooking = async (req, res) => {
 
             // Notify if cancelled
             if (status === 'cancelled') {
+                // Takes the request popup off every partner's screen.
+                require('../config/socket').getIO().emit('BOOKING_TAKEN', { bookingId: booking._id.toString() });
                 const { notifyUser } = require('../config/notificationService');
                 // Notify provider if assigned
                 if (booking.providerId) {
@@ -1693,7 +1695,8 @@ const updateBookingStatusByProvider = async (req, res) => {
             if (newStatus !== previousStatus) {
                 const STEPS = ['pending', 'confirmed', 'on_the_way', 'started', 'completed'];
                 if (['completed', 'cancelled'].includes(previousStatus)) {
-                    return res.status(400).json({ message: `This booking is already ${previousStatus}.` });
+                    // 409 is what tells the request popup that the job is gone.
+                    return res.status(isAccepting ? 409 : 400).json({ message: `This booking is already ${previousStatus}.` });
                 }
                 if (newStatus !== 'cancelled' && STEPS.indexOf(newStatus) !== STEPS.indexOf(previousStatus) + 1) {
                     return res.status(400).json({ message: 'That is not the next step for this booking.' });
