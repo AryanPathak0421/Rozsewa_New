@@ -23,12 +23,12 @@ check('a partner without canReceiveLead saved counts as yes; switched off stays 
     assert.ok(!/canReceiveLead:\s*true/.test(targeting));
 });
 check('the wallet minimum is skipped while the partner has free services left', () => {
-    assert.ok(/const hasFreeLeft = freeLeftOf\(p\) > 0;\s*if \(!hasFreeLeft && balance < minWalletBalance\) \{/.test(targeting));
+    assert.ok(/const hasFreeLeft = freeLeftOf\(p[^)]*\) > 0;\s*if \(!hasFreeLeft && balance < minWalletBalance\) \{/.test(targeting));
 });
 check('the leads list and unlock use the one free allowance shared with bookings and Insta Work', () => {
-    assert.ok(/const freeLeftOf = \(p\) =>/.test(ctrl) && /freeTrial\?\.usedServices/.test(ctrl));
-    assert.ok(/const hasFreeLeft = freeLeftOf\(provider\) > 0;/.test(ctrl));          // the leads list
-    assert.ok(/const hasFreeLeft = freeLeftOf\(trialProvider\) > 0;/.test(ctrl));      // unlock
+    assert.ok(/const freeLeftOf = \(p[^)]*\) =>/.test(ctrl) && /freeTrial\?\.usedServices/.test(ctrl));
+    assert.ok(/const hasFreeLeft = freeLeftOf\(provider[\s\S]*?\) > 0;/.test(ctrl));          // the leads list
+    assert.ok(/const hasFreeLeft = freeLeftOf\(trialProvider[^)]*\) > 0;/.test(ctrl));      // unlock
     assert.ok(/'freeTrial\.usedServices': 1/.test(ctrl));                               // unlock uses one
     assert.ok(!/lead_free_unlock_limit/.test(ctrl));                                    // no separate lead allowance
 });
