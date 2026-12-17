@@ -407,7 +407,9 @@ const updateProviderCategory = async (req, res) => {
 const IN_FLIGHT = ['pending', 'confirmed', 'on_the_way', 'started'];
 const getAdminStats = async (req, res) => {
     try {
-        if (req.user.role === 'supervisor') {
+        // Field and office staff see what they and their team brought in, never
+        // the platform's figures.
+        if (['supervisor', 'employee'].includes(req.user.role)) {
             const team = await teamCodesFor(req.user._id);
             if (!team) {
                 return res.json({
@@ -448,23 +450,13 @@ const getAdminStats = async (req, res) => {
             ]);
             const revenue = (revenueData[0]?.total || 0) + (instaRevenueData[0]?.total || 0);
 
-            const recentBookingsRaw = await Booking.find({ providerId: { $in: sewakIds } })
+            const recentBookings = await Booking.find({ providerId: { $in: sewakIds } })
+                .select('userId providerId serviceName totalAmount status bookingDate bookingTime createdAt')
                 .populate('userId', 'name')
                 .populate('providerId', 'shopName')
                 .sort({ createdAt: -1 })
                 .limit(5)
                 .lean();
-
-            const recentBookings = recentBookingsRaw.map(b => ({
-                id: b.bookingId || b._id.toString().slice(-6).toUpperCase(),
-                user: b.userId?.name || 'Customer',
-                provider: b.providerId?.shopName || 'Provider',
-                service: b.serviceName || 'Service',
-                amount: b.amount,
-                status: b.status,
-                date: new Date(b.createdAt).toLocaleDateString(),
-                time: new Date(b.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-            }));
 
             return res.json({
                 // Counted, not measured off a list that is now capped.
