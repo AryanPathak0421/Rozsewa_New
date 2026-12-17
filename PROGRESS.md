@@ -69,3 +69,39 @@ withdrawal-reject lines call wrong addresses and do not count; 03 covers kit con
 ## Not tested
 Real Razorpay/SMS/WhatsApp/push/email/Cloudinary/Google/Apple, the live site, real phones, trainer panel actions,
 Bazaar deals, banners, broadcasts, coupon/earnings reports and every admin form.
+
+## Browser run, 17 Dec 2026 (found by clicking through the app; none fixed yet)
+Full flows driven in the local browser as customer, partner and admin. New findings, all reproduced on screen:
+
+| # | Severity | Problem | Where |
+|---|---|---|---|
+| B1 | High | No GPS: a lead is silently saved at Delhi, so no local partner gets it | frontend/src/modules/user/pages/LeadRequirementForm.jsx:1012 |
+| B2 | High | Re-Book opens "Demo Service", which the server refuses | ServiceHistory.jsx (Re-Book button) |
+| B3 | High | Partner's request popup stays after the customer cancels, after reload, and for the next partner who logs in | SocketContext.jsx (sessionStorage activeRequest) |
+| B4 | High | Insta Work: partner list never loads when a service has only one worker type | InstaWork.jsx pickService / chooseSupply |
+| B5 | High | Lead form promises contact is masked until the customer accepts; any partner paying the fee sees it all | LeadRequirementForm.jsx, unlockLead |
+| B6 | High | After a counter-offer the partner card says 420 is billed to the customer; the bill is 498 | RecentBookingsList.jsx |
+| B7 | High | Partner is not told when a confirmed booking is rescheduled | bookingController.js updateBooking |
+| B8 | High | Insta Work notification shows the full address before acceptance (missed in fix #8) | instaCustomerController.js createJob, selectPartner |
+| B9 | Medium | Service notes typed at checkout are never saved | Checkout.jsx:89 |
+| B10 | Medium | Partner's own chat messages look like the customer's | components/ChatModal.jsx:39 |
+| B11 | Medium | Home shows "From 199" for every partner | Index.jsx:161 |
+| B12 | Medium | Booking details and invoice: provider blank, taxes always 0 | ServiceHistory.jsx:210, 254, 576, 657 |
+| B13 | Medium | Suspended partner cannot open Bookings to finish a running job; screen says "verification in progress" | ProtectedRoute.jsx |
+| B14 | Medium | Partner's Insta screen stays on "awaiting confirmation" after payment (server sends INSTA_JOB_CLOSED, screen listens for INSTA_JOB_PAID) | ProviderInstaWork.jsx |
+| B15 | Medium | One offer shown as 350, 390 and 463 (travel is added to customerOffer) | DistanceChargeService.js |
+| B16 | Medium | Leads page shows balance 0 when the wallet holds recharge money | ProviderLeads.jsx:524 |
+| B17 | Medium | Header account button is cut off on a 375px phone | TopNav.jsx |
+| B18 | Medium | Admin dashboard Active Bookings counts a status that does not exist | adminController.js:431, 486 |
+| B19 | Low | Reminder always says "In 20 minutes" | BookingReminderModal.jsx:90 |
+| B20 | Low | Partner popup: base minus discount does not equal the total | IncomingRequestModal.jsx |
+| B21 | Low | Own cancellation shown as "cancelled by the provider or has expired" | Checkout.jsx |
+| B22 | Low | Raw code error shown when the payment gateway cannot be reached | paymentController.js createOrder |
+| B23 | Low | Review without stars only says "Failed to submit review" | PostService.jsx |
+| B24 | Low | Double tap on an Insta booking books it and also shows an error | InstaWork.jsx book |
+| B25 | Low | Cash jobs list "Travel Charge +40" in the statement, though no money moved | bookingController.js verifyEndOTP |
+| B26 | Low | Customer sees the partner's unlock fee as the request's "Price" | MyLeads.jsx |
+| B27 | Low | Unpaid online booking is labelled PREPAID in admin | AdminBookings.jsx |
+| B28 | Low | Checkout is blank if the Google Maps key is missing from the build | Checkout.jsx:75 vs LocationGate.jsx:40 |
+
+Not covered: typing passwords/login OTPs, real online payment, real maps, uploads (stand-in used), Sewak, trainer, kit store, Bazaar deals.

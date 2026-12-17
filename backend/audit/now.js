@@ -1,0 +1,2 @@
+// Moves the newest open booking to the present (IST), so "Start Journey" opens.
+const L=require('./lib');(async()=>{await L.connect();const d=new Date(Date.now()+5.5*36e5+10*6e4);const h=d.getUTCHours(),m=String(d.getUTCMinutes()).padStart(2,'0');const b=await L.M('Booking').findOneAndUpdate({status:'confirmed'},{$set:{bookingDate:d.toISOString().slice(0,10),bookingTime:`${String(h%12||12).padStart(2,'0')}:${m} ${h<12?'AM':'PM'}`}},{sort:{createdAt:-1},returnDocument:'after'});console.log(b._id,b.bookingDate,b.bookingTime);process.exit(0)})()
