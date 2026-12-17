@@ -274,7 +274,7 @@ const createOrder = async (req, res) => {
         if (error.timedOut) {
             return res.status(504).json({ message: 'The payment gateway is slow to respond. No money was taken. Please try again in a moment.' });
         }
-        res.status(500).json({ message: error.message, details: error });
+        res.status(502).json({ message: 'Online payment could not be started. No money was taken. Please try again in a moment.' });
     }
 };
 
