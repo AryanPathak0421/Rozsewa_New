@@ -3370,6 +3370,12 @@ const proposeSchedule = async (req, res) => {
         if (booking.status !== 'pending') {
             return res.status(400).json({ message: 'Can only propose schedule for pending bookings' });
         }
+        if (booking.providerId && booking.providerId.toString() !== providerId.toString()) {
+            return res.status(403).json({ message: 'This booking is for another partner.' });
+        }
+        if (!booking.providerId && !worksInCategory(req.user, booking)) {
+            return res.status(403).json({ message: 'This job is for a different service category.' });
+        }
 
         // Check overlap for the proposed schedule
         const overlap = await hasOverlap(providerId, date, time);
@@ -3432,6 +3438,10 @@ const acceptSchedule = async (req, res) => {
             return res.status(401).json({ message: 'Not authorized' });
         }
 
+        if (booking.status !== 'pending') {
+            return res.status(400).json({ message: `This booking is already ${booking.status}.` });
+        }
+
         // Apply schedule
         const proposedDate = booking.proposedSchedule.date;
         const proposedTime = booking.proposedSchedule.time;
@@ -3443,13 +3453,24 @@ const acceptSchedule = async (req, res) => {
             return res.status(400).json({ message: 'The provider has accepted another booking during this time. Please request a different time.' });
         }
 
-        booking.bookingDate = proposedDate;
-        booking.bookingTime = proposedTime;
-        booking.providerId = providerId;
-        booking.status = 'confirmed';
+        // Only while it is still open: it may have been cancelled or taken since.
+        const claimed = await Booking.findOneAndUpdate(
+            { _id: booking._id, status: 'pending', 'proposedSchedule.status': 'pending', providerId: booking.providerId || null },
+            {
+                $set: {
+                    bookingDate: proposedDate,
+                    bookingTime: proposedTime,
+                    providerId,
+                    status: 'confirmed',
+                    acceptedAt: new Date(),
+                    'proposedSchedule.status': 'accepted'
+                }
+            },
+            { new: true }
+        );
+        if (!claimed) return res.status(409).json({ message: 'This booking was just updated. Please refresh.' });
+        Object.assign(booking, { bookingDate: proposedDate, bookingTime: proposedTime, providerId, status: 'confirmed' });
         booking.proposedSchedule.status = 'accepted';
-
-        await booking.save();
 
         // Notify Provider via Socket
         const { getIO } = require('../config/socket');
