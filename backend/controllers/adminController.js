@@ -404,6 +404,7 @@ const updateProviderCategory = async (req, res) => {
 // @desc    Get Admin Dashboard Stats
 // @route   GET /api/admin/stats
 // @access  Private/Admin
+const IN_FLIGHT = ['pending', 'confirmed', 'on_the_way', 'started'];
 const getAdminStats = async (req, res) => {
     try {
         if (req.user.role === 'supervisor') {
@@ -430,7 +431,7 @@ const getAdminStats = async (req, res) => {
             const totalBookings = await Booking.countDocuments({ providerId: { $in: sewakIds } });
             const activeBookings = await Booking.countDocuments({
                 providerId: { $in: sewakIds },
-                status: { $in: ['pending', 'active'] }
+                status: { $in: IN_FLIGHT }
             });
 
             // Same correction as the platform dashboard: `$amount` is not a
@@ -483,7 +484,7 @@ const getAdminStats = async (req, res) => {
         const pendingProviders = await Provider.countDocuments({ status: 'pending' });
         const totalUsers = await User.countDocuments();
         const totalBookings = await Booking.countDocuments();
-        const activeBookings = await Booking.countDocuments({ status: { $in: ['pending', 'active'] } });
+        const activeBookings = await Booking.countDocuments({ status: { $in: IN_FLIGHT } });
 
         // Revenue from completed work, bookings and Insta jobs alike.
         //
@@ -661,12 +662,11 @@ const getBookingStats = async (req, res) => {
         });
         statusCounts.all = total;
 
-        const inFlight = ['pending', 'confirmed', 'on_the_way', 'started'];
 
         res.json({
             total,
             completed: statusCounts.completed || 0,
-            active: inFlight.reduce((sum, s) => sum + (statusCounts[s] || 0), 0),
+            active: IN_FLIGHT.reduce((sum, s) => sum + (statusCounts[s] || 0), 0),
             cancelled: statusCounts.cancelled || 0,
             unauthorized,
             revenue: Math.round((revenueRow[0]?.revenue || 0) * 100) / 100,
