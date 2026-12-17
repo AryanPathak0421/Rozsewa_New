@@ -542,7 +542,7 @@ const CategoriesTab = () => {
   const fetchCategories = async () => {
     setLoading(true);
     try {
-      const res = await api.get('/bazaar/categories');
+      const res = await api.get('/bazaar/admin/categories');
       if (res.data.success) {
         setCategories(res.data.data);
         if (res.data.data.length > 0 && !selectedCatId) {
@@ -558,6 +558,15 @@ const CategoriesTab = () => {
   const selectedCat = categories.find(c => c._id === selectedCatId) || categories[0];
 
   // Category Handlers
+  const handleToggleActive = async (cat) => {
+    const isActive = !cat.isActive;
+    try {
+      await api.put(`/bazaar/admin/categories/${cat._id}`, { isActive });
+      setCategories(prev => prev.map(c => (c._id === cat._id ? { ...c, isActive } : c)));
+      toast.success(isActive ? `${cat.name} is now visible to customers` : `${cat.name} is now hidden from customers`);
+    } catch (e) { toast.error(e.response?.data?.message || 'Could not update the category'); }
+  };
+
   const handleOpenCatModal = (cat = null) => {
     if (cat) {
       setEditingCat(cat);

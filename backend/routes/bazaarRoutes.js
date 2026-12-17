@@ -77,6 +77,7 @@ router.delete('/admin/ads/:id', protect, admin, deleteAd);
 // ========================
 // CATEGORY ROUTES
 // ========================
+router.get('/admin/categories', protect, admin, require('../controllers/bazaarController').getAllCategories);
 router.post('/admin/categories', protect, admin, createCategory);
 router.put('/admin/categories/:id', protect, admin, updateCategory);
 router.delete('/admin/categories/:id', protect, admin, deleteCategory);

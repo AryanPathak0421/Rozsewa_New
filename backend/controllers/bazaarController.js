@@ -598,6 +598,17 @@ exports.getCategories = async (req, res) => {
   }
 };
 
+// Every category, switched off ones too, so an admin can switch them back on
+exports.getAllCategories = async (req, res) => {
+  try {
+    const categories = await BazaarCategory.find().sort({ order: 1, name: 1 });
+    res.json({ success: true, data: categories });
+  } catch (error) {
+    console.error('Get All Categories Error:', error);
+    res.status(500).json({ success: false, message: 'Server Error' });
+  }
+};
+
 // Create a new category (Admin)
 exports.createCategory = async (req, res) => {
   try {
