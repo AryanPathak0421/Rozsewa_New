@@ -70,7 +70,7 @@ withdrawal-reject lines call wrong addresses and do not count; 03 covers kit con
 Real Razorpay/SMS/WhatsApp/push/email/Cloudinary/Google/Apple, the live site, real phones, trainer panel actions,
 Bazaar deals, banners, broadcasts, coupon/earnings reports and every admin form.
 
-## Browser run, 17 Dec 2026 (found by clicking through the app; none fixed yet)
+## Browser run, 17 Dec 2026 (B1 to B28, all fixed)
 Full flows driven in the local browser as customer, partner and admin. New findings, all reproduced on screen:
 
 | # | Severity | Problem | Where |
@@ -105,3 +105,12 @@ Full flows driven in the local browser as customer, partner and admin. New findi
 | B28 | Low | Checkout is blank if the Google Maps key is missing from the build | Checkout.jsx:75 vs LocationGate.jsx:40 |
 
 Not covered: typing passwords/login OTPs, real online payment, real maps, uploads (stand-in used), Sewak, trainer, kit store, Bazaar deals.
+
+### Fixes for B1 to B28
+One commit per fix on `audit/e2e`. Server fixes have a test in `backend/scripts/auditFixesCheck.js` (B3, B7, B8, B9, B11, B15, B18, B20, B22, B25) that failed first; B1 and B2 have tests in `frontend/src/test`.
+Seen working again in the local browser: B1 to B4, B5 (short label), B9 to B14, B17, B18, B20, B21, B24, and the B6 caption on an open offer.
+Not seen on screen again (code and build only, or server test): the B5 paragraph, B6 after a counter, B7, B8, B15, B16, B19, B22, B23, B25 to B28.
+
+Also fixed: counters and fixed-price answers dropped the travel charge or coins from the bill; Insta Work said "no partners" before the place was confirmed; any counter decision closed every partner's request popup.
+
+Open, needs a decision: **B29 (money)**. On an open request (no partner chosen) the travel charge is recorded as final but never added to the customer's total: 1000 + 190 tax and fee = 1190, with travel 40 left out. Fixing it raises what those customers pay. `DistanceChargeService.applyTravelChargeToBooking` takes the 40 estimate as already billed. Check: `backend/audit/openTravel.js`.
