@@ -7,6 +7,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import TopNav from "@/modules/user/components/TopNav";
 import BottomNav from "@/modules/user/components/BottomNav";
 import { useToast } from "@/components/ui/use-toast";
+import { rebookCheckout } from "@/lib/rebook";
 import API from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 import ChatModal from "@/components/ChatModal";
@@ -155,6 +156,35 @@ const ServiceHistory = () => {
       fetchBookings();
     } catch (err) {
       toast({ title: "Could not reschedule", description: err.response?.data?.message, variant: "destructive" });
+    }
+  };
+
+  const handleRebook = async (booking) => {
+    if (booking.requiredProviderCategory === "sewak") {
+      navigate("/");
+      toast({ title: "Choose the service again", description: "Pick it from Sewak services at today's price." });
+      return;
+    }
+    const partnerId = booking.providerId?._id || booking.providerId;
+    if (!partnerId) {
+      navigate("/shops");
+      return;
+    }
+    try {
+      const [{ data: provider }, { data: offered }] = await Promise.all([
+        API.get(`/public/providers/${partnerId}`),
+        API.get(`/public/services/${partnerId}`),
+      ]);
+      const basket = rebookCheckout({ booking, provider: provider.data || provider, services: offered.services, combos: offered.combos });
+      if (basket) {
+        localStorage.setItem("rozsewa_checkout_data", JSON.stringify(basket));
+        navigate("/checkout");
+        return;
+      }
+      toast({ title: "That service has changed", description: "Here is what this partner offers now." });
+      navigate(`/shop/${partnerId}`);
+    } catch {
+      toast({ title: "Could not open this partner", description: "They may no longer be available. Please choose another.", variant: "destructive" });
     }
   };
 
@@ -496,7 +526,7 @@ const ServiceHistory = () => {
                 ) : (
                   <>
                     {booking.status === "completed" && (
-                      <motion.button whileTap={{ scale: 0.95 }} onClick={() => navigate("/checkout")}
+                      <motion.button whileTap={{ scale: 0.95 }} onClick={() => handleRebook(booking)}
                         className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-slate-100 dark:bg-slate-800 py-3 text-[13px] font-bold text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-all">
                         <RotateCcw className="h-4 w-4" /> Re-Book
                       </motion.button>

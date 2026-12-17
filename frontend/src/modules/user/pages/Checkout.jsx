@@ -119,6 +119,12 @@ const Checkout = () => {
     total: 499,
   };
 
+  // Opened with nothing chosen (an old link, a reload after booking).
+  useEffect(() => {
+    if (!localStorage.getItem("rozsewa_checkout_data")) navigate("/", { replace: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   // At Home is offered only when the partner has Home Visit on and every
   // chosen service offers it (a service can be shop-only).
   const itemTypes = (checkoutData.items || []).map(i => i.serviceType).filter(t => Array.isArray(t) && t.length);
