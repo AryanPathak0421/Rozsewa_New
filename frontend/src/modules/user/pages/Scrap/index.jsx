@@ -12,6 +12,17 @@ const themeColors = {
   button: '#347989'
 };
 
+// A Bazaar ad's status, as this page's tabs and colours know it.
+const AD_STATUS = {
+  pending_review: { as: 'pending', label: 'Under review' },
+  live: { as: 'accepted', label: 'Live' },
+  deal_locked: { as: 'accepted', label: 'Deal locked' },
+  sold: { as: 'completed', label: 'Sold' },
+  expired: { as: 'cancelled', label: 'Expired' },
+  rejected: { as: 'cancelled', label: 'Rejected' },
+  cancelled: { as: 'cancelled', label: 'Cancelled' },
+};
+
 const NotificationBell = () => (
     <button className="relative p-2 text-gray-600">
         <Bell className="w-6 h-6" />
@@ -32,10 +43,15 @@ const UserScrapPage = () => {
   const fetchMyScrap = async () => {
     try {
       setLoading(true);
-      const res = await api.get('/scrap/my');
-      if (res.data.success) {
-        setScraps(res.data.data);
-      }
+      // Posting from here creates a Bazaar ad; /scrap holds the older listings.
+      const [ads, older] = await Promise.all([api.get('/bazaar/my-ads'), api.get('/scrap/my')]);
+      const posted = (ads.data.data || []).map(ad => ({
+        ...ad,
+        isAd: true,
+        status: AD_STATUS[ad.status]?.as || 'cancelled',
+        label: AD_STATUS[ad.status]?.label || ad.status,
+      }));
+      setScraps([...posted, ...(older.data.data || [])]);
     } catch (err) {
       console.error(err);
       toast({ title: 'Failed to load scrap items', variant: 'destructive' });
@@ -168,7 +184,7 @@ const UserScrapPage = () => {
               <div
                 key={item._id}
                 className="bg-white rounded-[24px] shadow-sm p-4 border border-gray-100 active:scale-[0.98] transition-all cursor-pointer overflow-hidden relative"
-                onClick={() => setSelectedScrap(item)}
+                onClick={() => (item.isAd ? navigate('/my-bazaar-ads') : setSelectedScrap(item))}
               >
                 <div className="flex gap-4">
                   {item.images && item.images.length > 0 && (
@@ -188,9 +204,9 @@ const UserScrapPage = () => {
                         ${item.status === 'completed' ? 'bg-gray-100 text-gray-600 border-gray-200' : ''}
                         ${item.status === 'cancelled' ? 'bg-red-50 text-red-600 border-red-100' : ''}
                       `}>
-                        {item.status}
+                        {item.label || item.status}
                       </div>
-                      {(item.status === 'pending' || item.status === 'cancelled') && (
+                      {!item.isAd && (item.status === 'pending' || item.status === 'cancelled') && (
                         <button
                           onClick={(e) => handleDelete(e, item._id)}
                           className="p-2 ml-2 text-red-500 hover:bg-red-50 rounded-full transition-colors"
@@ -208,7 +224,7 @@ const UserScrapPage = () => {
                     <Clock className="w-3.5 h-3.5" />
                     <span>Listed on {new Date(item.createdAt).toLocaleDateString()}</span>
                   </div>
-                  {item.status === 'accepted' && (
+                  {!item.isAd && item.status === 'accepted' && (
                     <div className="flex items-center gap-1.5 text-green-600">
                       <CheckCircle className="w-3.5 h-3.5" />
                       <span>Pickup Confirmed</span>
