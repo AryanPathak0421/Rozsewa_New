@@ -2336,6 +2336,20 @@ const updateBookingStatusByProvider = async (req, res) => {
 // @desc    Verify OTP and start booking
 // @route   POST /api/bookings/:id/start
 // @access  Private (Provider)
+/**
+ * Does the code the partner typed match the one sent to the customer?
+ *
+ * A booking has no code until the customer is sent one, and "no code" used to
+ * equal a request that sent none either (null === null), so a job could be
+ * started, completed and settled without the customer.
+ */
+const otpMatches = (stored, given) =>
+    !!stored && ['string', 'number'].includes(typeof given) && String(given).trim() === String(stored);
+
+/** The customer and the assigned partner are the only two people on a job. */
+const isOnBooking = (booking, userId) =>
+    [booking.providerId, booking.userId].some(id => id && id.toString() === userId.toString());
+
 const verifyStartOTP = async (req, res) => {
     const { otp, beforeImage } = req.body;
     try {
@@ -2343,18 +2357,17 @@ const verifyStartOTP = async (req, res) => {
 
         if (booking) {
             // Allow both User and Provider to verify
-            const isAuthorized =
-                booking.providerId.toString() === req.user._id.toString() ||
-                booking.userId.toString() === req.user._id.toString();
-
-            if (!isAuthorized) {
+            if (!isOnBooking(booking, req.user._id)) {
                 return res.status(401).json({ message: 'Not authorized' });
+            }
+            if (booking.status !== 'on_the_way') {
+                return res.status(400).json({ message: 'This job cannot be started now.' });
             }
 
             // An unpaid online booking may start and finish: the customer can pay
             // afterwards. The partner's payout is what waits (see verifyEndOTP).
 
-            if (booking.startOTP === otp) {
+            if (otpMatches(booking.startOTP, otp)) {
                 booking.status = 'started';
                 booking.startedAt = Date.now();
                 booking.beforeImage = beforeImage;
@@ -2582,14 +2595,15 @@ const verifyEndOTP = async (req, res) => {
     try {
         const booking = await Booking.findById(req.params.id);
         if (booking) {
-            const isAuthorized = booking.providerId.toString() === req.user._id.toString() ||
-                booking.userId.toString() === req.user._id.toString();
-            if (!isAuthorized) return res.status(401).json({ message: 'Not authorized' });
+            if (!isOnBooking(booking, req.user._id)) return res.status(401).json({ message: 'Not authorized' });
+            if (!['started', 'completed'].includes(booking.status)) {
+                return res.status(400).json({ message: 'Start the job before completing it.' });
+            }
 
             if (itemAwayAtWorkshop(booking)) {
                 return res.status(400).json({ message: 'Return the customer\'s item from the workshop (return OTP) before completing.' });
             }
-            if (booking.endOTP === otp) {
+            if (otpMatches(booking.endOTP, otp)) {
                 // ---- EXTRA CHARGE ENFORCEMENT (backend source of truth) ----
                 // Check before starting the transaction to fail fast
                 if (booking.extraStatus === 'pending') {
