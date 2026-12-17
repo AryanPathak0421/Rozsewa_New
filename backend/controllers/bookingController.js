@@ -18,6 +18,7 @@ const CashSettlementService = require('../services/CashSettlementService');
 const { sendEmail } = require('../utils/emailService');
 const { adminRecipients } = require('../utils/adminRecipients');
 const { areaOf } = require('../utils/hideBookingOtps');
+const { gatedServices, missingSessions } = require('../utils/skillGate');
 const otpGuard = require('../utils/otpGuard');
 const { bookingProblem, scheduleProblem } = require('../utils/bookingInput');
 const { serviceScopeFor, comboInScope } = require('../utils/providerServiceScope');
@@ -910,7 +911,7 @@ const createBooking = async (req, res) => {
                             ? { isHomeVisitAvailable: { $ne: false } }
                             : {})
                     })
-                        .select('location serviceRadius serviceModes vendorType fcmTokens ownerName shopName mobile email')
+                        .select('location serviceRadius serviceModes vendorType providerCategory skillCertifications fcmTokens ownerName shopName mobile email')
                         .limit(DISPATCH_FANOUT_CAP)
                         .lean();
                 } else {
@@ -962,7 +963,7 @@ const createBooking = async (req, res) => {
                             }
                         }
                     })
-                        .select('location serviceRadius serviceModes vendorType fcmTokens ownerName shopName mobile email')
+                        .select('location serviceRadius serviceModes vendorType providerCategory skillCertifications fcmTokens ownerName shopName mobile email')
                         .limit(DISPATCH_FANOUT_CAP)
                         .lean();
 
@@ -998,6 +999,10 @@ const createBooking = async (req, res) => {
             }
 
 
+            if (!providerId && requiredProviderCategory === 'sewak') {
+                const gated = await gatedServices(booking.requiredCategoryId);
+                providersToNotify = providersToNotify.filter(p => !missingSessions(p, booking, gated).length);
+            }
             console.log(`Providers Found: ${providersToNotify.length}`);
 
             // Filter out providers who have exceeded their cash limit
@@ -1474,7 +1479,13 @@ const eligiblePendingFor = async (provider) => {
     const bLat = provider.location?.coordinates?.[1];
     const providerRadius = provider.serviceRadius || 15;
 
+    const gated = provider.providerCategory === 'sewak'
+        ? await gatedServices(provider.vendorType?._id || provider.vendorType)
+        : [];
+
     return pendingBookings.filter(b => {
+        if (missingSessions(provider, b, gated).length) return false;
+
         // Debt limit check per booking
         let bookingLimit = catLimitOverride !== null ? catLimitOverride : defaultLimit;
         const bookingServiceId = b.serviceId ? b.serviceId.toString() : null;
@@ -1703,6 +1714,16 @@ const updateBookingStatusByProvider = async (req, res) => {
 
             if (isAccepting && !booking.providerId && req.user.role === 'provider' && !worksInCategory(req.user, booking)) {
                 return res.status(403).json({ message: 'This job is for a different service category.' });
+            }
+            // An open request is for a Local Expert or for a Sewak, as the customer chose.
+            if (isAccepting && !booking.providerId && (booking.requiredProviderCategory || 'partner') !== (req.user.providerCategory || 'partner')) {
+                return res.status(403).json({ message: `This request is for a ${booking.requiredProviderCategory === 'sewak' ? 'Sewak' : 'Local Expert'}.` });
+            }
+            if (isAccepting && !booking.providerId && req.user.providerCategory === 'sewak') {
+                const missing = missingSessions(req.user, booking, await gatedServices(req.user.vendorType?._id || req.user.vendorType));
+                if (missing.length) {
+                    return res.status(403).json({ message: `Complete the Skill Session for ${missing.join(', ')} before taking this job.` });
+                }
             }
 
             if (isAccepting && !booking.providerId) {
