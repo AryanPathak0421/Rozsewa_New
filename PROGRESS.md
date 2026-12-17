@@ -152,3 +152,56 @@ C9 decision taken: wallet money can be used at checkout (not travel, which is le
 Seen in the local browser: C1, C2, C8 (change of number and customer sign-up), C9, C10, C11, C12, C16, C21, C23, and 64 pages with no crash. The rest by server tests only.
 
 Deploy order: server first. Rules that change for people: a Sewak without the Skill Session a service needs stops getting jobs for it; partners and Sewaks in the middle of registering are asked for the OTP once more.
+
+## Round 4, 17 Dec 2026 (R1 to R7, all fixed)
+A fresh code audit of master `07115dd` (six areas, read in full). Everything the earlier rounds fixed was left alone; these are bugs still present. Branch `audit/round4-fixes`, one commit per fix, nothing pushed or deployed. Each bug has a test that failed first (R1 to R7 in `backend/scripts/auditFixesCheck.js`, except R5 which also has `frontend/src/test/leadPayload.test.js`).
+
+| # | Severity | Problem | Where | Fix commit |
+|---|---|---|---|---|
+| R1 | Critical | updateEmployee/deleteEmployee had no per-record scope: any supervisor could edit or delete any employee (reset password, set own allowedCreationScope to 'all', self-verify, delete rivals) | controllers/adminController.js updateEmployee/deleteEmployee; routes/adminRoutes.js:144-145 (supervisor) | `a5b443c` |
+| R2 | High | Rejecting a withdrawal credited availableBalance back, then if the ledger-row write threw the catch reset the request to pending without reversing the refund — rejecting again double-credited | controllers/withdrawalController.js updateWithdrawalStatus | `0a9fdcc` |
+| R3 | High | adminBookingScope scoped only 'supervisor'; an 'employee' saw every booking on the platform (customer name/mobile/email) plus platform revenue | controllers/adminController.js adminBookingScope; routes/adminRoutes.js:236,239 (employee) | `ddaf03e` + `9c26f07` |
+| R4 | High | Orphaned legacy /counter-offer, /accept-counter, /reject-counter let any verified partner pin an open booking to themselves (no claim, no expiry) and set totalAmount to a raw amount with no GST/fee/travel | controllers/bookingController.js; routes/bookingRoutes.js:50-52 | `7b4a479` |
+| R5 | High | Lead form collected/validated contactName/phone/email but buildPayload never sent them and createLead never read them — the entered number was dropped, partners called the account number | frontend LeadRequirementForm.jsx / lib/leadPayload.js; controllers/leadController.js; models/Lead.js | `007d9a3` |
+| R6 | High | A re-assigned Sewak's notification carried the raw full address before acceptance, while createJob/selectPartner mask it with areaOf | controllers/instaProviderController.js rejectJob | `3d3632a` |
+| R7 | High | createPublicTicket returned the whole ticket (incl. the admin-only note naming the partner behind the number) to the anonymous submitter — number enumeration + partner PII | controllers/supportController.js createPublicTicket | `8c158f1` |
+
+### Fixes and decisions
+- R3: both supervisor AND employee are now scoped to their team's sewaks (via `teamCodesFor`/`teamSewakIds`), matching `getAdminStats`. `9c26f07` only rewords the condition so `bookingFilterCheck.js`'s source anchor still matches; no behaviour change.
+- R4: the three legacy routes are removed; the controller functions stay (homeVisitOffPartnerSideCheck imports `counterOfferBooking` directly). The UI uses the real flow (provider: PATCH /:id/status offerDecision; customer: PUT /:id counterDecision).
+- R5: new `contact { name, phone, email }` on the Lead (default empty, no migration). Stored on create; shown to a partner only AFTER unlock, over the account contact the UI reads — never before unlock.
+- R6: `areaOf` now imported at module scope in instaProviderController.
+- R7: the partner-identity note is still stored for admins; the anonymous caller now gets only `{ success, ticketId, message }`.
+
+### Verified
+- Full `auditFixesCheck.js` suite (R1 to R7 + all earlier B/C) passes on a local scratch replica set.
+- All 144 `backend/scripts/*Check.js` pass (COIN ones with COIN_TEST_URI).
+- Frontend: 31/31 vitest, `vite build` OK.
+
+### People-facing / deploy notes
+- R3 changes what office staff see: an employee now sees only their own team's bookings, not the whole platform.
+- R4 removes three endpoints the UI never called; no screen is affected.
+- R5 and parts of the lead flow are frontend (Vercel on push) + backend (server deploy); the rest of R1 to R7 are backend-only.
+
+### Still open from this round (not fixed — only the 7 Critical/High were done)
+Medium (mostly SUSPECTED, need a runtime check):
+- Lead free-unlock allowance hardcoded to 3 instead of admin-editable `PartnerProgram.freeServiceCount` (leadController.js:45). CONFIRMED.
+- SSO (Google/Apple) links onto a local account by unverified email — pre-registration hijack (authController.js googleSignIn/appleAuth, updateUserProfile; email never verified at register).
+- A cash (`paymentMode:'after'`) booking paid online is settled as cash at completion — partner underpaid (paymentController createOrder has no guard; bookingController.js verifyEndOTP).
+- Bazaar unlock can double-charge the wallet on concurrent requests (bazaarController.js unlockLead): the unique index dedupes the record, not the money move.
+- Admin coin debit drains lots before the atomic balance guard, no rollback (adminCoinController.js adjustWallet).
+- Lead dynamic-form answers shown before unlock (leadController.js:934, getLeadDetails) — a "phone/address" form field defeats the paywall.
+- adminGlobalSearch / getAdminNotifications return platform-wide data to any employee/supervisor, unscoped (adminController.js:3777, 3812).
+
+Low:
+- updateComplaintStatus accepts any status (no enum), skewing complaint stats.
+- submitReview can be re-submitted repeatedly; replyReview 500s on a null providerId.
+- acceptCounterOffer (legacy) has no race guard — now unreachable since R4 removed its route.
+- Coupon cannot be re-enabled the same day it was created (create vs toggle expiry semantics differ).
+- walletController.addMoney mutates balance read-then-save (admin-only).
+- CoinService.release counts never-spent holds as totalRefunded (reporting only).
+- InstaWork.jsx:387 Razorpay prefill uses /D/g instead of /\D/g.
+- Checkout.jsx:2166 address highlight compares `.id` while saved addresses carry `_id`.
+- noOperators stops scanning past nesting depth 12 (latent; no live query consumes input that deep).
+
+Known gaps carried over (still true): admin/supervisor creating staff with no password still gets `123456` (adminController.js:2120, 2160); Skill Session timezone is approximate at day edges.
