@@ -3298,6 +3298,13 @@ const submitReview = async (req, res) => {
             return res.status(401).json({ message: 'Not authorized' });
         }
 
+        if (booking.status !== 'completed') {
+            return res.status(400).json({ message: 'You can review a service once it is completed.' });
+        }
+        if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
+            return res.status(400).json({ message: 'Please give a rating from 1 to 5 stars.' });
+        }
+
         booking.rating = rating;
         booking.comment = comment;
         booking.tags = tags || [];
