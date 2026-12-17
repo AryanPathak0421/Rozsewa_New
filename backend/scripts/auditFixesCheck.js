@@ -1032,6 +1032,25 @@ const tests = {
         assert.ok(res.code >= 400, `debit refused when the guard fails, got ${res.code}`);
         const remAfter = (await CoinLot.find({ walletId: w0._id, status: 'active' }).lean()).reduce((s, l) => s + l.remaining, 0);
         assert.strictEqual(remAfter, 100, 'lots untouched when the balance guard refuses the debit');
+    }],
+    R12: ['a lead form answers are hidden from a partner until unlock', async () => {
+        const leadCat = await model('Category').create({ name: 'Movers', businessModel: 'lead', defaultLeadPrice: 50 });
+        const c = await user(), p = await partner();
+        const r = await http('POST', '/leads', { token: c.token, body: {
+            categoryId: String(leadCat._id),
+            requirementTitle: 'Need movers this weekend',
+            requirementDesc: 'Two BHK shift within the city, need a truck',
+            coordinates: [75.85, 22.71], locationDetail: { city: 'Indore' },
+            dynamicAnswers: [{ fieldId: 'altPhone', label: 'Alternate contact number', value: '9123456780' }]
+        } });
+        assert.strictEqual(r.code, 201, JSON.stringify(r.body).slice(0, 160));
+        const leadId = r.body.leadId;
+
+        const seen = await http('GET', `/leads/${leadId}`, { token: p.token });
+        assert.strictEqual(seen.code, 200, JSON.stringify(seen.body).slice(0, 160));
+        assert.strictEqual(seen.body.isUnlocked, false);
+        assert.ok(!JSON.stringify(seen.body.dynamicAnswers || []).includes('9123456780'), 'form answers are not exposed before unlock');
+        assert.ok(!JSON.stringify(seen.body.dynamicAnswersPreview || []).includes('9123456780'), 'and neither is the preview');
     }]
 };
 

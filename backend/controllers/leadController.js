@@ -958,9 +958,6 @@ const getNearbyLeads = async (req, res) => {
                 ? Math.max(0, Math.floor((new Date(l.expiry) - Date.now()) / 1000))
                 : null; // seconds
 
-            // Show dynamic answer preview (first 2) without masking content
-            lead.dynamicAnswersPreview = (l.dynamicAnswers || []).slice(0, 2);
-
             if (!hasUnlocked) {
                 // Mask customer contact info
                 lead.customer = { name: 'MASKED CLIENT', mobile: 'XXXXXX', email: 'XXXXXX' };
@@ -968,9 +965,14 @@ const getNearbyLeads = async (req, res) => {
                     lead.locationDetail = { city: lead.locationDetail.city || '', area: lead.locationDetail.area || '' };
                 }
                 lead.requirementForm = { ...l.requirementForm, address: 'Masked until unlocked' };
+                // Admin-built form fields can hold a phone or an exact address, so
+                // the structured answers stay hidden until the lead is unlocked.
+                lead.dynamicAnswers = [];
+                lead.dynamicAnswersPreview = [];
                 lead.isUnlocked = false;
             } else {
                 lead.customer = unlockedContact(lead.customer, l.contact);
+                lead.dynamicAnswersPreview = (l.dynamicAnswers || []).slice(0, 2);
                 lead.isUnlocked = true;
             }
 
@@ -1278,6 +1280,8 @@ const getLeadDetails = async (req, res) => {
                 leadObj.locationDetail = { city: leadObj.locationDetail.city, area: leadObj.locationDetail.area };
             }
             if (leadObj.requirementForm) leadObj.requirementForm.address = 'Masked until unlocked';
+            // Admin-built form answers can carry contact/address details.
+            leadObj.dynamicAnswers = [];
             leadObj.isUnlocked = false;
             return res.json(leadObj);
         }
