@@ -52,6 +52,17 @@ const emitJob = (job, event, payload = {}) => {
 const forWorker = (job) => {
     const plain = job && typeof job.toObject === 'function' ? job.toObject() : { ...(job || {}) };
     delete plain.startOTP;
+    // Not accepted yet (or turned down): the area only, as for bookings.
+    if (['REQUESTED', 'MATCHING', 'ASSIGNED', 'PARTNER_SELECTED'].includes(plain.status)) {
+        const { areaOf } = require('../utils/hideBookingOtps');
+        const who = plain.customerId;
+        const at = plain.location?.coordinates;
+        plain.address = areaOf(plain.address);
+        plain.contactMobile = '';
+        plain.addressDetails = { area: plain.addressDetails?.area, city: plain.addressDetails?.city };
+        if (who && who._id && who.name !== undefined) plain.customerId = { _id: who._id, name: who.name };
+        if (Array.isArray(at)) plain.location = { type: 'Point', coordinates: at.map(v => Math.round(Number(v) * 100) / 100) };
+    }
     return plain;
 };
 

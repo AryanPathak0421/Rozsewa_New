@@ -411,6 +411,34 @@ const tests = {
         for (const r of [1000, 0, -3, 'x', null, 5.5]) refused(await rate(r), `rating ${r}`);
         assert.strictEqual((await rate(4)).code, 200);
         assert.strictEqual((await model('Provider').findById(p.id)).rating, 4);
+    }],
+    8.1: ['an Insta Work partner sees the phone and address only after accepting', async () => {
+        const c = await user(), q = await partner();
+        const j = await model('InstaJob').create({
+            jobCode: `S${Date.now()}`, customerId: c.id, providerId: q.id, supplyModel: 'partner', serviceId: new mongoose.Types.ObjectId(), serviceName: 'H',
+            pricingType: 'per_hour', rate: 200, bookedQuantity: 1, address: 'Flat 4, Rose Apts, MG Road, Indore, MP', addressDetails: { house: 'Flat 4', area: 'MG Road', city: 'Indore' },
+            contactName: 'Asha', contactMobile: '9876543210', location: { type: 'Point', coordinates: [75.8512345, 22.7112345] }, status: 'PARTNER_SELECTED', assignedAt: new Date()
+        });
+        const seen = async () => JSON.stringify((await http('GET', '/insta/provider/jobs', { token: q.token })).body);
+        const before = await seen();
+        for (const s of [c.mobile, '9876543210', 'Flat 4', '75.8512345']) assert.ok(!before.includes(s), `${s} hidden`);
+        assert.ok(before.includes('Indore'));
+        assert.strictEqual((await http('PATCH', `/insta/provider/jobs/${j._id}/accept`, { token: q.token })).code, 200);
+        const after = await seen();
+        assert.ok(after.includes('9876543210') && after.includes('Flat 4'));
+    }],
+    4.1: ['tips and penalties do not overwrite other wallet changes made at the same moment', async () => {
+        const { creditTip } = require('../controllers/tipController');
+        const c = await user(), p = await partner(), s = await service(p);
+        const ids = [];
+        for (let i = 0; i < 5; i += 1) { const id = await book(c, p, s); await patch(p, id, { status: 'confirmed' }); ids.push(id); }
+        const full = await model('Booking').findById(ids[0]);
+        await Promise.all([
+            ...ids.map(id => patch(p, id, SORRY)),
+            ...[1, 2, 3, 4, 5].map(i => creditTip({ booking: full, amount: 10, customerId: c.id, orderId: `t${i}${n}`, paymentId: `tp${i}${n}`, triggerPoint: 'post_payment' }))
+        ]);
+        const w = await wallet(p.id);
+        assert.deepStrictEqual([w.balance, w.availableBalance, (await wallet(c.id)).balance], [-500, 50, 250]);
     }]
 };
 
