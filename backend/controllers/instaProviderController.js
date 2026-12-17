@@ -5,6 +5,7 @@ const Provider = require('../models/Provider');
 const InstaConfig = require('../services/InstaConfigService');
 const Pricing = require('../services/InstaPricingService');
 const Schedule = require('../services/InstaScheduleService');
+const { areaOf } = require('../utils/hideBookingOtps');
 
 const whenText = (job) => (job.bookingMode === 'scheduled' && job.scheduledFor
     ? ` on ${new Date(job.scheduledFor).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'short' })}`
@@ -370,7 +371,7 @@ const rejectJob = async (req, res) => {
                     job.pushStatus('ASSIGNED', 'system', 'Re-assigned after decline');
                     await job.save();
                     notify(next.providerId, 'provider', job.bookingMode === 'scheduled' ? '📅 New scheduled Insta Work job' : '⚡ New Insta Work job',
-                        `${job.serviceName} at ${job.address}${whenText(job)}. Accept now.`);
+                        `${job.serviceName} at ${areaOf(job.address)}${whenText(job)}. Accept now.`);
                     emitJob(job, 'INSTA_JOB_REASSIGNED');
                     return res.json({ job: forWorker(job), reassigned: true });
                 }

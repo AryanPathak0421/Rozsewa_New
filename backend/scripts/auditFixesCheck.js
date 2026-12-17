@@ -935,6 +935,16 @@ const tests = {
         assert.strictEqual(seen.body.isUnlocked, true);
         assert.strictEqual(seen.body.customer.mobile, diffPhone, 'partner sees the entered number');
         assert.strictEqual(seen.body.customer.name, 'Alt Name', 'partner sees the entered name');
+    }],
+    R6: ['a re-assigned Sewak is notified with the area, not the full address', async () => {
+        // The reassign path needs two eligible Sewaks and the assignment service to
+        // reach it; this guards the leak at the source, as homeVisitOffPartnerSideCheck
+        // guards dispatch. createJob/selectPartner already mask with areaOf.
+        const src = fs.readFileSync(path.join(__dirname, '../controllers/instaProviderController.js'), 'utf8');
+        assert.ok(/New Insta Work job[\s\S]{0,80}at \$\{areaOf\(job\.address\)\}/.test(src),
+            'the re-assignment notification masks the address with areaOf');
+        assert.ok(!/at \$\{job\.address\}/.test(src),
+            'no pre-acceptance Insta notification leaks the raw job.address');
     }]
 };
 
