@@ -18,6 +18,10 @@ const AdminProviderSubscriptions = () => {
     const [searchTerm, setSearchTerm] = useState("");
     const [filter, setFilter] = useState("all"); // "all", "subscribed", "free", "expired"
     const [roleFilter, setRoleFilter] = useState("all"); // "all", "partner", "sewak"
+    const [currentPage, setCurrentPage] = useState(1);
+    const [providersTotal, setProvidersTotal] = useState(0);
+    const [serverStats, setServerStats] = useState(null);
+    const itemsPerPage = 20;
 
     // Manual Subscription Modal State
     const [modalProvider, setModalProvider] = useState(null);
@@ -47,12 +51,24 @@ const AdminProviderSubscriptions = () => {
     const fetchInitialData = async () => {
         setLoading(true);
         try {
-            const [providersRes, plansRes] = await Promise.all([
-                API.get("/admin/providers"),
-                API.get("/admin/subscriptions")
+            const [providersRes, plansRes, statsRes] = await Promise.all([
+                API.get("/admin/providers", {
+                    params: {
+                        ...(searchTerm ? { search: searchTerm } : {}),
+                        ...(filter !== "all" ? { subscription: filter } : {}),
+                        ...(roleFilter !== "all" ? { providerCategory: roleFilter } : {}),
+                        page: currentPage,
+                        limit: itemsPerPage
+                    }
+                }),
+                API.get("/admin/subscriptions"),
+                API.get("/admin/providers/stats")
             ]);
             setProviders(providersRes.data || []);
+            const reported = Number(providersRes.headers?.["x-total-count"]);
+            setProvidersTotal(Number.isFinite(reported) ? reported : (providersRes.data || []).length);
             setPlans(plansRes.data || []);
+            setServerStats(statsRes.data || null);
         } catch (err) {
             toast({
                 title: "Fetch Failed",
