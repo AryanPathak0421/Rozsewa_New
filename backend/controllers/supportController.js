@@ -320,7 +320,15 @@ const createPublicTicket = async (req, res) => {
             console.log('Admin push notification failed (skipping):', err.message);
         }
 
-        res.status(201).json(ticket);
+        // The ticket (including the admin-only note that identifies the partner
+        // behind the number) is stored for staff, but the anonymous submitter
+        // gets only a confirmation — returning the whole ticket let anyone probe
+        // numbers and harvest which are partners, with their name and vendor code.
+        res.status(201).json({
+            success: true,
+            ticketId: ticket._id,
+            message: 'Your ticket has been submitted. Our team will get back to you.'
+        });
     } catch (error) {
         require('../utils/answerError')(res, error);
     }

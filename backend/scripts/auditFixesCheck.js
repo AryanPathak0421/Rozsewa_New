@@ -945,6 +945,20 @@ const tests = {
             'the re-assignment notification masks the address with areaOf');
         assert.ok(!/at \$\{job\.address\}/.test(src),
             'no pre-acceptance Insta notification leaks the raw job.address');
+    }],
+    R7: ['a public ticket does not leak partner identity back to the anonymous submitter', async () => {
+        const SupportTicket = model('SupportTicket');
+        const p = await partner();
+        const prov = await model('Provider').findById(p.id).lean();
+        const r = await http('POST', '/support/public-tickets', { body: {
+            subject: 'Need help with payout', description: 'My payout is stuck', role: 'provider', mobile: prov.mobile, name: 'Someone'
+        } });
+        assert.strictEqual(r.code, 201, JSON.stringify(r.body).slice(0, 160));
+        assert.ok(!JSON.stringify(r.body).includes(prov.vendorCode), 'partner vendor code not echoed to the anonymous caller');
+
+        // The admin-facing note is still stored for staff who read the ticket.
+        const stored = await SupportTicket.findOne({ 'contactInfo.mobile': prov.mobile }).lean();
+        assert.ok(stored && (stored.messages || []).some(m => String(m.text).includes(prov.vendorCode)), 'admin still sees the partner note');
     }]
 };
 
