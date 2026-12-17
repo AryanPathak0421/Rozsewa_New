@@ -55,6 +55,7 @@ const BookingReminderModal = ({ data, onDismiss }) => {
     };
 
     const booking = data.booking || {};
+    const minutesLeft = Number.isFinite(data.minutesLeft) ? Math.round(data.minutesLeft) : null;
 
     return (
         <AnimatePresence>
@@ -87,7 +88,7 @@ const BookingReminderModal = ({ data, onDismiss }) => {
                             <div className="space-y-1">
                                 <h2 className="text-2xl font-black tracking-tight uppercase text-amber-600">Upcoming Booking!</h2>
                                 <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest flex items-center justify-center gap-2">
-                                    In 20 Minutes
+                                    {minutesLeft === null ? `At ${booking.bookingTime || ''}` : minutesLeft <= 1 ? 'Starts now' : `In ${minutesLeft} minutes`}
                                 </p>
                             </div>
 
