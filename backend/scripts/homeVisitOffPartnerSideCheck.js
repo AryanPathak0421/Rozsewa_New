@@ -76,7 +76,7 @@ const lean = (value) => ({ select: () => ({ lean: async () => value }), lean: as
         Booking.findById = async () => homeBooking();
         Provider.findById = () => lean(partner(false));
         const { res, done } = respond();
-        updateBookingStatusByProvider({ params: { id: 'b1' }, body: { status: 'confirmed' }, user: { _id: PID, role: 'provider' } }, res);
+        updateBookingStatusByProvider({ params: { id: 'b1' }, body: { status: 'confirmed' }, user: { _id: PID, role: 'provider', status: 'verified' } }, res);
         const r = await done;
         assert.strictEqual(r.code, 400);
         assert.ok(/Home Visit is switched off/.test(r.body.message));

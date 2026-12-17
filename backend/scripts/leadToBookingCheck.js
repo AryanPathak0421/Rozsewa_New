@@ -26,7 +26,7 @@ const start = ctrl.indexOf('const createBookingFromLead = async');
 const handler = ctrl.slice(start, ctrl.indexOf('\n};', start));
 
 check('route: POST /api/leads/:id/booking', () => {
-    assert.ok(routes.includes("router.post('/:id/booking',   protect, createBookingFromLead);"));
+    assert.ok(/router\.post\('\/:id\/booking',\s+protect, verifiedPartner, .*createBookingFromLead\);/.test(routes));
 });
 check('only a partner who unlocked the lead, once per lead, with a valid price/date/time', () => {
     assert.ok(/providerCategory === 'sewak'\) \{\s*return res\.status\(403\)/.test(handler));

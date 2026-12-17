@@ -31,16 +31,15 @@ console.log('\nEvery way in checks the block');
 
 check('password login refuses a blocked customer', () => {
     const fn = auth.slice(auth.indexOf('const authUser'));
-    assert.ok(/role === 'customer' && user\.isActive === false/.test(fn),
-        'the check is scoped to customers, not every account in the User collection');
-    assert.ok(fn.indexOf('isActive === false') < fn.indexOf('token: generateToken'),
+    assert.ok(/const problem = await accountProblem\(user\)/.test(fn), 'customers and staff alike');
+    assert.ok(fn.indexOf('accountProblem(user)') < fn.indexOf('token: generateToken'),
         'and runs before a token is ever issued');
 });
 
 check('OTP login refuses a blocked customer', () => {
     const fn = auth.slice(auth.indexOf('const loginWithOTP'), auth.indexOf('const authUser'));
-    assert.ok(/role === 'customer' && user\.isActive === false/.test(fn), 'checked here too');
-    assert.ok(/!isProvider/.test(fn), 'and only for the customer branch, not a Provider signing in the same way');
+    assert.ok(/await accountProblem\(user\)/.test(fn), 'checked here too');
+    assert.ok(/isProvider \? null/.test(fn), 'and only for the customer branch, not a Provider signing in the same way');
 });
 
 check('Google sign-in refuses a blocked customer', () => {
@@ -53,9 +52,9 @@ console.log('\nA session already open is cut off too');
 
 check('the session middleware rejects a blocked customer on their next request', () => {
     const fn = middleware.slice(middleware.indexOf('const protect ='), middleware.indexOf('const admin ='));
-    assert.ok(/principal\.role === 'customer' && principal\.isActive === false/.test(fn),
+    assert.ok(/await accountProblem\(principal\)/.test(fn),
         'checked on every authenticated request, not only at login');
-    assert.ok(/status\(401\)/.test(fn.slice(fn.indexOf("principal.isActive === false"))),
+    assert.ok(/status\(401\)/.test(fn.slice(fn.indexOf('accountProblem(principal)'))),
         '401, matching every other rejection in this function, so the '
         + "frontend's existing interceptor logs the session out instead of "
         + 'just failing every request from here on');

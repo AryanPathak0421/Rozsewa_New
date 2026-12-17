@@ -73,7 +73,8 @@ Provider.findById = () => ({ select: () => ({ lean: async () => ({ razorpayDisab
         const { Wallet, Transaction } = require('../models/Wallet');
         const Tip = require('../models/Tip');
         Booking.findById = async () => ({ ...booking, userId: { toString: () => 'u1' }, providerId: 'p1', serviceName: 'Fan' });
-        Wallet.findOne = async () => ({ availableBalance: 0, save: async function () { credited.push(this.availableBalance); } });
+        Wallet.findOneAndUpdate = async (q, u) => { credited.push(u.$inc.availableBalance); return { balance: 0 }; };
+        require('../models/Provider').updateOne = async () => ({});
         Transaction.create = async () => ({});
         Tip.create = async (d) => d;
         const order = { orderId: 'order_t', amount: 30, purpose: 'tip', userId: 'u1', meta: { bookingId: 'b1', tipAmount: 30 }, consumedBy: null };
@@ -97,7 +98,7 @@ Provider.findById = () => ({ select: () => ({ lean: async () => ({ razorpayDisab
         assert.ok(/req\.cashTip > 0/.test(partner) && /Collect in cash/.test(partner), "the partner's collection card asks for the cash tip");
         assert.ok(/Booking\.updateOne\(\{ _id: booking\._id \}, \{ \$set: \{ cashTip: tipAmount \} \}\)/.test(read('backend', 'controllers', 'tipController.js')));
         const verify = read('backend', 'controllers', 'paymentController.js');
-        assert.ok(/claim\.order\.meta\?\.tipAmount > 0/.test(verify) && /creditTip\(/.test(verify), 'verify credits the tip paid with the bill');
+        assert.ok(/order\.meta\?\.tipAmount > 0/.test(verify) && /creditTip\(/.test(verify), 'verify credits the tip paid with the bill');
     });
 
     await check('the bill adds up: the tip lines shown are inside the total', async () => {

@@ -101,7 +101,7 @@ check("the Razorpay order for a booking's payment adds welfareFundAmount on top 
 });
 
 check('a successful payment logs the contribution exactly once, tied to the booking', () => {
-    const fn = sliceFn(paymentController, 'const verifyPayment');
+    const fn = sliceFn(paymentController, 'const completeBookingPayment');
     assert.ok(/booking\.welfareFundAmount > 0 && prevPaymentStatus !== 'paid'/.test(fn));
     assert.ok(/contributorType: 'customer'/.test(fn) && /bookingId: booking\._id/.test(fn));
 });

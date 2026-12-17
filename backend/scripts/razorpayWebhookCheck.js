@@ -68,6 +68,13 @@ const instaJob = (over = {}) => ({
 });
 InstaJob.findOne = async (q) => instaJobs[q.razorpayOrderId] || null;
 InstaJob.exists = async () => null;
+// The first request to mark a job paid claims it; later ones change nothing.
+InstaJob.updateOne = async (q, u) => {
+    const job = Object.values(instaJobs).find(j => String(j._id) === String(q._id));
+    if (!job || job.status !== q.status || job.paymentStatus === 'paid') return { modifiedCount: 0 };
+    Object.assign(job, u.$set);
+    return { modifiedCount: 1 };
+};
 Settlement.settle = async (job) => { settled.push(job.jobCode); return { ok: true }; };
 
 (async () => {
