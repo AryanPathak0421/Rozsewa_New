@@ -414,7 +414,7 @@ const updateGstRate = async (req, res) => {
  * seconds for a page of charts. Lean rows carrying only these fields are the
  * same numbers for a twenty-sixth of the memory.
  */
-const EARNINGS_FIELDS = 'totalAmount adminCommission providerPayout coinDiscount offerSubsidy'
+const EARNINGS_FIELDS = 'totalAmount adminCommission providerPayout coinDiscount walletPaid offerSubsidy'
     + ' commissionSnapshot travelCharge paymentMode paymentStatus status createdAt'
     + ' serviceName extraCharges rating providerId userId';
 const EARNINGS_PROVIDER_FIELDS = 'shopName ownerName profileImage city';

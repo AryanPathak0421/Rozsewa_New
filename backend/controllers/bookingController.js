@@ -799,10 +799,22 @@ const createBooking = async (req, res) => {
             newBooking.couponHeld = true;
         }
 
+        // Last, so nothing after it can refuse the booking. Travel is added once
+        // the partner's distance is known, and is left to pay.
+        const customerWallet = require('../services/CustomerWalletService');
+        let walletPaid = 0;
+        if (req.body.useWallet === true && req.user.role === 'customer') {
+            walletPaid = await customerWallet.take(req.user._id, finalTotalAmount);
+            newBooking.walletPaid = walletPaid;
+            newBooking.totalAmount = Math.round((finalTotalAmount - walletPaid) * 100) / 100;
+        }
+
         let booking;
         try {
             booking = await newBooking.save();
+            if (walletPaid) await customerWallet.record(booking).catch(err => console.error('[Wallet] Statement row failed:', err.message));
         } catch (err) {
+            if (walletPaid) await customerWallet.putBack(req.user._id, walletPaid);
             if (couponToUse) await Coupon.updateOne({ _id: couponToUse._id }, { $inc: { usageCount: -1 } }).catch(() => {});
             throw err;
         }
@@ -1057,6 +1069,7 @@ const createBooking = async (req, res) => {
                     amount: booking.totalAmount,
                     discountAmount: (booking.discountAmount || 0) + (booking.coinDiscount || 0),
                     travelAmount: booking.travelCharge?.amount || 0,
+                    walletPaid: booking.walletPaid || 0,
                     taxesAndFees: (booking.gstAmount || 0) + (booking.platformFee || 0),
                     address: areaOf(booking.address),
                     userName: req.user.name,
@@ -1858,7 +1871,7 @@ const updateBookingStatusByProvider = async (req, res) => {
                             }
                             return charge;
                         });
-                        booking.totalAmount = Math.max(0, booking.originalFixedPrice - (booking.coinDiscount || 0));
+                        booking.totalAmount = Math.max(0, booking.originalFixedPrice - (booking.coinDiscount || 0) - (booking.walletPaid || 0));
                         booking.bargainDiscount = 0;
                         booking.totalDiscount = booking.couponDiscount;
                         booking.offerStatus = 'rejected_fixed_price';
@@ -2811,7 +2824,10 @@ const verifyEndOTP = async (req, res) => {
                     const coinSubsidy = booking.coinDiscount || 0;
                     const offerSubsidy = booking.offerSubsidy || 0;
                     const platformSubsidy = coinSubsidy + offerSubsidy;
-                    const grossOrderAmount = booking.totalAmount + platformSubsidy;
+                    // Wallet money is the customer's own, already with RozSewa: it is
+                    // part of the order's value, and not the platform's cost.
+                    const walletPaid = booking.walletPaid || 0;
+                    const grossOrderAmount = booking.totalAmount + platformSubsidy + walletPaid;
                     const commissionableAmount = Math.max(0, grossOrderAmount - travelChargeAmount);
 
                     // Slab boundaries are matched against the gross total (what the admin configured
@@ -2918,14 +2934,15 @@ const verifyEndOTP = async (req, res) => {
                         //
                         // A negative figure means the discounts exceeded the commission and
                         // RozSewa owes the partner — the wallet is credited instead.
-                        const settlementDue = adminCommission - platformSubsidy;
+                        // What was paid from the wallet is owed to them too.
+                        const settlementDue = adminCommission - platformSubsidy - walletPaid;
 
                         wallet.balance -= settlementDue;
                         transactionAmount = Math.abs(settlementDue);
                         transactionType = settlementDue >= 0 ? 'debit' : 'credit';
                         transactionTitle = settlementDue >= 0
                             ? `Commission Deducted: ${booking.serviceName}`
-                            : `Platform Discount Reimbursed: ${booking.serviceName}`;
+                            : `${walletPaid > 0 ? 'Wallet Payment Received' : 'Platform Discount Reimbursed'}: ${booking.serviceName}`;
 
                         await FinancialLedger.create([{
                             transactionId: txnId,
