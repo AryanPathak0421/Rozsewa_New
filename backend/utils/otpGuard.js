@@ -28,9 +28,25 @@ const entry = (key) => {
     return e || null;
 };
 
-const isLocked = (key) => {
+const isLocked = (key, max = MAX_FAILS) => {
     const e = entry(key);
-    return !!e && e.count >= MAX_FAILS;
+    return !!e && e.count >= max;
+};
+
+// Passwords get a little more room than codes: people do mistype them.
+const MAX_PASSWORD_FAILS = 10;
+const TOO_MANY = 'Too many wrong attempts. Please try again after 10 minutes.';
+
+/**
+ * Checks a password with guessing limited per account name. Returns 'locked',
+ * false or true; `check` is only run when the name is not locked.
+ */
+const guardedPassword = async (name, check) => {
+    const key = `login:${String(name).trim().toLowerCase()}`;
+    if (isLocked(key, MAX_PASSWORD_FAILS)) return 'locked';
+    if (await check()) { fails.delete(key); return true; }
+    recordFail(key);
+    return false;
 };
 
 const recordFail = (key) => {
@@ -58,4 +74,4 @@ setInterval(() => {
     for (const [k, t] of lastSent) if (now - t > RESEND_MS) lastSent.delete(k);
 }, 5 * 60 * 1000).unref();
 
-module.exports = { isTestMobile, isTestLogin, generateOtp, isLocked, recordFail, clearFails, canSend };
+module.exports = { TOO_MANY, guardedPassword, isTestMobile, isTestLogin, generateOtp, isLocked, recordFail, clearFails, canSend };

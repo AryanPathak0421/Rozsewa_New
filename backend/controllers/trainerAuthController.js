@@ -26,7 +26,10 @@ const loginTrainer = async (req, res) => {
         if (!trainer.isActive) {
             return res.status(403).json({ message: 'This trainer account has been deactivated. Contact admin.' });
         }
-        if (!(await trainer.matchPassword(password))) {
+        const otpGuard = require('../utils/otpGuard');
+        const isMatch = await otpGuard.guardedPassword(`trainer:${mobile}`, () => trainer.matchPassword(password));
+        if (isMatch === 'locked') return res.status(429).json({ message: otpGuard.TOO_MANY });
+        if (!isMatch) {
             return res.status(401).json({ message: 'Incorrect password' });
         }
 

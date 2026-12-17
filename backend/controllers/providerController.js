@@ -1,3 +1,4 @@
+const otpGuard = require('../utils/otpGuard');
 const Provider = require('../models/Provider');
 const { isModelFor } = require('../config/partnerModels');
 const generateToken = require('../utils/generateToken');
@@ -519,7 +520,9 @@ const authProvider = async (req, res) => {
             return res.status(404).json({ message: 'No account found with this mobile number' });
         }
 
-        if (await provider.matchPassword(password)) {
+        const isMatch = await otpGuard.guardedPassword(mobile, () => provider.matchPassword(password));
+        if (isMatch === 'locked') return res.status(429).json({ message: otpGuard.TOO_MANY });
+        if (isMatch) {
             res.json({
                 success: true,
                 message: "Login successful",
@@ -1171,7 +1174,9 @@ const verifyProviderCredentials = async (req, res) => {
     const { mobile, password } = req.body;
     try {
         const provider = await Provider.findOne({ mobile });
-        if (provider && (await provider.matchPassword(password))) {
+        const isMatch = await otpGuard.guardedPassword(mobile, async () => !!provider && provider.matchPassword(password));
+        if (isMatch === 'locked') return res.status(429).json({ message: otpGuard.TOO_MANY });
+        if (isMatch) {
             res.json({ success: true, providerCategory: provider.providerCategory });
         } else {
             res.status(401).json({ message: 'Invalid mobile or password' });

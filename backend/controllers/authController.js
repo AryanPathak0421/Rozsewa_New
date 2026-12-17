@@ -556,8 +556,8 @@ const authUser = async (req, res) => {
 
         if (user) {
             console.log(`User found in DB: ${user.email}, ${user.role}`);
-            const isMatch = await user.matchPassword(password);
-            console.log(`Password match result: ${isMatch}`);
+            const isMatch = await otpGuard.guardedPassword(identifier, () => user.matchPassword(password));
+            if (isMatch === 'locked') return res.status(429).json({ message: otpGuard.TOO_MANY });
 
             if (isMatch) {
                 // Admin/employee active status is handled elsewhere (HRM); this
@@ -772,7 +772,9 @@ const updatePassword = async (req, res) => {
     try {
         const user = await User.findById(req.user._id);
 
-        if (user && (await user.matchPassword(currentPassword))) {
+        const isMatch = await otpGuard.guardedPassword(`change:${req.user._id}`, async () => !!user && user.matchPassword(currentPassword));
+        if (isMatch === 'locked') return res.status(429).json({ message: otpGuard.TOO_MANY });
+        if (isMatch) {
             user.password = newPassword;
             await user.save();
             res.json({ message: 'Password updated successfully' });
@@ -860,7 +862,9 @@ const verifyCredentials = async (req, res) => {
             }
         }
 
-        if (user && (await user.matchPassword(password))) {
+        const isMatch = await otpGuard.guardedPassword(mobile, async () => !!user && user.matchPassword(password));
+        if (isMatch === 'locked') return res.status(429).json({ success: false, message: otpGuard.TOO_MANY });
+        if (isMatch) {
             res.json({ success: true, isProvider });
         } else {
             res.status(401).json({ success: false, message: 'Invalid mobile or password' });

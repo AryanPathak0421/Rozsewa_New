@@ -18,6 +18,7 @@ const CashSettlementService = require('../services/CashSettlementService');
 const { sendEmail } = require('../utils/emailService');
 const { adminRecipients } = require('../utils/adminRecipients');
 const { areaOf } = require('../utils/hideBookingOtps');
+const otpGuard = require('../utils/otpGuard');
 const { serviceScopeFor, comboInScope } = require('../utils/providerServiceScope');
 
 // How many workers one booking may be offered to at once. A dispatch is a
@@ -2431,7 +2432,11 @@ const verifyStartOTP = async (req, res) => {
             // An unpaid online booking may start and finish: the customer can pay
             // afterwards. The partner's payout is what waits (see verifyEndOTP).
 
+            // Four digits: without a limit the code can simply be tried out.
+            const guard = `job-start:${booking._id}`;
+            if (otpGuard.isLocked(guard)) return res.status(429).json({ message: otpGuard.TOO_MANY });
             if (otpMatches(booking.startOTP, otp)) {
+                otpGuard.clearFails(guard);
                 booking.status = 'started';
                 booking.startedAt = Date.now();
                 booking.beforeImage = beforeImage;
@@ -2450,6 +2455,7 @@ const verifyStartOTP = async (req, res) => {
 
                 res.json({ message: 'Service started successfully', status: 'started' });
             } else {
+                otpGuard.recordFail(guard);
                 res.status(400).json({ message: 'Invalid OTP' });
             }
         } else {
@@ -2667,7 +2673,10 @@ const verifyEndOTP = async (req, res) => {
             if (itemAwayAtWorkshop(booking)) {
                 return res.status(400).json({ message: 'Return the customer\'s item from the workshop (return OTP) before completing.' });
             }
+            const guard = `job-end:${booking._id}`;
+            if (otpGuard.isLocked(guard)) return res.status(429).json({ message: otpGuard.TOO_MANY });
             if (otpMatches(booking.endOTP, otp)) {
+                otpGuard.clearFails(guard);
                 // ---- EXTRA CHARGE ENFORCEMENT (backend source of truth) ----
                 // Check before starting the transaction to fail fast
                 if (booking.extraStatus === 'pending') {
@@ -3144,6 +3153,7 @@ const verifyEndOTP = async (req, res) => {
                     throw error;
                 }
             } else {
+                otpGuard.recordFail(guard);
                 return res.status(400).json({ message: 'Invalid OTP' });
             }
         } else {

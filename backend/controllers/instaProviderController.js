@@ -458,7 +458,11 @@ const startWork = async (req, res) => {
         if (job.status !== 'ARRIVED') {
             return res.status(400).json({ message: 'Mark your arrival before starting work.' });
         }
+        const otpGuard = require('../utils/otpGuard');
+        const guard = `insta-start:${job._id}`;
+        if (otpGuard.isLocked(guard)) return res.status(429).json({ message: otpGuard.TOO_MANY });
         if (!job.startOTP || String(req.body.otp || '').trim() !== job.startOTP) {
+            otpGuard.recordFail(guard);
             return res.status(400).json({ message: 'Incorrect OTP. Please ask the customer again.' });
         }
 
