@@ -1338,6 +1338,7 @@ const refuseHomeBookingIfHomeVisitOff = async (req, booking) => {
 // radius, and within what they are allowed to owe. Shared, so the counts above
 // the list describe the same set the list is drawn from.
 const eligiblePendingFor = async (provider) => {
+    if (provider.status !== 'verified') return [];
     const pendingBookings = await Booking.find({
         status: 'pending',
         providerId: { $in: [null, undefined] },
@@ -1596,6 +1597,10 @@ const updateBookingStatusByProvider = async (req, res) => {
             }
 
             const isAccepting = req.body.status === 'confirmed' || req.body.offerDecision === 'counter';
+
+            if (isAccepting && req.user.role === 'provider' && req.user.status !== 'verified') {
+                return res.status(403).json({ message: 'Your account must be verified before you can accept bookings.' });
+            }
 
             if (isAccepting && !booking.providerId) {
                 const refusal = await refuseHomeBookingIfHomeVisitOff(req, booking);

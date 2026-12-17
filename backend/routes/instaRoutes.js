@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const { protect } = require('../middleware/authMiddleware');
+const { protect, verifiedPartner } = require('../middleware/authMiddleware');
 const customer = require('../controllers/instaCustomerController');
 const provider = require('../controllers/instaProviderController');
 
@@ -17,13 +17,14 @@ router.get('/jobs', protect, customer.getMyJobs);
 // Declared before the customer `/jobs/:id` routes so "provider" is never
 // captured as a job id.
 router.get('/provider/profile', protect, provider.getInstaProfile);
-router.patch('/provider/toggle', protect, provider.toggleInstaWork);
+// Going offline stays open to everyone.
+router.patch('/provider/toggle', protect, (req, res, next) => (req.body?.enabled === false ? next() : verifiedPartner(req, res, next)), provider.toggleInstaWork);
 router.put('/provider/services', protect, provider.setInstaServices);
 router.put('/provider/hours', protect, provider.setWorkingHours);
 router.post('/provider/ping', protect, provider.pingLocation);
 router.get('/provider/jobs', protect, provider.getProviderJobs);
 
-router.patch('/provider/jobs/:id/accept', protect, provider.acceptJob);
+router.patch('/provider/jobs/:id/accept', protect, verifiedPartner, provider.acceptJob);
 router.patch('/provider/jobs/:id/reject', protect, provider.rejectJob);
 router.patch('/provider/jobs/:id/on-the-way', protect, provider.markOnTheWay);
 router.patch('/provider/jobs/:id/arrived', protect, provider.markArrived);

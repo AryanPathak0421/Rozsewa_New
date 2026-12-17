@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const { protect, admin } = require('../middleware/authMiddleware');
+const { protect, admin, verifiedPartner } = require('../middleware/authMiddleware');
 const {
     // Form Schema
     getFormSchema,
@@ -55,10 +55,10 @@ router.put('/:id',            protect, updateLead);
 router.get('/nearby',         protect, getNearbyLeads);
 router.get('/readiness',       protect, getLeadReadiness);
 router.get('/plans',          protect, getLeadPlans);
-router.post('/:id/unlock',    protect, unlockLead);
+router.post('/:id/unlock',    protect, verifiedPartner, unlockLead);
 router.post('/:id/verify-otp', protect, verifyMeetOtp);   // Partner confirms meeting the customer
 router.post('/:id/decline',    protect, declineLead);     // Partner turns a lead down
-router.post('/:id/booking',   protect, createBookingFromLead);   // Unlocked lead → booking
+router.post('/:id/booking',   protect, verifiedPartner, createBookingFromLead);   // Unlocked lead → booking
 router.post('/:id/dispute',   protect, raiseDispute);
 
 // ─── Admin — Lead Management ─────────────────────────────────────────────────

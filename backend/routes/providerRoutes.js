@@ -25,7 +25,7 @@ const { getProviderOffers, createProviderOffer } = require('../controllers/offer
 const { getStaff, createStaff, deleteStaff, toggleStaffStatus } = require('../controllers/staffController');
 const { requestWithdrawal, getProviderWithdrawals } = require('../controllers/withdrawalController');
 const { getPublicCategories } = require('../controllers/categoryController');
-const { protect } = require('../middleware/authMiddleware');
+const { protect, verifiedPartner } = require('../middleware/authMiddleware');
 const { upload, uploadVideo } = require('../config/cloudinary');
 
 // Public routes
@@ -75,7 +75,7 @@ router.delete('/staff/:id', protect, deleteStaff);
 router.patch('/staff/:id/status', protect, toggleStaffStatus);
 
 // Withdrawal routes
-router.post('/withdraw', protect, requestWithdrawal);
+router.post('/withdraw', protect, verifiedPartner, requestWithdrawal);
 router.get('/withdrawals', protect, getProviderWithdrawals);
 
 // Banner routes

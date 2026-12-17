@@ -66,6 +66,22 @@ const protect = async (req, res, next) => {
     }
 };
 
+/**
+ * New work and payouts are for verified partners. A pending, rejected or
+ * suspended one can still sign in, read, get support and finish a job they
+ * already started, so the customer is not left half way.
+ */
+const verifiedPartner = (req, res, next) => {
+    if (req.user?.role === 'provider' && req.user.status !== 'verified') {
+        return res.status(403).json({
+            message: req.user.status === 'suspended'
+                ? 'Your account is suspended. Please contact support.'
+                : 'Your account must be verified before you can do this.'
+        });
+    }
+    next();
+};
+
 const admin = (req, res, next) => {
     if (req.user && (req.user.role === 'admin' || req.user.role === 'superadmin')) {
         next();
@@ -202,4 +218,4 @@ const supervisorWithAllScope = async (req, res, next) => {
     res.status(403).json({ message: 'Access denied: Requires supervisor permissions with "All" scope' });
 };
 
-module.exports = { protect, admin, superadmin, wfh, supervisor, employee, supervisorWithAllScope, protectTrainer, protectAdminOrTrainer };
+module.exports = { protect, verifiedPartner, admin, superadmin, wfh, supervisor, employee, supervisorWithAllScope, protectTrainer, protectAdminOrTrainer };
