@@ -752,7 +752,7 @@ const ProviderDashboard = () => {
             </div>
             <p className="text-3xl font-black font-mono tracking-widest text-foreground">{user?.vendorCode}</p>
             <div className={`pt-4 border-t border-border flex items-center justify-center gap-2 text-xs font-bold ${user?.status === 'rejected' ? 'text-rose-700' : 'text-amber-700'}`}>
-              <ShieldCheck className="h-4 w-4" /> {user?.status === 'rejected' ? 'Verification Failed' : 'Final Verification In-Progress'}
+              <ShieldCheck className="h-4 w-4" /> {user?.status === 'rejected' ? 'Verification Failed' : user?.status === 'suspended' ? 'No new work while suspended' : 'Final Verification In-Progress'}
             </div>
           </div>
 
@@ -767,10 +767,17 @@ const ProviderDashboard = () => {
               </div>
               <div>
                 <p className="text-xs font-black">Admin Approval</p>
-                <p className="text-[10px] text-muted-foreground">{user?.status === 'rejected' ? 'Action Required' : 'In Queue (24-48 Hours)'}</p>
+                <p className="text-[10px] text-muted-foreground">{user?.status === 'rejected' ? 'Action Required' : user?.status === 'suspended' ? 'Suspended by admin' : 'In Queue (24-48 Hours)'}</p>
               </div>
             </div>
           </div>
+
+          {user?.status === 'suspended' && (
+            <div className="grid w-full grid-cols-2 gap-3">
+              <Link to="/provider/bookings" className="rounded-2xl border-2 border-border bg-card py-3 text-xs font-black">Finish my bookings</Link>
+              <Link to="/provider/insta-work" className="rounded-2xl border-2 border-border bg-card py-3 text-xs font-black">Finish Insta Work</Link>
+            </div>
+          )}
 
           {user?.status === 'rejected' ? (
             <button 

@@ -78,6 +78,12 @@ const ProtectedRoute = ({ children, allowedRoles = ["customer"] }) => {
     return <Navigate to="/" replace />;
   }
 
+  // Suspended takes no new work, but a job already accepted is finished from
+  // these screens. The server refuses anything else.
+  const finishingWork =
+    user?.status === "suspended" &&
+    ["/provider/bookings", "/provider/insta-work"].includes(location.pathname);
+
   const isSewak = user?.role === "sewak" || user?.providerCategory === "sewak";
   const isPartner =
     user?.role === "provider" && user?.providerCategory !== "sewak";
@@ -85,6 +91,7 @@ const ProtectedRoute = ({ children, allowedRoles = ["customer"] }) => {
   // Mandatory check for Sewaks: Must be kycVerified to access features other than the base dashboard, documents, and support
   if (
     isSewak &&
+    !finishingWork &&
     !user?.kycVerified &&
     location.pathname !== "/provider" &&
     location.pathname !== "/provider/documents" &&
@@ -98,6 +105,7 @@ const ProtectedRoute = ({ children, allowedRoles = ["customer"] }) => {
   // Mandatory check for other providers: Must be verified to access features other than the base dashboard, documents, and support
   if (
     isPartner &&
+    !finishingWork &&
     user?.status !== "verified" &&
     location.pathname !== "/provider" &&
     location.pathname !== "/provider/documents" &&
