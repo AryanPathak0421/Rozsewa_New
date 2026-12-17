@@ -292,7 +292,13 @@ const getFeaturedProviders = async (req, res) => {
         const providers = (await providersQuery)
             .filter(isProviderWithinWorkingHours)
             .slice(0, 8);
-        res.json(providers);
+        // Each partner's own lowest price; none when they list no service yet.
+        const lowest = await Service.aggregate([
+            { $match: { providerId: { $in: providers.map(p => p._id) }, visible: true, price: { $gt: 0 } } },
+            { $group: { _id: '$providerId', price: { $min: '$price' } } }
+        ]);
+        const priceOf = new Map(lowest.map(r => [String(r._id), r.price]));
+        res.json(providers.map(p => ({ ...p.toObject(), startingPrice: priceOf.get(String(p._id)) ?? null })));
     } catch (error) {
         res.status(500).json({ message: error.message });
     }

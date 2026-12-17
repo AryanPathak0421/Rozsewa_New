@@ -72,7 +72,7 @@ const ServiceCard = ({ id, name, category, rating, reviews, distance, price, pri
           <div className="flex items-center justify-between gap-2 mb-0.5">
             <div className="flex items-center gap-1 min-w-0 text-[10px] font-bold text-slate-600 dark:text-slate-300">
               <Zap className="h-3 w-3 shrink-0 text-slate-500 dark:text-slate-400" />
-              <span className="truncate">{priceLabel ? `${priceLabel} ` : ""}₹{price}</span>
+              <span className="truncate">{price ? `${priceLabel ? `${priceLabel} ` : ""}₹${price}` : "View prices"}</span>
             </div>
             {rating > 0 && (
               <div className="flex items-center gap-0.5 shrink-0">

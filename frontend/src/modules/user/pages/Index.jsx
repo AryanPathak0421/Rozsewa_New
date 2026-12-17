@@ -158,7 +158,7 @@ const Index = () => {
         rating: p.rating !== undefined ? p.rating : 4.5,
         reviews: p.reviews || 0,
         distance: "Nearby",
-        price: "199",
+        price: p.startingPrice,
         image: p.profileImage || "https://images.unsplash.com/photo-1521791136064-7986c29596ba?w=800&q=80",
         verified: true,
         emergency: false
