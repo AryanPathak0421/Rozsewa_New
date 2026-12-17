@@ -26,13 +26,8 @@ const PURPOSES = ['booking', 'wallet', 'subscription', 'lead', 'bazaar', 'kit', 
  * total, the welfare contribution, and the extra charges they approved
  * (night / travel charges are already inside the total).
  */
-const bookingPayable = (booking) => {
-    const extras = (booking.extraCharges || [])
-        .filter(c => c.status !== 'declined' && c.status !== 'pending'
-            && !String(c.item || '').includes('Night Charge') && !String(c.item || '').includes('Travel Charge'))
-        .reduce((sum, c) => sum + (Number(c.amount) || 0), 0);
-    return Number(booking.totalAmount) + Number(booking.welfareFundAmount || 0) + extras;
-};
+const bookingPayable = (booking) =>
+    Number(booking.totalAmount) + Number(booking.welfareFundAmount || 0) + require('../utils/bookingExtras').approvedExtras(booking);
 const MAX_TIP = 10000;
 
 /**

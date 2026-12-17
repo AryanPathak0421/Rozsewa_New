@@ -22,6 +22,10 @@ const settleHeldPayout = async (bookingId) => {
     const FinancialLedger = require('../models/FinancialLedger');
     const Provider = require('../models/Provider');
 
+    const unpaid = await Booking.findOne({ _id: bookingId, onlinePayoutHeld: true }).lean();
+    if (!unpaid) return { settled: false };
+    const extras = await require('../utils/bookingExtras').extrasPaidOnline(unpaid);
+
     const session = await mongoose.startSession();
     try {
         let result = { settled: false };
@@ -29,7 +33,7 @@ const settleHeldPayout = async (bookingId) => {
             result = { settled: false };
             const booking = await Booking.findOneAndUpdate(
                 { _id: bookingId, status: 'completed', paymentStatus: 'paid', onlinePayoutHeld: true },
-                { $set: { onlinePayoutHeld: false } },
+                { $set: { onlinePayoutHeld: false, extrasPayout: extras } },
                 { new: true, session }
             );
             if (!booking) return;
@@ -41,7 +45,7 @@ const settleHeldPayout = async (bookingId) => {
             const subsidy = (Number(booking.coinDiscount) || 0) + (Number(booking.offerSubsidy) || 0);
             const online = booking.paymentMode === 'now';
             // Cash: same rule as completion — commission less what RozSewa funded.
-            const change = online ? payout : subsidy - commission;
+            const change = online ? payout + extras : subsidy - commission;
             const field = online ? 'availableBalance' : 'balance';
 
             const wallet = await Wallet.findOneAndUpdate(
@@ -63,7 +67,7 @@ const settleHeldPayout = async (bookingId) => {
                 description: online
                     ? `Payout credit for booking ${ref} (paid after completion)`
                     : `Cash settlement for booking ${ref} (cash collected instead of online payment)`,
-                metadata: { paymentMode: booking.paymentMode, commission, platformSubsidy: subsidy }
+                metadata: { paymentMode: booking.paymentMode, commission, platformSubsidy: subsidy, extras: online ? extras : 0 }
             }], { session });
 
             const rows = [];
@@ -75,6 +79,7 @@ const settleHeldPayout = async (bookingId) => {
                 const billedTravel = ['final', 'fallback'].includes(booking.travelCharge?.status);
                 const travel = billedTravel ? (Number(booking.travelCharge.amount) || 0) : 0;
                 row(`Service Earnings: ${booking.serviceName}`, payout - travel, 'credit');
+                if (extras > 0) row(`Extra Charges: ${booking.serviceName}`, extras, 'credit');
                 if (travel > 0) row(`Travel Charge: ${booking.serviceName}`, travel, 'credit');
             } else if (change !== 0) {
                 row(change < 0 ? `Commission Deducted: ${booking.serviceName}` : `Platform Discount Reimbursed: ${booking.serviceName}`,

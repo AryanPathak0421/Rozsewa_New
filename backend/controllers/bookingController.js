@@ -2761,6 +2761,8 @@ const verifyEndOTP = async (req, res) => {
                     let transactionTitle = '';
 
                     const payoutHeld = bookingSession.paymentMode === 'now' && bookingSession.paymentStatus !== 'paid';
+                    const extrasPayout = payoutHeld ? 0 : await require('../utils/bookingExtras').extrasPaidOnline(bookingSession);
+                    bookingSession.extrasPayout = extrasPayout;
                     const prevDuesBalance = wallet.balance;
                     const prevAvailableBalance = wallet.availableBalance || 0;
 
@@ -2808,7 +2810,7 @@ const verifyEndOTP = async (req, res) => {
                         // HeldPayoutService once the bill is paid.
                         bookingSession.onlinePayoutHeld = true;
                     } else {
-                        wallet.availableBalance = prevAvailableBalance + providerPayout;
+                        wallet.availableBalance = prevAvailableBalance + providerPayout + extrasPayout;
 
                         // Separate Service Earnings from Travel Charge
                         const travelChargePortion = (bookingSession.travelCharge && (bookingSession.travelCharge.status === 'final' || bookingSession.travelCharge.status === 'fallback')) ? (bookingSession.travelCharge.amount || 0) : 0;
@@ -2824,7 +2826,7 @@ const verifyEndOTP = async (req, res) => {
                             booking: booking._id,
                             provider: provider._id,
                             ledgerType: 'WALLET_CREDIT',
-                            amount: providerPayout,
+                            amount: providerPayout + extrasPayout,
                             previousBalance: prevAvailableBalance,
                             newBalance: wallet.availableBalance,
                             description: platformSubsidy > 0
@@ -2834,6 +2836,7 @@ const verifyEndOTP = async (req, res) => {
                                 paymentMode: booking.paymentMode,
                                 travelCharge: travelChargePortion,
                                 serviceEarnings: serviceEarningsPortion,
+                                extras: extrasPayout,
                                 grossOrderAmount,
                                 coinSubsidy,
                                 offerSubsidy,
@@ -2884,6 +2887,18 @@ const verifyEndOTP = async (req, res) => {
                             status: 'completed',
                             bookingId: booking._id,
                             description: `Travel Charge for Booking ID #${booking._id.toString().slice(-6)}`
+                        });
+                    }
+
+                    if (extrasPayout > 0) {
+                        transactionsToCreate.push({
+                            providerId: provider._id,
+                            title: `Extra Charges: ${booking.serviceName}`,
+                            amount: extrasPayout,
+                            type: 'credit',
+                            status: 'completed',
+                            bookingId: booking._id,
+                            description: `Booking ID #${booking._id.toString().slice(-6)}`
                         });
                     }
 

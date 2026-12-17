@@ -285,6 +285,9 @@ const bookingSchema = new mongoose.Schema({
     },
     adminCommission: { type: Number, default: 0 },
     providerPayout: { type: Number, default: 0 },
+    // Approved extras paid online, passed to the partner in full on top of
+    // providerPayout (as they are on a cash job, where the partner keeps them).
+    extrasPayout: { type: Number, default: 0 },
     employeeCommission: { type: Number, default: 0 },
     commissionStatus: { type: String, default: 'free' },
     // Set when a partner turned an unlocked lead into this booking. The lead
