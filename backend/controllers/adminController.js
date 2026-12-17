@@ -2177,6 +2177,14 @@ async function deleteEmployee(req, res) {
             return res.status(404).json({ message: 'Employee not found' });
         }
 
+        // A supervisor may only act on their own team; an admin on anyone.
+        if (req.user.role === 'supervisor') {
+            const supervisorEmp = await Employee.findOne({ userId: req.user._id }).select('_id').lean();
+            const mine = supervisorEmp && employee.managedBy && employee.managedBy.equals(supervisorEmp._id);
+            const created = employee.createdBy && employee.createdBy.equals(req.user._id);
+            if (!mine && !created) return res.status(403).json({ message: 'You can only manage your own team members.' });
+        }
+
         // 1. Delete linked User record if exists
         if (employee.userId) {
             // Extract ObjectId if it was somehow populated
@@ -2202,22 +2210,33 @@ async function updateEmployee(req, res) {
         const employee = await Employee.findById(req.params.id);
         if (!employee) return res.status(404).json({ message: 'Employee not found' });
 
+        // A supervisor may only edit their own team, and never verify, activate
+        // or re-scope staff — those stay with an admin (the verify/reject routes
+        // are admin-only, and supervisor-made staff are created pending on purpose).
+        const supervisorActor = req.user.role === 'supervisor';
+        if (supervisorActor) {
+            const supervisorEmp = await Employee.findOne({ userId: req.user._id }).select('_id').lean();
+            const mine = supervisorEmp && employee.managedBy && employee.managedBy.equals(supervisorEmp._id);
+            const created = employee.createdBy && employee.createdBy.equals(req.user._id);
+            if (!mine && !created) return res.status(403).json({ message: 'You can only manage your own team members.' });
+        }
+
         const { name, email, mobile, registrationCommission, isActive, panCard, aadharCard, panCardPhoto, aadharCardPhoto, status, state, city, address, password, allowedCreationScope } = req.body;
 
         employee.name = name || employee.name;
         employee.email = email || employee.email;
         employee.mobile = mobile || employee.mobile;
         employee.registrationCommission = registrationCommission !== undefined ? registrationCommission : employee.registrationCommission;
-        employee.isActive = isActive !== undefined ? isActive : employee.isActive;
+        employee.isActive = (!supervisorActor && isActive !== undefined) ? isActive : employee.isActive;
         employee.panCard = panCard || employee.panCard;
         employee.aadharCard = aadharCard || employee.aadharCard;
         employee.panCardPhoto = panCardPhoto || employee.panCardPhoto;
         employee.aadharCardPhoto = aadharCardPhoto || employee.aadharCardPhoto;
-        employee.status = status || employee.status;
+        employee.status = (!supervisorActor && status) ? status : employee.status;
         employee.state = state !== undefined ? state : employee.state;
         employee.city = city !== undefined ? city : employee.city;
         employee.address = address !== undefined ? address : employee.address;
-        if (allowedCreationScope !== undefined) {
+        if (!supervisorActor && allowedCreationScope !== undefined) {
             employee.allowedCreationScope = allowedCreationScope;
         }
 

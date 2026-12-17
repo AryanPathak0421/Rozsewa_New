@@ -812,6 +812,40 @@ const tests = {
         assert.strictEqual((await finish(p, id)).code, 200);
         const rows = await model('Wallet').Transaction.find({ providerId: p.id }).lean();
         assert.ok(rows.length && rows.every(t => t.type === 'debit'), JSON.stringify(rows.map(t => [t.title, t.type])));
+    }],
+    R1: ['a supervisor edits/deletes only their own team and cannot self-escalate', async () => {
+        const Employee = model('Employee');
+        const mkEmp = (u, extra = {}) => Employee.create({
+            name: 'E', employeeId: `RE${u.mobile}`, ownCode: `RE${u.mobile}`,
+            email: `re${u.mobile}@t.co`, mobile: u.mobile, userId: u.id, role: 'employee', ...extra
+        });
+        const aU = await user('supervisor');
+        const aEmp = await mkEmp(aU, { role: 'supervisor', status: 'verified', isActive: true, allowedCreationScope: 'employee_only' });
+
+        // Victim belongs to a different supervisor.
+        const otherU = await user('supervisor');
+        const otherEmp = await mkEmp(otherU, { role: 'supervisor', status: 'verified', isActive: true, allowedCreationScope: 'all' });
+        const victimU = await user('employee');
+        const victimEmp = await mkEmp(victimU, { status: 'verified', isActive: true, managedBy: otherEmp._id, createdBy: otherU.id });
+
+        refused(await http('PUT', `/admin/employees/${victimEmp._id}`, { token: aU.token, body: { password: 'Hacked12', allowedCreationScope: 'all', status: 'verified' } }), 'edit another team');
+        assert.strictEqual((await http('DELETE', `/admin/employees/${victimEmp._id}`, { token: aU.token })).code, 403, 'delete another team');
+        assert.ok(await model('User').findById(victimU.id), 'victim user survives');
+        assert.ok(await Employee.findById(victimEmp._id), 'victim employee survives');
+
+        // Own pending staff: basic edit ok, but no self-verify / no scope grant.
+        const mineU = await user('employee');
+        const mineEmp = await mkEmp(mineU, { status: 'pending', isActive: false, managedBy: aEmp._id, createdBy: aU.id });
+        assert.strictEqual((await http('PUT', `/admin/employees/${mineEmp._id}`, { token: aU.token, body: { name: 'Renamed' } })).code, 200, 'own-team basic edit');
+        await http('PUT', `/admin/employees/${mineEmp._id}`, { token: aU.token, body: { status: 'verified', isActive: true, allowedCreationScope: 'all' } });
+        const after = await Employee.findById(mineEmp._id);
+        assert.strictEqual(after.status, 'pending', 'no self-verify');
+        assert.strictEqual(after.isActive, false, 'no self-activate');
+        assert.ok(after.allowedCreationScope !== 'all', 'no scope grant');
+
+        // Admin keeps full control.
+        const adm = await user('admin');
+        assert.strictEqual((await http('PUT', `/admin/employees/${victimEmp._id}`, { token: adm.token, body: { name: 'AdminEdit' } })).code, 200, 'admin unaffected');
     }]
 };
 
