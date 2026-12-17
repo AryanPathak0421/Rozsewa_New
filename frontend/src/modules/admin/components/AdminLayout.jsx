@@ -27,9 +27,10 @@ const AdminLayout = () => {
     }
 
     // Permission check for regular admins
-    if (!loading && role === 'admin' && location.pathname !== '/admin') {
+    // None saved means all, as in the menu and on the server.
+    if (!loading && role === 'admin' && user.permissions?.length && location.pathname !== '/admin') {
       const currentPath = location.pathname;
-      const isAllowed = user.permissions?.some(p => currentPath === p || currentPath.startsWith(`${p}/`));
+      const isAllowed = user.permissions.some(p => currentPath === p || currentPath.startsWith(`${p}/`));
       if (!isAllowed) {
         navigate("/admin"); // Redirect to dashboard
       }
