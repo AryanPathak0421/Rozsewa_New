@@ -1084,6 +1084,20 @@ const tests = {
         assert.strictEqual(r.code, 400, `invalid status rejected cleanly, got ${r.code} ${JSON.stringify(r.body).slice(0, 120)}`);
         assert.strictEqual((await model('Complaint').findById(complaint._id).lean()).status, 'open', 'the bad status was not persisted');
         assert.strictEqual((await http('PUT', `/complaints/admin/${complaint._id}`, { token: adm.token, body: { status: 'resolved' } })).code, 200, 'a valid status still works');
+    }],
+    R16: ['a review cannot be re-submitted, and replying to a partnerless booking is refused cleanly', async () => {
+        const c = await user(), p = await partner(), s = await service(p);
+        const id = await book(c, p, s);
+        await start(p, id);
+        assert.strictEqual((await finish(p, id)).code, 200);
+        assert.strictEqual((await http('POST', `/bookings/${id}/review`, { token: c.token, body: { rating: 5, comment: 'great' } })).code, 200, 'first review goes through');
+        const again = await http('POST', `/bookings/${id}/review`, { token: c.token, body: { rating: 1, comment: 'changed my mind' } });
+        assert.strictEqual(again.code, 400, 'the same booking cannot be reviewed twice');
+        assert.strictEqual((await get(id)).rating, 5, 'the original rating is kept');
+
+        const open = await book(c, null, s); // no partner ever accepted it
+        const r = await http('POST', `/bookings/${open}/reply`, { token: p.token, body: { reply: 'thanks' } });
+        assert.strictEqual(r.code, 403, `replying to a booking with no provider is a clean 403, got ${r.code}`);
     }]
 };
 

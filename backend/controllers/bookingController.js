@@ -3390,6 +3390,9 @@ const submitReview = async (req, res) => {
         if (booking.status !== 'completed') {
             return res.status(400).json({ message: 'You can review a service once it is completed.' });
         }
+        if (booking.rating && booking.rating > 0) {
+            return res.status(400).json({ message: 'You have already reviewed this service.' });
+        }
         if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
             return res.status(400).json({ message: 'Please give a rating from 1 to 5 stars.' });
         }
@@ -3941,7 +3944,7 @@ const replyReview = async (req, res) => {
             return res.status(404).json({ message: 'Booking not found' });
         }
 
-        if (booking.providerId.toString() !== req.user._id.toString()) {
+        if (!booking.providerId || booking.providerId.toString() !== req.user._id.toString()) {
             return res.status(403).json({ message: 'Not authorized' });
         }
 
