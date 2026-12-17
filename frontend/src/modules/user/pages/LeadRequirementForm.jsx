@@ -123,7 +123,7 @@ const getDefaultSections = () => [
   {
     id: 'sec_contact',
     title: 'Contact Information',
-    description: 'Your details remain 100% private & masked until you choose a provider.',
+    description: 'Only verified partners who take up your request can see your contact details.',
     order: 4,
     isRepeatable: false,
     fields: [
@@ -1278,7 +1278,7 @@ const LeadRequirementForm = () => {
               </div>
               <div className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300 font-semibold">
                 <Lock className="h-4 w-4 text-emerald-500 shrink-0" />
-                <span>Contact details protected by privacy shield</span>
+                <span>Contact details shown only to partners who take up your request</span>
               </div>
             </div>
           </div>
@@ -1369,7 +1369,7 @@ const LeadRequirementForm = () => {
 
           <div className="relative mt-5 grid grid-cols-3 gap-2.5">
             {[
-              { icon: Shield, title: 'Private', sub: 'Number stays masked' },
+              { icon: Shield, title: 'Private', sub: 'Number not public' },
               { icon: CheckCircle2, title: 'Verified', sub: 'KYC-checked experts' },
               { icon: Clock, title: 'Flexible', sub: 'You pick the time' },
             ].map(({ icon: Icon, title, sub }) => (
@@ -1596,9 +1596,9 @@ const LeadRequirementForm = () => {
                     <Shield className="h-4 w-4" />
                   </div>
                   <div className="space-y-1">
-                    <h4 className="text-xs font-black text-emerald-950 dark:text-emerald-200">100% Privacy Protection Shield</h4>
+                    <h4 className="text-xs font-black text-emerald-950 dark:text-emerald-200">Who can see your contact details</h4>
                     <p className="text-[11px] text-emerald-800 dark:text-emerald-300 font-medium leading-relaxed">
-                      Your address and phone number remain completely masked. Verified service providers can only view your general requirement until you explicitly accept a quote.
+                      Your name, phone, email and address are hidden from the public list. A verified partner who pays to take up your request can see them, so they can contact you.
                     </p>
                   </div>
                 </div>
