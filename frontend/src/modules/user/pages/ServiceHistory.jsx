@@ -132,6 +132,8 @@ const ServiceHistory = () => {
   const instaGroup = (j) => (j.status === "CANCELLED" ? "cancelled" : ["PAYMENT_COMPLETED", "CLOSED"].includes(j.status) ? "completed" : "confirmed");
   const shownInsta = instaJobs.filter(j => filter === "all" || instaGroup(j) === filter);
 
+  const taxesOf = (b) => (b.gstAmount || 0) + (b.platformFee || 0);
+
   const handleCancel = async () => {
     try {
       await API.put(`/bookings/${selectedBooking.id}`, { status: "cancelled" });
@@ -191,7 +193,8 @@ const ServiceHistory = () => {
   const handleDownloadInvoice = () => {
     toast({ title: "Downloading Invoice", description: "Generating printable invoice..." });
     setTimeout(() => {
-      const basePrice = selectedBooking.total - (selectedBooking.travelCharge?.amount || 0) - (selectedBooking.extraCharges?.filter(c => c.status !== 'declined').reduce((sum, c) => sum + (c.amount || 0), 0) || 0);
+      const taxes = taxesOf(selectedBooking);
+      const basePrice = selectedBooking.total - taxes - (selectedBooking.travelCharge?.amount || 0) - (selectedBooking.extraCharges?.filter(c => c.status !== 'declined').reduce((sum, c) => sum + (c.amount || 0), 0) || 0);
       const htmlContent = `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -237,7 +240,7 @@ const ServiceHistory = () => {
             </div>
             <div class="detail-item" style="text-align: right;">
                 <h4>Provider</h4>
-                <p>${selectedBooking.provider || 'N/A'}</p>
+                <p>${selectedBooking.partnerName || 'Not assigned'}</p>
             </div>
             <div class="detail-item">
                 <h4>Date & Time</h4>
@@ -277,11 +280,11 @@ const ServiceHistory = () => {
         <div class="totals">
             <div class="total-row">
                 <span>Subtotal</span>
-                <span>₹${selectedBooking.total}</span>
+                <span>₹${selectedBooking.total - taxes}</span>
             </div>
             <div class="total-row">
                 <span>Taxes & Fees</span>
-                <span>₹0</span>
+                <span>₹${taxes}</span>
             </div>
             <div class="total-row grand-total">
                 <span>Total Paid</span>
@@ -603,7 +606,7 @@ const ServiceHistory = () => {
                     </div>
                     <div className="flex justify-between items-start">
                       <span className="text-sm font-semibold text-muted-foreground">Provider</span>
-                      <span className="text-sm font-bold text-foreground text-right">{selectedBooking.provider}</span>
+                      <span className="text-sm font-bold text-foreground text-right">{selectedBooking.partnerName || 'Not assigned yet'}</span>
                     </div>
                     {selectedBooking.serviceLocation === 'shop' && selectedBooking.providerAddress?.trim() && (
                       <div className="flex justify-between items-start bg-blue-50/50 dark:bg-blue-900/10 p-2 rounded-xl border border-blue-100 dark:border-blue-800">
@@ -660,7 +663,7 @@ const ServiceHistory = () => {
                         const extraItemsOnly = selectedBooking.extraCharges?.filter(c => c.item && c.status !== 'declined' && !c.item.toLowerCase().includes('travel charge')) || [];
                         const extraSum = extraItemsOnly.reduce((sum, c) => sum + (c.amount || 0), 0);
                         const travelAmt = selectedBooking.travelCharge?.amount || 0;
-                        const servicePrice = Math.max(0, selectedBooking.total - travelAmt - extraSum);
+                        const servicePrice = Math.max(0, selectedBooking.total - travelAmt - extraSum - taxesOf(selectedBooking));
 
                         return (
                           <>
@@ -690,7 +693,7 @@ const ServiceHistory = () => {
                         );
                       })()}
 
-                      <div className="flex justify-between text-sm"><span className="text-muted-foreground">Taxes & Fee</span><span className="font-semibold">₹0</span></div>
+                      <div className="flex justify-between text-sm"><span className="text-muted-foreground">Taxes & Fee</span><span className="font-semibold">₹{taxesOf(selectedBooking)}</span></div>
                       
                       {selectedBooking.paymentMode === 'after' && selectedBooking.status !== 'completed' ? (
                         <div className="border-t border-border mt-3 pt-3 flex justify-between items-center">
