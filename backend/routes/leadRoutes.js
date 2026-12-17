@@ -58,7 +58,7 @@ router.get('/plans',          protect, getLeadPlans);
 router.post('/:id/unlock',    protect, verifiedPartner, unlockLead);
 router.post('/:id/verify-otp', protect, verifyMeetOtp);   // Partner confirms meeting the customer
 router.post('/:id/decline',    protect, declineLead);     // Partner turns a lead down
-router.post('/:id/booking',   protect, verifiedPartner, createBookingFromLead);   // Unlocked lead → booking
+router.post('/:id/booking',   protect, verifiedPartner, require('../middleware/once')(req => [req.user._id, req.params.id]), createBookingFromLead);   // Unlocked lead → booking
 router.post('/:id/dispute',   protect, raiseDispute);
 
 // ─── Admin — Lead Management ─────────────────────────────────────────────────

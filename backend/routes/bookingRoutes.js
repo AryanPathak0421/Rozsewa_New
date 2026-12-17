@@ -18,7 +18,9 @@ const { hideBookingOtpsFromProviders } = require('../utils/hideBookingOtps');
 // A partner's responses never carry the customer's OTPs.
 router.use(hideBookingOtpsFromProviders);
 
-router.post('/', protect, createBooking);
+// The same booking sent twice (a double tap, a retry) is one booking.
+const once = require('../middleware/once');
+router.post('/', protect, once(({ user, body: b = {} }) => [user._id, b.providerId, b.serviceId, b.items, b.bookingDate, b.bookingTime, b.address]), createBooking);
 router.get('/', protect, getUserBookings);
 router.get('/provider', protect, getProviderBookings);
 router.get('/provider/stats', protect, getProviderBookingStats);
