@@ -133,8 +133,11 @@ const { getEnquiries, updateEnquiryStatus, deleteEnquiry } = require('../control
 const { protect, admin, superadmin, supervisor, employee, supervisorWithAllScope } = require('../middleware/authMiddleware');
 
 // Global Search & Notifications
-router.get('/search', protect, employee, adminGlobalSearch);
-router.get('/notifications', protect, employee, getAdminNotifications);
+// Global search and the notifications feed are platform-wide (all customers,
+// providers, PII, pending counts and the audit log), with no team-scoped
+// meaning for field/office staff — admin only, like the actions they point to.
+router.get('/search', protect, admin, adminGlobalSearch);
+router.get('/notifications', protect, admin, getAdminNotifications);
 
 // HRM Management
 

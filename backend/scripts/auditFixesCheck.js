@@ -1051,6 +1051,15 @@ const tests = {
         assert.strictEqual(seen.body.isUnlocked, false);
         assert.ok(!JSON.stringify(seen.body.dynamicAnswers || []).includes('9123456780'), 'form answers are not exposed before unlock');
         assert.ok(!JSON.stringify(seen.body.dynamicAnswersPreview || []).includes('9123456780'), 'and neither is the preview');
+    }],
+    R13: ['global search and admin notifications are admin-only, not for all staff', async () => {
+        const adm = await user('admin'), sup = await user('supervisor'), emp = await user('employee');
+        for (const who of [sup, emp]) {
+            assert.strictEqual((await http('GET', '/admin/search?q=test', { token: who.token })).code, 403, 'staff cannot search all users/providers');
+            assert.strictEqual((await http('GET', '/admin/notifications', { token: who.token })).code, 403, 'staff cannot read platform-wide admin notifications');
+        }
+        assert.strictEqual((await http('GET', '/admin/search?q=test', { token: adm.token })).code, 200, 'admin can search');
+        assert.strictEqual((await http('GET', '/admin/notifications', { token: adm.token })).code, 200, 'admin can read notifications');
     }]
 };
 
