@@ -21,7 +21,6 @@ import LiveTracking from "./modules/user/pages/LiveTracking";
 import PostService from "./modules/user/pages/PostService";
 import Profile from "./modules/user/pages/Profile";
 import NotFound from "./modules/user/pages/NotFound";
-import BookingWaiting from "./modules/user/pages/BookingWaiting";
 import ServiceHistory from "./modules/user/pages/ServiceHistory";
 import Wallet from "./modules/user/pages/Wallet";
 import Favorites from "./modules/user/pages/Favorites";
@@ -227,7 +226,7 @@ const App = () => (
                         {/* Protected Customer Routes */}
                         <Route path="/checkout" element={<ProtectedRoute allowedRoles={["customer", "provider"]}><Checkout /></ProtectedRoute>} />
                         <Route path="/tracking" element={<ProtectedRoute allowedRoles={["customer", "provider"]}><LiveTracking /></ProtectedRoute>} />
-                        <Route path="/booking-waiting" element={<ProtectedRoute allowedRoles={["customer", "provider"]}><BookingWaiting /></ProtectedRoute>} />
+                        <Route path="/booking-waiting" element={<Navigate to="/my-bookings" replace />} />
                         <Route path="/my-bookings" element={<ProtectedRoute allowedRoles={["customer", "provider"]}><ServiceHistory /></ProtectedRoute>} />
                         <Route path="/profile" element={<ProtectedRoute allowedRoles={["customer", "provider", "sewak"]}><Profile /></ProtectedRoute>} />
                         <Route path="/favorites" element={<ProtectedRoute allowedRoles={["customer", "provider", "sewak"]}><Favorites /></ProtectedRoute>} />
