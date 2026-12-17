@@ -520,10 +520,10 @@ const ProviderLeads = () => {
         ]);
         setLeads(leadsRes.data.leads || []);
         setTotalPages(leadsRes.data.pages || 1);
+        // Recharge money and earnings both pay for a lead, as on the server.
         setWalletBalance(
-          walletRes.data.availableBalance !== undefined
-            ? walletRes.data.availableBalance
-            : walletRes.data.balance || 0,
+          Math.max(Number(walletRes.data.balance) || 0, 0) +
+            Math.max(Number(walletRes.data.availableBalance) || 0, 0),
         );
       } catch (err) {
         if (!silent) {
