@@ -13,6 +13,8 @@ const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
 const Provider = require('../models/Provider');
+// These call the controller directly, as if the mobile OTP step was passed.
+Object.assign(require('../utils/mobileProof'), { isProved: async () => true, use: async () => {} });
 const { registerProvider } = require('../controllers/providerController');
 const { PARTNER_MODELS, isModelFor, cleanModelIds } = require('../config/partnerModels');
 

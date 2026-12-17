@@ -18,6 +18,8 @@ const Provider = require('../models/Provider');
 require('../models/User').findOne = async () => null;
 require('../models/User').find = () => ({ select: () => ({ lean: async () => [] }), lean: async () => [] });
 require('../models/Setting').findOne = async () => null;
+// These call the controller directly, as if the mobile OTP step was passed.
+Object.assign(require('../utils/mobileProof'), { isProved: async () => true, use: async () => {} });
 const { registerProvider } = require('../controllers/providerController');
 
 let passed = 0;

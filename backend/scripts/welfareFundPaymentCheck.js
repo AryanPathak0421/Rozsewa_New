@@ -115,7 +115,7 @@ check('the toggle only shows (and only ever contributes) when paying online, nev
 });
 
 check('the displayed total includes it, and the booking payload carries it separately from totalAmount', () => {
-    assert.ok(/const total = Math\.max\(0, grossTotal - coinDiscount\) \+ welfareFundAmount;/.test(checkoutUi));
+    assert.ok(/const total = Math\.max\(0, Math\.round\(\(grossTotal - coinDiscount - walletUsed\) \* 100\) \/ 100\) \+ welfareFundAmount;/.test(checkoutUi));
     assert.ok(/totalAmount: total - welfareFundAmount,/.test(checkoutUi));
     assert.ok(/welfareFundAmount,/.test(checkoutUi));
 });

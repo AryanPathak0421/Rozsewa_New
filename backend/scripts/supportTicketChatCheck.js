@@ -124,7 +124,9 @@ const call = (fn, user, params = {}, body = {}) => new Promise((resolve) => {
         SupportTicket.create = async (d) => { created = d; return { ...d, _id: 't3' }; };
         Provider.findOne = (q) => ({ select: () => ({ lean: async () => (q.mobile === '9876543210' ? { _id: 'p1' } : null) }) });
         await call(ctrl.createPublicTicket, undefined, {}, { subject: 's', description: 'd', name: 'Ravi', mobile: '+91 98765 43210', role: 'provider' });
-        assert.strictEqual(created.providerId, 'p1');
+        // Named for admin, but not placed in that partner's own list: nobody logged in.
+        assert.strictEqual(created.providerId, undefined);
+        assert.ok(/This number belongs to/.test(created.messages[0].text));
     });
 
     await check('the admin push for new tickets has its helper imported', async () => {
