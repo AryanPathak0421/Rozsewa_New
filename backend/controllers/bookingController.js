@@ -81,6 +81,25 @@ const priceAtBase = (booking, base) => {
 // before an accepted decision overwrites bargainDiscount.
 const originalBasePrice = (booking) => (Number(booking.customerOffer) || 0) + (Number(booking.bargainDiscount) || 0);
 
+/** The catalog category a booked service, combo or category sub-service belongs to. */
+const categoryIdOf = async (itemId) => {
+    if (!mongoose.Types.ObjectId.isValid(String(itemId || ''))) return null;
+    const service = await Service.findById(itemId).select('categoryId category providerId').lean();
+    const owned = service || await Combo.findById(itemId).select('providerId').lean();
+    if (service?.categoryId) return service.categoryId;
+    if (service?.category) {
+        const named = await Category.findOne({ name: service.category }).select('_id').lean();
+        if (named) return named._id;
+    }
+    if (owned?.providerId) return (await Provider.findById(owned.providerId).select('vendorType').lean())?.vendorType || null;
+    const embedded = await Category.findOne({ $or: [{ 'services._id': itemId }, { 'combos._id': itemId }] }).select('_id').lean();
+    return embedded?._id || null;
+};
+
+/** Whether a partner works in the category an open booking is for. */
+const worksInCategory = (provider, booking) => !booking.requiredCategoryId
+    || String(provider?.vendorType?._id || provider?.vendorType || '') === String(booking.requiredCategoryId);
+
 const hasOverlap = async (providerId, bookingDate, bookingTime) => {
     try {
         if (!providerId || !bookingDate || !bookingTime) return false;
@@ -716,6 +735,7 @@ const createBooking = async (req, res) => {
             userId: req.user._id,
             providerId,
             requiredProviderCategory: requiredProviderCategory || 'partner',
+            requiredCategoryId: await categoryIdOf(serviceId) || await categoryIdOf(items[0]?.id),
             serviceName,
             serviceId,
             bookingDate,
@@ -845,6 +865,7 @@ const createBooking = async (req, res) => {
                         status: 'verified',
                         isOnline: true,
                         providerCategory: targetCategory,
+                        ...(booking.requiredCategoryId ? { vendorType: booking.requiredCategoryId } : {}),
                         ...(serviceLocation === 'home' && targetCategory !== 'sewak'
                             ? { isHomeVisitAvailable: { $ne: false } }
                             : {})
@@ -868,6 +889,7 @@ const createBooking = async (req, res) => {
                         status: 'verified',
                         isOnline: true,
                         providerCategory: targetCategory,
+                        ...(booking.requiredCategoryId ? { vendorType: booking.requiredCategoryId } : {}),
                         location: {
                             $geoWithin: {
                                 $centerSphere: [booking.location.coordinates, broadRadiusRadians]
@@ -1344,6 +1366,7 @@ const eligiblePendingFor = async (provider) => {
         status: 'pending',
         providerId: { $in: [null, undefined] },
         requiredProviderCategory: provider.providerCategory || 'partner',
+        requiredCategoryId: { $in: [null, ...(provider.vendorType ? [provider.vendorType] : [])] },
         rejectedProviders: { $ne: provider._id },
         serviceLocation: { $in: serviceLocationsFor(provider) }
     })
@@ -1601,6 +1624,10 @@ const updateBookingStatusByProvider = async (req, res) => {
 
             if (isAccepting && req.user.role === 'provider' && req.user.status !== 'verified') {
                 return res.status(403).json({ message: 'Your account must be verified before you can accept bookings.' });
+            }
+
+            if (isAccepting && !booking.providerId && req.user.role === 'provider' && !worksInCategory(req.user, booking)) {
+                return res.status(403).json({ message: 'This job is for a different service category.' });
             }
 
             if (isAccepting && !booking.providerId) {
@@ -3520,6 +3547,7 @@ const counterOfferBooking = async (req, res) => {
         if (booking.status !== 'pending') return res.status(400).json({ message: 'Booking is no longer pending' });
 
         if (!booking.providerId) {
+            if (!worksInCategory(req.user, booking)) return res.status(403).json({ message: 'This job is for a different service category.' });
             const refusal = await refuseHomeBookingIfHomeVisitOff(req, booking);
             if (refusal) return res.status(400).json({ message: refusal });
             // Assign this provider temporarily for negotiation

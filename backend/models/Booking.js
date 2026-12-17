@@ -16,6 +16,13 @@ const bookingSchema = new mongoose.Schema({
         enum: ['partner', 'sewak'],
         default: 'partner'
     },
+    // The catalog category of the work, so an open job is only offered to
+    // partners of that trade. Null when it cannot be told (custom work).
+    requiredCategoryId: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'Category',
+        default: null
+    },
     staffId: {
         type: mongoose.Schema.Types.ObjectId,
         ref: 'Staff',
