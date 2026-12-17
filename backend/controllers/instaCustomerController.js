@@ -635,8 +635,14 @@ const createPaymentOrder = async (req, res) => {
  * never got to ask.
  */
 const markPaidAndSettle = async (job) => {
+    const paidAt = new Date();
+    const first = await InstaJob.updateOne(
+        { _id: job._id, status: 'CUSTOMER_CONFIRMED', paymentStatus: { $ne: 'paid' } },
+        { $set: { paymentStatus: 'paid', paidAt } }
+    );
+    if (!first.modifiedCount) return { ok: true, alreadyPaid: true };
     job.paymentStatus = 'paid';
-    job.paidAt = new Date();
+    job.paidAt = paidAt;
     job.pushStatus('PAYMENT_COMPLETED', 'customer', `Paid ₹${job.finalAmount} by ${job.paymentMode}`);
 
     // Settlement runs after the job is marked paid and never throws, so a
@@ -665,8 +671,7 @@ const settleOnlinePayment = async (orderId, paymentId, paidPaise) => {
     if (paidPaise !== undefined && Math.round(Number(job.finalAmount) * 100) !== Number(paidPaise)) return 'amount_mismatch';
     if (await InstaJob.exists({ razorpayPaymentId: paymentId })) return 'already';
     job.razorpayPaymentId = paymentId;
-    await markPaidAndSettle(job);
-    return 'paid';
+    return (await markPaidAndSettle(job)).alreadyPaid ? 'already' : 'paid';
 };
 
 // @desc    Record payment and settle the job
@@ -728,7 +733,7 @@ const payJob = async (req, res) => {
         }
 
         const result = await markPaidAndSettle(job);
-        res.json({ job, settled: result.ok });
+        res.json({ job: result.alreadyPaid ? await InstaJob.findById(job._id) : job, settled: result.ok });
     } catch (error) {
         console.error('[InstaWork] payJob failed:', error);
         res.status(500).json({ message: error.message });

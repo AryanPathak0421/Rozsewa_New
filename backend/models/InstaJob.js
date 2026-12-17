@@ -251,6 +251,8 @@ const instaJobSchema = new mongoose.Schema({
     adminCommission: { type: Number, default: 0 },
     providerPayout: { type: Number, default: 0 },
     commissionStatus: { type: String, default: 'free' },
+    // Set by whichever request settles the job first; the others stop there.
+    settlementClaimedAt: { type: Date, default: null },
     settlementSnapshot: { type: mongoose.Schema.Types.Mixed, default: null },
 
     rating: { type: Number, default: 0 },

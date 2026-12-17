@@ -34,6 +34,7 @@ const settle = async (job) => {
     const CommissionService = require('./CommissionService');
     const FinancialLedger = require('../models/FinancialLedger');
     const CommissionLog = require('../models/CommissionLog');
+    let claimedJobId = null;
 
     try {
         if (!job.providerId) return { ok: false, reason: 'no provider on job' };
@@ -66,14 +67,28 @@ const settle = async (job) => {
         let wallet = await Wallet.findOne({ providerId: provider._id });
         if (!wallet) wallet = await Wallet.create({ providerId: provider._id, balance: 0, availableBalance: 0 });
 
-        const prevBalance = wallet.balance;
-        const prevAvailable = wallet.availableBalance || 0;
+        // "Paid" can arrive twice at the same moment (a double tap, or the app
+        // and the gateway's webhook). Only the first one through here settles.
+        const InstaJob = require('../models/InstaJob');
+        const claim = await InstaJob.updateOne(
+            { _id: job._id, settlementClaimedAt: null },
+            { $set: { settlementClaimedAt: new Date() } }
+        );
+        if (!claim.modifiedCount) return { ok: true, alreadySettled: true };
+        claimedJobId = job._id;
+
+        // Added in the database, not read-changed-saved, so another job of the
+        // same worker settling at this moment is not overwritten.
+        const addToWallet = async (field, amount) => {
+            wallet = await Wallet.findOneAndUpdate({ _id: wallet._id }, { $inc: { [field]: amount }, $set: { updatedAt: new Date() } }, { new: true });
+            require('../config/socket').emitToProvider(provider._id, 'WALLET_UPDATED', { balance: wallet.balance });
+        };
 
         if (job.paymentMode === 'cash') {
             // The worker was paid in cash on site, so they owe RozSewa the
             // commission. No payout credit — they already have the money.
-            wallet.balance -= adminCommission;
-            await wallet.save();
+            await addToWallet('balance', -adminCommission);
+            claimedJobId = null;
 
             // A free-trial or fully-waived job owes nothing, and a zero-value
             // row in the worker's statement reads as a bug rather than a perk.
@@ -94,15 +109,15 @@ const settle = async (job) => {
                 provider: provider._id,
                 ledgerType: 'COMMISSION',
                 amount: -adminCommission,
-                previousBalance: prevBalance,
+                previousBalance: wallet.balance + adminCommission,
                 newBalance: wallet.balance,
                 description: `Insta Work cash commission for job ${job.jobCode}`,
                 metadata: { instaJobId: String(job._id), jobCode: job.jobCode, gross, paymentMode: 'cash' }
             });
         } else {
             // RozSewa collected the money, so the worker's share is credited.
-            wallet.availableBalance = prevAvailable + providerPayout;
-            await wallet.save();
+            await addToWallet('availableBalance', providerPayout);
+            claimedJobId = null;
 
             if (providerPayout > 0) await Transaction.create({
                 providerId: provider._id,
@@ -119,7 +134,7 @@ const settle = async (job) => {
                 provider: provider._id,
                 ledgerType: 'WALLET_CREDIT',
                 amount: providerPayout,
-                previousBalance: prevAvailable,
+                previousBalance: wallet.availableBalance - providerPayout,
                 newBalance: wallet.availableBalance,
                 description: `Insta Work payout for job ${job.jobCode}`,
                 metadata: { instaJobId: String(job._id), jobCode: job.jobCode, gross, paymentMode: 'online' }
@@ -180,6 +195,10 @@ const settle = async (job) => {
         return { ok: true, adminCommission, providerPayout };
     } catch (err) {
         console.error('[InstaWork] Settlement failed:', err.message);
+        // Failed before any money moved: let a later attempt settle it.
+        if (claimedJobId) {
+            await require('../models/InstaJob').updateOne({ _id: claimedJobId }, { $set: { settlementClaimedAt: null } }).catch(() => {});
+        }
         return { ok: false, reason: err.message };
     }
 };
