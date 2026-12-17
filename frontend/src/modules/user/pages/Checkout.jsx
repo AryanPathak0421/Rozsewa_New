@@ -1015,6 +1015,7 @@ const Checkout = () => {
           ? Number(userProposedAmount)
           : undefined,
         serviceLocation,
+        customerNotes: serviceNotes.trim(),
       };
 
       const { data } = await API.post("/bookings", bookingData);
@@ -1746,6 +1747,7 @@ const Checkout = () => {
             placeholder="Any specific directions, landmark notes, or special instructions for your provider..."
             rows={2}
             value={serviceNotes}
+            maxLength={500}
             onChange={(e) => setServiceNotes(e.target.value)}
             className="w-full rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-950/80 px-4 py-3 text-xs font-medium placeholder:text-slate-400 dark:placeholder:text-slate-600 focus:border-emerald-500 focus:outline-none focus:ring-4 focus:ring-emerald-500/15 transition-all leading-relaxed"
           />

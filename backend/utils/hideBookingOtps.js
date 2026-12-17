@@ -33,6 +33,8 @@ const hideContact = (b, viewerId) => {
     const accepted = b.status !== 'pending' && !(b.status === 'cancelled' && !b.acceptedAt && !b.onTheWayAt);
     if (accepted || idOf(b.userId) === String(viewerId || '')) return b;
     const out = { ...b, address: areaOf(b.address) };
+    // Often holds a phone number or directions to the door.
+    delete out.customerNotes;
     const who = plain(b.userId);
     if (who && typeof who === 'object' && who._id) out.userId = { _id: who._id, name: who.name || who.ownerName };
     const at = plain(b.location)?.coordinates;

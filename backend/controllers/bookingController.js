@@ -762,6 +762,7 @@ const createBooking = async (req, res) => {
             platformFee: platformFee,
             welfareFundAmount: safeWelfareFundAmount,
             address,
+            customerNotes: typeof req.body.customerNotes === 'string' ? req.body.customerNotes.trim().slice(0, 500) : '',
             location: req.body.location,
             couponCode,
             discountAmount: totalDiscount,

@@ -40,6 +40,10 @@ const bookingSchema = new mongoose.Schema({
     // so each is sent once however the clock lines up with the cron.
     remindersSent: { type: [Number], default: [] },
 
+    // What the customer typed at checkout ("ring the bell twice"). A partner
+    // sees it once they accept, with the address.
+    customerNotes: { type: String, trim: true, maxlength: 500, default: '' },
+
     bookingDate: {
         type: String,
         required: true,

@@ -979,6 +979,13 @@ const RecentBookingsList = ({ hideCompletedAndCancelled = false, surface = 'book
                   </div>
                 </div>
 
+                {req.customerNotes && (
+                  <div className="mt-4 rounded-xl border border-border bg-muted/50 p-3">
+                    <p className="text-[10px] font-black uppercase tracking-wider text-muted-foreground">Customer's note</p>
+                    <p className="mt-1 whitespace-pre-line break-words text-xs font-semibold text-foreground">{req.customerNotes}</p>
+                  </div>
+                )}
+
                 {req.status === "pending" && req.offerStatus === "countered" && (
                   <div className="mt-5 rounded-xl border-2 border-purple-500/20 bg-purple-50/50 dark:bg-purple-900/10 p-3">
                     <p className="text-[10px] font-black text-purple-700 uppercase tracking-widest mb-1">Counter-Offer Proposed</p>

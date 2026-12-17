@@ -600,6 +600,12 @@ const ServiceHistory = () => {
                         {selectedBooking.status}
                       </span>
                     </div>
+                    {selectedBooking.customerNotes && (
+                      <div>
+                        <span className="text-sm font-semibold text-muted-foreground">Your note</span>
+                        <p className="mt-0.5 whitespace-pre-line break-words text-sm font-bold text-foreground">{selectedBooking.customerNotes}</p>
+                      </div>
+                    )}
                     {selectedBooking.workshop?.status && (
                       <div className="rounded-xl bg-orange-50 dark:bg-orange-950/30 border border-orange-100 dark:border-orange-900/40 p-3">
                         <p className="text-xs font-black text-orange-700 dark:text-orange-300">{{ pickup_pending: 'Workshop: pickup OTP sent', at_workshop: 'Workshop: item at workshop', return_pending: 'Workshop: return OTP sent', returned: 'Workshop: item returned' }[selectedBooking.workshop.status]}</p>
