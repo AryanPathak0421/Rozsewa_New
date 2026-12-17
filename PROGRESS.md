@@ -113,4 +113,4 @@ Not seen on screen again (code and build only, or server test): the B5 paragraph
 
 Also fixed: counters and fixed-price answers dropped the travel charge or coins from the bill; Insta Work said "no partners" before the place was confirmed; any counter decision closed every partner's request popup.
 
-Open, needs a decision: **B29 (money)**. On an open request (no partner chosen) the travel charge is recorded as final but never added to the customer's total: 1000 + 190 tax and fee = 1190, with travel 40 left out. Fixing it raises what those customers pay. `DistanceChargeService.applyTravelChargeToBooking` takes the 40 estimate as already billed. Check: `backend/audit/openTravel.js`.
+**B29 (money), fixed on the owner's decision.** An open request (no partner chosen) left the travel charge out of the booked total, though checkout showed it in Total Payable. It is now billed from the start and replaced by the partner's real distance on accepting. An open shop visit was charged travel on accepting; it no longer is. Requests already open when this is deployed keep the total they were booked at, adjusted only by the difference from the estimate. Test B29.

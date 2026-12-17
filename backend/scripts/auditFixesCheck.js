@@ -545,6 +545,34 @@ const tests = {
         assert.deepStrictEqual([l?.platformEarnings, l?.providerEarnings, String(l?.instaJob)], [20, 180, String(j._id)]);
         await assert.rejects(model('CommissionLog').create({ provider: q.id, appliedRule: 'x', appliedPercentage: 1, platformEarnings: 1, providerEarnings: 1, triggerEvent: 'BOOKING_COMPLETED' }), 'a row still has to belong to some job');
     }],
+    B29: ['an open request bills the travel charge shown at checkout, and none for a shop visit', async () => {
+        const c = await user(), p = await partner(), s = await service(p);
+        const id = await book(c, null, s);
+        const asked = await get(id);
+        assert.strictEqual(asked.totalAmount, 1000 + asked.travelCharge.amount, 'in the total from the start');
+        assert.strictEqual((await patch(p, id, { status: 'confirmed' })).code, 200);
+        const b = await get(id);
+        assert.ok(b.travelCharge.amount > 0);
+        assert.strictEqual(b.totalAmount, 1000 + b.travelCharge.amount, 'billed once after accepting');
+
+        const far = await partner({ location: { type: 'Point', coordinates: [75.95, 22.71] } });
+        const two = await book(c, null, s);
+        assert.strictEqual((await patch(far, two, { status: 'confirmed' })).code, 200);
+        const t = await get(two);
+        assert.ok(t.travelCharge.amount > b.travelCharge.amount, 'further away costs more');
+        assert.strictEqual(t.totalAmount, 1000 + t.travelCharge.amount, 'the real distance replaces the estimate');
+
+        const offer = await book(c, null, s, { customerOffer: 700 });
+        await patch(far, offer, { offerDecision: 'counter', counterAmount: 800 });
+        const quoted = (await get(offer)).partnerCounterTotal;
+        assert.strictEqual(quoted, 800 + t.travelCharge.amount);
+        assert.strictEqual((await put(c, offer, { counterDecision: 'accept' })).code, 200);
+        assert.strictEqual((await get(offer)).totalAmount, quoted, 'billed what was quoted');
+
+        const shop = await book(c, null, s, { serviceLocation: 'shop', address: 'Shop Address (Customer Visits)', location: { type: 'Point', coordinates: [0, 0] } });
+        assert.strictEqual((await patch(p, shop, { status: 'confirmed' })).code, 200);
+        assert.strictEqual((await get(shop)).totalAmount, 1000, 'nobody travels to a shop visit but the customer');
+    }],
     29: ['admins are told about a new partner offer', async () => {
         await user('admin');
         const p = await partner();

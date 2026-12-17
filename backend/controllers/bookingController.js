@@ -849,7 +849,8 @@ const createBooking = async (req, res) => {
                 }
             } else {
                 if (serviceLocation === 'shop') {
-                    booking.travelCharge = { amount: 0, status: 'estimated', calculationMethod: 'none', calculatedAt: new Date() };
+                    // Final: the customer travels, so accepting must not add a charge.
+                    booking.travelCharge = { amount: 0, status: 'final', calculationMethod: 'none', calculatedAt: new Date() };
                     await booking.save();
                 } else {
                     // For broadcast, just set a fallback estimation for now
@@ -861,6 +862,10 @@ const createBooking = async (req, res) => {
                             calculationMethod: config.calculationMethod,
                             calculatedAt: new Date(),
                         };
+                        // Billed from the start, as checkout showed it. Accepting
+                        // swaps the estimate for the partner's real distance.
+                        booking.totalAmount += booking.travelCharge.amount;
+                        if (booking.originalFixedPrice) booking.originalFixedPrice += booking.travelCharge.amount;
                         await booking.save();
                     }
                 }
@@ -1046,7 +1051,7 @@ const createBooking = async (req, res) => {
                     serviceName: booking.serviceName,
                     amount: booking.totalAmount,
                     discountAmount: (booking.discountAmount || 0) + (booking.coinDiscount || 0),
-                    travelAmount: booking.travelCharge?.status === 'estimated' ? 0 : (booking.travelCharge?.amount || 0),
+                    travelAmount: booking.travelCharge?.amount || 0,
                     taxesAndFees: (booking.gstAmount || 0) + (booking.platformFee || 0),
                     address: areaOf(booking.address),
                     userName: req.user.name,
