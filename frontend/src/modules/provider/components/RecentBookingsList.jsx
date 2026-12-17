@@ -926,7 +926,11 @@ const RecentBookingsList = ({ hideCompletedAndCancelled = false, surface = 'book
                         )}
                       </div>
                     ) : (
-                      <div className="text-[9px] font-bold text-slate-400 dark:text-slate-500 mt-0.5">Total billed to customer</div>
+                      <div className="text-[9px] font-bold text-slate-400 dark:text-slate-500 mt-0.5">
+                        {req.customerOffer !== undefined && req.customerOffer !== null && req.offerStatus !== 'rejected_fixed_price'
+                          ? `Service price. Customer pays ₹${req.totalAmount || 0} with travel, taxes & fee`
+                          : 'Total billed to customer'}
+                      </div>
                     )}
                     {req.extraCharges && req.extraCharges.length > 0 && (
                       <div className="space-y-1 mt-2">
