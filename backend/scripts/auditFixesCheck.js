@@ -545,6 +545,131 @@ const tests = {
         assert.deepStrictEqual([l?.platformEarnings, l?.providerEarnings, String(l?.instaJob)], [20, 180, String(j._id)]);
         await assert.rejects(model('CommissionLog').create({ provider: q.id, appliedRule: 'x', appliedPercentage: 1, platformEarnings: 1, providerEarnings: 1, triggerEvent: 'BOOKING_COMPLETED' }), 'a row still has to belong to some job');
     }],
+    C1: ['a staff member without a permission is told so, not signed out', async () => {
+        const a = await user('supervisor'), e = await user('employee'), c = await user(), p = await partner(), s = await service(p);
+        for (const who of [a, e]) assert.strictEqual((await http('GET', '/admin/withdrawals?limit=1', { token: who.token })).code, 403);
+        assert.strictEqual((await http('GET', '/admin/stats', {})).code, 401, 'no login is still 401');
+        assert.strictEqual((await http('POST', '/complaints', { token: (await user()).token, body: { bookingId: await book(c, p, s), issueType: 'Other', description: 'x' } })).code, 403);
+        assert.strictEqual((await http('POST', '/admin/verify-pin', { token: (await user('superadmin')).token, body: { pin: '0000' } })).code, 403, 'wrong PIN');
+    }],
+    C2: ['an employee dashboard shows their own work, not the platform', async () => {
+        const c = await user(), p = await partner(), s = await service(p); await book(c, p, s);
+        const e = await user('employee');
+        const r = await http('GET', '/admin/stats', { token: e.token });
+        assert.strictEqual(r.code, 200); assert.strictEqual(r.body.totalBookings || 0, 0); assert.strictEqual(r.body.totalUsers, 0);
+        assert.ok(Array.isArray(r.body.recentBookings));
+    }],
+    C3: ['training does not lift a suspension', async () => {
+        const c = await model('TrainingCenter').create({ name: 'T', cities: ['Indore'], categories: [cat._id] });
+        const t = await model('Trainer').create({ name: 'T', mobile: mob(), password: 'Secret12', trainingCenter: c._id, categories: [cat._id] });
+        const k = await partner({ providerCategory: 'sewak', status: 'suspended', isOnline: false }); const h = { token: sign(t._id) };
+        const r = await http('GET', `/training-panel/${k.id}`, h); assert.strictEqual(r.code, 200);
+        for (const v of r.body.record.itemVerifications) await http('PUT', `/training-panel/${k.id}/verify-item`, { ...h, body: { itemId: v.itemId, verified: true } });
+        for (const v of r.body.record.trainingTopics) await http('PUT', `/training-panel/${k.id}/topic`, { ...h, body: { topicKey: v.key, covered: true } });
+        refused(await http('POST', `/training-panel/${k.id}/complete`, { ...h, body: {} }), 'complete');
+        assert.strictEqual((await model('Provider').findById(k.id)).status, 'suspended');
+        await model('Provider').updateOne({ _id: k.id }, { status: 'pending' });
+        assert.strictEqual((await http('POST', `/training-panel/${k.id}/complete`, { ...h, body: {} })).code, 200);
+        assert.strictEqual((await model('Provider').findById(k.id)).status, 'verified', 'and works for everyone else');
+    }],
+    C4: ['sending KYC again does not lift a suspension', async () => {
+        for (const [before, after] of [['suspended', 'suspended'], ['rejected', 'pending']]) {
+            const p = await partner(); await model('Provider').updateOne({ _id: p.id }, { status: before, kycStatus: 'rejected', documents: [{ id: 'live_video', url: 'x', status: 'pending' }] });
+            assert.strictEqual((await http('POST', '/provider/submit-kyc', { token: p.token, body: {} })).code, 200);
+            assert.strictEqual((await model('Provider').findById(p.id)).status, after);
+        }
+    }],
+    C5: ['only Sewaks take Sewak requests, and only with the training the service needs', async () => {
+        const G = await model('Category').create({ name: 'Gated', services: [{ name: 'Spa', basePrice: 500, skillSessionRequired: true }, { name: 'Trim', basePrice: 200 }] });
+        const c = await user(), free = { vendorType: G._id, is24x7: true }, sw = { ...free, providerCategory: 'sewak' };
+        const pro = await partner(free), raw = await partner(sw);
+        const ok = await partner({ ...sw, skillCertifications: [{ categoryId: G._id, serviceKey: 'spa', serviceName: 'Spa' }] });
+        const ask = async (i) => book(c, null, G.services[i], { requiredProviderCategory: 'sewak', serviceName: `${G.services[i].name} (Standard Service)` });
+        const spa = await ask(0), trim = await ask(1); const sees = async (p, id) => (await offered(p)).some(b => b._id === id);
+        refused(await patch(pro, trim, { status: 'confirmed' }), 'a partner');
+        assert.strictEqual(await sees(raw, spa), false, 'not offered without training'); assert.strictEqual(await sees(raw, trim), true, 'other services are'); assert.strictEqual(await sees(ok, spa), true);
+        const r = await patch(raw, spa, { status: 'confirmed' }); refused(r, 'untrained'); assert.ok(/Skill Session/.test(r.body.message));
+        assert.strictEqual((await patch(ok, spa, { status: 'confirmed' })).code, 200); assert.strictEqual((await patch(raw, trim, { status: 'confirmed' })).code, 200);
+    }],
+    C7: ['an account needs a password of its own and a verified number', async () => {
+        const base = { ownerName: 'A', shopName: 'A Shop', vendorType: cat._id, address: 'A', city: 'Indore', state: 'MP' };
+        const proveNumber = async (m) => { await model('OTP').create({ mobile: m, otp: '482913' }); assert.strictEqual((await http('POST', '/auth/verify-otp', { body: { mobile: m, otp: '482913' } })).code, 200); };
+        for (const [url, extra] of [['/auth/register', { name: 'Asha' }], ['/provider/register', base], ['/provider/register-sewak', base]]) {
+            const m = mob(); const send = (b) => http('POST', url, { body: { ...extra, mobile: m, password: 'Secret12', ...b } });
+            const r = await send(); assert.strictEqual(r.code, 403, url); assert.strictEqual(r.body.code, 'MOBILE_NOT_VERIFIED');
+            await proveNumber(m); refused(await send({ password: undefined }), `${url} no password`); refused(await send({ password: '123' }), `${url} short password`);
+            const ok = await send(); assert.strictEqual(ok.code, 201, `${url} ${JSON.stringify(ok.body).slice(0, 120)}`);
+        }
+        const c = await user(), n = mob(); const change = () => http('PUT', '/auth/profile', { token: c.token, body: { mobile: n } });
+        const r = await change(); assert.strictEqual(r.code, 403); assert.strictEqual(r.body.code, 'MOBILE_NOT_VERIFIED');
+        await proveNumber(n); assert.strictEqual((await change()).code, 200);
+        assert.strictEqual((await http('PUT', '/auth/profile', { token: c.token, body: { name: 'New Name', mobile: n } })).code, 200, 'same number needs nothing');
+    }],
+    C9: ['wallet money pays for a booking, comes back if it is cancelled, and the partner is paid in full', async () => {
+        const give = (c, n) => model('Wallet').Wallet.updateOne({ userId: c.id }, { $set: { balance: n } }, { upsert: true });
+        const c = await user(), p = await partner(), s = await service(p); await give(c, 150);
+        const id = await book(c, p, s, { useWallet: true }); let b = await get(id); const full = 1000 + b.travelCharge.amount;
+        assert.strictEqual(b.walletPaid, 150); assert.strictEqual(b.totalAmount, full - 150); assert.strictEqual((await wallet(c.id)).balance, 0);
+        await put(c, id, { status: 'cancelled' }); await put(c, id, { status: 'cancelled' }); await wait(500);
+        assert.strictEqual((await wallet(c.id)).balance, 150, 'back once');
+        const two = await book(c, p, s, { useWallet: true }); await start(p, two); assert.strictEqual((await finish(p, two)).code, 200); b = await get(two);
+        assert.strictEqual(b.adminCommission, 100); assert.strictEqual(b.providerPayout, full - 100);
+        assert.strictEqual((await wallet(p.id)).balance, 50, 'cash: 100 commission less the 150 RozSewa holds');
+        assert.strictEqual((await wallet(c.id)).balance, 0);
+        const q = await partner(), sq = await service(q); await give(c, 150); const on = await book(c, q, sq, { useWallet: true, paymentMode: 'now' }); await patch(q, on, { status: 'confirmed' });
+        await pay(on, (await get(on)).totalAmount); await patch(q, on, { status: 'on_the_way' }); await otpStart(q, on, (await get(on)).startOTP); await finish(q, on);
+        assert.strictEqual((await wallet(q.id)).availableBalance, full - 100, 'online');
+        await give(c, 150); const race = await Promise.all([0, 1, 2].map(() => http('POST', '/bookings', { token: c.token, body: bodyFor(q, sq, { useWallet: true }) })));
+        assert.strictEqual((await wallet(c.id)).balance, 0); assert.strictEqual((await model('Booking').find({ _id: { $in: race.map(r => r.body.booking._id) } })).reduce((n2, x) => n2 + (x.walletPaid || 0), 0), 150, 'spent once');
+        assert.strictEqual((await get(await book(c, q, sq))).walletPaid, 0, 'only when asked');
+        const bar = await user(); await give(bar, 60); const of = await book(bar, q, sq, { useWallet: true, customerOffer: 700 }); await patch(q, of, { offerDecision: 'counter', counterAmount: 800 });
+        assert.strictEqual((await get(of)).partnerCounterTotal, 800 + b.travelCharge.amount - 60);
+        await put(bar, of, { counterDecision: 'reject' }); await wait(500); assert.strictEqual((await wallet(bar.id)).balance, 60);
+    }],
+    C13: ['a verified partner does not change trade by themself', async () => {
+        const other = await model('Category').create({ name: 'Other trade' }); const p = await partner({ subServices: ['Deep Clean'] });
+        refused(await http('PUT', '/provider/profile', { token: p.token, body: { category: other._id } }), 'change');
+        assert.strictEqual((await http('PUT', '/provider/profile', { token: p.token, body: { ownerName: 'Ravi', category: { _id: cat._id, name: 'Cleaning' } } })).code, 200, 'sending back the same one is fine');
+        const n2 = await model('Provider').findById(p.id).lean(); assert.strictEqual(String(n2.vendorType), String(cat._id)); assert.strictEqual(n2.subServices.length, 1);
+    }],
+    C14: ['a Skill Session is booked once, ahead of time, and marked on its day', async () => {
+        const days = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'].map(d => ({ day: d, startTime: '10:00', endTime: '18:00' }));
+        const G = await model('Category').create({ name: 'Skills', services: [{ name: 'Spa', basePrice: 500, skillSessionRequired: true }] });
+        const tc = await model('TrainingCenter').create({ name: 'S', cities: ['Indore'], categories: [G._id], availability: days }); const t = await model('Trainer').create({ name: 'S', mobile: mob(), password: 'Secret12', trainingCenter: tc._id, categories: [G._id], availability: days });
+        const k = await partner({ providerCategory: 'sewak', vendorType: G._id, subServices: ['Spa'] }); const ask = (d) => http('POST', '/skill-sessions/book', { token: k.token, body: { serviceName: 'Spa', preferredDate: d, preferredTimeOfDay: 'morning' } });
+        refused(await ask('2020-01-06'), 'past');
+        const all = await Promise.all([1, 2, 3].map(() => ask(day(2)))); assert.strictEqual(all.filter(r => r.code === 201).length, 1, all.map(r => r.code).join());
+        const id = all.find(r => r.code === 201).body._id; const mark = () => http('PUT', `/trainer/sessions/${id}/attendance`, { token: sign(t._id), body: { attendance: 'present' } });
+        refused(await mark(), 'before the day'); await model('SkillSession').updateOne({ _id: id }, { scheduledDate: day(0) }); assert.strictEqual((await mark()).code, 200);
+    }],
+    C15: ['a coupon must make sense', async () => {
+        const a = await user('admin'); const make = (b) => http('POST', '/admin/coupons', { token: a.token, body: { code: `K${++n}`, discount: '10%', expiryDate: day(5), maxUsage: 5, ...b } });
+        for (const b of [{ discount: 'abc' }, { discount: '-50' }, { discount: '500%' }, { discount: '0' }, { expiryDate: '2020-01-01' }, { expiryDate: 'soon' }, { maxUsage: 0 }, { code: undefined }, { code: '  ' }]) refused(await make(b), JSON.stringify(b));
+        for (const b of [{}, { discount: '₹100' }, { discount: '100' }, { discount: '12.5%' }, { expiryDate: day(0) }]) assert.strictEqual((await make(b)).code, 201, JSON.stringify(b));
+    }],
+    C17: ['tickets without a login are limited and land in nobody else\'s list', async () => {
+        const p = await partner(); const send = (b = {}) => http('POST', '/support/public-tickets', { body: { subject: 'Help', description: 'cannot log in', name: 'P', mobile: p.mobile, ...b } });
+        refused(await send({ subject: '' }), 'empty'); assert.strictEqual((await send()).code, 201);
+        assert.strictEqual((await http('GET', '/support/tickets', { token: p.token })).body.length, 0);
+        const codes = []; for (let i = 0; i < 8; i += 1) codes.push((await send()).code); assert.ok(codes.includes(429), codes.join());
+    }],
+    C18: ['admins hear about a complaint, and it names the booking at once', async () => {
+        await user('admin'); const c = await user(), p = await partner(), s = await service(p); const id = await book(c, p, s); sent.length = 0;
+        const r = await http('POST', '/complaints', { token: c.token, body: { bookingId: id, issueType: 'Other', description: 'late' } });
+        assert.strictEqual(r.code, 201); assert.strictEqual(r.body.bookingId.serviceName, 'Deep Clean'); await wait(200); assert.ok(sent.some(x => /complaint/i.test(x.title)));
+    }],
+    C19: ['a form filled in wrongly gets a plain answer', async () => {
+        const c = await user(), d = await user(), p = await partner(); const dEmail = (await model('User').findById(d.id)).email;
+        for (const [m, url, who, body] of [['PUT', '/auth/profile', c, { email: dEmail }], ['PUT', '/auth/profile', c, { email: 'nope' }], ['POST', '/support/tickets', c, {}], ['POST', '/provider/staff', p, {}], ['POST', '/auth/addresses', c, {}],
+            ['POST', '/auth/addresses', c, { label: 'H', address: 'MG Road', location: { type: 'Point', coordinates: [999, 999] } }], ['POST', '/complaints', c, { bookingId: 'abc', issueType: 'Other', description: 'x' }]]) {
+            const r = await http(m, url, { token: who.token, body }); assert.strictEqual(r.code, 400, `${url} ${JSON.stringify(body)} ${r.code}`); assert.ok(!/E11000|validation failed|Cast to/.test(r.body.message), r.body.message);
+        }
+    }],
+    C22: ['people behind the web server are told apart', async () => {
+        const ip = (x) => ({ 'X-Forwarded-For': x }); const ask = (x) => http('POST', '/verify/pan', { body: {}, headers: ip(x) });
+        for (let i = 0; i < 13; i += 1) await ask('203.0.113.5');
+        assert.strictEqual((await ask('203.0.113.5')).code, 429); assert.notStrictEqual((await ask('203.0.113.6')).code, 429);
+    }],
     B29: ['an open request bills the travel charge shown at checkout, and none for a shop visit', async () => {
         const c = await user(), p = await partner(), s = await service(p);
         const id = await book(c, null, s);
