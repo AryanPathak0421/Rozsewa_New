@@ -1,7 +1,13 @@
 const mongoose = require('mongoose');
 
 const commissionLogSchema = new mongoose.Schema({
-    booking: { type: mongoose.Schema.Types.ObjectId, ref: 'Booking', required: true },
+    // What the commission was on: a booking, or an Insta Work job.
+    booking: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'Booking',
+        required: function () { return !this.instaJob; }
+    },
+    instaJob: { type: mongoose.Schema.Types.ObjectId, ref: 'InstaJob' },
     provider: { type: mongoose.Schema.Types.ObjectId, ref: 'Provider', required: true },
     appliedRule: { type: String, required: true },
     appliedPercentage: { type: Number, required: true },

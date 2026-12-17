@@ -165,7 +165,7 @@ const settle = async (job) => {
         await provider.save();
 
         await CommissionLog.create({
-            booking: null,
+            instaJob: job._id,
             provider: provider._id,
             appliedRule: calculation.ruleApplied,
             appliedPercentage: calculation.commissionRate,
