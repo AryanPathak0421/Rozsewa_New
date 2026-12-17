@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import CategoryIcon from "@/components/CategoryIcon";
 import { motion } from "framer-motion";
 import {
@@ -293,7 +293,11 @@ const InstaWork = () => {
     refreshQuote(service, quantity, "partner", p.rate);
   };
 
+  // Held in a ref: a second tap lands before the button shows as disabled.
+  const bookingNow = useRef(false);
   const book = async () => {
+    if (bookingNow.current) return;
+    bookingNow.current = true;
     setBusy(true);
     try {
       const { data } = await API.post("/insta/jobs", {
@@ -327,6 +331,7 @@ const InstaWork = () => {
         variant: "destructive",
       });
     } finally {
+      bookingNow.current = false;
       setBusy(false);
     }
   };
