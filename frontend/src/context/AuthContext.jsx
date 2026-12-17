@@ -192,6 +192,12 @@ export const AuthProvider = ({ children }) => {
   useEffect(() => {
     const checkAuthStatus = async () => {
       const path = location.pathname;
+      // Trainer pages keep their own login. Checking this one from there sent
+      // the trainer's token to the wrong place, and the refusal signed them out.
+      if (path.startsWith("/trainer")) {
+        setLoading(false);
+        return;
+      }
       const isPageAdmin = path.startsWith("/admin");
       const isPageProvider = path.startsWith("/provider");
 
