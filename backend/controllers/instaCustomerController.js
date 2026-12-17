@@ -30,6 +30,8 @@ const partnerAvailable = (partner, window, config) => (window.mode === 'schedule
     ? Schedule.coversWindow(partner.instaWork?.workingHours, window)
     : Assignment.hasFreshPing(partner, config.pingFreshnessMinutes));
 
+const { areaOf } = require('../utils/hideBookingOtps');
+
 /** The address the customer confirmed, field by field (spec 6). */
 const readAddress = (body) => {
     const d = body.addressDetails || {};
@@ -399,7 +401,7 @@ const createJob = async (req, res) => {
         notify(
             assignedProviderId, 'provider',
             job.bookingMode === 'scheduled' ? '📅 New scheduled Insta Work job' : '⚡ New Insta Work job',
-            `${service.name} — ${qty} ${Pricing.UNIT_LABELS[service.pricingType]}${qty === 1 ? '' : 's'} at ${job.address}${whenText(job)}. Accept now.`
+            `${service.name} — ${qty} ${Pricing.UNIT_LABELS[service.pricingType]}${qty === 1 ? '' : 's'} at ${areaOf(job.address)}${whenText(job)}. Accept now.`
         );
         emitJob(job, 'INSTA_JOB_CREATED', { estimateAmount: job.estimateAmount, serviceName: job.serviceName });
 
@@ -869,7 +871,7 @@ const selectPartner = async (req, res) => {
         await job.save();
 
         notify(partner._id, 'provider', job.bookingMode === 'scheduled' ? '📅 New scheduled Insta Work job' : '⚡ New Insta Work job',
-            `${job.serviceName} at ${job.address}${whenText(job)}. Accept now.`);
+            `${job.serviceName} at ${areaOf(job.address)}${whenText(job)}. Accept now.`);
         emitJob(job, 'INSTA_PARTNER_RESELECTED');
 
         res.json({ job });
