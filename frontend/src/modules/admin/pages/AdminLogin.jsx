@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import { ArrowRight, ShieldCheck, Mail, Lock, Loader2, Eye, EyeOff } from "lucide-react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useToast } from "@/components/ui/use-toast";
+import { isStaffRole } from "@/lib/staffRoles";
 import { useAuth } from "@/context/AuthContext";
 import { validateEmail, sanitizeEmail } from "@/lib/emailValidation";
 
@@ -18,12 +19,11 @@ const AdminLogin = () => {
 
   const { login } = useAuth();
 
-  const isAdminRole = (role) => role === 'admin' || role === 'superadmin' || role === 'supervisor';
 
   useEffect(() => {
     // Redirect if already logged in via context
     const auth = JSON.parse(localStorage.getItem("rozsewa_auth_admin"));
-    if (auth?.token && isAdminRole(auth?.role)) {
+    if (auth?.token && isStaffRole(auth?.role)) {
       navigate(from);
     }
   }, [navigate, from]);
@@ -43,7 +43,7 @@ const AdminLogin = () => {
     try {
       const res = await login(email, password, 'admin');
       if (res.success) {
-        if (!isAdminRole(res.data.role)) {
+        if (!isStaffRole(res.data.role)) {
           toast({ title: "Access Denied", description: "This account is not an admin.", variant: "destructive" });
         } else {
           toast({ title: "Welcome back", description: "Successfully logged in to Admin Panel." });

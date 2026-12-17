@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate, Outlet, useLocation } from "react-router-dom";
+import { isStaffRole, staffMayOpen } from "@/lib/staffRoles";
 import AdminSidebar from "./AdminSidebar";
 import AdminTopNav from "./AdminTopNav";
 import AdminMobileNav from "./AdminMobileNav";
@@ -13,11 +14,14 @@ const AdminLayout = () => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   useEffect(() => {
-    const isAdmin = role === 'admin' || role === 'superadmin' || role === 'supervisor';
     
     if (!loading) {
-      if (!user || !isAdmin) {
+      if (!user || !isStaffRole(role)) {
         navigate("/admin/login", { state: { from: location } });
+        return;
+      }
+      if (!staffMayOpen(user, location.pathname)) {
+        navigate("/admin");
         return;
       }
     }
