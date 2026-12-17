@@ -265,7 +265,7 @@ const RecentBookingsList = ({ hideCompletedAndCancelled = false, surface = 'book
       const events = ["EXTRA_CHARGES_UPDATE", "PAYMENT_COMPLETED", "NEW_NOTIFICATION", "BOOKING_UPDATE",
         "NEW_BOOKING_REQUEST", "BOOKING_TAKEN", "COUNTER_DECISION", "SCHEDULE_ACCEPTED", "SCHEDULE_REJECTED",
         "INSTA_JOB_CREATED", "INSTA_JOB_ACCEPTED", "INSTA_JOB_REASSIGNED", "INSTA_ON_THE_WAY", "INSTA_ARRIVED", "INSTA_WORK_STARTED",
-        "INSTA_WORK_COMPLETED", "INSTA_JOB_PAID", "INSTA_JOB_CANCELLED"];
+        "INSTA_WORK_COMPLETED", "INSTA_JOB_PAID", "INSTA_JOB_CLOSED", "INSTA_JOB_CANCELLED"];
       events.forEach((e) => socket.on(e, handleSocketUpdate));
 
       return () => {

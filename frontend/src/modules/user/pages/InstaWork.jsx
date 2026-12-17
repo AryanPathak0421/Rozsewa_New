@@ -200,7 +200,7 @@ const InstaWork = () => {
   // for a dropped connection; this is what makes the screen feel live.
   useEffect(() => {
     if (!socket) return;
-    const events = ["INSTA_JOB_CREATED","INSTA_JOB_ACCEPTED","INSTA_JOB_REASSIGNED","INSTA_PARTNER_DECLINED","INSTA_ON_THE_WAY","INSTA_ARRIVED","INSTA_WORK_STARTED","INSTA_EXTENSION_REQUESTED","INSTA_EXTENSION_RESPONSE","INSTA_WORK_COMPLETED","INSTA_JOB_PAID","INSTA_JOB_CANCELLED"];
+    const events = ["INSTA_JOB_CREATED","INSTA_JOB_ACCEPTED","INSTA_JOB_REASSIGNED","INSTA_PARTNER_DECLINED","INSTA_ON_THE_WAY","INSTA_ARRIVED","INSTA_WORK_STARTED","INSTA_EXTENSION_REQUESTED","INSTA_EXTENSION_RESPONSE","INSTA_WORK_COMPLETED","INSTA_JOB_PAID","INSTA_JOB_CLOSED","INSTA_JOB_CANCELLED"];
     const refresh = () => { loadActiveJob(); };
     events.forEach((e) => socket.on(e, refresh));
     return () => events.forEach((e) => socket.off(e, refresh));
