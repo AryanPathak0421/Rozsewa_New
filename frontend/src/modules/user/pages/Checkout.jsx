@@ -556,6 +556,7 @@ const Checkout = () => {
                 description: "Your booking request has been cancelled.",
                 variant: "default",
               });
+              setCreatedBooking((b) => ({ ...b, cancelledBy: "user" }));
               setCurrentBookingStatus("cancelled");
             } catch (err) {
               toast({
@@ -1352,7 +1353,9 @@ const Checkout = () => {
               {currentBookingStatus === "pending"
                 ? `Broadcasting your request to all available ${providerLabelPlural} in your area. Please wait...`
                 : currentBookingStatus === "cancelled"
-                  ? "This booking request was cancelled by the provider or has expired."
+                  ? createdBooking?.cancelledBy === "user"
+                    ? "You cancelled this booking request."
+                    : "This booking request was cancelled by the provider or has expired."
                   : paymentMode === "now"
                     ? `A ${providerLabelLower} has accepted your request! Please check your alerts for a 'Pay Now' notification.`
                     : `A ${providerLabelLower} has accepted your request and is assigned to you.`}
