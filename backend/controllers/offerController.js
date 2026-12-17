@@ -1,5 +1,6 @@
 const { pageParams, paginate } = require('../utils/pagination');
 const Offer = require('../models/Offer');
+const { adminRecipients } = require('../utils/adminRecipients');
 
 // @desc    Get all offers for logged in provider
 // @route   GET /api/provider/offers
