@@ -1110,6 +1110,14 @@ const tests = {
         for (let i = 0; i < 15; i += 1) deep = { a: deep };
         assert.strictEqual(await run(deep), '400', 'a deeply nested operator is not waved through');
         assert.strictEqual(await run({ name: 'Asha', mobile: '9876543210' }), 'next', 'a normal body passes');
+    }],
+    R19: ['admin add-money uses an atomic increment, not read-then-save', async () => {
+        const { Wallet } = model('Wallet');
+        const adm = await user('admin');
+        const add = () => http('POST', '/wallet/add', { token: adm.token, body: { amount: 100, type: 'credit' } });
+        await Promise.all([add(), add()]);
+        const w = await Wallet.findOne({ userId: adm.id }).lean();
+        assert.strictEqual(w.balance, 200, 'both concurrent credits landed (no lost update)');
     }]
 };
 

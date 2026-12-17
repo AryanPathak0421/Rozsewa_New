@@ -64,25 +64,16 @@ const addMoney = async (req, res) => {
 
     try {
         const query = req.user.role === 'provider' ? { providerId: req.user._id } : { userId: req.user._id };
-        let wallet = await Wallet.findOne(query);
-
-        if (!wallet) {
-            wallet = await Wallet.create({ ...query, balance: 0 });
-        }
 
         const amt = parseFloat(amount);
         if (isNaN(amt) || amt <= 0) {
             return res.status(400).json({ message: "Amount must be greater than 0" });
         }
 
-        if (type === 'credit') {
-            wallet.balance += amt;
-        } else {
-            wallet.balance -= amt;
-        }
-
-        wallet.updatedAt = Date.now();
-        await wallet.save();
+        // Atomic $inc via addToWallet — reading the balance, changing it and
+        // saving it back loses whatever a concurrent request added in between.
+        const addToWallet = require('../utils/addToWallet');
+        const wallet = await addToWallet(query, 'balance', type === 'credit' ? amt : -amt);
 
         const transaction = await Transaction.create({
             ...query,
