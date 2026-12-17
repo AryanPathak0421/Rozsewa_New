@@ -88,6 +88,11 @@ cron.schedule('20 * * * *', async () => {
     } catch (err) {
         console.error('Error in held payout sweep:', err);
     }
+    try {
+        await require('../services/BookingRefundService').sweepRefunds();
+    } catch (err) {
+        console.error('Error in refund sweep:', err);
+    }
 });
 
 // 2. Monthly Attendance Bonus Tracker (1st of every month at 1:00 AM)

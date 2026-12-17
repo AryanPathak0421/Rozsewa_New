@@ -164,9 +164,15 @@ const createOrder = async (req, res) => {
 
         if (bookingId) {
             const Booking = require('../models/Booking');
-            booking = await Booking.findById(bookingId).select('totalAmount welfareFundAmount extraCharges userId providerId status');
+            booking = await Booking.findById(bookingId).select('totalAmount welfareFundAmount extraCharges userId providerId status paymentStatus');
             if (!booking) {
                 return res.status(404).json({ message: 'Booking not found' });
+            }
+            if (booking.status === 'cancelled') {
+                return res.status(400).json({ message: 'This booking was cancelled, so there is nothing to pay.' });
+            }
+            if (['paid', 'refunded'].includes(booking.paymentStatus)) {
+                return res.status(400).json({ message: 'This booking is already paid.' });
             }
             // Paying a provider who has online payment switched off never opens Razorpay.
             if (booking.providerId) {
@@ -300,6 +306,12 @@ const completeBookingPayment = async (order, paymentId) => {
             // Not recorded: give the claim back so a retry can finish it.
             await PaymentOrder.updateOne({ orderId: order.orderId, consumedBy: paymentId }, { consumedBy: null, consumedAt: null }).catch(() => {});
             throw err;
+        }
+
+        // Cancelled while the customer was paying: the money goes straight back.
+        if (booking.status === 'cancelled') {
+            await require('../services/BookingRefundService').refundCancelledBooking(booking._id);
+            return;
         }
 
         // The job was finished before it was paid: release the partner's payout.

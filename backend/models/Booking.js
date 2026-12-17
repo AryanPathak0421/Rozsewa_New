@@ -397,12 +397,22 @@ const fireCoinReversal = (bookingId, reason) => {
     });
 };
 
+/** A cancelled booking that was paid online is refunded, whoever cancelled it. */
+const fireRefund = (bookingId) => {
+    if (!bookingId) return;
+    setImmediate(() => {
+        require('../services/BookingRefundService').refundCancelledBooking(bookingId)
+            .catch(err => console.error('[Refund] Cancellation hook failed:', err.message));
+    });
+};
+
 const isReversalState = (status, paymentStatus) =>
     status === 'cancelled' || paymentStatus === 'refunded';
 
 // Promise-style hook (no `next`), matching the convention used elsewhere in
 // these models — this Mongoose version does not pass a callback here.
 bookingSchema.pre('save', async function () {
+    this.$locals.refundDue = this.isModified('status') && this.status === 'cancelled';
     // Recorded in pre-save because modifiedPaths() is cleared by the time the
     // post-save hook runs.
     this.$locals.coinReversal =
@@ -411,6 +421,7 @@ bookingSchema.pre('save', async function () {
 });
 
 bookingSchema.post('save', function (doc) {
+    if (this.$locals && this.$locals.refundDue) fireRefund(doc._id);
     if (this.$locals && this.$locals.coinReversal) {
         fireCoinReversal(doc._id, doc.status === 'cancelled' ? 'Booking cancelled' : 'Booking refunded');
     }
@@ -420,6 +431,7 @@ bookingSchema.post('save', function (doc) {
 bookingSchema.post(['findOneAndUpdate', 'updateOne'], function (result) {
     const update = this.getUpdate() || {};
     const fields = { ...(update.$set || {}), ...update };
+    if (fields.status === 'cancelled') fireRefund((result && result._id) || (this.getQuery() || {})._id);
     if (isReversalState(fields.status, fields.paymentStatus)) {
         const id = (result && result._id) || (this.getQuery() || {})._id;
         fireCoinReversal(id, fields.status === 'cancelled' ? 'Booking cancelled' : 'Booking refunded');

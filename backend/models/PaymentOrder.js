@@ -46,7 +46,18 @@ const paymentOrderSchema = mongoose.Schema({
     // Set once, when the payment is accepted. Its presence is what makes a
     // second attempt fail.
     consumedBy: { type: String, default: null },
-    consumedAt: { type: Date, default: null }
+    consumedAt: { type: Date, default: null },
+
+    // The money going back, when the booking it paid for is cancelled
+    // (services/BookingRefundService). Unset until then.
+    refund: {
+        status: { type: String, enum: ['processing', 'processed', 'failed'] },
+        amount: { type: Number },
+        refundId: { type: String },
+        attempts: { type: Number },
+        error: { type: String },
+        at: { type: Date }
+    }
 }, { timestamps: true });
 
 /**
