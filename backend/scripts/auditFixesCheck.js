@@ -1075,6 +1075,15 @@ const tests = {
         const u = await model('User').findOne({ mobile: m });
         assert.strictEqual(await u.matchPassword('123456'), false, 'the account cannot be logged into with 123456');
         assert.strictEqual(await u.matchPassword(pwd), true, 'the returned credentials actually work');
+    }],
+    R15: ['a complaint status must be one of the allowed values', async () => {
+        const adm = await user('admin'), c = await user(), p = await partner(), s = await service(p);
+        const bk = await book(c, p, s);
+        const complaint = await model('Complaint').create({ userId: c.id, bookingId: bk, issueType: 'Other', description: 'Service was not done well', status: 'open' });
+        const r = await http('PUT', `/complaints/admin/${complaint._id}`, { token: adm.token, body: { status: 'totally-made-up' } });
+        assert.strictEqual(r.code, 400, `invalid status rejected cleanly, got ${r.code} ${JSON.stringify(r.body).slice(0, 120)}`);
+        assert.strictEqual((await model('Complaint').findById(complaint._id).lean()).status, 'open', 'the bad status was not persisted');
+        assert.strictEqual((await http('PUT', `/complaints/admin/${complaint._id}`, { token: adm.token, body: { status: 'resolved' } })).code, 200, 'a valid status still works');
     }]
 };
 

@@ -122,6 +122,10 @@ const updateComplaintStatus = async (req, res) => {
             return res.status(404).json({ message: 'Complaint not found' });
         }
 
+        const ALLOWED_STATUS = ['open', 'in-review', 'resolved'];
+        if (status !== undefined && !ALLOWED_STATUS.includes(status)) {
+            return res.status(400).json({ message: `Status must be one of: ${ALLOWED_STATUS.join(', ')}.` });
+        }
         if (status) complaint.status = status;
         if (adminNotes !== undefined) complaint.adminNotes = adminNotes;
 
