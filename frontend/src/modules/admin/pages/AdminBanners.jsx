@@ -61,8 +61,12 @@ const AdminBanners = ({ placement = "top" }) => {
 
     const handleSave = async (e) => {
         e.preventDefault();
-        if (!form.title || !form.imageUrl) {
-            toast({ title: "Title and Image are required", variant: "destructive" });
+        if (!form.title) {
+            toast({ title: "Headline is required", variant: "destructive" });
+            return;
+        }
+        if (!form.imageUrl && !form.videoUrl) {
+            toast({ title: "Add an image or a video", description: "A banner needs at least one of them.", variant: "destructive" });
             return;
         }
 
@@ -119,12 +123,13 @@ const AdminBanners = ({ placement = "top" }) => {
             const res = await API.post("/upload", data, {
                 headers: { "Content-Type": "multipart/form-data" }
             });
-            setForm({ ...form, imageUrl: res.data.url });
+            setForm((f) => ({ ...f, imageUrl: res.data.url }));
             toast({ title: "Image Uploaded" });
         } catch (err) {
             toast({ title: "Upload Failed", variant: "destructive" });
         } finally {
             setIsUploading(false);
+            e.target.value = ""; // so the same file can be picked again
         }
     };
 
@@ -146,7 +151,7 @@ const AdminBanners = ({ placement = "top" }) => {
             const res = await API.post("/admin/banners/upload-video", data, {
                 headers: { "Content-Type": "multipart/form-data" }
             });
-            setForm({ ...form, videoUrl: res.data.url });
+            setForm((f) => ({ ...f, videoUrl: res.data.url }));
             toast({ title: "Video Uploaded" });
         } catch (err) {
             toast({ title: "Upload Failed", description: err.response?.data?.message || "Please try again.", variant: "destructive" });
@@ -156,7 +161,8 @@ const AdminBanners = ({ placement = "top" }) => {
         }
     };
 
-    const handleRemoveVideo = () => setForm({ ...form, videoUrl: "" });
+    const handleRemoveVideo = () => setForm((f) => ({ ...f, videoUrl: "" }));
+    const handleRemoveImage = () => setForm((f) => ({ ...f, imageUrl: "" }));
 
     const handleDelete = async (id) => {
         if (!window.confirm("Remove this banner?")) return;
@@ -247,6 +253,8 @@ const AdminBanners = ({ placement = "top" }) => {
                             <div className="relative h-48 bg-gray-50 overflow-hidden">
                                 {b.imageUrl ? (
                                     <img src={b.imageUrl} alt={b.title} className="w-full h-full object-cover transition-transform group-hover:scale-105 duration-700" />
+                                ) : b.videoUrl ? (
+                                    <video src={b.videoUrl} className="w-full h-full object-cover" muted playsInline preload="metadata" />
                                 ) : (
                                     <div className="w-full h-full flex items-center justify-center"><ImageIcon className="h-8 w-8 text-gray-200" /></div>
                                 )}
@@ -338,6 +346,7 @@ const AdminBanners = ({ placement = "top" }) => {
                                         <h4 className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-gray-400">
                                             Visuals
                                         </h4>
+                                        <div className="relative">
                                         <label className={`relative flex flex-col items-center justify-center w-full h-40 rounded-xl border border-dashed cursor-pointer overflow-hidden transition-all ${form.imageUrl ? 'border-emerald-500 bg-white shadow-sm' : 'border-gray-300 bg-white hover:bg-gray-50'}`}>
                                             <input type="file" className="hidden" onChange={handleImageUpload} accept="image/*" />
                                             {form.imageUrl ? (
@@ -358,13 +367,21 @@ const AdminBanners = ({ placement = "top" }) => {
                                                 </div>
                                             )}
                                         </label>
+                                        {/* Outside the label, so it doesn't open the file picker */}
+                                        {form.imageUrl && (
+                                            <button type="button" onClick={handleRemoveImage} disabled={isUploading} title="Remove image" aria-label="Remove image" className="absolute top-2 right-2 h-7 w-7 flex items-center justify-center rounded-lg bg-black/60 text-white hover:bg-black/80 transition-colors disabled:opacity-50">
+                                                <X className="h-3.5 w-3.5" />
+                                            </button>
+                                        )}
+                                        </div>
+                                        <p className="text-[11px] font-medium text-gray-500">Add an image, a video, or both. With both, the video is what customers see.</p>
 
                                         <div className="space-y-1.5">
                                             <label className="text-[10px] font-black uppercase tracking-widest text-gray-400">Video (Optional, &lt; 10 MB)</label>
                                             {form.videoUrl ? (
                                                 <div className="relative rounded-xl overflow-hidden border border-emerald-500 bg-black shadow-sm">
                                                     <video src={form.videoUrl} className="w-full h-40 object-cover" controls muted />
-                                                    <button type="button" onClick={handleRemoveVideo} className="absolute top-2 right-2 h-7 w-7 flex items-center justify-center rounded-lg bg-black/60 text-white hover:bg-black/80 transition-colors">
+                                                    <button type="button" onClick={handleRemoveVideo} title="Remove video" aria-label="Remove video" className="absolute top-2 right-2 h-7 w-7 flex items-center justify-center rounded-lg bg-black/60 text-white hover:bg-black/80 transition-colors">
                                                         <X className="h-3.5 w-3.5" />
                                                     </button>
                                                 </div>
@@ -433,7 +450,7 @@ const AdminBanners = ({ placement = "top" }) => {
 
                                 <div className="p-5 border-t border-gray-100 bg-white flex gap-3">
                                     <button type="button" onClick={resetForm} className="flex-1 h-12 rounded-xl border border-gray-200 text-[10px] font-black uppercase tracking-widest text-gray-500 hover:bg-gray-50 transition-all">Cancel</button>
-                                    <button onClick={handleSave} disabled={isUploading} className="flex-1 h-12 rounded-xl bg-blue-600 text-[10px] font-black uppercase tracking-widest text-white shadow-sm hover:bg-blue-700 transition-all disabled:opacity-50">
+                                    <button onClick={handleSave} disabled={isUploading || isUploadingVideo} className="flex-1 h-12 rounded-xl bg-blue-600 text-[10px] font-black uppercase tracking-widest text-white shadow-sm hover:bg-blue-700 transition-all disabled:opacity-50">
                                         <Save className="h-3 w-3 inline mr-1.5" /> {editId ? "Update Campaign" : "Launch Campaign"}
                                     </button>
                                 </div>

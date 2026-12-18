@@ -1318,7 +1318,7 @@ const readBannerForm = (body, { partial = false } = {}) => {
         out[k] = d;
     }
     if ((!partial || has('title')) && !out.title) return { error: 'Title is required.' };
-    if ((!partial || has('imageUrl')) && !isMedia(out.imageUrl)) return { error: 'A banner image is required.' };
+    if (out.imageUrl && !isMedia(out.imageUrl)) return { error: 'Invalid image link.' };
     if (out.videoUrl && !isMedia(out.videoUrl)) return { error: 'Invalid video link.' };
     if (out.ctaLink && !(out.ctaLink.startsWith('/') && !out.ctaLink.startsWith('//')) && !isUrl(out.ctaLink)) {
         return { error: 'Link must be an app path like /shops or a full https:// address.' };
@@ -1326,6 +1326,10 @@ const readBannerForm = (body, { partial = false } = {}) => {
     if (out.startDate && out.endDate && out.endDate <= out.startDate) return { error: 'End date must be after the start date.' };
     return { data: out };
 };
+
+// A banner may go without an image only while it has a video, and the other
+// way round: with neither there is nothing to show.
+const NO_BANNER_MEDIA = 'A banner needs an image or a video.';
 
 // @desc    Get all banners
 // @route   GET /api/admin/banners
@@ -1352,6 +1356,7 @@ const addBanner = async (req, res) => {
     try {
         const { data, error } = readBannerForm(req.body);
         if (error) return res.status(400).json({ message: error });
+        if (!data.imageUrl && !data.videoUrl) return res.status(400).json({ message: NO_BANNER_MEDIA });
         const banner = await Banner.create(data);
         res.status(201).json(banner);
     } catch (error) {
@@ -1378,6 +1383,14 @@ const updateBanner = async (req, res) => {
     try {
         const { data, error } = readBannerForm(req.body, { partial: true });
         if (error) return res.status(400).json({ message: error });
+        if (data.imageUrl === '' || data.videoUrl === '') {
+            // Judged on what the banner will have after this edit.
+            const saved = await Banner.findById(req.params.id);
+            if (!saved) return res.status(404).json({ message: 'Banner not found' });
+            if (!(data.imageUrl ?? saved.imageUrl) && !(data.videoUrl ?? saved.videoUrl)) {
+                return res.status(400).json({ message: NO_BANNER_MEDIA });
+            }
+        }
         const banner = await Banner.findByIdAndUpdate(req.params.id, data, { new: true, runValidators: true });
         if (!banner) return res.status(404).json({ message: 'Banner not found' });
         res.json(banner);

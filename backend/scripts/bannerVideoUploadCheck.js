@@ -51,8 +51,9 @@ const carouselUi = feRead('modules/user/components/PromoBannerCarousel.jsx');
 
 console.log('\nBanner carries an optional video, never required (existing banners keep working)');
 
-check('videoUrl defaults to empty, unlike the required imageUrl', () => {
-    assert.ok(/imageUrl: \{ type: String, required: true \}/.test(model));
+check('videoUrl defaults to empty; an image may be left out only when there is a video', () => {
+    assert.ok(/imageUrl: \{ type: String, default: '' \}/.test(model));
+    assert.ok(/!data\.imageUrl && !data\.videoUrl/.test(sliceFn(controller, 'const addBanner')));
     assert.ok(/videoUrl: \{ type: String, default: '' \}/.test(model));
 });
 
@@ -87,7 +88,7 @@ check('a file over 10MB is rejected client-side before the request is even sent'
 check('a chosen video is uploaded to the new endpoint and stored on the form', () => {
     const fn = sliceFn(adminUi, 'const handleVideoUpload');
     assert.ok(/\/admin\/banners\/upload-video/.test(fn));
-    assert.ok(/setForm\(\{ \.\.\.form, videoUrl: res\.data\.url \}\)/.test(fn));
+    assert.ok(/setForm\(\(f\) => \(\{ \.\.\.f, videoUrl: res\.data\.url \}\)\)/.test(fn));
 });
 
 console.log('\nThe customer home page carries the video through, and the carousel plays it');

@@ -3,7 +3,8 @@ const mongoose = require('mongoose');
 const bannerSchema = mongoose.Schema({
     title: { type: String, required: true },
     description: { type: String },
-    imageUrl: { type: String, required: true },
+    // Empty only when there is a video to show instead (see readBannerForm).
+    imageUrl: { type: String, default: '' },
     videoUrl: { type: String, default: '' }, // optional short video shown instead of the image, under 10MB
     ctaLink: { type: String, default: '/shops' },
     ctaText: { type: String, default: 'Book Now' },

@@ -44,7 +44,7 @@ const SpotlightRow = ({ onOpen }) => {
             className="relative h-[180px] w-[85%] max-w-[360px] shrink-0 snap-start overflow-hidden rounded-2xl bg-slate-200 text-left dark:bg-slate-800"
           >
             {s.video ? (
-              <video src={s.video} poster={s.image} className="absolute inset-0 h-full w-full object-cover" autoPlay muted loop playsInline aria-hidden="true" />
+              <video src={s.video} poster={s.image || undefined} className="absolute inset-0 h-full w-full object-cover" autoPlay muted loop playsInline aria-hidden="true" />
             ) : (
               <img src={s.image} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
             )}

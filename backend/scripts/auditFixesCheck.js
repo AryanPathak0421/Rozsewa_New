@@ -1284,6 +1284,30 @@ const tests = {
         // At most five a day from one person.
         for (let i = 0; i < 4; i += 1) assert.strictEqual((await send(c, { rating: 5, topic: 'app', message: `Nice work number ${i}` })).code, 201);
         refused(await send(c, { rating: 5, topic: 'app', message: 'One more message today' }), 'daily limit');
+    }],
+    H5: ['banners: the image can be removed while a video is there, never both', async () => {
+        const a = await user('admin');
+        const img = 'https://img.test/b.jpg', vid = 'https://img.test/b.mp4';
+        const add = (body) => http('POST', '/admin/banners', { token: a.token, body: { ctaLink: '/shops', ...body } });
+        const put = (id, body) => http('PUT', `/admin/banners/${id}`, { token: a.token, body });
+
+        refused(await add({ title: 'Nothing H5', imageUrl: '' }), 'no image and no video');
+        const videoOnly = await add({ title: 'Video H5', imageUrl: '', videoUrl: vid });
+        assert.strictEqual(videoOnly.code, 201, JSON.stringify(videoOnly.body));
+
+        const both = await add({ title: 'Both H5', imageUrl: img, videoUrl: vid });
+        const bare = await put(both.body._id, { imageUrl: '' });
+        assert.strictEqual(bare.code, 200, JSON.stringify(bare.body));
+        assert.strictEqual(bare.body.imageUrl, '');
+        assert.strictEqual(bare.body.videoUrl, vid, 'the video stays');
+        refused(await put(both.body._id, { videoUrl: '' }), 'the video is now all it has');
+        refused(await put(both.body._id, { imageUrl: 'not a link' }), 'a bad image link');
+        const toggled = await http('PATCH', `/admin/banners/${both.body._id}/status`, { token: a.token });
+        assert.strictEqual(toggled.code, 200, 'a video-only banner can be paused');
+
+        const imageOnly = await add({ title: 'Image H5', imageUrl: img });
+        refused(await put(imageOnly.body._id, { imageUrl: '' }), 'the image is all it has');
+        assert.strictEqual((await put(imageOnly.body._id, { title: 'Image H5 b' })).code, 200, 'other edits still save');
     }]
 };
 

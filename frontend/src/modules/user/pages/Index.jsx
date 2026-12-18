@@ -121,7 +121,8 @@ const Index = () => {
         subtitle: b.description || b.subtitle || "",
         ctaText: b.ctaText || "",
         link: b.ctaLink || b.link || "/shops",
-        image: mediaUrl(b.imageUrl || b.image) || defaultBanners[i % defaultBanners.length].image,
+        // A video-only banner has no image: no stock picture before it plays.
+        image: mediaUrl(b.imageUrl || b.image) || (b.videoUrl ? undefined : defaultBanners[i % defaultBanners.length].image),
         video: b.videoUrl ? mediaUrl(b.videoUrl) : null
       }));
       setAdminBanners(aBanners);
