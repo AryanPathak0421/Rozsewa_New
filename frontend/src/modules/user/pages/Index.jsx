@@ -8,6 +8,7 @@ import EmergencyButton from "@/modules/user/components/EmergencyButton";
 import SearchBar from "@/modules/user/components/SearchBar";
 import CategoryGrid from "@/modules/user/components/CategoryGrid";
 import PromoBannerCarousel from "@/modules/user/components/PromoBannerCarousel";
+import HomeServiceRows from "@/modules/user/components/HomeServiceRows";
 import OfferCard from "@/components/OfferCard";
 import ServiceCard from "@/modules/user/components/ServiceCard";
 import RecentBookingTracker from "@/modules/user/components/RecentBookingTracker";
@@ -424,6 +425,9 @@ const Index = () => {
               </div>
               <CategoryGrid showAll={showAllCategories} mode={serviceMode} />
             </section>
+
+            {/* UC-style rows: New and noteworthy + Most booked services */}
+            <HomeServiceRows />
 
             {/* 🎁 Live offers carousel */}
             {homeOffers.length > 0 && (
