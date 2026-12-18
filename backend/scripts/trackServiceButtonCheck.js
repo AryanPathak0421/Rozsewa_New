@@ -22,12 +22,12 @@ check('opens the booking it is on', () => {
 });
 check('started / on the way have their own status colour and a readable label', () => {
     assert.ok(/on_the_way: "bg-sky-100/.test(page) && /started: "bg-indigo-100/.test(page));
-    assert.ok(/String\(booking\.status\)\.replace\(\/_\/g, ' '\)/.test(page));
+    assert.ok(/on_the_way: "Partner on the way"/.test(page) && /started: "In progress"/.test(page));
 });
 
 check('booking details: Chat while in progress, Reschedule only when confirmed', () => {
     assert.ok(/\["confirmed", "on_the_way", "started"\]\.includes\(selectedBooking\.status\) && \(/.test(page));
-    assert.ok(/selectedBooking\.status === "confirmed" && \(\s*<button onClick=\{\(\) => setShowReschedule\(true\)\}/.test(page));
+    assert.ok(/selectedBooking\.status === "confirmed" && \(\s*<button type="button" onClick=\{\(\) => setShowReschedule\(true\)\}/.test(page));
 });
 check('the home page booking card opens its own booking', () => {
     const card = fs.readFileSync(path.join(__dirname, '..', '..', 'frontend', 'src', 'modules', 'user', 'components', 'RecentBookingTracker.jsx'), 'utf8');

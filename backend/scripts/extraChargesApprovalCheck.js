@@ -45,7 +45,7 @@ check('partner sees a waiting card with Remind / Remove, not the OTP buttons', (
 });
 check('customer: code held until answered, My Bookings points at the approval, live refresh', () => {
     assert.ok(/data-endotp-held/.test(tracking) && /bookingDetails\?\.extraStatus !== "pending" && \(/.test(tracking));
-    assert.ok(/booking\.extraStatus === "pending" \? \(/.test(history) && /Approve Extra Charges/.test(history));
+    assert.ok(/booking\.extraStatus === "pending" \? \(/.test(history) && /Approve extra charges/i.test(history));
     assert.ok(/newSocket\.on\("EXTRA_CHARGES_PENDING"[\s\S]{0,120}dispatchEvent\(new CustomEvent\('EXTRA_CHARGES_PENDING'/.test(socket));
 });
 
