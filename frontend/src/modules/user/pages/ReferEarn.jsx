@@ -16,6 +16,7 @@ import {
   UserPlus,
   ShoppingBag,
   Link2,
+  ChevronDown,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import TopNav from "@/modules/user/components/TopNav";
@@ -164,215 +165,179 @@ const ReferEarn = () => {
 
   const steps = data
     ? [
-        { icon: Link2, title: "Share your link", text: "Send your invite link to friends and family." },
-        { icon: UserPlus, title: "Friend signs up", text: "Your code is added when they join through your link." },
-        { icon: ShoppingBag, title: "First order completed", text: `You get ${data.rewardCoins.toLocaleString("en-IN")} coins when their first order is done.` },
+        { icon: Link2, text: "Invite your friends using your referral link." },
+        { icon: UserPlus, text: "Your friend signs up through your link, and your code is added to their account." },
+        { icon: ShoppingBag, text: `You get ${data.rewardCoins.toLocaleString("en-IN")} coins (worth ₹${data.rewardValue}) once they complete their first order.` },
+      ]
+    : [];
+
+  const faqs = data
+    ? [
+        {
+          q: "Who can I refer?",
+          a: "Anyone who is new to RozSewa. Referrals from the same phone or account aren't eligible.",
+        },
+        {
+          q: "When will I get my reward?",
+          a: data.condition || `You get ${data.rewardCoins.toLocaleString("en-IN")} coins once your friend completes their first order.`,
+        },
+        {
+          q: "How can I use my reward?",
+          a: "Rewards are added as RozSewa Coins. Coins are reward points for RozSewa services and can't be withdrawn as cash.",
+        },
       ]
     : [];
 
   return (
-    <div className="min-h-screen bg-background pb-28 md:pb-10">
-      <TopNav />
-      <main className="container max-w-2xl space-y-5 px-4 py-5">
-        {/* Header */}
-        <div className="flex items-center gap-3">
-          <motion.button
-            whileTap={{ scale: 0.92 }}
+    <div className="min-h-screen bg-white dark:bg-slate-950 pb-28 md:pb-10">
+      <div className="hidden md:block"><TopNav /></div>
+      <main className="mx-auto max-w-2xl md:px-4 md:py-6">
+        {/* Hero — UC-style illustrated banner */}
+        <section className="relative h-[220px] overflow-hidden bg-gradient-to-br from-violet-500 via-violet-600 to-indigo-600 md:rounded-3xl">
+          <div className="pointer-events-none absolute -left-16 -top-16 h-56 w-56 rounded-full bg-white/10" />
+          <div className="pointer-events-none absolute -bottom-24 right-[-40px] h-64 w-64 rounded-full border-[28px] border-white/10" />
+          <div className="pointer-events-none absolute right-10 top-8 text-white/30 text-3xl">✦</div>
+          <div className="pointer-events-none absolute left-8 bottom-10 text-white/25 text-xl">✦</div>
+
+          <button
             onClick={() => navigate("/profile")}
             aria-label="Back"
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-border bg-card hover:bg-muted"
+            className="absolute left-3 top-3 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-white/20 text-white backdrop-blur hover:bg-white/30"
           >
             <ArrowLeft className="h-5 w-5" />
-          </motion.button>
-          <div>
-            <h1 className="text-lg font-bold leading-tight text-foreground">Refer & Earn</h1>
-            <p className="text-xs text-muted-foreground">Invite friends to RozSewa and earn coins</p>
+          </button>
+
+          {/* Ticket card */}
+          <div className="absolute left-1/2 top-[58%] -translate-x-1/2 -translate-y-1/2 -rotate-[4deg]">
+            <div className="relative flex h-[110px] w-[250px] overflow-hidden rounded-xl bg-white/95 shadow-2xl shadow-indigo-900/30">
+              <div className="flex flex-1 flex-col justify-between p-3.5">
+                <img src="/RozSewa.png" alt="RozSewa" className="h-6 w-auto self-start object-contain" />
+                <p className="text-[22px] font-semibold leading-none tracking-tight text-slate-900">Invite &amp; Earn</p>
+              </div>
+              <div className="relative w-[70px] border-l-2 border-dashed border-violet-200 bg-violet-50 flex items-center justify-center">
+                <span className="absolute -top-2 -left-2 h-4 w-4 rounded-full bg-violet-600" />
+                <span className="absolute -bottom-2 -left-2 h-4 w-4 rounded-full bg-indigo-600" />
+                <Gift className="h-8 w-8 text-violet-500" />
+              </div>
+            </div>
           </div>
-        </div>
+        </section>
 
         {loading ? (
           <div className="flex min-h-[40vh] items-center justify-center">
-            <Loader2 className="h-7 w-7 animate-spin text-primary" />
+            <Loader2 className="h-7 w-7 animate-spin text-violet-600" />
           </div>
         ) : !data ? (
-          <div className="rounded-2xl border border-border bg-card p-8 text-center">
-            <p className="text-sm font-semibold text-foreground">Referral details aren't available right now.</p>
-            <p className="mt-1 text-xs text-muted-foreground">Please check your connection and try again.</p>
+          <div className="m-4 rounded-2xl border border-slate-200 dark:border-slate-800 p-8 text-center">
+            <p className="text-sm font-semibold text-slate-900 dark:text-white">Referral details aren't available right now.</p>
+            <p className="mt-1 text-xs text-slate-500">Please check your connection and try again.</p>
           </div>
         ) : (
           <>
-            {/* Reward + code */}
-            <section className="overflow-hidden rounded-3xl border border-border bg-card shadow-sm">
-              <div className="relative overflow-hidden bg-gradient-to-br from-primary to-emerald-700 px-6 pb-6 pt-6 text-primary-foreground">
-                <div className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-white/10" />
-                <div className="pointer-events-none absolute -bottom-16 right-16 h-32 w-32 rounded-full bg-white/5" />
-                <div className="relative flex items-start justify-between gap-4">
-                  <div>
-                    <p className="text-xs font-semibold uppercase tracking-wider text-white/75">Earn for every friend</p>
-                    <p className="mt-2 flex items-baseline gap-2">
-                      <span className="text-4xl font-extrabold tabular-nums">{data.rewardCoins.toLocaleString("en-IN")}</span>
-                      <span className="text-base font-semibold text-white/85">coins</span>
-                    </p>
-                    <p className="mt-1 text-sm text-white/80">Worth ₹{data.rewardValue} in RozSewa Coins</p>
-                  </div>
-                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white/15">
-                    <Gift className="h-6 w-6" />
-                  </div>
-                </div>
-              </div>
-
-              <div className="space-y-4 p-5">
-                <div>
-                  <p className="mb-2 text-xs font-medium text-muted-foreground">Your referral code</p>
-                  <div className="flex items-center justify-between gap-3 rounded-2xl border border-dashed border-primary/40 bg-primary/5 py-2 pl-4 pr-2">
-                    <span className="font-mono text-xl font-bold tracking-[0.18em] text-foreground">
-                      {data.referralCode}
-                    </span>
-                    <button
-                      onClick={handleCopyCode}
-                      className="flex h-9 items-center gap-1.5 rounded-xl bg-card px-3 text-xs font-semibold text-foreground shadow-sm ring-1 ring-border hover:bg-muted"
-                    >
-                      {copied ? <Check className="h-4 w-4 text-emerald-500" /> : <Copy className="h-4 w-4" />}
-                      {copied ? "Copied" : "Copy"}
-                    </button>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-2 gap-3">
-                  <motion.button
-                    whileTap={{ scale: 0.97 }}
-                    onClick={handleWhatsApp}
-                    className="flex h-11 items-center justify-center gap-2 rounded-xl bg-[#25D366] text-sm font-semibold text-white shadow-sm hover:brightness-95"
-                  >
-                    <WhatsAppIcon className="h-4 w-4" />
-                    WhatsApp
-                  </motion.button>
-                  <motion.button
-                    whileTap={{ scale: 0.97 }}
-                    onClick={handleShare}
-                    className="flex h-11 items-center justify-center gap-2 rounded-xl bg-foreground text-sm font-semibold text-background shadow-sm hover:opacity-90"
-                  >
-                    <Share2 className="h-4 w-4" />
-                    Share link
-                  </motion.button>
-                </div>
-
-                <p className="truncate text-center text-[11px] text-muted-foreground" title={link}>
-                  {link.replace(/^https?:\/\//, "")}
-                </p>
-              </div>
-            </section>
-
-            {/* Stats */}
-            <section className="grid grid-cols-3 gap-3">
-              {[
-                { icon: Users, value: data.totalReferred, label: "Referred", tone: "text-sky-500" },
-                { icon: Trophy, value: data.totalRewarded, label: "Rewarded", tone: "text-emerald-500" },
-                { icon: Coins, value: data.coinsEarned.toLocaleString("en-IN"), label: "Coins earned", tone: "text-amber-500" },
-              ].map(({ icon: Icon, value, label, tone }) => (
-                <div key={label} className="rounded-2xl border border-border bg-card p-4">
-                  <Icon className={`h-5 w-5 ${tone}`} />
-                  <p className="mt-3 text-2xl font-bold tabular-nums leading-none text-foreground">{value}</p>
-                  <p className="mt-1.5 text-xs text-muted-foreground">{label}</p>
-                </div>
-              ))}
-            </section>
-            {data.pending > 0 && (
-              <p className="-mt-2 text-center text-xs text-muted-foreground">
-                {data.pending} {data.pending === 1 ? "friend is" : "friends are"} yet to complete their first order.
+            {/* Headline + share */}
+            <section className="px-5 pt-6 pb-6 text-center">
+              <h1 className="text-[22px] font-semibold leading-snug tracking-tight text-slate-900 dark:text-white">
+                Earn ₹{data.rewardValue} reward for every successful referral
+              </h1>
+              <p className="mt-1.5 text-[13px] text-slate-500 dark:text-slate-400">
+                {data.rewardCoins.toLocaleString("en-IN")} RozSewa Coins, added to your coin wallet
               </p>
-            )}
+
+              <div className="mt-5 flex items-stretch gap-2.5">
+                <motion.button
+                  whileTap={{ scale: 0.97 }}
+                  onClick={handleShare}
+                  className="flex h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-violet-700 text-[15px] font-semibold text-white shadow-sm hover:bg-violet-800"
+                >
+                  <Share2 className="h-4 w-4" />
+                  Share invite link
+                </motion.button>
+                <motion.button
+                  whileTap={{ scale: 0.94 }}
+                  onClick={handleWhatsApp}
+                  aria-label="Share on WhatsApp"
+                  className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#25D366] text-white shadow-sm hover:brightness-95"
+                >
+                  <WhatsAppIcon className="h-6 w-6" />
+                </motion.button>
+                <motion.button
+                  whileTap={{ scale: 0.94 }}
+                  onClick={() => copyText(link, "Invite link copied")}
+                  aria-label="Copy invite link"
+                  className="flex h-12 w-12 items-center justify-center rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 shadow-sm hover:opacity-90"
+                >
+                  <Link2 className="h-5 w-5" />
+                </motion.button>
+              </div>
+
+              <button
+                onClick={handleCopyCode}
+                className="mx-auto mt-4 flex items-center gap-2 rounded-lg border border-dashed border-violet-300 dark:border-violet-700 px-3 py-1.5 text-[13px] text-slate-600 dark:text-slate-300 hover:bg-violet-50 dark:hover:bg-violet-500/10"
+              >
+                Your code
+                <span className="font-mono font-bold tracking-[0.15em] text-slate-900 dark:text-white">{data.referralCode}</span>
+                {copied ? <Check className="h-3.5 w-3.5 text-emerald-500" /> : <Copy className="h-3.5 w-3.5" />}
+              </button>
+            </section>
+
+            <div className="h-2 bg-slate-100 dark:bg-slate-900" />
 
             {/* How it works */}
-            <section className="rounded-2xl border border-border bg-card p-5">
-              <h2 className="text-sm font-semibold text-foreground">How it works</h2>
-              <ol className="mt-4 space-y-4">
-                {steps.map(({ icon: Icon, title, text }, index) => (
-                  <li key={title} className="relative flex gap-3">
-                    {index < steps.length - 1 && (
-                      <span className="absolute left-[17px] top-10 h-[calc(100%-24px)] w-px bg-border" aria-hidden="true" />
-                    )}
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
-                      <Icon className="h-4 w-4" />
-                    </div>
-                    <div className="pt-0.5">
-                      <p className="text-sm font-semibold text-foreground">{title}</p>
-                      <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">{text}</p>
-                    </div>
+            <section className="px-5 py-6">
+              <h2 className="text-[18px] font-semibold text-slate-900 dark:text-white">How it works</h2>
+              <ul className="mt-4 space-y-4">
+                {steps.map(({ icon: Icon, text }) => (
+                  <li key={text} className="flex gap-3.5">
+                    <Icon className="mt-0.5 h-5 w-5 shrink-0 text-slate-700 dark:text-slate-300" strokeWidth={1.75} />
+                    <p className="text-[14px] leading-relaxed text-slate-700 dark:text-slate-300">{text}</p>
                   </li>
                 ))}
-              </ol>
+              </ul>
             </section>
 
-            {/* Apply someone else's code — only offered while it can still count */}
-            {!data.referredBy && data.totalReferred === 0 && (
-              <section className="rounded-2xl border border-border bg-card p-5">
-                <h2 className="text-sm font-semibold text-foreground">Were you invited by a friend?</h2>
-                <p className="mt-1 text-xs text-muted-foreground">
-                  Enter their code before your first completed order so they get their reward.
-                </p>
-                <div className="mt-4 flex gap-2">
-                  <input
-                    value={code}
-                    onChange={(e) => setCode(e.target.value.toUpperCase())}
-                    onKeyDown={(e) => e.key === "Enter" && handleApplyCode()}
-                    placeholder="Enter code"
-                    maxLength={20}
-                    aria-label="Friend's referral code"
-                    className="h-11 min-w-0 flex-1 rounded-xl border border-border bg-background px-4 font-mono text-sm font-semibold uppercase tracking-widest text-foreground outline-none placeholder:font-sans placeholder:normal-case placeholder:tracking-normal placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/20"
-                  />
-                  <motion.button
-                    whileTap={{ scale: 0.96 }}
-                    onClick={handleApplyCode}
-                    disabled={applying || !code.trim()}
-                    className="flex h-11 items-center gap-2 rounded-xl bg-primary px-5 text-sm font-semibold text-primary-foreground disabled:opacity-50"
-                  >
-                    {applying && <Loader2 className="h-4 w-4 animate-spin" />}
-                    Apply
-                  </motion.button>
-                </div>
-              </section>
-            )}
+            <div className="h-2 bg-slate-100 dark:bg-slate-900" />
 
-            {/* Who you've referred */}
-            <section className="overflow-hidden rounded-2xl border border-border bg-card">
-              <div className="flex items-center justify-between border-b border-border px-5 py-4">
-                <h2 className="text-sm font-semibold text-foreground">Your referrals</h2>
-                {data.totalReferred > 0 && (
-                  <span className="text-xs text-muted-foreground">{data.totalReferred} total</span>
-                )}
+            {/* Your referrals + stats */}
+            <section className="px-5 py-6">
+              <div className="flex items-center justify-between">
+                <h2 className="text-[18px] font-semibold text-slate-900 dark:text-white">Your referrals</h2>
+                <span className="text-[13px] text-slate-500">
+                  {data.coinsEarned.toLocaleString("en-IN")} coins earned
+                </span>
               </div>
-              {data.referrals.length === 0 ? (
-                <div className="flex flex-col items-center px-6 py-10 text-center">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-full bg-muted">
-                    <Users className="h-5 w-5 text-muted-foreground" />
+              <div className="mt-3 grid grid-cols-3 gap-2.5">
+                {[
+                  { icon: Users, value: data.totalReferred, label: "Referred", tone: "text-sky-600" },
+                  { icon: Trophy, value: data.totalRewarded, label: "Rewarded", tone: "text-emerald-600" },
+                  { icon: Clock, value: data.pending || 0, label: "Pending", tone: "text-amber-600" },
+                ].map(({ icon: Icon, value, label, tone }) => (
+                  <div key={label} className="rounded-xl border border-slate-200 dark:border-slate-800 p-3">
+                    <Icon className={`h-4 w-4 ${tone}`} />
+                    <p className="mt-2 text-xl font-semibold tabular-nums leading-none text-slate-900 dark:text-white">{value}</p>
+                    <p className="mt-1 text-[12px] text-slate-500">{label}</p>
                   </div>
-                  <p className="mt-3 text-sm font-semibold text-foreground">No referrals yet</p>
-                  <p className="mt-1 max-w-xs text-xs text-muted-foreground">
-                    Friends who sign up with your link will appear here.
-                  </p>
-                </div>
+                ))}
+              </div>
+
+              {data.referrals.length === 0 ? (
+                <p className="mt-4 text-[13px] text-slate-500">Friends who sign up with your link will appear here.</p>
               ) : (
-                <ul className="divide-y divide-border">
+                <ul className="mt-3 divide-y divide-slate-100 dark:divide-slate-800">
                   {data.referrals.map((referral, index) => {
                     const status = STATUS[statusOf(referral)] || STATUS.pending;
                     const StatusIcon = status.icon;
                     return (
-                      <li key={`${referral.name}-${index}`} className="flex items-center gap-3 px-5 py-3.5">
-                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-semibold text-primary">
+                      <li key={`${referral.name}-${index}`} className="flex items-center gap-3 py-3">
+                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-violet-100 dark:bg-violet-500/15 text-sm font-semibold text-violet-700 dark:text-violet-300">
                           {initials(referral.name)}
                         </div>
                         <div className="min-w-0 flex-1">
-                          <p className="truncate text-sm font-semibold text-foreground">
+                          <p className="truncate text-[14px] font-semibold text-slate-900 dark:text-white">
                             {referral.name || "RozSewa customer"}
                           </p>
-                          <p className="text-xs text-muted-foreground">
+                          <p className="text-[12px] text-slate-500">
                             Joined{" "}
-                            {new Date(referral.joinedAt).toLocaleDateString("en-IN", {
-                              day: "numeric",
-                              month: "short",
-                              year: "numeric",
-                            })}
+                            {new Date(referral.joinedAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}
                           </p>
                         </div>
                         <span
@@ -389,10 +354,56 @@ const ReferEarn = () => {
               )}
             </section>
 
-            <p className="px-2 text-center text-[11px] leading-relaxed text-muted-foreground">
-              {data.condition} Coins are reward points for RozSewa services and can't be withdrawn as cash.
-              Referrals from the same phone or account aren't eligible.
-            </p>
+            {/* Apply someone else's code — only offered while it can still count */}
+            {!data.referredBy && data.totalReferred === 0 && (
+              <>
+                <div className="h-2 bg-slate-100 dark:bg-slate-900" />
+                <section className="px-5 py-6">
+                  <h2 className="text-[18px] font-semibold text-slate-900 dark:text-white">Were you invited by a friend?</h2>
+                  <p className="mt-1 text-[13px] text-slate-500">
+                    Enter their code before your first completed order so they get their reward.
+                  </p>
+                  <div className="mt-4 flex gap-2">
+                    <input
+                      value={code}
+                      onChange={(e) => setCode(e.target.value.toUpperCase())}
+                      onKeyDown={(e) => e.key === "Enter" && handleApplyCode()}
+                      placeholder="Enter code"
+                      maxLength={20}
+                      aria-label="Friend's referral code"
+                      className="h-11 min-w-0 flex-1 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-4 font-mono text-sm font-semibold uppercase tracking-widest text-slate-900 dark:text-white outline-none placeholder:font-sans placeholder:normal-case placeholder:tracking-normal placeholder:text-slate-400 focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20"
+                    />
+                    <motion.button
+                      whileTap={{ scale: 0.96 }}
+                      onClick={handleApplyCode}
+                      disabled={applying || !code.trim()}
+                      className="flex h-11 items-center gap-2 rounded-xl bg-violet-700 px-5 text-sm font-semibold text-white disabled:opacity-50"
+                    >
+                      {applying && <Loader2 className="h-4 w-4 animate-spin" />}
+                      Apply
+                    </motion.button>
+                  </div>
+                </section>
+              </>
+            )}
+
+            <div className="h-2 bg-slate-100 dark:bg-slate-900" />
+
+            {/* FAQs */}
+            <section className="px-5 py-6">
+              <h2 className="text-[18px] font-semibold text-slate-900 dark:text-white">Frequently asked questions</h2>
+              <div className="mt-2 divide-y divide-slate-100 dark:divide-slate-800">
+                {faqs.map(({ q, a }) => (
+                  <details key={q} className="group py-3.5">
+                    <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-[14px] font-semibold text-slate-900 dark:text-white [&::-webkit-details-marker]:hidden">
+                      {q}
+                      <ChevronDown className="h-4 w-4 shrink-0 text-slate-500 transition-transform group-open:rotate-180" />
+                    </summary>
+                    <p className="mt-2 text-[13px] leading-relaxed text-slate-600 dark:text-slate-400">{a}</p>
+                  </details>
+                ))}
+              </div>
+            </section>
           </>
         )}
       </main>
