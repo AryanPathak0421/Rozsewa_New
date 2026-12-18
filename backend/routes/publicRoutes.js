@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const { getPublicBanners, getPublicCategories, getFeaturedProviders, getPublicProviders, getPublicConfig, getPublicServiceByProvider, getPublicProviderById, getPublicCategoryByName, getPublicCoupons, validateCoupon, verifyReferralCode, getPublicZones, getServicePincodes, getPublicSearchSuggestions } = require('../controllers/homeController');
+const { getPublicBanners, getPublicCategories, getFeaturedProviders, getPublicProviders, getPublicConfig, getPublicServiceByProvider, getPublicProviderById, getPublicCategoryByName, getPublicCoupons, validateCoupon, verifyReferralCode, getPublicZones, getServicePincodes, getPublicSearchSuggestions, getHomeServices } = require('../controllers/homeController');
 const { getPublicProviderReviews } = require('../controllers/bookingController');
 
 router.get('/banners', getPublicBanners);
@@ -34,6 +34,7 @@ router.post('/provider-banners/:id/click', providerBannerController.trackClick);
 // Live offer cards for the customer app (Offers tab + home carousel).
 const { getPublicOffers } = require('../controllers/offerManagementController');
 router.get('/offers', getPublicOffers);
+router.get('/home-services', getHomeServices);
 
 // "Want to become a Sewak?" enquiry, submitted from the Provider Login screen.
 router.post('/sewak-enquiry', require('../controllers/sewakEnquiryController').createEnquiry);

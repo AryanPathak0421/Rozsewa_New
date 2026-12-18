@@ -816,7 +816,85 @@ const getPublicSearchSuggestions = async (req, res) => {
         res.status(500).json({ message: error.message });
     }
 };
+// Home page rows: "New and noteworthy" (newest admin-catalogue services that
+// have a picture) and "Most booked services" (counted from real bookings).
+// Public, so it returns catalogue facts only, never who booked what. Cached
+// briefly because the count is an aggregation over every booking.
+const HOME_SERVICES_TTL_MS = 5 * 60 * 1000;
+let homeServicesCache = { at: 0, data: null };
+
+const getHomeServices = async (req, res) => {
+    try {
+        if (homeServicesCache.data && Date.now() - homeServicesCache.at < HOME_SERVICES_TTL_MS) {
+            return res.json(homeServicesCache.data);
+        }
+        const Booking = require('../models/Booking');
+        const catalogue = { providerId: null, visible: true, visibleTo: { $in: ['partner', 'both'] } };
+        const key = (n) => String(n || '').trim().toLowerCase();
+
+        const newestDocs = await Service.find({ ...catalogue, image: { $nin: [null, ''] } })
+            .sort({ createdAt: -1 }).limit(10).select('name image category subcategory').lean();
+        const newest = newestDocs.map((s) => ({
+            id: String(s._id), name: s.name, image: s.image, category: s.category || '', subcategory: s.subcategory || ''
+        }));
+
+        const counts = await Booking.aggregate([
+            { $match: { status: { $ne: 'cancelled' }, serviceName: { $type: 'string', $ne: '' } } },
+            {
+                $group: {
+                    _id: { $toLower: { $trim: { input: '$serviceName' } } },
+                    name: { $first: { $trim: { input: '$serviceName' } } },
+                    bookings: { $sum: 1 },
+                    ratingSum: { $sum: { $cond: [{ $gt: ['$rating', 0] }, '$rating', 0] } },
+                    ratingCount: { $sum: { $cond: [{ $gt: ['$rating', 0] }, 1, 0] } }
+                }
+            },
+            { $sort: { bookings: -1, _id: 1 } },
+            { $limit: 20 }
+        ]);
+
+        let mostBooked = [];
+        if (counts.length) {
+            const names = counts.map((c) => c.name);
+            const caseless = { locale: 'en', strength: 2 };
+            const [catalogDocs, offers] = await Promise.all([
+                Service.find({ ...catalogue, name: { $in: names } }).collation(caseless).select('name image duration category').lean(),
+                Service.find({ providerId: { $ne: null }, visible: true, pendingSkillSession: { $ne: true }, price: { $gt: 0 }, name: { $in: names } })
+                    .collation(caseless).select('name price image providerId').lean()
+            ]);
+            const verified = new Set((await Provider.find({
+                _id: { $in: [...new Set(offers.map((o) => String(o.providerId)))] }, status: 'verified'
+            }).select('_id').lean()).map((p) => String(p._id)));
+
+            mostBooked = counts.map((c) => {
+                const cat = catalogDocs.find((s) => key(s.name) === c._id);
+                const live = offers.filter((o) => key(o.name) === c._id && verified.has(String(o.providerId)));
+                return {
+                    name: cat?.name || c.name,
+                    image: cat?.image || live.find((o) => o.image)?.image || null,
+                    category: cat?.category || '',
+                    duration: cat?.duration || null,
+                    bookings: c.bookings,
+                    rating: c.ratingCount ? Math.round((c.ratingSum / c.ratingCount) * 10) / 10 : null,
+                    ratingCount: c.ratingCount,
+                    startingPrice: live.length ? Math.min(...live.map((o) => o.price)) : null
+                };
+            })
+                // Only what a customer can actually book today.
+                .filter((s) => s.startingPrice !== null)
+                .slice(0, 10);
+        }
+
+        const data = { newest, mostBooked };
+        homeServicesCache = { at: Date.now(), data };
+        res.json(data);
+    } catch (error) {
+        res.status(500).json({ message: 'Could not load home services' });
+    }
+};
+
 module.exports = {
+    getHomeServices,
     getPublicBanners,
     getPublicCategories,
     getFeaturedProviders,

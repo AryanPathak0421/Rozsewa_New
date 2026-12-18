@@ -1143,6 +1143,50 @@ const tests = {
         const w = await CoinWallet.findOne({ ownerId: owner.id }).lean();
         assert.strictEqual(w.totalRefunded || 0, 0, 'a released (never-committed) hold refunds nothing to the stat');
         assert.strictEqual(w.balance, 50, 'the held coins are back in the balance');
+    }],
+    H1: ['home services: most booked ranks real bookings, newest lists catalog, no customer data', async () => {
+        const Service = model('Service');
+        const Booking = model('Booking');
+        // Admin catalog entries (no providerId) give the picture; Sofa Wash X is newer.
+        await Service.create({ providerId: null, name: 'Home Spa X', category: 'Cleaning', categoryId: cat._id, price: 0, image: 'https://img.test/spa.jpg' });
+        await wait(20);
+        await Service.create({ providerId: null, name: 'Sofa Wash X', category: 'Cleaning', categoryId: cat._id, price: 0, image: 'https://img.test/sofa.jpg' });
+        await Service.create({ providerId: null, name: 'Hidden X', category: 'Cleaning', categoryId: cat._id, price: 0, image: 'https://img.test/h.jpg', visible: false });
+
+        const good = await partner();
+        const unverified = await partner({ status: 'pending' });
+        const spa = await service(good, { name: 'Home Spa X', price: 499 });
+        await service(unverified, { name: 'Home Spa X', price: 99 }); // must not become "starts at"
+        const sofa = await service(good, { name: 'Sofa Wash X', price: 299 });
+
+        const c1 = await user();
+        const c2 = await user();
+        const b1 = await book(c1, good, spa, { serviceName: 'Home Spa X' });
+        const b2 = await book(c2, good, spa, { serviceName: 'Home Spa X' });
+        const b3 = await book(c1, good, sofa, { serviceName: 'Sofa Wash X' });
+        await Booking.updateOne({ _id: b1 }, { rating: 5 });
+        await Booking.updateOne({ _id: b2 }, { rating: 4 });
+        await Booking.updateOne({ _id: b3 }, { status: 'cancelled' }); // cancelled never counts
+
+        const r = await http('GET', '/public/home-services');
+        assert.strictEqual(r.code, 200, JSON.stringify(r.body).slice(0, 200));
+        const { mostBooked, newest } = r.body;
+        const top = mostBooked.find((s) => s.name === 'Home Spa X');
+        assert.ok(top, 'a booked service is listed');
+        assert.strictEqual(top.bookings, 2, 'counts both live bookings');
+        assert.strictEqual(top.rating, 4.5, 'average of real ratings');
+        assert.strictEqual(top.ratingCount, 2);
+        assert.strictEqual(top.startingPrice, 499, 'lowest price from a verified partner only');
+        assert.strictEqual(top.image, 'https://img.test/spa.jpg', 'catalog picture');
+        assert.ok(!mostBooked.some((s) => s.name === 'Sofa Wash X'), 'cancelled-only service is not "most booked"');
+        for (let i = 1; i < mostBooked.length; i += 1) assert.ok(mostBooked[i - 1].bookings >= mostBooked[i].bookings, 'sorted by bookings');
+
+        const names = newest.map((s) => s.name);
+        assert.ok(names.indexOf('Sofa Wash X') > -1 && names.indexOf('Sofa Wash X') < names.indexOf('Home Spa X'), 'newest first');
+        assert.ok(!names.includes('Hidden X'), 'hidden catalog entries stay hidden');
+
+        const raw = JSON.stringify(r.body);
+        assert.ok(!raw.includes(c1.mobile) && !raw.includes('Rose Apts') && !raw.includes(c1.id), 'no customer data in a public response');
     }]
 };
 
