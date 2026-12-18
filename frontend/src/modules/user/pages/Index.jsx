@@ -356,8 +356,18 @@ const Index = () => {
           positioned descendant there (a card's favorite heart, a "Coming
           Soon" badge) painted on top of the search suggestion dropdown
           nested in here, since <main> comes later in the DOM. */}
-      <div className="relative z-30 pt-3 pb-4 px-5 sm:px-8 bg-gradient-to-b from-[#e0f2fe] via-[#f0f9ff] to-slate-50 dark:from-slate-900 dark:via-slate-900/50 dark:to-slate-950 rounded-b-[2rem] shadow-sm">
-        <div className="max-w-7xl mx-auto relative z-20">
+      <div className="relative z-30 h-[370px] md:h-[330px] rounded-b-[2rem] shadow-lg shadow-slate-900/20">
+        {/* Banner fills the whole hero area (replaces the solid colour block) */}
+        <div className="absolute inset-0 z-0 rounded-b-[2rem] overflow-hidden">
+          <PromoBannerCarousel fill banners={topBanners} defaultBanners={defaultBanners} onBannerClick={handleBannerClick} />
+        </div>
+        {/* Top scrim so the white search pill stays readable over any banner */}
+        <div className="absolute inset-x-0 top-0 h-48 md:h-28 z-10 bg-gradient-to-b from-black/55 via-black/25 to-transparent pointer-events-none" />
+        {/* Search overlaid near the top; parent is NOT clipped so the
+            suggestions dropdown can spill below the hero. */}
+        {/* On mobile the home header is laid over the banner (see TopNav),
+            so the search starts below it. */}
+        <div className="relative z-20 max-w-7xl mx-auto px-4 sm:px-8 pt-[88px] md:pt-3">
           <SearchBar mode={serviceMode} onSearch={handleSearch} onFilterClick={(query) => {
             let url = `/shops?mode=${serviceMode}&filterOpen=true`;
             if (query && query.trim()) url += `&search=${encodeURIComponent(query)}`;
@@ -370,9 +380,6 @@ const Index = () => {
 
         {/* Active Booking Tracker */}
         <RecentBookingTracker />
-
-        {/* Banner Section */}
-        <PromoBannerCarousel banners={topBanners} defaultBanners={defaultBanners} onBannerClick={handleBannerClick} />
 
         {/* Global Service Mode Toggle */}
         <div className="flex flex-col items-center justify-center mt-6 mb-8 px-4">
@@ -406,7 +413,7 @@ const Index = () => {
             <section>
               <div className="flex items-center justify-between mb-5">
                 <h2 className="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                  <span className="text-blue-500 text-2xl leading-none">#</span> Your Nearby Experts
+                  <span className="inline-block w-1.5 h-6 rounded-full bg-blue-600 dark:bg-blue-500"></span> Your Nearby Experts
                 </h2>
                 <button
                   onClick={() => setShowAllCategories(!showAllCategories)}

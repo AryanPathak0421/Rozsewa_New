@@ -3,7 +3,7 @@ import { useState, useRef, useEffect } from "react";
 // Self-contained so it can be rendered more than once on the same page
 // (e.g. once at the top of Home, once above Bazaar Chats) without two
 // instances fighting over one scroll ref/currentBanner index.
-const PromoBannerCarousel = ({ banners, defaultBanners, onBannerClick, onBannerSeen }) => {
+const PromoBannerCarousel = ({ banners, defaultBanners, onBannerClick, onBannerSeen, fill = false }) => {
   const [currentBanner, setCurrentBanner] = useState(0);
   const scrollRef = useRef(null);
 
@@ -46,7 +46,9 @@ const PromoBannerCarousel = ({ banners, defaultBanners, onBannerClick, onBannerS
   if (banners.length === 0) return null;
 
   return (
-    <div className="relative w-full aspect-[21/9] sm:aspect-[3/1] max-h-[220px] rounded-[4px] overflow-hidden shadow-sm group bg-slate-100 dark:bg-slate-900 border border-slate-200/50 dark:border-slate-800/50">
+    <div className={fill
+      ? "relative w-full h-full overflow-hidden group bg-slate-200 dark:bg-slate-900"
+      : "relative w-full aspect-[16/9] sm:aspect-[21/9] max-h-[240px] rounded-3xl overflow-hidden shadow-lg shadow-slate-900/10 group bg-slate-100 dark:bg-slate-900"}>
       <div
         ref={scrollRef}
         onScroll={handleScroll}
@@ -107,11 +109,11 @@ const PromoBannerCarousel = ({ banners, defaultBanners, onBannerClick, onBannerS
       </div>
 
       {/* Banner Pagination Dots */}
-      <div className="absolute bottom-3 right-4 flex gap-1.5 z-20 bg-black/20 backdrop-blur-md px-2 py-1.5 rounded-full pointer-events-none">
+      <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-1.5 z-20 pointer-events-none">
         {banners.map((_, i) => (
           <div
             key={i}
-            className={`h-1.5 rounded-full transition-all duration-300 ${i === currentBanner ? "w-4 bg-white" : "w-1.5 bg-white/50"}`}
+            className={`h-1.5 rounded-full transition-all duration-300 shadow ${i === currentBanner ? "w-5 bg-white" : "w-1.5 bg-white/60"}`}
           />
         ))}
       </div>

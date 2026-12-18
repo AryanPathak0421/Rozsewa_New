@@ -17,6 +17,38 @@ const defaultCategories = [
   { name: "Pandit", icon: "BookOpen", color: "bg-amber-50 text-amber-700" },
 ];
 
+// A distinct icon + soft colour for each service, matched by keyword so every
+// category looks different even when the admin hasn't uploaded a category image.
+const CATEGORY_STYLES = [
+  { k: ["clean", "maid", "housekeep", "sofa clean"], Icon: LucideIcons.Sparkles, tint: "text-emerald-600 dark:text-emerald-400" },
+  { k: ["plumb", "water", "tap", "pipe", "bath"], Icon: LucideIcons.Wrench, tint: "text-sky-600 dark:text-sky-400" },
+  { k: ["interior", "decor", "furnish"], Icon: LucideIcons.Sofa, tint: "text-violet-600 dark:text-violet-400" },
+  { k: ["paint"], Icon: LucideIcons.Paintbrush, tint: "text-orange-600 dark:text-orange-400" },
+  { k: ["electric", "wiring", "light"], Icon: LucideIcons.Zap, tint: "text-amber-600 dark:text-amber-400" },
+  { k: ["ac", "air", "cool", "fridge"], Icon: LucideIcons.Wind, tint: "text-cyan-600 dark:text-cyan-400" },
+  { k: ["salon", "beauty", "spa", "hair", "makeup"], Icon: LucideIcons.Scissors, tint: "text-pink-600 dark:text-pink-400" },
+  { k: ["carpenter", "wood", "furniture"], Icon: LucideIcons.Hammer, tint: "text-amber-700 dark:text-amber-400" },
+  { k: ["pest", "termite"], Icon: LucideIcons.Bug, tint: "text-lime-600 dark:text-lime-400" },
+  { k: ["appliance", "mechanic", "car", "vehicle"], Icon: LucideIcons.Car, tint: "text-indigo-600 dark:text-indigo-400" },
+  { k: ["medical", "doctor", "health", "nurse"], Icon: LucideIcons.Stethoscope, tint: "text-red-600 dark:text-red-400" },
+  { k: ["pandit", "pooja", "priest"], Icon: LucideIcons.BookOpen, tint: "text-amber-700 dark:text-amber-400" },
+];
+const PALETTE = [
+  "text-blue-600 dark:text-blue-400",
+  "text-emerald-600 dark:text-emerald-400",
+  "text-violet-600 dark:text-violet-400",
+  "text-pink-600 dark:text-pink-400",
+  "text-amber-600 dark:text-amber-400",
+  "text-cyan-600 dark:text-cyan-400",
+];
+const styleFor = (cat, i) => {
+  const n = (cat?.name || "").toLowerCase();
+  const m = CATEGORY_STYLES.find((s) => s.k.some((w) => n.includes(w)));
+  if (m) return m;
+  const Icon = LucideIcons[cat?.icon] || LucideIcons.LayoutGrid;
+  return { Icon, tint: PALETTE[i % PALETTE.length] };
+};
+
 const CategoryGrid = ({ showAll = true, mode = "partner", searchQuery = "" }) => {
   const navigate = useNavigate();
   const [categories, setCategories] = useState([]);
@@ -92,6 +124,7 @@ const CategoryGrid = ({ showAll = true, mode = "partner", searchQuery = "" }) =>
   }
 
   const renderCategory = (cat, i, isGrid = true) => {
+    const st = styleFor(cat, i);
     return (
       <motion.button
         key={cat._id}
@@ -110,20 +143,18 @@ const CategoryGrid = ({ showAll = true, mode = "partner", searchQuery = "" }) =>
             }
           }
         }}
-        className={`group relative flex flex-col items-center text-center w-full h-full bg-white dark:bg-slate-900 rounded-[20px] shadow-[0_2px_12px_rgba(0,0,0,0.06)] dark:shadow-none border border-slate-100 dark:border-slate-800 p-2 sm:p-3 transition-all ${cat.isComingSoon ? "cursor-not-allowed opacity-60 grayscale" : "hover:shadow-md hover:border-slate-200"}`}
+        className={`group relative flex flex-col items-center text-center w-full h-full transition-all ${cat.isComingSoon ? "cursor-not-allowed opacity-60 grayscale" : ""}`}
       >
         {cat.isComingSoon && (
           <span className="absolute top-1 right-1 z-20 rounded-full bg-slate-900/85 dark:bg-black/85 px-1.5 py-0.5 text-[8px] sm:text-[9px] font-black uppercase tracking-wide text-white shadow-sm">
             Coming Soon
           </span>
         )}
-        <div className={`relative flex items-center justify-center w-[90%] sm:w-[85%] aspect-square rounded-full bg-[#006e33] dark:bg-emerald-800 mb-2 sm:mb-3 transition-transform duration-300 group-hover:scale-105 mx-auto overflow-hidden shrink-0`}>
+        <div className={`relative flex items-center justify-center w-full aspect-square rounded-2xl bg-[#f3f3f6] dark:bg-slate-800/80 mb-2 transition-transform duration-300 group-hover:scale-[1.02] mx-auto overflow-hidden shrink-0`}>
           {cat.image ? (
-            <img src={cat.image} alt={cat.name} className="absolute inset-0 w-full h-full object-cover" />
+            <img src={cat.image} alt={cat.name} loading="lazy" className="absolute inset-0 w-full h-full object-cover" />
           ) : (
-            <div className={`[&>svg]:w-7 [&>svg]:h-7 text-white relative z-10`}>
-              {getIcon(cat.icon)}
-            </div>
+            <st.Icon className={`w-9 h-9 ${st.tint}`} strokeWidth={2} />
           )}
         </div>
 

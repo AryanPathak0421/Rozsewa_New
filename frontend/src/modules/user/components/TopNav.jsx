@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { MapPin, ChevronDown, Bell, User, Moon, Sun, Home, Store, ClipboardList, Heart, Maximize2, Minimize2 } from "lucide-react";
+import { MapPin, ChevronDown, Bell, User, Moon, Sun, Home, Store, ClipboardList, Heart, Maximize2, Minimize2, Wallet as WalletIcon } from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useTheme } from "@/context/ThemeContext";
 import { useAuth } from "@/context/AuthContext";
@@ -157,6 +157,21 @@ const libraries = ['places'];
     };
   }, [user, location.pathname]);
 
+  // Home (mobile) gets an Urban-Company-style header that sits over the
+  // banner: location on the left, wallet + profile on the right.
+  const isHome = location.pathname === "/home";
+  const [walletBalance, setWalletBalance] = useState(null);
+  useEffect(() => {
+    if (!isHome || !user || user.role !== "customer") { setWalletBalance(null); return; }
+    let alive = true;
+    API.get("/wallet")
+      .then(({ data }) => { if (alive) setWalletBalance(Math.max(0, Number(data?.balance) || 0)); })
+      .catch(() => { if (alive) setWalletBalance(null); });
+    return () => { alive = false; };
+  }, [isHome, user]);
+  const cityLabel = city ? city.replace(" (Detected)", "").replace(" (Map)", "") : "Select Location";
+  const addressLine = user?.addresses?.[0]?.address || user?.address || "Tap to change location";
+
   const handleCitySelect = async (selectedCity, coordinates = null) => {
     setCity(selectedCity);
     sessionStorage.setItem("rozsewa_user_city", selectedCity);
@@ -216,7 +231,9 @@ const libraries = ['places'];
       <motion.header 
         initial={{ y: -20, opacity: 0 }} 
         animate={{ y: 0, opacity: 1 }} 
-        className="sticky top-0 z-50 bg-white/80 dark:bg-[#0B1120]/80 backdrop-blur-xl border-b border-slate-200 dark:border-slate-800 shadow-sm"
+        className={isHome
+          ? "absolute md:sticky top-0 inset-x-0 z-50 bg-transparent md:bg-white/80 md:dark:bg-[#0B1120]/80 md:backdrop-blur-xl md:border-b md:border-slate-200 md:dark:border-slate-800 md:shadow-sm"
+          : "sticky top-0 z-50 bg-white/80 dark:bg-[#0B1120]/80 backdrop-blur-xl border-b border-slate-200 dark:border-slate-800 shadow-sm"}
       >
         {/* Desktop Navbar */}
         <div className="hidden md:block">
@@ -296,8 +313,54 @@ const libraries = ['places'];
           </div>
         </div>
 
+        {/* Mobile Navbar — Home: UC-style, over the banner */}
+        {isHome && (
+          <div className="md:hidden px-4 pt-3 pb-2 flex items-start justify-between gap-3 text-white">
+            <button
+              onClick={() => setShowLocationModal(true)}
+              className="min-w-0 text-left"
+            >
+              <span className="block text-[22px] font-bold leading-tight tracking-tight drop-shadow-md truncate">
+                {cityLabel}
+              </span>
+              <span className="mt-0.5 flex items-center gap-1 text-[13px] font-medium text-white/90 drop-shadow-md">
+                <span className="truncate max-w-[200px]">{addressLine}</span>
+                <ChevronDown className="h-4 w-4 shrink-0" />
+              </span>
+            </button>
+
+            <div className="flex shrink-0 items-start gap-2.5">
+              <Link to="/notifications" aria-label="Notifications" className="relative flex h-11 w-11 items-center justify-center rounded-full bg-white shadow-md">
+                <Bell className="h-5 w-5 text-slate-800" />
+                {unreadCount > 0 && (
+                  <span className="absolute -top-0.5 -right-0.5 flex h-4 min-w-4 px-0.5 items-center justify-center rounded-full bg-red-500 text-[10px] font-bold text-white ring-2 ring-white">
+                    {unreadCount > 99 ? '99+' : unreadCount}
+                  </span>
+                )}
+              </Link>
+              {walletBalance !== null && (
+                <Link to="/wallet" aria-label="Wallet" className="flex flex-col items-center">
+                  <span className="flex h-11 w-11 items-center justify-center rounded-full bg-white shadow-md">
+                    <WalletIcon className="h-5 w-5 text-violet-600" />
+                  </span>
+                  <span className="-mt-2 rounded-full bg-white px-1.5 py-px text-[10px] font-bold text-slate-900 shadow">
+                    ₹{walletBalance.toLocaleString("en-IN")}
+                  </span>
+                </Link>
+              )}
+              <button
+                onClick={handleProfileClick}
+                aria-label="Profile"
+                className="flex h-11 w-11 items-center justify-center rounded-full bg-white shadow-md"
+              >
+                <User className="h-5 w-5 text-slate-800" />
+              </button>
+            </div>
+          </div>
+        )}
+
         {/* Mobile Navbar */}
-        <div className={`md:hidden ${location.pathname === '/' ? 'hidden' : ''}`}>
+        <div className={`md:hidden ${location.pathname === '/' || isHome ? 'hidden' : ''}`}>
           <div className="px-3 sm:px-4 flex h-[68px] items-center justify-between">
             <Link to="/" onClick={(e) => {
               if (location.pathname === "/") {
