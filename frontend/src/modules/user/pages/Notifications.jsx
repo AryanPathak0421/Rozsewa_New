@@ -1,16 +1,18 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowLeft, Bell, BellRing, PackageCheck, Tag, Info, Trash2, CheckCircle2, DollarSign, AlertCircle, MessageSquare } from "lucide-react";
+import { ArrowLeft, Bell, BellRing, PackageCheck, Tag, Info, Trash2, CheckCircle2, CheckCheck, DollarSign, AlertCircle, MessageSquare, XCircle, X } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import TopNav from "@/modules/user/components/TopNav";
 import BottomNav from "@/modules/user/components/BottomNav";
 import { useToast } from "@/components/ui/use-toast";
 import API from "@/lib/api";
 import PageHeader from "@/modules/user/components/PageHeader";
+import { useConfirm } from "@/hooks/useConfirm";
 
 const Notifications = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
+  const confirm = useConfirm();
   const [notifications, setNotifications] = useState([]);
   const [unreadCount, setUnreadCount] = useState(0);
 
@@ -80,6 +82,8 @@ const Notifications = () => {
   };
 
   const handleClearAll = async () => {
+    const ok = await confirm("All your notifications will be removed. This can't be undone.", { title: "Clear all notifications?", confirmLabel: "Clear all", destructive: true });
+    if (!ok) return;
     try {
       await API.delete("/notifications");
       setNotifications([]);
@@ -102,16 +106,28 @@ const Notifications = () => {
     }
   };
 
-  const getIconConfig = (type) => {
-    switch(type) {
-      case 'booking': return { icon: PackageCheck, color: "text-blue-600 dark:text-blue-400", bg: "bg-blue-100 dark:bg-blue-900/30", outline: "border-blue-200 dark:border-blue-800" };
-      case 'promo': return { icon: Tag, color: "text-emerald-600 dark:text-emerald-400", bg: "bg-emerald-100 dark:bg-emerald-900/30", outline: "border-emerald-200 dark:border-emerald-800" };
-      case 'payment': return { icon: DollarSign, color: "text-amber-600 dark:text-amber-400", bg: "bg-amber-100 dark:bg-amber-900/30", outline: "border-amber-200 dark:border-amber-800" };
-      case 'alert': return { icon: AlertCircle, color: "text-rose-600 dark:text-rose-400", bg: "bg-rose-100 dark:bg-rose-900/30", outline: "border-rose-200 dark:border-rose-800" };
-      case 'bazaar': return { icon: MessageSquare, color: "text-cyan-600 dark:text-cyan-400", bg: "bg-cyan-100 dark:bg-cyan-900/30", outline: "border-cyan-200 dark:border-cyan-800" };
-      default: return { icon: Info, color: "text-purple-600 dark:text-purple-400", bg: "bg-purple-100 dark:bg-purple-900/30", outline: "border-purple-200 dark:border-purple-800" };
+  const getIconConfig = (notif) => {
+    const title = String(notif.title || "").toLowerCase();
+    if (/cancel|reject|declin|fail/.test(title)) return { icon: XCircle, color: "text-red-600 dark:text-red-400", bg: "bg-red-50 dark:bg-red-500/10" };
+    switch(notif.type) {
+      case 'booking': return { icon: PackageCheck, color: "text-blue-600 dark:text-blue-400", bg: "bg-blue-50 dark:bg-blue-500/10" };
+      case 'promo': return { icon: Tag, color: "text-emerald-600 dark:text-emerald-400", bg: "bg-emerald-50 dark:bg-emerald-500/10" };
+      case 'payment': return { icon: DollarSign, color: "text-amber-600 dark:text-amber-400", bg: "bg-amber-50 dark:bg-amber-500/10" };
+      case 'alert': return { icon: AlertCircle, color: "text-rose-600 dark:text-rose-400", bg: "bg-rose-50 dark:bg-rose-500/10" };
+      case 'bazaar': return { icon: MessageSquare, color: "text-cyan-600 dark:text-cyan-400", bg: "bg-cyan-50 dark:bg-cyan-500/10" };
+      default: return { icon: Bell, color: "text-violet-600 dark:text-violet-400", bg: "bg-violet-50 dark:bg-violet-500/10" };
     }
   };
+
+  // "4:50 PM" today, "Yesterday" or "12 Dec" further back.
+  const whenOf = (d) => {
+    const t = new Date(d);
+    if (Number.isNaN(t.getTime())) return "";
+    if (t.toDateString() === new Date().toDateString()) return t.toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" });
+    return t.toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+  };
+  // Booking codes read the way they do everywhere else (#A50995).
+  const tidy = (text) => String(text || "").replace(/#([a-f0-9]{6})\b/gi, (_, c) => `#${c.toUpperCase()}`).replace(/ \(Standard Service\)/g, "");
 
   const groupByCategory = (notifs) => {
     const today = new Date().toDateString();
@@ -135,92 +151,80 @@ const Notifications = () => {
 
   return (
     <div className="min-h-screen bg-white dark:bg-slate-950 font-sans pb-28 md:pb-8">
-      <PageHeader title="Notifications" subtitle={`${unreadCount} unread message${unreadCount !== 1 ? "s" : ""}`} back="/"
+      <PageHeader title="Notifications" subtitle={unreadCount > 0 ? `${unreadCount} unread` : "You're all caught up"} back="/"
         right={(
           <div className="flex items-center gap-2 shrink-0">
             {unreadCount > 0 && (
-              <button onClick={handleMarkAllAsRead} title="Mark Read" className="flex h-9 items-center gap-2 rounded-full bg-blue-50 dark:bg-blue-900/30 px-3 sm:px-4 text-xs font-bold text-blue-600 dark:text-blue-400 hover:bg-blue-100 dark:bg-blue-900/40 transition-colors shrink-0">
-                <CheckCircle2 className="h-4 w-4" /> <span className="hidden sm:inline">Mark Read</span>
+              <button onClick={handleMarkAllAsRead} title="Mark Read" aria-label="Mark all as read" className="flex h-9 items-center gap-1.5 rounded-full border border-slate-200 px-2.5 sm:px-3.5 text-[13px] font-medium text-slate-900 hover:bg-slate-50 dark:border-slate-700 dark:text-white dark:hover:bg-slate-800 transition-colors shrink-0">
+                <CheckCheck className="h-4 w-4 text-blue-600 dark:text-blue-400" /> <span className="hidden sm:inline">Mark Read</span>
               </button>
             )}
             {notifications.length > 0 && (
-              <button onClick={handleClearAll} title="Clear All" className="flex h-9 items-center gap-2 rounded-full bg-rose-50 dark:bg-rose-900/30 px-3 sm:px-4 text-xs font-bold text-rose-600 dark:text-rose-400 hover:bg-rose-100 dark:bg-rose-900/40 transition-colors shrink-0">
+              <button onClick={handleClearAll} title="Clear All" aria-label="Clear all notifications" className="flex h-9 items-center gap-1.5 rounded-full border border-slate-200 px-2.5 sm:px-3.5 text-[13px] font-medium text-red-600 hover:bg-red-50 dark:border-slate-700 dark:text-red-400 dark:hover:bg-red-500/10 transition-colors shrink-0">
                 <Trash2 className="h-4 w-4" /> <span className="hidden sm:inline">Clear All</span>
               </button>
             )}
           </div>
         )}
       />
-      <main className="container max-w-2xl px-4 py-6 space-y-6">
+      <main className="mx-auto max-w-2xl px-4 pt-2">
 
         {notifications.length === 0 ? (
-          <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} className="flex flex-col items-center justify-center py-20 text-center rounded-[24px] border-2 border-dashed border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50">
-            <div className="flex h-20 w-20 items-center justify-center rounded-full bg-slate-100 dark:bg-slate-900 mb-6">
-              <BellRing className="h-10 w-10 text-slate-400 dark:text-slate-600" />
+          <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col items-center px-6 py-20 text-center">
+            <div className="flex h-16 w-16 items-center justify-center rounded-full bg-slate-100 dark:bg-slate-900">
+              <BellRing className="h-8 w-8 text-slate-400" />
             </div>
-            <h2 className="text-xl font-semibold text-slate-900 dark:text-white tracking-tight">You're all caught up!</h2>
-            <p className="text-sm font-medium text-slate-500 dark:text-slate-400 mt-2 px-8 leading-relaxed">No new notifications right now. We'll let you know when there's an update.</p>
+            <h2 className="mt-4 text-[17px] font-semibold text-slate-900 dark:text-white">You're all caught up!</h2>
+            <p className="mt-1 text-[13.5px] text-slate-500 dark:text-slate-400">No new notifications right now. We'll let you know when there's an update.</p>
           </motion.div>
         ) : (
-          <div className="space-y-8">
+          <div className="space-y-5">
             {groups.map((group) => (
-              <div key={group}>
-                <h3 className="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-4 flex items-center gap-3">
-                  {group} <div className="h-px flex-1 bg-slate-200 dark:bg-slate-700/50" />
-                </h3>
-                <div className="space-y-3">
-                  <AnimatePresence>
-                    {grouped[group].map((notif, index) => {
-                      const conf = getIconConfig(notif.type);
+              <section key={group}>
+                <h3 className="mb-1 text-[13px] font-semibold text-slate-500 dark:text-slate-400">{group}</h3>
+                <div className="divide-y divide-slate-100 dark:divide-slate-800">
+                  <AnimatePresence initial={false}>
+                    {grouped[group].map((notif) => {
+                      const conf = getIconConfig(notif);
                       const Icon = conf.icon;
-                      
                       return (
-                        <motion.div key={notif._id} layout initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.95 }} transition={{ delay: index * 0.05 }}
+                        <motion.div key={notif._id} layout initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, height: 0 }}
                           onClick={() => handleNotificationClick(notif)}
-                          className={`group relative flex items-start gap-4 rounded-[24px] border border-slate-200 dark:border-slate-800 p-4 transition-all cursor-pointer overflow-hidden ${
-                            notif.isRead ? "bg-white dark:bg-slate-900 hover:bg-slate-100 dark:bg-slate-900" : "bg-blue-50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-800 shadow-lg shadow-blue-500/5"
-                          }`}>
-                          
-                          {/* Unread indicator line */}
-                          {!notif.isRead && <div className="absolute left-0 top-0 bottom-0 w-1 bg-blue-600 dark:bg-blue-500" />}
-                          
-                          <div className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-[20px] border ${conf.outline} ${conf.bg}`}>
-                            <Icon className={`h-5 w-5 ${conf.color}`} />
+                          className={`group relative -mx-4 flex cursor-pointer items-start gap-3 px-4 py-3.5 transition-colors hover:bg-slate-50 dark:hover:bg-slate-900 ${notif.isRead ? "" : "bg-blue-50/50 dark:bg-blue-500/5"}`}>
+                          <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${conf.bg}`}>
+                            <Icon className={`h-5 w-5 ${conf.color}`} strokeWidth={1.9} />
                           </div>
-                          
-                          <div className="flex-1 min-w-0 pr-6">
-                            <div className="flex justify-between items-start gap-2">
-                              <h3 className={`text-sm font-bold truncate ${notif.isRead ? "text-slate-900 dark:text-white" : "text-slate-900 dark:text-white"}`}>{notif.title}</h3>
-                              <span className="text-[10px] font-bold text-slate-400 dark:text-slate-500 shrink-0 mt-0.5">
-                                {new Date(notif.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-start justify-between gap-2">
+                              <h4 className={`min-w-0 flex-1 text-[14.5px] leading-snug text-slate-900 dark:text-white ${notif.isRead ? "font-medium" : "font-semibold"}`}>{tidy(notif.title)}</h4>
+                              <span className="mt-0.5 flex shrink-0 items-center gap-1.5 text-[11.5px] text-slate-400">
+                                {whenOf(notif.createdAt)}
+                                {!notif.isRead && <span className="h-2 w-2 rounded-full bg-blue-600" aria-label="Unread" />}
                               </span>
                             </div>
-                            <p className={`mt-1 text-xs leading-relaxed pr-2 ${notif.isRead ? "text-slate-500 dark:text-slate-400" : "font-medium text-slate-700 dark:text-slate-300 font-bold"}`}>{notif.message}</p>
-                            
-                            <div className="mt-3 flex justify-end">
-                              <button onClick={(e) => { e.stopPropagation(); deleteNotification(notif._id); }}
-                                className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-rose-50 text-rose-600 hover:bg-rose-100 transition-colors dark:bg-rose-900/20 dark:hover:bg-rose-900/40 text-[10px] font-bold"
-                              >
-                                <Trash2 className="h-3 w-3" /> Delete
-                              </button>
-                            </div>
+                            <p className={`mt-0.5 line-clamp-3 text-[13px] leading-relaxed ${notif.isRead ? "text-slate-500 dark:text-slate-400" : "text-slate-700 dark:text-slate-300"}`}>{tidy(notif.message)}</p>
                           </div>
+
+                          <button type="button" onClick={(e) => { e.stopPropagation(); deleteNotification(notif._id); }}
+                            aria-label="Delete notification" title="Delete"
+                            className="-mr-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-500/10">
+                            <X className="h-4 w-4" />
+                          </button>
                         </motion.div>
                       );
                     })}
                   </AnimatePresence>
                 </div>
-              </div>
+              </section>
             ))}
           </div>
         )}
 
         {notifications.length > 0 && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="pt-8">
-            <button onClick={handleClearAll} className="flex w-full items-center justify-center gap-2 rounded-[20px] border-2 border-dashed border-rose-200 py-4 text-xs font-semibold text-rose-500 hover:border-rose-300 hover:bg-rose-50 transition-colors dark:border-rose-900/40 dark:hover:bg-rose-900/10">
-              <Trash2 className="h-4 w-4" /> Clear All Notifications
-            </button>
-          </motion.div>
+          <button onClick={handleClearAll} className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 py-3 text-[14px] font-medium text-red-600 transition-colors hover:bg-red-50 dark:border-slate-800 dark:text-red-400 dark:hover:bg-red-500/10">
+            <Trash2 className="h-4 w-4" /> Clear all notifications
+          </button>
         )}
       </main>
       <BottomNav />

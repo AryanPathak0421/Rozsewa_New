@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Star, MapPin, BadgeCheck, ArrowLeft, Filter, SortAsc, X, CheckCircle2, ChevronRight } from "lucide-react";
+import { Star, MapPin, BadgeCheck, ArrowLeft, Filter, SortAsc, X, CheckCircle2, ChevronRight, Check } from "lucide-react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import TopNav from "@/modules/user/components/TopNav";
 import BottomNav from "@/modules/user/components/BottomNav";
@@ -146,6 +146,26 @@ const ShopListing = () => {
   });
 
   const activeFiltersCount = (minRating ? 1 : 0) + (homeVisit ? 1 : 0) + (storeVisitOnly ? 1 : 0) + (is24x7 ? 1 : 0) + (hasCombo ? 1 : 0) + (radius !== 15 ? 1 : 0);
+
+  // Filters sheet: groups on the left, a count on each group that has something chosen.
+  const FILTER_TABS = [
+    { id: "sort", label: "Sort" },
+    { id: "services", label: "Services" },
+    { id: "offers", label: "Offers" },
+    { id: "rating", label: "Rating" },
+    { id: "area", label: "Area" },
+  ];
+  const tabCount = {
+    sort: 0,
+    services: (homeVisit ? 1 : 0) + (storeVisitOnly ? 1 : 0) + (is24x7 ? 1 : 0),
+    offers: hasCombo ? 1 : 0,
+    rating: minRating ? 1 : 0,
+    area: radius !== 15 ? 1 : 0,
+  };
+  const sectionLabel = "mb-1 text-[12px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400";
+  const optionRow = (on) => `flex cursor-pointer items-center gap-3 border-b border-slate-100 py-3 last:border-0 dark:border-slate-800 ${on ? "" : "opacity-90"}`;
+  const radioDot = (on) => `flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 transition-colors ${on ? "border-blue-600 bg-blue-600" : "border-slate-300 dark:border-slate-600"}`;
+  const checkBox = (on) => `flex h-5 w-5 shrink-0 items-center justify-center rounded-md border-2 transition-colors ${on ? "border-blue-600 bg-blue-600" : "border-slate-300 dark:border-slate-600"}`;
 
   const clearFilters = () => {
     setSortBy('distance');
@@ -297,171 +317,182 @@ const ShopListing = () => {
       <AnimatePresence>
         {isFilterOpen && (
           <>
-            <motion.div 
+            <motion.div
               initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
               onClick={() => setIsFilterOpen(false)}
-              className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm"
+              className="fixed inset-0 z-50 bg-slate-900/50"
             />
-            <motion.div 
+            <motion.div
               initial={{ y: "100%" }} animate={{ y: 0 }} exit={{ y: "100%" }}
-              transition={{ type: "spring", damping: 25, stiffness: 200 }}
-              className="fixed bottom-0 left-0 right-0 z-50 flex h-[80vh] max-h-[600px] flex-col rounded-t-[2rem] bg-white dark:bg-slate-900 shadow-2xl"
+              transition={{ type: "spring", damping: 28, stiffness: 300 }}
+              role="dialog" aria-label="Filters"
+              className="fixed bottom-0 left-0 right-0 z-50 mx-auto flex h-[78vh] max-h-[620px] max-w-2xl flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl dark:bg-slate-900"
             >
-              {/* Handle Bar */}
-              <div className="flex w-full justify-center pt-3 pb-2">
-                <div className="h-1.5 w-12 rounded-full bg-slate-200 dark:bg-slate-700" />
-              </div>
-              
-              <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 px-6 pb-4">
-                <h2 className="text-xl font-bold text-slate-900 dark:text-white">Filters</h2>
-                {activeFiltersCount > 0 && (
-                  <button onClick={clearFilters} className="text-sm font-bold text-red-500 hover:text-red-600">Clear All</button>
-                )}
+              <div className="flex items-center justify-between px-5 pb-3 pt-5">
+                <div>
+                  <h2 className="text-[20px] font-semibold tracking-tight text-slate-900 dark:text-white">Filters</h2>
+                  <p className="text-[12.5px] text-slate-500 dark:text-slate-400">{activeFiltersCount > 0 ? `${activeFiltersCount} applied` : "Refine providers near you"}</p>
+                </div>
+                <button type="button" onClick={() => setIsFilterOpen(false)} aria-label="Close filters"
+                  className="flex h-9 w-9 items-center justify-center rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300">
+                  <X className="h-5 w-5" />
+                </button>
               </div>
 
-              <div className="flex flex-1 overflow-hidden">
-                {/* Left Sidebar */}
-                <div className="w-1/3 min-w-[120px] max-w-[160px] bg-slate-50 dark:bg-slate-800/50 overflow-y-auto">
-                  <div className="flex flex-col">
-                    <button onClick={() => setActiveFilterTab("sort")} className={`flex items-center justify-between px-4 py-5 text-left text-sm font-bold transition-colors ${activeFilterTab === "sort" ? "bg-white dark:bg-slate-900 text-blue-600 border-l-4 border-blue-600" : "text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 border-l-4 border-transparent"}`}>
-                      Sort
-                      {activeFilterTab === "sort" && <ChevronRight className="h-4 w-4" />}
-                    </button>
-                    <button onClick={() => setActiveFilterTab("services")} className={`flex items-center justify-between px-4 py-5 text-left text-sm font-bold transition-colors ${activeFilterTab === "services" ? "bg-white dark:bg-slate-900 text-blue-600 border-l-4 border-blue-600" : "text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 border-l-4 border-transparent"}`}>
-                      Services
-                      {activeFilterTab === "services" && <ChevronRight className="h-4 w-4" />}
-                    </button>
-                    <button onClick={() => setActiveFilterTab("offers")} className={`flex items-center justify-between px-4 py-5 text-left text-sm font-bold transition-colors ${activeFilterTab === "offers" ? "bg-white dark:bg-slate-900 text-blue-600 border-l-4 border-blue-600" : "text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 border-l-4 border-transparent"}`}>
-                      Offers
-                      {activeFilterTab === "offers" && <ChevronRight className="h-4 w-4" />}
-                    </button>
-                    <button onClick={() => setActiveFilterTab("rating")} className={`flex items-center justify-between px-4 py-5 text-left text-sm font-bold transition-colors ${activeFilterTab === "rating" ? "bg-white dark:bg-slate-900 text-blue-600 border-l-4 border-blue-600" : "text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 border-l-4 border-transparent"}`}>
-                      Rating
-                      {activeFilterTab === "rating" && <ChevronRight className="h-4 w-4" />}
-                    </button>
-                    <button onClick={() => setActiveFilterTab("area")} className={`flex items-center justify-between px-4 py-5 text-left text-sm font-bold transition-colors ${activeFilterTab === "area" ? "bg-white dark:bg-slate-900 text-blue-600 border-l-4 border-blue-600" : "text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 border-l-4 border-transparent"}`}>
-                      Area
-                      {activeFilterTab === "area" && <ChevronRight className="h-4 w-4" />}
-                    </button>
-                  </div>
+              <div className="flex min-h-0 flex-1 border-t border-slate-100 dark:border-slate-800">
+                {/* Left: filter groups */}
+                <div className="w-[118px] shrink-0 overflow-y-auto bg-slate-50 py-1 dark:bg-slate-950">
+                  {FILTER_TABS.map(t => {
+                    const on = activeFilterTab === t.id;
+                    const count = tabCount[t.id];
+                    return (
+                      <button key={t.id} type="button" onClick={() => setActiveFilterTab(t.id)}
+                        className={`relative flex w-full items-center justify-between gap-1 px-4 py-3.5 text-left text-[14px] transition-colors ${on
+                          ? "bg-white font-semibold text-slate-900 dark:bg-slate-900 dark:text-white"
+                          : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"}`}>
+                        {on && <span className="absolute inset-y-2 left-0 w-[3px] rounded-r-full bg-blue-600" />}
+                        {t.label}
+                        {count > 0 && <span className="flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-blue-600 px-1 text-[10.5px] font-semibold text-white">{count}</span>}
+                      </button>
+                    );
+                  })}
                 </div>
 
-                {/* Right Content */}
-                <div className="flex-1 overflow-y-auto bg-white dark:bg-slate-900 p-6">
+                {/* Right: options */}
+                <div className="min-w-0 flex-1 overflow-y-auto px-4 py-3">
                   {activeFilterTab === "sort" && (
-                    <div className="flex flex-col gap-5">
-                      <label className="flex items-center gap-3 cursor-pointer group">
-                        <div className={`flex h-5 w-5 items-center justify-center rounded-full border ${sortBy === 'distance' ? 'border-blue-500' : 'border-slate-300 dark:border-slate-600 group-hover:border-blue-400'}`}>
-                          {sortBy === 'distance' && <div className="h-3 w-3 rounded-full bg-blue-500" />}
-                        </div>
-                        <span className={`text-[15px] font-medium ${sortBy === 'distance' ? 'text-slate-900 dark:text-white font-bold' : 'text-slate-600 dark:text-slate-400'}`}>Distance (Nearest first)</span>
-                        <input type="radio" name="sort" checked={sortBy === 'distance'} onChange={() => setSortBy('distance')} className="hidden" />
-                      </label>
-                      <label className="flex items-center gap-3 cursor-pointer group">
-                        <div className={`flex h-5 w-5 items-center justify-center rounded-full border ${sortBy === 'rating' ? 'border-blue-500' : 'border-slate-300 dark:border-slate-600 group-hover:border-blue-400'}`}>
-                          {sortBy === 'rating' && <div className="h-3 w-3 rounded-full bg-blue-500" />}
-                        </div>
-                        <span className={`text-[15px] font-medium ${sortBy === 'rating' ? 'text-slate-900 dark:text-white font-bold' : 'text-slate-600 dark:text-slate-400'}`}>Rating (High to Low)</span>
-                        <input type="radio" name="sort" checked={sortBy === 'rating'} onChange={() => setSortBy('rating')} className="hidden" />
-                      </label>
-                      <label className="flex items-center gap-3 cursor-pointer group">
-                        <div className={`flex h-5 w-5 items-center justify-center rounded-full border ${sortBy === 'price_low' ? 'border-blue-500' : 'border-slate-300 dark:border-slate-600 group-hover:border-blue-400'}`}>
-                          {sortBy === 'price_low' && <div className="h-3 w-3 rounded-full bg-blue-500" />}
-                        </div>
-                        <span className={`text-[15px] font-medium ${sortBy === 'price_low' ? 'text-slate-900 dark:text-white font-bold' : 'text-slate-600 dark:text-slate-400'}`}>Cost: Low to High</span>
-                        <input type="radio" name="sort" checked={sortBy === 'price_low'} onChange={() => setSortBy('price_low')} className="hidden" />
-                      </label>
-                      <label className="flex items-center gap-3 cursor-pointer group">
-                        <div className={`flex h-5 w-5 items-center justify-center rounded-full border ${sortBy === 'price_high' ? 'border-blue-500' : 'border-slate-300 dark:border-slate-600 group-hover:border-blue-400'}`}>
-                          {sortBy === 'price_high' && <div className="h-3 w-3 rounded-full bg-blue-500" />}
-                        </div>
-                        <span className={`text-[15px] font-medium ${sortBy === 'price_high' ? 'text-slate-900 dark:text-white font-bold' : 'text-slate-600 dark:text-slate-400'}`}>Cost: High to Low</span>
-                        <input type="radio" name="sort" checked={sortBy === 'price_high'} onChange={() => setSortBy('price_high')} className="hidden" />
-                      </label>
-                    </div>
-                  )}
-
-                  {activeFilterTab === "services" && (
-                    <div className="flex flex-col gap-5">
-                      <label className="flex items-center gap-3 cursor-pointer group">
-                        <div className={`flex h-5 w-5 items-center justify-center rounded border transition-colors ${homeVisit ? 'border-blue-500 bg-blue-500' : 'border-slate-300 dark:border-slate-600 group-hover:border-blue-400'}`}>
-                          {homeVisit && <CheckCircle2 className="h-3.5 w-3.5 text-white" />}
-                        </div>
-                        <span className={`text-[15px] font-medium ${homeVisit ? 'text-slate-900 dark:text-white font-bold' : 'text-slate-600 dark:text-slate-400'}`}>Home Visit</span>
-                        <input type="checkbox" checked={homeVisit} onChange={() => { setHomeVisit(!homeVisit); if (!homeVisit) setStoreVisitOnly(false); }} className="hidden" />
-                      </label>
-                      <label className="flex items-center gap-3 cursor-pointer group">
-                        <div className={`flex h-5 w-5 items-center justify-center rounded border transition-colors ${storeVisitOnly ? 'border-blue-500 bg-blue-500' : 'border-slate-300 dark:border-slate-600 group-hover:border-blue-400'}`}>
-                          {storeVisitOnly && <CheckCircle2 className="h-3.5 w-3.5 text-white" />}
-                        </div>
-                        <span className={`text-[15px] font-medium ${storeVisitOnly ? 'text-slate-900 dark:text-white font-bold' : 'text-slate-600 dark:text-slate-400'}`}>Store Visit Only</span>
-                        <input type="checkbox" checked={storeVisitOnly} onChange={() => { setStoreVisitOnly(!storeVisitOnly); if (!storeVisitOnly) setHomeVisit(false); }} className="hidden" />
-                      </label>
-                      <label className="flex items-center gap-3 cursor-pointer group">
-                        <div className={`flex h-5 w-5 items-center justify-center rounded border transition-colors ${is24x7 ? 'border-blue-500 bg-blue-500' : 'border-slate-300 dark:border-slate-600 group-hover:border-blue-400'}`}>
-                          {is24x7 && <CheckCircle2 className="h-3.5 w-3.5 text-white" />}
-                        </div>
-                        <span className={`text-[15px] font-medium ${is24x7 ? 'text-slate-900 dark:text-white font-bold' : 'text-slate-600 dark:text-slate-400'}`}>24/7 Services</span>
-                        <input type="checkbox" checked={is24x7} onChange={() => setIs24x7(!is24x7)} className="hidden" />
-                      </label>
-                    </div>
-                  )}
-
-                  {activeFilterTab === "offers" && (
-                    <div className="flex flex-col gap-5">
-                      <label className="flex items-center gap-3 cursor-pointer group">
-                        <div className={`flex h-5 w-5 items-center justify-center rounded border transition-colors ${hasCombo ? 'border-blue-500 bg-blue-500' : 'border-slate-300 dark:border-slate-600 group-hover:border-blue-400'}`}>
-                          {hasCombo && <CheckCircle2 className="h-3.5 w-3.5 text-white" />}
-                        </div>
-                        <span className={`text-[15px] font-medium ${hasCombo ? 'text-slate-900 dark:text-white font-bold' : 'text-slate-600 dark:text-slate-400'}`}>Special Offer / Combo</span>
-                        <input type="checkbox" checked={hasCombo} onChange={() => setHasCombo(!hasCombo)} className="hidden" />
-                      </label>
-                    </div>
-                  )}
-
-                  {activeFilterTab === "rating" && (
-                    <div className="flex flex-col gap-5">
-                      {["4.5", "4.0", "3.5", "3.0"].map((r) => (
-                        <label key={r} className="flex items-center gap-3 cursor-pointer group">
-                          <div className={`flex h-5 w-5 items-center justify-center rounded-full border ${minRating === r ? 'border-blue-500' : 'border-slate-300 dark:border-slate-600 group-hover:border-blue-400'}`}>
-                            {minRating === r && <div className="h-3 w-3 rounded-full bg-blue-500" />}
-                          </div>
-                          <span className={`text-[15px] font-medium ${minRating === r ? 'text-slate-900 dark:text-white font-bold' : 'text-slate-600 dark:text-slate-400'}`}>{r} & Above</span>
-                          <input type="radio" name="rating" checked={minRating === r} onChange={() => setMinRating(r)} className="hidden" />
+                    <div>
+                      <p className={sectionLabel}>Sort by</p>
+                      {[
+                        { v: "distance", label: "Distance", hint: "Nearest first" },
+                        { v: "rating", label: "Rating", hint: "Highest rated first" },
+                        { v: "price_low", label: "Price", hint: "Low to high" },
+                        { v: "price_high", label: "Price", hint: "High to low" },
+                      ].map(o => (
+                        <label key={o.v} className={optionRow(sortBy === o.v)}>
+                          <span className="min-w-0 flex-1">
+                            <span className="block text-[14.5px] text-slate-900 dark:text-white">{o.label}</span>
+                            <span className="block text-[12px] text-slate-500 dark:text-slate-400">{o.hint}</span>
+                          </span>
+                          <span className={radioDot(sortBy === o.v)}>{sortBy === o.v && <span className="h-2 w-2 rounded-full bg-white" />}</span>
+                          <input type="radio" name="sort" checked={sortBy === o.v} onChange={() => setSortBy(o.v)} className="sr-only" />
                         </label>
                       ))}
                     </div>
                   )}
 
-                  {activeFilterTab === "area" && (
-                    <div className="flex flex-col gap-6 pt-2">
-                      <div className="flex items-center justify-between">
-                        <span className="text-sm font-bold text-slate-800 dark:text-white">Search Radius</span>
-                        <span className="text-sm font-semibold text-blue-600">{radius} km</span>
+                  {activeFilterTab === "services" && (
+                    <div>
+                      <p className={sectionLabel}>Where the service happens</p>
+                      <label className={optionRow(homeVisit)}>
+                        <span className="min-w-0 flex-1">
+                          <span className="block text-[14.5px] text-slate-900 dark:text-white">Home Visit</span>
+                          <span className="block text-[12px] text-slate-500 dark:text-slate-400">Partner comes to you</span>
+                        </span>
+                        <span className={checkBox(homeVisit)}>{homeVisit && <Check className="h-3.5 w-3.5 text-white" strokeWidth={3} />}</span>
+                        <input type="checkbox" checked={homeVisit} onChange={() => { setHomeVisit(!homeVisit); if (!homeVisit) setStoreVisitOnly(false); }} className="sr-only" />
+                      </label>
+                      <label className={optionRow(storeVisitOnly)}>
+                        <span className="min-w-0 flex-1">
+                          <span className="block text-[14.5px] text-slate-900 dark:text-white">Store Visit Only</span>
+                          <span className="block text-[12px] text-slate-500 dark:text-slate-400">You visit the shop</span>
+                        </span>
+                        <span className={checkBox(storeVisitOnly)}>{storeVisitOnly && <Check className="h-3.5 w-3.5 text-white" strokeWidth={3} />}</span>
+                        <input type="checkbox" checked={storeVisitOnly} onChange={() => { setStoreVisitOnly(!storeVisitOnly); if (!storeVisitOnly) setHomeVisit(false); }} className="sr-only" />
+                      </label>
+                      <p className={`${sectionLabel} mt-4`}>Availability</p>
+                      <label className={optionRow(is24x7)}>
+                        <span className="min-w-0 flex-1">
+                          <span className="block text-[14.5px] text-slate-900 dark:text-white">24/7 Services</span>
+                          <span className="block text-[12px] text-slate-500 dark:text-slate-400">Open day and night</span>
+                        </span>
+                        <span className={checkBox(is24x7)}>{is24x7 && <Check className="h-3.5 w-3.5 text-white" strokeWidth={3} />}</span>
+                        <input type="checkbox" checked={is24x7} onChange={() => setIs24x7(!is24x7)} className="sr-only" />
+                      </label>
+                    </div>
+                  )}
+
+                  {activeFilterTab === "offers" && (
+                    <div>
+                      <p className={sectionLabel}>Offers</p>
+                      <label className={optionRow(hasCombo)}>
+                        <span className="min-w-0 flex-1">
+                          <span className="block text-[14.5px] text-slate-900 dark:text-white">Special Offer / Combo</span>
+                          <span className="block text-[12px] text-slate-500 dark:text-slate-400">Partners with combo deals</span>
+                        </span>
+                        <span className={checkBox(hasCombo)}>{hasCombo && <Check className="h-3.5 w-3.5 text-white" strokeWidth={3} />}</span>
+                        <input type="checkbox" checked={hasCombo} onChange={() => setHasCombo(!hasCombo)} className="sr-only" />
+                      </label>
+                    </div>
+                  )}
+
+                  {activeFilterTab === "rating" && (
+                    <div>
+                      <p className={sectionLabel}>Customer rating</p>
+                      <div className="grid grid-cols-2 gap-2">
+                        {["4.5", "4.0", "3.5", "3.0"].map((r) => (
+                          <label key={r} className={`flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border py-3 text-[14px] transition-colors ${minRating === r
+                            ? "border-slate-900 bg-slate-900 text-white dark:border-white dark:bg-white dark:text-slate-900"
+                            : "border-slate-200 text-slate-800 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"}`}>
+                            <Star className={`h-4 w-4 ${minRating === r ? "fill-current" : "fill-amber-400 text-amber-400"}`} />
+                            <span className="font-medium">{r}+</span>
+                            <input type="radio" name="rating" checked={minRating === r} onChange={() => setMinRating(r)} className="sr-only" />
+                          </label>
+                        ))}
                       </div>
-                      <input 
-                        type="range" 
-                        min="1" 
-                        max="50" 
-                        step="1" 
-                        value={radius} 
-                        onChange={(e) => setRadius(parseInt(e.target.value))}
-                        className="w-full accent-blue-600"
-                      />
-                      <div className="flex justify-between text-xs text-slate-400 font-medium">
-                        <span>1 km</span>
-                        <span>50 km</span>
+                      {minRating && (
+                        <button type="button" onClick={() => setMinRating("")} className="mt-3 text-[13px] font-medium text-blue-600 dark:text-blue-400">Any rating</button>
+                      )}
+                    </div>
+                  )}
+
+                  {activeFilterTab === "area" && (
+                    <div>
+                      <p className={sectionLabel}>Search radius</p>
+                      <div className="rounded-2xl border border-slate-200 p-4 dark:border-slate-700">
+                        <div className="flex items-baseline justify-between">
+                          <span className="text-[13px] text-slate-500 dark:text-slate-400">Within</span>
+                          <span className="text-[22px] font-semibold text-slate-900 dark:text-white">{radius} <span className="text-[14px] font-medium text-slate-500">km</span></span>
+                        </div>
+                        <input
+                          type="range"
+                          min="1"
+                          max="50"
+                          step="1"
+                          value={radius}
+                          onChange={(e) => setRadius(parseInt(e.target.value))}
+                          className="mt-3 w-full accent-blue-600"
+                        />
+                        <div className="mt-1 flex justify-between text-[12px] text-slate-400">
+                          <span>1 km</span>
+                          <span>50 km</span>
+                        </div>
+                      </div>
+                      <div className="mt-3 flex flex-wrap gap-2">
+                        {[5, 10, 15, 25, 50].map(km => (
+                          <button key={km} type="button" onClick={() => setRadius(km)}
+                            className={`rounded-full border px-3 py-1 text-[13px] transition-colors ${radius === km
+                              ? "border-slate-900 bg-slate-900 text-white dark:border-white dark:bg-white dark:text-slate-900"
+                              : "border-slate-200 text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"}`}>
+                            {km} km
+                          </button>
+                        ))}
                       </div>
                     </div>
                   )}
                 </div>
               </div>
 
-              {/* Apply Button */}
-              <div className="p-4 border-t border-slate-100 dark:border-slate-800 shadow-[0_-10px_20px_-10px_rgba(0,0,0,0.1)]">
-                <button 
+              {/* Footer */}
+              <div className="flex gap-2.5 border-t border-slate-100 p-4 dark:border-slate-800">
+                <button type="button" onClick={clearFilters}
+                  className="h-12 flex-1 rounded-xl border border-slate-300 text-[14.5px] font-semibold text-slate-900 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:text-white dark:hover:bg-slate-800">
+                  Clear all
+                </button>
+                <button
+                  type="button"
                   onClick={() => setIsFilterOpen(false)}
-                  className="w-full h-12 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 transition-colors shadow-sm flex items-center justify-center gap-2"
+                  className="h-12 flex-[1.6] rounded-xl bg-blue-600 text-[14.5px] font-semibold text-white transition-colors hover:bg-blue-700"
                 >
                   Apply Filters
                 </button>

@@ -94,6 +94,8 @@ const Profile = () => {
 
   const [showEdit, setShowEdit] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  // The delete button stays off until the customer ticks that they understand.
+  const [deleteAck, setDeleteAck] = useState(false);
   const [editForm, setEditForm] = useState(profile);
   const [isSaving, setIsSaving] = useState(false);
   const [offerRequests, setOfferRequests] = useState([]);
@@ -344,6 +346,23 @@ const Profile = () => {
           </button>
         </div>
 
+        {/* Delete account — its own section, set apart from everyday settings */}
+        <section className="mb-6" aria-labelledby="danger-zone-title">
+          <h2 id="danger-zone-title" className="mb-2 text-[13px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Account</h2>
+          <button type="button" onClick={() => { setDeleteAck(false); setShowDeleteConfirm(true); }} disabled={isSaving}
+            data-delete-account
+            className="flex w-full items-center gap-3.5 rounded-2xl border border-red-100 bg-red-50/60 px-4 py-3.5 text-left transition-colors hover:bg-red-50 disabled:opacity-50 dark:border-red-500/20 dark:bg-red-500/5 dark:hover:bg-red-500/10">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-red-600 shadow-sm dark:bg-slate-900 dark:text-red-400">
+              <Trash2 className="h-5 w-5" strokeWidth={1.9} />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-[15px] font-semibold text-red-600 dark:text-red-400">Delete account</span>
+              <span className="block text-[12.5px] text-slate-500 dark:text-slate-400">Permanently remove your account and data</span>
+            </span>
+            <ChevronRight className="h-5 w-5 shrink-0 text-red-300 dark:text-red-500/60" />
+          </button>
+        </section>
+
         {/* Bazaar Chat Requests Section */}
         <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="mb-6">
           <div className="flex items-center justify-between mb-3">
@@ -523,12 +542,6 @@ const Profile = () => {
           className="flex w-full items-center justify-center rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 py-3.5 text-[15px] font-semibold text-red-600 dark:text-red-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors">
           Logout
         </motion.button>
-
-        {/* Delete Account — kept, but quiet */}
-        <button onClick={() => setShowDeleteConfirm(true)} disabled={isSaving}
-          className="mt-4 mb-2 w-full text-center text-[13px] font-medium text-slate-500 hover:text-red-600 transition-colors disabled:opacity-50">
-          Delete account
-        </button>
       </main>
       <BottomNav />
 
@@ -570,61 +583,70 @@ const Profile = () => {
       <AnimatePresence>
         {showEdit && (
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/40 backdrop-blur-sm sm:items-center p-4">
-            <motion.div initial={{ y: "100%" }} animate={{ y: 0 }} exit={{ y: "100%" }} transition={{ type: "spring", damping: 25, stiffness: 300 }}
-              className="w-full max-w-md rounded-[32px] sm:rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden">
-              <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 p-5 bg-slate-50/50 dark:bg-slate-900">
-                <h3 className="text-lg font-black text-slate-900 dark:text-white flex items-center gap-2">
-                  <User className="h-5 w-5 text-blue-600" /> Edit Profile
-                </h3>
-                <button onClick={() => setShowEdit(false)} className="rounded-full p-2 bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">
+            onClick={() => !isSaving && setShowEdit(false)}
+            className="fixed inset-0 z-[70] flex items-end justify-center bg-slate-900/50 sm:items-center sm:p-4">
+            <motion.div initial={{ y: "100%" }} animate={{ y: 0 }} exit={{ y: "100%" }} transition={{ type: "spring", damping: 28, stiffness: 300 }}
+              onClick={e => e.stopPropagation()}
+              role="dialog" aria-modal="true" aria-labelledby="edit-profile-title"
+              className="flex max-h-[92vh] w-full max-w-md flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl dark:bg-slate-900 sm:rounded-3xl">
+              <div className="flex items-center justify-between px-5 pb-2 pt-5">
+                <h3 id="edit-profile-title" className="text-[20px] font-semibold tracking-tight text-slate-900 dark:text-white">Edit profile</h3>
+                <button type="button" onClick={() => setShowEdit(false)} aria-label="Close"
+                  className="flex h-9 w-9 items-center justify-center rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700">
                   <X className="h-5 w-5" />
                 </button>
               </div>
-              <form onSubmit={handleSaveProfile} className="p-6 space-y-6">
-                <div className="flex justify-center">
-                  <div className="relative group">
-                    <div className="h-28 w-28 overflow-hidden rounded-[28px] border-4 border-white dark:border-slate-800 bg-slate-100 dark:bg-slate-800 shadow-xl">
-                      {isSaving ? (
-                        <div className="h-full w-full flex items-center justify-center">
-                          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
-                        </div>
-                      ) : editForm.avatar && !editForm.avatar.startsWith('blob:') ? (
-                        <img src={editForm.avatar} className="h-full w-full object-cover" alt="Avatar" />
-                      ) : (
-                        <User className="h-full w-full p-6 text-slate-400" />
-                      )}
+              <form onSubmit={handleSaveProfile} className="flex min-h-0 flex-1 flex-col">
+                <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-5 pb-5 pt-2">
+                  {/* Photo */}
+                  <div className="flex items-center gap-4 rounded-2xl bg-slate-50 p-3.5 dark:bg-slate-950">
+                    <div className="relative shrink-0">
+                      <div className="h-[72px] w-[72px] overflow-hidden rounded-full bg-white ring-1 ring-slate-200 dark:bg-slate-800 dark:ring-slate-700">
+                        {isSaving ? (
+                          <div className="flex h-full w-full items-center justify-center">
+                            <Loader2 className="h-6 w-6 animate-spin text-blue-600" />
+                          </div>
+                        ) : editForm.avatar && !editForm.avatar.startsWith('blob:') ? (
+                          <img src={editForm.avatar} className="h-full w-full object-cover" alt="Avatar" />
+                        ) : (
+                          <User className="h-full w-full p-4 text-slate-400" />
+                        )}
+                      </div>
                     </div>
-                    <label className="absolute -bottom-2 -right-2 cursor-pointer rounded-full bg-blue-600 p-3 text-white shadow-lg border-4 border-white dark:border-slate-900 hover:bg-blue-700 transition-colors">
-                      <Edit3 className="h-4 w-4" />
-                      <input type="file" accept="image/*" className="hidden" onChange={handleImageUpload} />
-                    </label>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-[14.5px] font-semibold text-slate-900 dark:text-white">Profile photo</p>
+                      <p className="text-[12.5px] text-slate-500 dark:text-slate-400">JPG or PNG, a clear photo of you</p>
+                      <label className="mt-2 inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-[13px] font-medium text-slate-900 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-white dark:hover:bg-slate-800">
+                        <Edit3 className="h-3.5 w-3.5" /> Change photo
+                        <input type="file" accept="image/*" className="hidden" onChange={handleImageUpload} />
+                      </label>
+                    </div>
                   </div>
-                </div>
 
-                <div className="space-y-4">
                   <div>
-                    <label className="block text-[11px] font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400 mb-1.5 ml-1">Full Name</label>
-                    <input type="text" value={editForm.name} onChange={e => { const val = sanitizeNameOnChange(e.target.value); setEditForm(f => ({ ...f, name: val })); }}
-                      className="w-full rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 px-4 py-3.5 text-[15px] font-semibold text-slate-900 dark:text-white focus:border-blue-500 focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-4 focus:ring-blue-500/10 transition-all" />
+                    <label htmlFor="ep-name" className="mb-1.5 block text-[13px] font-medium text-slate-700 dark:text-slate-300">Full name</label>
+                    <input id="ep-name" type="text" autoComplete="name" placeholder="Your name" value={editForm.name} onChange={e => { const val = sanitizeNameOnChange(e.target.value); setEditForm(f => ({ ...f, name: val })); }}
+                      className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-3 text-[15px] text-slate-900 placeholder:text-slate-400 transition-colors focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/15 dark:border-slate-700 dark:bg-slate-950 dark:text-white" />
                   </div>
                   <div>
-                    <label className="block text-[11px] font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400 mb-1.5 ml-1">Mobile Number</label>
-                    <input type="tel" value={editForm.phone} onChange={e => {
-                      const sanitized = sanitizePhone(e.target.value);
-                      setEditForm(f => ({ ...f, phone: sanitized }));
-                    }}
-                      maxLength="10"
-                      className="w-full rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 px-4 py-3.5 text-[15px] font-semibold text-slate-900 dark:text-white focus:border-blue-500 focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-4 focus:ring-blue-500/10 transition-all" />
+                    <label htmlFor="ep-phone" className="mb-1.5 block text-[13px] font-medium text-slate-700 dark:text-slate-300">Mobile number</label>
+                    <div className="flex">
+                      <span className="flex items-center rounded-l-xl border border-r-0 border-slate-300 bg-slate-50 px-3 text-[15px] text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">+91</span>
+                      <input id="ep-phone" type="tel" inputMode="numeric" autoComplete="tel-national" placeholder="10-digit number" value={editForm.phone} onChange={e => {
+                        const sanitized = sanitizePhone(e.target.value);
+                        setEditForm(f => ({ ...f, phone: sanitized }));
+                      }}
+                        maxLength="10"
+                        className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-3 text-[15px] text-slate-900 placeholder:text-slate-400 transition-colors focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/15 dark:border-slate-700 dark:bg-slate-950 dark:text-white rounded-l-none" />
+                    </div>
                   </div>
                   <div>
-                    <label className="block text-[11px] font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400 mb-1.5 ml-1">Email Address</label>
-                    <input type="email" value={editForm.email} onChange={e => setEditForm(f => ({ ...f, email: sanitizeEmail(e.target.value) }))}
-                      className="w-full rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 px-4 py-3.5 text-[15px] font-semibold text-slate-900 dark:text-white focus:border-blue-500 focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-4 focus:ring-blue-500/10 transition-all" />
+                    <label htmlFor="ep-email" className="mb-1.5 block text-[13px] font-medium text-slate-700 dark:text-slate-300">Email address</label>
+                    <input id="ep-email" type="email" autoComplete="email" placeholder="you@example.com" value={editForm.email} onChange={e => setEditForm(f => ({ ...f, email: sanitizeEmail(e.target.value) }))}
+                      className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-3 text-[15px] text-slate-900 placeholder:text-slate-400 transition-colors focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/15 dark:border-slate-700 dark:bg-slate-950 dark:text-white" />
                   </div>
-                </div>
 
-                <div className="pt-2">
+                  {/* Service location */}
                   <button
                     type="button"
                     onClick={() => {
@@ -636,16 +658,31 @@ const Profile = () => {
                         });
                       }
                     }}
-                    className="w-full h-12 flex items-center justify-center gap-2 rounded-[16px] border border-emerald-500/30 bg-emerald-50 dark:bg-emerald-500/10 text-xs font-black uppercase text-emerald-600 dark:text-emerald-400 tracking-widest hover:bg-emerald-100 dark:hover:bg-emerald-500/20 transition-all outline-none"
+                    className="flex w-full items-center gap-3 rounded-xl border border-slate-200 px-3.5 py-3 text-left transition-colors hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800"
                   >
-                    <MapPin className="h-4 w-4" /> Update Service Location
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-400">
+                      <MapPin className="h-[18px] w-[18px]" />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-[14.5px] font-medium text-slate-900 dark:text-white">Update service location</span>
+                      <span className="block text-[12.5px] text-slate-500 dark:text-slate-400">
+                        {editForm.location?.coordinates?.length === 2 ? "Location set. Save to keep it" : "Use your phone's current location"}
+                      </span>
+                    </span>
+                    <ChevronRight className="h-5 w-5 shrink-0 text-slate-400" />
                   </button>
                 </div>
 
-                <motion.button whileTap={{ scale: 0.97 }} type="submit"
-                  className="flex w-full items-center justify-center gap-2 rounded-2xl bg-blue-600 hover:bg-blue-700 py-4 text-[15px] font-black text-white shadow-xl shadow-blue-600/20 transition-all">
-                  <Save className="h-5 w-5" /> Save Changes
-                </motion.button>
+                <div className="flex gap-2.5 border-t border-slate-100 p-4 dark:border-slate-800">
+                  <button type="button" onClick={() => setShowEdit(false)} disabled={isSaving}
+                    className="h-12 flex-1 rounded-xl border border-slate-300 text-[14.5px] font-semibold text-slate-900 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:text-white dark:hover:bg-slate-800">
+                    Cancel
+                  </button>
+                  <motion.button whileTap={{ scale: 0.98 }} type="submit" disabled={isSaving}
+                    className="flex h-12 flex-[1.6] items-center justify-center gap-2 rounded-xl bg-blue-600 text-[14.5px] font-semibold text-white transition-colors hover:bg-blue-700 disabled:opacity-60">
+                    {isSaving ? <Loader2 className="h-5 w-5 animate-spin" /> : "Save changes"}
+                  </motion.button>
+                </div>
               </form>
             </motion.div>
           </motion.div>
@@ -656,24 +693,56 @@ const Profile = () => {
       <AnimatePresence>
         {showDeleteConfirm && (
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
-            <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.9, opacity: 0 }}
-              className="w-full max-w-sm rounded-[24px] bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl p-6 text-center">
-              <div className="mx-auto w-16 h-16 bg-red-100 dark:bg-red-500/10 rounded-full flex items-center justify-center mb-4">
-                <Trash2 className="h-8 w-8 text-red-600 dark:text-red-500" />
-              </div>
-              <h3 className="text-xl font-black text-slate-900 dark:text-white mb-2">Delete Account?</h3>
-              <p className="text-[13px] font-medium text-slate-500 dark:text-slate-400 mb-6">
-                Are you sure you want to delete your account? This action cannot be undone and you will lose all your data permanently.
-              </p>
-              <div className="flex gap-3">
-                <button onClick={() => setShowDeleteConfirm(false)} disabled={isSaving}
-                  className="flex-1 py-3.5 rounded-xl font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700 transition-colors">
-                  Cancel
+            onClick={() => !isSaving && setShowDeleteConfirm(false)}
+            className="fixed inset-0 z-[70] flex items-end justify-center bg-slate-900/60 backdrop-blur-sm sm:items-center sm:p-4">
+            <motion.div initial={{ y: "100%" }} animate={{ y: 0 }} exit={{ y: "100%" }} transition={{ type: "spring", damping: 28, stiffness: 300 }}
+              onClick={e => e.stopPropagation()}
+              role="alertdialog" aria-modal="true" aria-labelledby="delete-title" aria-describedby="delete-desc"
+              className="w-full max-w-md rounded-t-3xl bg-white p-5 pb-6 shadow-2xl dark:bg-slate-900 sm:rounded-3xl">
+              <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-slate-200 dark:bg-slate-700 sm:hidden" />
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex h-12 w-12 items-center justify-center rounded-full bg-red-50 ring-8 ring-red-50/50 dark:bg-red-500/10 dark:ring-red-500/5">
+                  <Trash2 className="h-6 w-6 text-red-600 dark:text-red-400" />
+                </div>
+                <button type="button" onClick={() => setShowDeleteConfirm(false)} disabled={isSaving} aria-label="Close"
+                  className="flex h-9 w-9 items-center justify-center rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300">
+                  <X className="h-5 w-5" />
                 </button>
-                <button onClick={handleDeleteAccount} disabled={isSaving}
-                  className="flex-1 py-3.5 rounded-xl font-bold text-white bg-red-600 hover:bg-red-700 transition-colors flex items-center justify-center">
-                  {isSaving ? <Loader2 className="h-5 w-5 animate-spin" /> : "Delete"}
+              </div>
+
+              <h3 id="delete-title" className="mt-4 text-[20px] font-semibold tracking-tight text-slate-900 dark:text-white">Are you sure you want to delete your account?</h3>
+              <p id="delete-desc" className="mt-1.5 text-[13.5px] text-slate-500 dark:text-slate-400">
+                This can't be undone. Once deleted, you will lose:
+              </p>
+
+              <ul className="mt-3 space-y-2 rounded-2xl bg-slate-50 p-3.5 text-[13.5px] text-slate-700 dark:bg-slate-950 dark:text-slate-300">
+                {[
+                  "Your profile, saved addresses and favourites",
+                  "Your booking history and invoices",
+                  "Your wallet balance, coins and referral rewards",
+                  "Your Bazaar ads and chats",
+                ].map(item => (
+                  <li key={item} className="flex items-start gap-2.5">
+                    <X className="mt-0.5 h-4 w-4 shrink-0 text-red-500" strokeWidth={2.5} />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+
+              <label className="mt-4 flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 p-3 dark:border-slate-700">
+                <input type="checkbox" checked={deleteAck} onChange={e => setDeleteAck(e.target.checked)} disabled={isSaving}
+                  className="mt-0.5 h-4 w-4 shrink-0 accent-red-600" />
+                <span className="text-[13px] text-slate-700 dark:text-slate-300">I understand that my account and data will be deleted permanently.</span>
+              </label>
+
+              <div className="mt-5 flex gap-2.5">
+                <button type="button" onClick={() => setShowDeleteConfirm(false)} disabled={isSaving}
+                  className="flex-1 rounded-xl border border-slate-300 py-3 text-[14.5px] font-semibold text-slate-900 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:text-white dark:hover:bg-slate-800">
+                  Keep my account
+                </button>
+                <button type="button" onClick={handleDeleteAccount} disabled={isSaving || !deleteAck}
+                  className="flex flex-1 items-center justify-center rounded-xl bg-red-600 py-3 text-[14.5px] font-semibold text-white transition-colors hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-40">
+                  {isSaving ? <Loader2 className="h-5 w-5 animate-spin" /> : "Delete account"}
                 </button>
               </div>
             </motion.div>

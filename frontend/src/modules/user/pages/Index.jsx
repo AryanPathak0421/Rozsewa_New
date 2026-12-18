@@ -478,20 +478,23 @@ const Index = () => {
 
             {/* Featured Professionals */}
             {(loading || featured.length > 0) && (
-              <section className="space-y-4 pt-2 pb-2">
-                <div className="flex items-center justify-between">
-                  <h2 className="text-xl font-bold tracking-tight text-slate-900 dark:text-white">Explore Our Providers</h2>
-                  <Link to={`/shops?mode=${serviceMode || "partner"}`} className="text-[13px] font-bold text-blue-600 hover:text-blue-700 dark:text-blue-400 transition-colors">
+              <section className="pt-2 pb-2">
+                <div className="mb-3.5 flex items-end justify-between gap-3">
+                  <div className="min-w-0">
+                    <h2 className="text-[20px] font-semibold tracking-tight text-slate-900 dark:text-white">Top providers near you</h2>
+                    <p className="mt-0.5 text-[13px] text-slate-500 dark:text-slate-400">Verified partners, rated by customers</p>
+                  </div>
+                  <Link to={`/shops?mode=${serviceMode || "partner"}`} className="shrink-0 rounded-full border border-slate-200 px-3 py-1 text-[13px] font-medium text-slate-900 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:text-white dark:hover:bg-slate-900">
                     View all
                   </Link>
                 </div>
 
-                <div className="flex overflow-x-auto pb-4 -mx-1 px-1 gap-4 snap-x snap-mandatory scrollbar-hide">
+                <div className="-mx-4 flex gap-3 overflow-x-auto px-4 pb-2 snap-x snap-mandatory scrollbar-hide">
                   {loading ? (
-                    [...Array(4)].map((_, i) => <div key={i} className="min-w-[200px] h-44 bg-slate-200 dark:bg-slate-800 rounded-3xl animate-pulse shrink-0"></div>)
+                    [...Array(4)].map((_, i) => <div key={i} className="min-w-[200px] h-[214px] bg-slate-200 dark:bg-slate-800 rounded-2xl animate-pulse shrink-0"></div>)
                   ) : (
                     featured.map((p, i) => (
-                      <motion.div key={p.id} className="snap-start shrink-0 min-w-[200px]" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.1 }}>
+                      <motion.div key={p.id} className="snap-start shrink-0 min-w-[200px] max-w-[200px]" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: Math.min(i, 6) * 0.06 }}>
                         <ServiceCard {...p} />
                       </motion.div>
                     ))
