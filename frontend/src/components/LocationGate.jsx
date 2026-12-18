@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { Outlet } from "react-router-dom";
+import { motion, AnimatePresence } from "framer-motion";
 import { useAuth } from "@/context/AuthContext";
 import {
   MapPin,
@@ -9,6 +10,9 @@ import {
   X,
   Search,
   MapPin as MapPinIcon,
+  LocateFixed,
+  ShieldCheck,
+  RotateCcw,
 } from "lucide-react";
 import { useJsApiLoader } from "@react-google-maps/api";
 
@@ -16,6 +20,16 @@ const libraries = ["places"];
 
 // Customer mobile numbers for which the "Set Your Location" prompt is skipped.
 const LOCATION_GATE_BYPASS_MOBILES = ["6268455485"];
+
+const POPULAR_CITIES = ["Indore", "Lucknow", "Delhi", "Mumbai", "Bangalore", "Pune"];
+
+// Shared entrance for each step of the gate.
+const stepMotion = {
+  initial: { opacity: 0, y: 16, scale: 0.98 },
+  animate: { opacity: 1, y: 0, scale: 1, transition: { type: "spring", damping: 24, stiffness: 260 } },
+  exit: { opacity: 0, y: -12, scale: 0.98, transition: { duration: 0.18 } },
+};
+const rise = (delay) => ({ initial: { opacity: 0, y: 10 }, animate: { opacity: 1, y: 0 }, transition: { delay, duration: 0.35 } });
 
 const LocationGate = () => {
   // ============================================================================
@@ -166,154 +180,257 @@ const LocationGate = () => {
   }
 
   return (
-    <div className="fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-slate-50 dark:bg-slate-950 px-6 py-12">
-      {/* Background Decorative Blur */}
-      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-72 h-72 bg-blue-500/10 rounded-full blur-[100px] pointer-events-none" />
-      <div className="absolute bottom-1/4 left-1/2 -translate-x-1/2 w-72 h-72 bg-emerald-500/10 rounded-full blur-[100px] pointer-events-none" />
+    <div className="fixed inset-0 z-[9999] flex items-end justify-center overflow-hidden bg-gradient-to-b from-blue-50 via-white to-white dark:from-slate-900 dark:via-slate-950 dark:to-slate-950 sm:items-center sm:p-6">
+      {/* Soft moving background */}
+      <motion.div
+        aria-hidden
+        className="pointer-events-none absolute -left-24 top-10 h-72 w-72 rounded-full bg-blue-400/20 blur-3xl dark:bg-blue-500/10"
+        animate={{ x: [0, 40, 0], y: [0, 30, 0] }}
+        transition={{ duration: 12, repeat: Infinity, ease: "easeInOut" }}
+      />
+      <motion.div
+        aria-hidden
+        className="pointer-events-none absolute -right-24 top-40 h-72 w-72 rounded-full bg-emerald-400/20 blur-3xl dark:bg-emerald-500/10"
+        animate={{ x: [0, -30, 0], y: [0, -20, 0] }}
+        transition={{ duration: 14, repeat: Infinity, ease: "easeInOut" }}
+      />
+      <div aria-hidden className="pointer-events-none absolute inset-0 opacity-[0.35] dark:opacity-[0.12]"
+        style={{ backgroundImage: "radial-gradient(circle, rgba(100,116,139,0.35) 1px, transparent 1px)", backgroundSize: "22px 22px", maskImage: "linear-gradient(to bottom, black, transparent 70%)", WebkitMaskImage: "linear-gradient(to bottom, black, transparent 70%)" }} />
 
-      <div className="relative w-full max-w-md bg-white dark:bg-slate-900 border border-slate-200/60 dark:border-slate-800/80 rounded-[32px] p-8 shadow-2xl text-center flex flex-col items-center">
+      <motion.div
+        layout
+        initial={{ y: 60, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        transition={{ type: "spring", damping: 26, stiffness: 240 }}
+        className="relative w-full max-w-md overflow-hidden rounded-t-[28px] bg-white px-6 pb-8 pt-6 shadow-[0_-10px_40px_rgba(15,23,42,0.08)] ring-1 ring-slate-200/70 dark:bg-slate-900 dark:ring-slate-800 sm:rounded-[28px] sm:shadow-2xl"
+      >
+        <AnimatePresence mode="wait">
         {status === "prompt" ? (
-          <>
+          <motion.div key="prompt" {...stepMotion} className="flex flex-col items-center text-center">
             <button
               onClick={handleSkip}
-              className="absolute top-4 right-4 p-2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 bg-slate-100 dark:bg-slate-800 rounded-full transition-colors"
+              aria-label="Skip for now"
+              className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-full bg-slate-100 text-slate-500 transition-colors hover:bg-slate-200 hover:text-slate-700 dark:bg-slate-800 dark:text-slate-400 dark:hover:text-white"
             >
-              <X className="w-5 h-5" />
+              <X className="h-5 w-5" />
             </button>
-            <div className="w-20 h-20 bg-blue-50 dark:bg-blue-950/30 rounded-full flex items-center justify-center mb-6 border border-blue-100 dark:border-blue-900/30">
-              <MapPin className="w-10 h-10 text-blue-500" />
+
+            {/* Pin drops onto a little map, with ripples where it lands */}
+            <div className="relative mb-5 mt-2 h-28 w-28">
+              <div className="absolute inset-0 rounded-full bg-gradient-to-br from-blue-50 to-indigo-50 ring-1 ring-blue-100 dark:from-blue-500/10 dark:to-indigo-500/10 dark:ring-blue-500/20" />
+              {[0, 0.8].map((d) => (
+                <motion.span key={d}
+                  className="absolute left-1/2 top-[68%] h-6 w-14 -translate-x-1/2 rounded-[50%] border-2 border-blue-400/60"
+                  initial={{ scale: 0.4, opacity: 0 }}
+                  animate={{ scale: [0.4, 1.6], opacity: [0.8, 0] }}
+                  transition={{ duration: 1.6, repeat: Infinity, delay: 0.6 + d, ease: "easeOut" }}
+                />
+              ))}
+              <motion.span
+                className="absolute left-1/2 top-[70%] h-2 w-8 -translate-x-1/2 rounded-[50%] bg-slate-900/15 dark:bg-black/40"
+                initial={{ scale: 0.3, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ delay: 0.45 }}
+              />
+              <motion.div
+                className="absolute left-1/2 top-3 -translate-x-1/2"
+                initial={{ y: -60, opacity: 0 }}
+                animate={{ y: 0, opacity: 1 }}
+                transition={{ type: "spring", damping: 9, stiffness: 180, delay: 0.15 }}
+              >
+                <motion.div animate={{ y: [0, -5, 0] }} transition={{ duration: 2, repeat: Infinity, ease: "easeInOut", delay: 1.2 }}>
+                  <MapPin className="h-14 w-14 fill-blue-600 text-white drop-shadow-lg dark:text-slate-900" strokeWidth={1.5} />
+                </motion.div>
+              </motion.div>
             </div>
 
-            <h2 className="text-2xl font-black text-slate-900 dark:text-white tracking-tight mb-3">
-              Set Your Location
-            </h2>
-            <p className="text-sm font-medium text-slate-500 dark:text-slate-400 leading-relaxed mb-6 max-w-xs">
-              Help us find the best service partners near you.
-            </p>
+            <motion.h2 {...rise(0.2)} className="text-[22px] font-semibold tracking-tight text-slate-900 dark:text-white">
+              Where do you need service?
+            </motion.h2>
+            <motion.p {...rise(0.27)} className="mt-1.5 max-w-xs text-[13.5px] leading-relaxed text-slate-500 dark:text-slate-400">
+              We'll show trusted experts and helpers near you.
+            </motion.p>
 
-            <button
+            <motion.button
+              {...rise(0.34)}
+              whileTap={{ scale: 0.98 }}
               onClick={() => performDetection(false)}
-              className="w-full h-14 bg-blue-600 hover:bg-blue-700 text-white rounded-2xl font-black tracking-wide flex items-center justify-center gap-2 transition-all active:scale-[0.98] shadow-lg shadow-blue-500/20 mb-4"
+              className="mt-6 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-blue-600 text-[15px] font-semibold text-white shadow-lg shadow-blue-600/25 transition-colors hover:bg-blue-700"
             >
-              <Navigation className="w-5 h-5" />
-              Detect Live Location
-            </button>
+              <LocateFixed className="h-5 w-5" />
+              Use my current location
+            </motion.button>
 
-            <div className="w-full flex items-center gap-4 mb-4">
-              <div className="h-px bg-slate-200 dark:bg-slate-800 flex-1" />
-              <span className="text-xs font-bold text-slate-400 uppercase">
-                OR
-              </span>
-              <div className="h-px bg-slate-200 dark:bg-slate-800 flex-1" />
-            </div>
+            <motion.div {...rise(0.4)} className="my-4 flex w-full items-center gap-3">
+              <div className="h-px flex-1 bg-slate-200 dark:bg-slate-800" />
+              <span className="text-[12px] font-medium text-slate-400">or enter your city</span>
+              <div className="h-px flex-1 bg-slate-200 dark:bg-slate-800" />
+            </motion.div>
 
-            <div className="w-full relative">
+            <motion.div {...rise(0.46)} className="relative w-full">
+              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-slate-400" />
               <input
                 type="text"
-                placeholder="Enter your city manually..."
+                placeholder="Search for your city"
                 value={manualCity}
                 onChange={(e) => handleCityInput(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && handleManualSubmit()}
-                className="w-full h-14 bg-slate-50 dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-800 rounded-2xl px-5 text-sm font-medium focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 transition-all outline-none pr-14"
+                className="h-12 w-full rounded-xl border border-slate-300 bg-white pl-10 pr-20 text-[15px] text-slate-900 outline-none transition-colors placeholder:text-slate-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/15 dark:border-slate-700 dark:bg-slate-950 dark:text-white"
               />
               <button
                 onClick={handleManualSubmit}
-                className="absolute right-2 top-1/2 -translate-y-1/2 w-10 h-10 bg-blue-100 hover:bg-blue-200 dark:bg-blue-900/40 dark:hover:bg-blue-800/60 text-blue-600 dark:text-blue-400 rounded-xl flex items-center justify-center transition-colors"
+                disabled={!manualCity.trim()}
+                className="absolute right-1.5 top-1/2 h-9 -translate-y-1/2 rounded-lg bg-slate-900 px-3.5 text-[13px] font-semibold text-white transition-opacity hover:bg-slate-800 disabled:opacity-30 dark:bg-white dark:text-slate-900"
               >
-                <Search className="w-4 h-4" />
+                Set
               </button>
 
               {/* Autocomplete Suggestions Dropdown */}
+              <AnimatePresence>
               {suggestions.length > 0 && (
-                <div className="absolute top-full left-0 right-0 mt-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-xl overflow-hidden z-50 text-left">
+                <motion.div
+                  initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }}
+                  className="absolute left-0 right-0 top-full z-50 mt-2 overflow-hidden rounded-xl border border-slate-200 bg-white text-left shadow-xl dark:border-slate-700 dark:bg-slate-900">
                   {suggestions.map((suggestion) => (
                     <button
                       key={suggestion.place_id}
                       onClick={() => handleSelectSuggestion(suggestion)}
-                      className="w-full px-4 py-3 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center gap-3 transition-colors border-b border-slate-100 dark:border-slate-800/50 last:border-0"
+                      className="flex w-full items-center gap-3 border-b border-slate-100 px-4 py-3 text-[14px] text-slate-700 transition-colors last:border-0 hover:bg-slate-50 dark:border-slate-800 dark:text-slate-300 dark:hover:bg-slate-800"
                     >
-                      <MapPinIcon className="w-4 h-4 text-slate-400" />
+                      <MapPinIcon className="h-4 w-4 shrink-0 text-slate-400" />
                       <span className="truncate">{suggestion.description}</span>
                     </button>
                   ))}
-                </div>
+                </motion.div>
               )}
-            </div>
-          </>
+              </AnimatePresence>
+            </motion.div>
+
+            {/* Popular cities */}
+            <motion.div {...rise(0.52)} className="mt-4 w-full text-left">
+              <p className="mb-2 text-[12px] font-medium text-slate-500 dark:text-slate-400">Popular cities</p>
+              <div className="flex flex-wrap gap-2">
+                {POPULAR_CITIES.map((city, i) => (
+                  <motion.button
+                    key={city}
+                    initial={{ opacity: 0, scale: 0.9 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    transition={{ delay: 0.56 + i * 0.04 }}
+                    whileTap={{ scale: 0.95 }}
+                    onClick={() => handleSelectSuggestion({ place_id: city, description: city })}
+                    className="rounded-full border border-slate-200 px-3.5 py-1.5 text-[13px] font-medium text-slate-700 transition-colors hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700 dark:border-slate-700 dark:text-slate-300 dark:hover:border-blue-500/40 dark:hover:bg-blue-500/10 dark:hover:text-blue-300"
+                  >
+                    {city}
+                  </motion.button>
+                ))}
+              </div>
+            </motion.div>
+
+            <motion.p {...rise(0.6)} className="mt-5 flex items-center gap-1.5 text-[12px] text-slate-400">
+              <ShieldCheck className="h-3.5 w-3.5" /> Used only to find services near you
+            </motion.p>
+          </motion.div>
         ) : status === "checking" ? (
-          <>
-            <div className="relative w-24 h-24 mb-6 flex items-center justify-center">
-              {/* Radar Pulsing Rings */}
-              <div className="absolute inset-0 bg-blue-500/10 rounded-full animate-ping duration-1000" />
-              <div className="absolute inset-2 bg-blue-500/20 rounded-full animate-pulse duration-700" />
-              <div className="relative w-16 h-16 bg-blue-600 rounded-full flex items-center justify-center shadow-lg shadow-blue-500/30">
-                <Navigation className="w-8 h-8 text-white animate-bounce" />
+          <motion.div key="checking" {...stepMotion} className="flex flex-col items-center text-center">
+            {/* Radar sweep */}
+            <div className="relative mb-6 mt-2 h-32 w-32">
+              <div className="absolute inset-0 rounded-full bg-blue-50 ring-1 ring-blue-100 dark:bg-blue-500/10 dark:ring-blue-500/20" />
+              <div className="absolute inset-5 rounded-full ring-1 ring-blue-200/70 dark:ring-blue-500/20" />
+              <div className="absolute inset-10 rounded-full ring-1 ring-blue-200/70 dark:ring-blue-500/20" />
+              <motion.div
+                className="absolute inset-0 rounded-full"
+                style={{ background: "conic-gradient(from 0deg, rgba(37,99,235,0) 0deg, rgba(37,99,235,0) 270deg, rgba(37,99,235,0.35) 360deg)" }}
+                animate={{ rotate: 360 }}
+                transition={{ duration: 1.6, repeat: Infinity, ease: "linear" }}
+              />
+              {[
+                { top: "22%", left: "70%", d: 0.3 },
+                { top: "64%", left: "24%", d: 0.9 },
+                { top: "72%", left: "68%", d: 1.4 },
+              ].map((dot) => (
+                <motion.span key={dot.d} className="absolute h-2 w-2 rounded-full bg-emerald-500"
+                  style={{ top: dot.top, left: dot.left }}
+                  animate={{ scale: [0, 1.2, 1], opacity: [0, 1, 0.8] }}
+                  transition={{ duration: 1.6, repeat: Infinity, delay: dot.d }}
+                />
+              ))}
+              <div className="absolute left-1/2 top-1/2 flex h-12 w-12 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-blue-600 text-white shadow-lg shadow-blue-600/40">
+                <Navigation className="h-6 w-6" />
               </div>
             </div>
 
-            <h2 className="text-2xl font-black text-slate-900 dark:text-white tracking-tight mb-2">
-              Detecting Live Location
+            <h2 className="text-[22px] font-semibold tracking-tight text-slate-900 dark:text-white">
+              Finding your location
+              <motion.span animate={{ opacity: [0, 1, 0] }} transition={{ duration: 1.2, repeat: Infinity }}>…</motion.span>
             </h2>
-            <p className="text-[13px] font-bold text-slate-400 uppercase tracking-widest mb-6">
-              Setting up your experience
-            </p>
-            <p className="text-sm font-medium text-slate-500 dark:text-slate-400 leading-relaxed mb-6 max-w-xs">
-              We are finding your current coordinates to match you with the
-              nearest and best service partners.
+            <p className="mt-1.5 max-w-xs text-[13.5px] leading-relaxed text-slate-500 dark:text-slate-400">
+              Matching you with the nearest and best service partners.
             </p>
 
-            <div className="bg-blue-50 dark:bg-blue-950/30 rounded-2xl p-4 mb-6 border border-blue-100 dark:border-blue-900/30 w-full">
-              <p className="text-xs font-bold text-blue-800 dark:text-blue-300 leading-relaxed">
-                हमें आपके आस-पास की सेवाएं दिखाने के लिए आपकी लोकेशन की आवश्यकता
-                है। कृपया लोकेशन एक्सेस की अनुमति दें।
+            <div className="mt-5 w-full rounded-xl bg-blue-50 p-3.5 text-left dark:bg-blue-500/10">
+              <p className="flex items-start gap-2 text-[13px] font-medium text-blue-800 dark:text-blue-300">
+                <Loader2 className="mt-0.5 h-4 w-4 shrink-0 animate-spin" />
+                Please tap “Allow” when your phone asks for location access.
+              </p>
+              <p className="mt-1.5 pl-6 text-[12.5px] leading-relaxed text-blue-700/80 dark:text-blue-300/80">
+                हमें आपके आस-पास की सेवाएं दिखाने के लिए आपकी लोकेशन की आवश्यकता है। कृपया लोकेशन एक्सेस की अनुमति दें।
               </p>
             </div>
 
-            <div className="flex items-center gap-2 text-blue-600 dark:text-blue-400 font-bold text-sm">
-              <Loader2 className="w-4 h-4 animate-spin" />
-              Please allow location permission...
-            </div>
-          </>
+            <button onClick={handleSkip} className="mt-4 text-[13px] font-medium text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white">
+              Skip for now
+            </button>
+          </motion.div>
         ) : (
-          <>
-            <div className="w-20 h-20 bg-rose-50 dark:bg-rose-950/30 rounded-full flex items-center justify-center mb-6 border border-rose-100 dark:border-rose-900/30">
-              <AlertTriangle className="w-10 h-10 text-rose-500" />
-            </div>
+          <motion.div key="error" {...stepMotion} className="flex flex-col items-center text-center">
+            <motion.div
+              initial={{ rotate: 0 }}
+              animate={{ rotate: [0, -10, 10, -6, 6, 0] }}
+              transition={{ duration: 0.6, delay: 0.15 }}
+              className="mb-5 mt-2 flex h-20 w-20 items-center justify-center rounded-full bg-rose-50 ring-8 ring-rose-50/50 dark:bg-rose-500/10 dark:ring-rose-500/5"
+            >
+              <AlertTriangle className="h-9 w-9 text-rose-500" />
+            </motion.div>
 
-            <h2 className="text-2xl font-black text-slate-900 dark:text-white tracking-tight mb-3">
-              Location Access Required
+            <h2 className="text-[22px] font-semibold tracking-tight text-slate-900 dark:text-white">
+              We couldn't get your location
             </h2>
-
-            <p className="text-sm font-medium text-slate-600 dark:text-slate-300 leading-relaxed mb-6 max-w-sm">
+            <p className="mt-1.5 max-w-sm text-[13.5px] leading-relaxed text-slate-600 dark:text-slate-300">
               {errorMsg}
             </p>
 
-            <div className="bg-rose-50/50 dark:bg-rose-950/10 rounded-2xl p-4 mb-6 border border-rose-100/50 dark:border-rose-900/20 w-full text-left text-xs font-medium text-slate-500 dark:text-slate-400">
-              <p className="font-bold text-rose-800 dark:text-rose-400 mb-1">
-                How to enable permission:
-              </p>
-              <ul className="list-disc pl-4 space-y-1">
-                <li>
-                  Click the lock/settings icon next to the URL in your browser's
-                  address bar.
-                </li>
-                <li>
-                  Change the Location permission to <strong>Allow</strong>.
-                </li>
-                <li>Reload the page or click "Try Again" below.</li>
-              </ul>
+            <div className="mt-5 w-full rounded-xl bg-slate-50 p-4 text-left dark:bg-slate-950">
+              <p className="mb-2 text-[13px] font-semibold text-slate-900 dark:text-white">How to allow location</p>
+              <ol className="space-y-2 text-[13px] text-slate-600 dark:text-slate-400">
+                {[
+                  "Tap the lock or settings icon next to the address bar.",
+                  <>Set Location to <strong className="text-slate-900 dark:text-white">Allow</strong>.</>,
+                  "Come back and tap Try again.",
+                ].map((step, i) => (
+                  <li key={i} className="flex items-start gap-2.5">
+                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-blue-600 text-[11px] font-semibold text-white">{i + 1}</span>
+                    <span>{step}</span>
+                  </li>
+                ))}
+              </ol>
             </div>
 
-            <button
+            <motion.button
+              whileTap={{ scale: 0.98 }}
               onClick={performDetection}
-              className="w-full h-14 bg-blue-600 hover:bg-blue-700 text-white rounded-2xl font-black tracking-wide flex items-center justify-center gap-2 transition-all active:scale-[0.98] shadow-lg shadow-blue-500/20"
+              className="mt-5 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-blue-600 text-[15px] font-semibold text-white shadow-lg shadow-blue-600/25 hover:bg-blue-700"
             >
-              <Navigation className="w-4 h-4" />
-              Try Again / पुनः प्रयास करें
+              <RotateCcw className="h-4 w-4" />
+              Try again / पुनः प्रयास करें
+            </motion.button>
+            <button
+              onClick={() => { setErrorMsg(""); setStatus("prompt"); }}
+              className="mt-2 h-11 w-full rounded-xl text-[14px] font-medium text-slate-700 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-slate-800"
+            >
+              Enter my city instead
             </button>
-          </>
+          </motion.div>
         )}
-      </div>
+        </AnimatePresence>
+      </motion.div>
     </div>
   );
 };
