@@ -10,6 +10,15 @@
  * tile (icon left, text right, no truncate, smaller type) so the full label
  * always shows.
  *
+ * Follow-up (admin Home Tiles Media): the four tiles are now one list
+ * (quickTiles) rendered by one template, so a tile can show admin media.
+ * These checks read that list and template; the rules are unchanged.
+ *
+ * Follow-up ("isse 4 horizontal section banao and waha pr auto slider
+ * lagao"): the four tiles are now one horizontal row that slides on its own
+ * (QuickTilesSlider), not a 2x2 grid. The grid-only checks became slider
+ * checks; the rest are unchanged.
+ *
  *   node scripts/homeQuickLinksGridCheck.js
  */
 const assert = require('assert');
@@ -23,17 +32,23 @@ let passed = 0;
 const check = (label, fn) => { fn(); passed += 1; console.log(`  ok  ${label}`); };
 
 const page = feRead('modules/user/pages/Index.jsx');
+const tilesAt = page.indexOf('const quickTiles = [');
+const gridAt = page.indexOf('const quickLinksGrid = (');
+const tiles = page.slice(tilesAt, gridAt);
+const grid = page.slice(gridAt, gridAt + 3000);
+const slider = feRead('modules/user/components/QuickTilesSlider.jsx');
 
-console.log('\nThe four promo cards are one 2-column grid, not four stacked full-width sections');
+console.log('\nThe four promo cards are one horizontal auto-sliding row, not four stacked full-width sections');
 
-check('quickLinksGrid uses a 2-column grid, defined once', () => {
-    const idx = page.indexOf('const quickLinksGrid = (');
-    assert.ok(idx !== -1);
-    const block = page.slice(idx, idx + 4000);
-    assert.ok(/className="grid grid-cols-2 gap-3/.test(block), 'grid-cols-2 is what actually produces the 2-per-row layout');
+check('quickLinksGrid is one horizontal slider, defined once, with all four tiles', () => {
+    assert.ok(tilesAt !== -1 && gridAt !== -1 && tilesAt < gridAt);
+    assert.ok(/<QuickTilesSlider tiles=\{quickTiles\}/.test(grid), 'the home renders the slider from the one tile list');
+    assert.ok(/flex snap-x snap-mandatory[^"]*overflow-x-auto/.test(slider), 'one horizontal, snapping row');
+    assert.ok(/setInterval\(/.test(slider) && /pausedUntil/.test(slider), 'it advances on its own and pauses after a swipe');
     for (const label of ['RozSewa Bazaar', 'Insta Work', 'Refer & Earn', 'Sell Scrap']) {
-        assert.ok(block.includes(label), `${label} must still be one of the four tiles`);
+        assert.ok(tiles.includes(label), `${label} must still be one of the four tiles`);
     }
+    assert.ok(/tiles\.map\(/.test(slider), 'every tile comes from the one list');
 });
 
 check('it replaces the old four separate full-width sections, in both mode branches', () => {
@@ -44,37 +59,22 @@ check('it replaces the old four separate full-width sections, in both mode branc
 });
 
 check('Insta Work drops out of the grid (not an empty slot) when disabled for the city', () => {
-    const idx = page.indexOf('const quickLinksGrid = (');
-    const block = page.slice(idx, idx + 4000);
-    assert.ok(/\{instaEnabled && \(/.test(block),
-        'conditionally rendered inside the grid, same instaEnabled flag as before');
+    assert.ok(/instaEnabled && \{ key: "insta"/.test(tiles), 'only listed when instaEnabled');
+    assert.ok(/\]\.filter\(Boolean\)/.test(tiles), 'and a switched-off entry leaves no gap');
 });
 
 check('tile titles are never clipped with an ellipsis at real card widths', () => {
-    const idx = page.indexOf('const quickLinksGrid = (');
-    const block = page.slice(idx, idx + 4000);
-    assert.ok(!/text-\[13px\] leading-tight truncate/.test(block),
+    assert.ok(!/text-\[13px\] leading-tight truncate/.test(slider),
         'this was the exact class combination that clipped "RozSewa Bazaar" down to "RozSew..."');
-    const titleMatches = block.match(/<h3 className="font-black[^"]*">/g) || [];
-    assert.ok(titleMatches.length >= 4, 'all four tile titles should be present');
-    for (const cls of titleMatches) {
-        assert.ok(!cls.includes('truncate'), `a tile title must not clip: ${cls}`);
-    }
+    const titles = slider.match(/<h3 className="[^"]*">\{title\}<\/h3>/g) || [];
+    assert.ok(titles.length >= 1, 'the tile title is rendered');
+    for (const cls of titles) assert.ok(!cls.includes('truncate'), `a tile title must not clip: ${cls}`);
 });
 
 check('the icon aligns to the top of the text block, consistently, whether the title wraps to one or two lines', () => {
-    // items-center vertically centered the icon against the *whole* row
-    // height — fine for a single-line title, but for a two-line title
-    // ("RozSewa Bazaar", "Refer & Earn" at real widths) it left the icon
-    // sitting noticeably higher than it did on the one-line tiles right
-    // next to it, an inconsistency visible at a glance across the grid.
-    const idx = page.indexOf('const quickLinksGrid = (');
-    const block = page.slice(idx, idx + 4000);
-    const rowMatches = block.match(/className="flex items-(start|center) gap-(2\.5|3) [^"]*"/g) || [];
-    assert.strictEqual(rowMatches.length, 4, 'all four tile rows should be present');
-    for (const cls of rowMatches) {
-        assert.ok(cls.includes('items-start'), `every tile row must use items-start, not items-center: ${cls}`);
-    }
+    const row = slider.match(/className="flex items-(start|center) gap-(2\.5|3)"/);
+    assert.ok(row, 'the icon + text row is present');
+    assert.ok(row[0].includes('items-start'), `the tile row must use items-start, not items-center: ${row[0]}`);
 });
 
 console.log(`\n${passed} home-quick-links-grid checks passed.\n`);

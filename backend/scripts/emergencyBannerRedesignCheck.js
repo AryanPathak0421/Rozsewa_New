@@ -14,6 +14,12 @@
  * feed ("iss ki height kum karo") — trimmed the outer padding, icon badge,
  * and text sizes down a notch (p-5->p-4, h-14/w-7 icon->h-11/w-5, etc).
  *
+ * Follow-up ("iss part ka UI sahi karo", UC-style home): the card moved
+ * from dark to a light red card with a solid red action button. The checks
+ * below keep the same intent — one clean layout, title + Live tag, short
+ * subtitle, explicit action with an arrow, compact size — not the old
+ * dark card's exact classes.
+ *
  *   node scripts/emergencyBannerRedesignCheck.js
  */
 const assert = require('assert');
@@ -28,7 +34,7 @@ const check = (label, fn) => { fn(); passed += 1; console.log(`  ok  ${label}`);
 
 const page = feRead('modules/user/pages/Index.jsx');
 const idx = page.indexOf('{/* 24/7 Emergency Banner */}');
-const block = page.slice(idx, idx + 1800);
+const block = page.slice(idx, idx + 3000);
 
 console.log('\nThe emergency card reads as one clean layout, not a squeezed three-column strip');
 
@@ -40,8 +46,8 @@ check('the old rainbow gradient headline and three-column divided layout are gon
 
 check('the card has a clear icon badge, title, and a short subtitle', () => {
     assert.ok(/24\/7 Emergency Services/.test(block));
-    assert.ok(/<Siren className="w-\d+ h-\d+ text-red-500"/.test(block));
-    assert.ok(/LIVE/.test(block));
+    assert.ok(/<Siren className="w-\d+ h-\d+/.test(block), 'the siren icon badge');
+    assert.ok(/\bLive\b|LIVE/.test(block), 'the live tag');
 });
 
 check('it ends with an explicit call-to-action row, not just decorative text', () => {
@@ -52,9 +58,9 @@ check('it ends with an explicit call-to-action row, not just decorative text', (
 console.log('\nThe card stays compact — a home feed with several sections shouldn\'t give one of them an oversized slot');
 
 check('the outer card padding and icon badge were trimmed down, not left at the original larger size', () => {
-    assert.ok(/rounded-\[24px\][^"]*\bp-4\b/.test(block),
+    assert.ok(/rounded-2xl[^"]*\bp-4\b/.test(block),
         'the card padding (was p-5) should be tighter');
-    assert.ok(/h-11 w-11 rounded-2xl bg-red-500\/10/.test(block),
+    assert.ok(/h-11 w-11/.test(block) && !/h-14 w-14/.test(block),
         'the icon badge (was h-14 w-14) should be smaller');
 });
 

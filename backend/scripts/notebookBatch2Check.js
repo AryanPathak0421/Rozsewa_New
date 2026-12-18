@@ -94,10 +94,15 @@ const check = async (l, f) => { await f(); passed += 1; console.log(`  ok  ${l}`
 
     // ---- 13. home tiles --------------------------------------------------
     await check('the four home tiles are larger', async () => {
-        const home = read('frontend', 'src', 'modules', 'user', 'pages', 'Index.jsx');
-        const grid = home.slice(home.indexOf('const quickLinksGrid'), home.indexOf('</section>', home.indexOf('const quickLinksGrid')));
-        assert.ok(grid.includes('min-h-[88px]') && grid.includes('h-12 w-12') && grid.includes('text-[14px]'));
-        assert.ok(!grid.includes('text-[9px]'));
+        // The tiles are now an auto-sliding row (QuickTilesSlider); they must
+        // still be at least as large as the 88px / 12 / 14px tiles asked for.
+        const tiles = read('frontend', 'src', 'modules', 'user', 'components', 'QuickTilesSlider.jsx');
+        const h = Number((tiles.match(/\bh-\[(\d+)px\] w-\[80%\]/) || [])[1]);
+        const title = Number((tiles.match(/font-semibold text-\[(\d+)px\] leading-tight/) || [])[1]);
+        assert.ok(h >= 88, `tile height ${h}px`);
+        assert.ok(tiles.includes('h-12 w-12'), 'the larger icon badge');
+        assert.ok(title >= 14, `title size ${title}px`);
+        assert.ok(!tiles.includes('text-[9px]'), 'no tiny text on the tiles');
     });
 
     // ---- 14. Google sign-in on iPhone -----------------------------------

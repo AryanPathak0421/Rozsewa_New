@@ -21,16 +21,20 @@ const feRead = (rel) => fs.readFileSync(
 let passed = 0;
 const check = (label, fn) => { fn(); passed += 1; console.log(`  ok  ${label}`); };
 
+// Follow-up (UC-style pages): the header is now the shared PageHeader, with
+// Mark Read / Clear All in its right slot. Same rules, checked there.
 const page = feRead('modules/user/pages/Notifications.jsx');
-const idx = page.indexOf('{/* Header */}');
-const block = page.slice(idx, idx + 2200);
+const header = feRead('modules/user/components/PageHeader.jsx');
+const idx = page.indexOf('<PageHeader');
+const block = page.slice(idx, idx + 2200) + header;
 
 console.log('\nThe header stays one row on mobile instead of wrapping the action buttons below it');
 
 check('the header row is no longer flex-col on small screens', () => {
     assert.ok(!/flex flex-col sm:flex-row/.test(block),
         'flex-col was what pushed Mark Read / Clear All onto their own row on mobile');
-    assert.ok(/flex items-center justify-between/.test(block));
+    assert.ok(/flex h-14 max-w-2xl items-center/.test(header), 'PageHeader is a single row');
+    assert.ok(/right=\{\(/.test(block), 'the buttons sit in that row, on the right');
 });
 
 check('the action buttons are icon-only on mobile, with the label reappearing from sm upward', () => {

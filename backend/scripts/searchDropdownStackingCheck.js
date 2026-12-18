@@ -45,7 +45,8 @@ check('ShopListing\'s header carries a z-index above the highest z-index used in
 
 check('the home page header carries the same explicit, high z-index', () => {
     const page = feRead('modules/user/pages/Index.jsx');
-    const headerLine = page.split('\n').find(l => l.includes('New Gradient Header Section') === false && l.includes('rounded-b-[2rem] shadow-sm"'));
+    // The home header is now the banner hero (UC-style) that holds the search.
+    const headerLine = page.split('\n').find(l => l.includes('rounded-b-[2rem]') && l.includes('relative z-'));
     assert.ok(headerLine, 'the header div is still where this pins it');
     assert.ok(/\bz-30\b/.test(headerLine), 'no z-index at all here made it lose to any positioned card content, not just tie');
 });

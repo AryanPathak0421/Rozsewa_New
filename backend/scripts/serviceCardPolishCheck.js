@@ -73,7 +73,7 @@ console.log('\nThe card is compact, and its loading skeleton matches so real car
 
 check('the card height was trimmed down (h-52 -> h-44), not left at the original taller size', () => {
     assert.ok(!/\bh-52\b/.test(card), 'the old, taller card height must not still be present');
-    assert.ok(/relative h-44 w-full overflow-hidden rounded-3xl/.test(card));
+    assert.ok(/relative h-44 w-full overflow-hidden rounded-(?:2xl|3xl)/.test(card), "h-44 card (corner size follows the UC-style pass)");
 });
 
 check('the Index.jsx loading skeleton height matches the real card height', () => {

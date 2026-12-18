@@ -39,9 +39,11 @@ check('Index.jsx no longer renders its own notification bell', () => {
     assert.ok(!/Bell/.test(page), 'the now-unused Bell icon import should be gone too, not just the button');
 });
 
-check('the search bar is the first thing in the gradient header now', () => {
-    const idx = page.indexOf('bg-gradient-to-b from-[#e0f2fe]');
-    const block = page.slice(idx, idx + 500);
+check('the search bar is the first thing in the home header now', () => {
+    // The header is now the banner hero (UC-style); the search sits on top of it.
+    const idx = page.indexOf('Search overlaid near the top');
+    assert.ok(idx !== -1, 'the hero search block');
+    const block = page.slice(idx, idx + 600);
     assert.ok(/<SearchBar/.test(block));
 });
 
