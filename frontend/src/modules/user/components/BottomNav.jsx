@@ -6,7 +6,7 @@ import { useAuth } from "@/context/AuthContext";
 import API from "@/lib/api";
 
 const tabs = [
-  { icon: Home, label: "Home", path: "/" },
+  { icon: Home, label: "Home", path: "/", also: ["/home"] },
   { icon: ClipboardList, label: "Projects", path: "/my-bookings" },
   { icon: ShoppingBag, label: "Bazaar", path: "/bazaar" },
   { icon: MessageSquare, label: "Inbox", path: "/notifications" },
@@ -69,12 +69,16 @@ const BottomNav = ({ mode = "partner" }) => {
 
   return (
     <motion.nav
+      aria-label="Main"
       className={`fixed bottom-6 left-4 right-4 z-40 md:hidden transition-all duration-300 ${isKeyboardOpen ? 'translate-y-32 opacity-0 pointer-events-none' : 'translate-y-0 opacity-100'}`}
+      style={{ marginBottom: "env(safe-area-inset-bottom)" }}
     >
-      <div className="flex items-center justify-between rounded-full bg-white dark:bg-slate-900 shadow-[0_8px_30px_rgba(0,0,0,0.12)] border border-slate-100 dark:border-slate-800 px-6 py-4 backdrop-blur-xl">
+      <div className="mx-auto flex max-w-md items-center justify-between rounded-[22px] border border-slate-200/70 bg-white/90 p-1.5 shadow-[0_10px_30px_rgba(15,23,42,0.12)] backdrop-blur-xl dark:border-slate-700/60 dark:bg-slate-900/90 dark:shadow-[0_10px_30px_rgba(0,0,0,0.5)]">
         {tabs.map((tab) => {
           const Icon = tab.icon;
-          const active = location.pathname === tab.path || (tab.path !== "/" && location.pathname.startsWith(tab.path));
+          const active = location.pathname === tab.path
+            || (tab.also || []).includes(location.pathname)
+            || (tab.path !== "/" && location.pathname.startsWith(tab.path));
           
           let displayLabel = tab.label;
           let displayPath = tab.path;
@@ -86,28 +90,40 @@ const BottomNav = ({ mode = "partner" }) => {
           return (
             <motion.button
               key={tab.path}
-              whileTap={{ scale: 0.85 }}
+              type="button"
+              whileTap={{ scale: 0.9 }}
               onClick={() => navigate(displayPath)}
-              className="relative flex flex-col items-center gap-1.5"
+              aria-current={active ? "page" : undefined}
+              className="relative flex h-[52px] flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl"
             >
-              <div className={`relative flex items-center justify-center transition-colors ${active ? "text-blue-600 dark:text-blue-500" : "text-slate-400 hover:text-slate-600 dark:hover:text-slate-300"}`}>
-                <Icon className={`h-6 w-6 ${active ? "fill-current" : ""}`} />
-                {tab.label === "Inbox" && unreadCount > 0 && (
-                  <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-red-500 text-[9px] font-bold text-white shadow-sm ring-2 ring-white dark:ring-slate-900">
-                    {unreadCount > 99 ? '99+' : unreadCount}
-                  </span>
-                )}
-              </div>
-              <span className={`text-[10px] font-bold transition-colors ${active ? "text-slate-900 dark:text-white" : "text-slate-400"}`}>
-                {displayLabel}
-              </span>
+              {/* Active tab: a soft pill that slides between tabs */}
               {active && (
-                <motion.div
-                  layoutId="bottomnav-dot"
-                  className="absolute -bottom-2 h-1 w-1 rounded-full bg-blue-600 dark:bg-blue-500"
-                  transition={{ type: "spring", stiffness: 400, damping: 30 }}
+                <motion.span
+                  layoutId="bottomnav-pill"
+                  className="absolute inset-0 rounded-2xl bg-blue-50 dark:bg-blue-500/15"
+                  transition={{ type: "spring", stiffness: 420, damping: 34 }}
                 />
               )}
+              <motion.span
+                key={active ? "on" : "off"}
+                initial={active ? { y: 3, scale: 0.85 } : false}
+                animate={{ y: 0, scale: 1 }}
+                transition={{ type: "spring", stiffness: 500, damping: 18 }}
+                className={`relative flex items-center justify-center transition-colors ${active ? "text-blue-600 dark:text-blue-400" : "text-slate-500 dark:text-slate-400"}`}
+              >
+                <Icon className="h-[22px] w-[22px]" strokeWidth={active ? 2.3 : 1.8} />
+                {tab.label === "Inbox" && unreadCount > 0 && (
+                  <motion.span
+                    initial={{ scale: 0 }} animate={{ scale: 1 }}
+                    className="absolute -right-2 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[9.5px] font-bold text-white ring-2 ring-white dark:ring-slate-900"
+                  >
+                    {unreadCount > 99 ? '99+' : unreadCount}
+                  </motion.span>
+                )}
+              </motion.span>
+              <span className={`relative text-[11px] leading-none transition-colors ${active ? "font-semibold text-blue-600 dark:text-blue-400" : "font-medium text-slate-500 dark:text-slate-400"}`}>
+                {displayLabel}
+              </span>
             </motion.button>
           );
         })}
