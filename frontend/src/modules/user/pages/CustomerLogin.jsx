@@ -6,6 +6,7 @@ import { GoogleOAuthProvider, GoogleLogin } from "@react-oauth/google";
 import { appleClientId, signInWithApple } from "@/lib/appleSignIn";
 import { useAuth } from "@/context/AuthContext";
 import API from "@/lib/api";
+import ForgotPasswordModal from "@/modules/user/components/ForgotPasswordModal";
 import { getPendingReferral, savePendingReferral } from "@/lib/referral";
 import { toast } from "sonner";
 import { validateEmail, sanitizeEmail } from "@/lib/emailValidation";
@@ -157,6 +158,7 @@ const CustomerLogin = () => {
   const [email, setEmail] = useState(draft.email || ""); // Used as identifier (email or phone)
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [showForgot, setShowForgot] = useState(false);
   const [address, setAddress] = useState(draft.address || "");
   const [city, setCity] = useState(draft.city || "");
   const [state, setState] = useState(draft.state || "");
@@ -1024,6 +1026,15 @@ const CustomerLogin = () => {
                           )}
                         </button>
                       </div>
+                      <div className="mt-2 text-right">
+                        <button
+                          type="button"
+                          onClick={() => setShowForgot(true)}
+                          className="text-[12px] font-bold text-primary hover:underline"
+                        >
+                          Forgot Password?
+                        </button>
+                      </div>
                     </div>
                   ) : (
                     showOtpInput && (
@@ -1189,6 +1200,11 @@ const CustomerLogin = () => {
           </p>
         </div>
       </motion.div>
+      <ForgotPasswordModal
+        open={showForgot}
+        onClose={() => setShowForgot(false)}
+        defaultMobile={email}
+      />
     </div>
   );
 };
