@@ -15,6 +15,9 @@ const PAUSE_AFTER_TOUCH_MS = 6000;
 const QuickTilesSlider = ({ tiles, media = {} }) => {
   const rowRef = useRef(null);
   const [active, setActive] = useState(0);
+  // Media that would not load (a deleted file, a dead link): those tiles go
+  // back to their icon card instead of a broken picture.
+  const [failed, setFailed] = useState([]);
   const activeRef = useRef(0);
   const pausedUntil = useRef(0);
 
@@ -70,17 +73,17 @@ const QuickTilesSlider = ({ tiles, media = {} }) => {
         className="-mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-5 px-5 pb-1 scrollbar-hide"
       >
         {tiles.map(({ key, to, title, sub, Icon, tone, tint }) => {
-          const m = media[key];
+          const m = failed.includes(media[key]?.mediaUrl) ? null : media[key];
           return (
             <Link
               key={key}
               to={to}
               data-quick-tile={key}
-              className="relative h-[132px] w-[80%] max-w-[340px] shrink-0 snap-start overflow-hidden rounded-2xl active:scale-[0.98] transition-transform"
+              className="relative h-[180px] w-[80%] max-w-[340px] shrink-0 snap-start overflow-hidden rounded-2xl active:scale-[0.98] transition-transform"
             >
               {m ? (
                 <div className="absolute inset-0 bg-slate-200 dark:bg-slate-800" data-tile-media={m.mediaType}>
-                  <HomeTileMedia mediaType={m.mediaType} mediaUrl={m.mediaUrl} title={title} sub={sub} />
+                  <HomeTileMedia mediaType={m.mediaType} mediaUrl={m.mediaUrl} title={title} sub={sub} onError={() => setFailed((f) => [...f, m.mediaUrl])} />
                 </div>
               ) : (
                 <div className={`flex h-full flex-col justify-between border p-4 rounded-2xl ${tone}`}>
