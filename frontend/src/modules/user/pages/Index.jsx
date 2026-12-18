@@ -395,7 +395,7 @@ const Index = () => {
         {/* On mobile the home header is laid over the banner (see TopNav),
             so the search starts below it. */}
         <div className="relative z-20 max-w-7xl mx-auto px-4 sm:px-8 pt-[88px] md:pt-3">
-          <SearchBar mode={serviceMode} onSearch={handleSearch} onFilterClick={(query) => {
+          <SearchBar mode={serviceMode} glass onSearch={handleSearch} onFilterClick={(query) => {
             let url = `/shops?mode=${serviceMode}&filterOpen=true`;
             if (query && query.trim()) url += `&search=${encodeURIComponent(query)}`;
             navigate(url);

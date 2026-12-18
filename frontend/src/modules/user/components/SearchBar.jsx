@@ -3,7 +3,12 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Search, SlidersHorizontal, ArrowRight } from "lucide-react";
 import API from "@/lib/api";
 
-const SearchBar = ({ onSearch, onFilterClick, initialValue = "", hideFilterIcon = false, mode }) => {
+const SearchBar = ({ onSearch, onFilterClick, initialValue = "", hideFilterIcon = false, mode, glass = false }) => {
+  // glass: laid over a banner photo. See-through with white text, and solid
+  // again while typing. Tinted dark so the text reads on light banners too.
+  const look = glass
+    ? "border border-white/35 bg-slate-900/25 text-white placeholder:text-white/90 focus:text-slate-900 focus:placeholder:text-slate-400 dark:focus:text-white"
+    : "border-none bg-white/70 dark:bg-slate-800/50 text-slate-900 dark:text-white placeholder:text-slate-400";
   const [query, setQuery] = useState(initialValue);
   const [matches, setMatches] = useState([]);
   const [showSuggestions, setShowSuggestions] = useState(false);
@@ -54,10 +59,10 @@ const SearchBar = ({ onSearch, onFilterClick, initialValue = "", hideFilterIcon 
       <motion.div
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
-        className="relative flex items-center w-full"
+        className="group/search relative flex items-center w-full"
       >
         <button type="submit" className="absolute inset-y-0 left-5 flex items-center z-10 hover:text-blue-500 transition-colors">
-          <Search className="h-[18px] w-[18px] text-slate-400 hover:text-blue-500" />
+          <Search className={`h-[18px] w-[18px] hover:text-blue-500 transition-colors ${glass ? "text-white group-focus-within/search:text-slate-400" : "text-slate-400"}`} />
         </button>
         <input
           type="text"
@@ -70,7 +75,7 @@ const SearchBar = ({ onSearch, onFilterClick, initialValue = "", hideFilterIcon 
           onFocus={() => {
              if (query.trim()) setShowSuggestions(true);
           }}
-          className={`w-full rounded-[20px] border-none bg-white/70 dark:bg-slate-800/50 backdrop-blur-md py-4 pl-12 ${hideFilterIcon ? 'pr-6' : 'pr-14'} text-[13px] font-medium text-slate-900 dark:text-white shadow-[0_8px_20px_-10px_rgba(0,0,0,0.1)] transition-all focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500/20 placeholder:text-slate-400`}
+          className={`w-full rounded-[20px] ${look} backdrop-blur-md py-4 pl-12 ${hideFilterIcon ? 'pr-6' : 'pr-14'} text-[13px] font-medium shadow-[0_8px_20px_-10px_rgba(0,0,0,0.1)] transition-all focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500/20`}
         />
         {!hideFilterIcon && (
           <div className="absolute inset-y-0 right-2 flex items-center">
