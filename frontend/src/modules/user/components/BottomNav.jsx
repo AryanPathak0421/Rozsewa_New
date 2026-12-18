@@ -68,6 +68,11 @@ const BottomNav = ({ mode = "partner" }) => {
   }, [user, location.pathname]);
 
   return (
+    <>
+    {/* Room at the end of the page: the pages' own bottom padding is only as
+        tall as the bar, so the last button ended up touching it, and under it
+        on phones that lift the bar above the home indicator. */}
+    <div aria-hidden="true" className="md:hidden" style={{ height: "calc(24px + env(safe-area-inset-bottom))" }} />
     <motion.nav
       aria-label="Main"
       className={`fixed bottom-6 left-4 right-4 z-40 md:hidden transition-all duration-300 ${isKeyboardOpen ? 'translate-y-32 opacity-0 pointer-events-none' : 'translate-y-0 opacity-100'}`}
@@ -129,6 +134,7 @@ const BottomNav = ({ mode = "partner" }) => {
         })}
       </div>
     </motion.nav>
+    </>
   );
 };
 
