@@ -17,14 +17,14 @@ const RozSewaCoins = () => {
           <motion.button
             whileTap={{ scale: 0.95 }}
             onClick={() => navigate("/refer-earn")}
-            className="flex items-center gap-1.5 rounded-xl bg-primary/10 px-3 py-2 text-xs font-semibold uppercase tracking-wide text-primary"
+            className="flex items-center gap-1.5 rounded-full border border-slate-200 px-3 py-1.5 text-[13px] font-medium text-slate-900 hover:bg-slate-50 dark:border-slate-700 dark:text-white dark:hover:bg-slate-800"
           >
-            <Gift className="h-4 w-4" />
+            <Gift className="h-4 w-4 text-violet-600 dark:text-violet-400" />
             Earn more
           </motion.button>
         )}
       />
-      <main className="container max-w-2xl space-y-6 px-4 py-6">
+      <main className="mx-auto max-w-2xl px-4 pb-6 pt-2">
 
         <CoinWalletPanel />
       </main>

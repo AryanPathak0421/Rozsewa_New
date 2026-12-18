@@ -360,21 +360,21 @@ const libraries = ['places'];
               </span>
             </button>
 
-            <div className="flex shrink-0 items-start gap-2.5">
-              <Link to="/notifications" aria-label="Notifications" className="relative flex h-11 w-11 items-center justify-center rounded-full bg-white shadow-md">
-                <Bell className="h-5 w-5 text-slate-800" />
+            <div className="flex shrink-0 items-start gap-2">
+              <Link to="/notifications" aria-label="Notifications" className="relative flex h-9 w-9 items-center justify-center rounded-full bg-white shadow-md">
+                <Bell className="h-[18px] w-[18px] text-slate-800" />
                 {unreadCount > 0 && (
-                  <span className="absolute -top-0.5 -right-0.5 flex h-4 min-w-4 px-0.5 items-center justify-center rounded-full bg-red-500 text-[10px] font-bold text-white ring-2 ring-white">
+                  <span className="absolute -top-1 -right-1 flex h-4 min-w-4 px-0.5 items-center justify-center rounded-full bg-red-500 text-[10px] font-bold text-white ring-2 ring-white">
                     {unreadCount > 99 ? '99+' : unreadCount}
                   </span>
                 )}
               </Link>
               {walletBalance !== null && (
                 <Link to="/wallet" aria-label="Wallet" className="flex flex-col items-center">
-                  <span className="flex h-11 w-11 items-center justify-center rounded-full bg-white shadow-md">
-                    <WalletIcon className="h-5 w-5 text-violet-600" />
+                  <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white shadow-md">
+                    <WalletIcon className="h-[18px] w-[18px] text-violet-600" />
                   </span>
-                  <span className="-mt-2 rounded-full bg-white px-1.5 py-px text-[10px] font-bold text-slate-900 shadow">
+                  <span className="-mt-1.5 rounded-full bg-white px-1.5 py-px text-[9.5px] leading-tight font-bold text-slate-900 shadow">
                     ₹{walletBalance.toLocaleString("en-IN")}
                   </span>
                 </Link>
@@ -382,9 +382,9 @@ const libraries = ['places'];
               <button
                 onClick={handleProfileClick}
                 aria-label="Profile"
-                className="flex h-11 w-11 items-center justify-center rounded-full bg-white shadow-md"
+                className="flex h-9 w-9 items-center justify-center rounded-full bg-white shadow-md"
               >
-                <User className="h-5 w-5 text-slate-800" />
+                <User className="h-[18px] w-[18px] text-slate-800" />
               </button>
             </div>
           </div>

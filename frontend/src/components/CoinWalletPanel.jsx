@@ -9,6 +9,11 @@ import {
   Loader2,
   AlertTriangle,
   Lock,
+  Gift,
+  ShoppingBag,
+  Ban,
+  ArrowDownLeft,
+  ArrowUpRight,
 } from "lucide-react";
 import API from "@/lib/api";
 
@@ -32,32 +37,28 @@ const SOURCE_LABELS = {
 };
 
 const TYPE_STYLES = {
-  CREDIT: { sign: "+", cls: "text-emerald-600 dark:text-emerald-400" },
-  DEBIT: { sign: "−", cls: "text-slate-600 dark:text-slate-300" },
-  REVERSAL: { sign: "−", cls: "text-rose-600 dark:text-rose-400" },
-  EXPIRY: { sign: "−", cls: "text-amber-600 dark:text-amber-400" },
+  CREDIT: { sign: "+", cls: "text-emerald-600 dark:text-emerald-400", icon: ArrowDownLeft, bg: "bg-emerald-50 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-400" },
+  DEBIT: { sign: "−", cls: "text-slate-900 dark:text-white", icon: ArrowUpRight, bg: "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300" },
+  REVERSAL: { sign: "−", cls: "text-rose-600 dark:text-rose-400", icon: RotateCcw, bg: "bg-rose-50 text-rose-600 dark:bg-rose-500/10 dark:text-rose-400" },
+  EXPIRY: { sign: "−", cls: "text-amber-600 dark:text-amber-400", icon: Clock, bg: "bg-amber-50 text-amber-600 dark:bg-amber-500/10 dark:text-amber-400" },
 };
 
 // Written out in full rather than interpolated — Tailwind only ships classes
 // it can find as literal strings in the source.
 const TONE_CLASSES = {
-  emerald: "text-emerald-500",
-  blue: "text-blue-500",
-  amber: "text-amber-500",
-  slate: "text-slate-500",
+  emerald: "text-emerald-600 dark:text-emerald-400",
+  blue: "text-blue-600 dark:text-blue-400",
+  amber: "text-amber-600 dark:text-amber-400",
+  slate: "text-slate-500 dark:text-slate-400",
 };
 
 const StatTile = ({ icon: Icon, label, value, tone = "slate" }) => (
-  <div className="rounded-2xl border border-border bg-card p-4">
-    <div className="flex items-center gap-2">
-      <Icon className={`h-4 w-4 ${TONE_CLASSES[tone] || TONE_CLASSES.slate}`} />
-      <span className="text-[10px] font-black uppercase tracking-wider text-muted-foreground">
-        {label}
-      </span>
-    </div>
-    <p className="mt-2 text-xl font-black tabular-nums text-foreground">
+  <div className="px-2 py-3.5 text-center">
+    <Icon className={`mx-auto h-4 w-4 ${TONE_CLASSES[tone] || TONE_CLASSES.slate}`} />
+    <p className="mt-1.5 text-[17px] font-semibold tabular-nums text-slate-900 dark:text-white">
       {(value || 0).toLocaleString("en-IN")}
     </p>
+    <p className="text-[11.5px] text-slate-500 dark:text-slate-400">{label}</p>
   </div>
 );
 
@@ -117,18 +118,18 @@ const CoinWalletPanel = () => {
 
   if (error || !wallet) {
     return (
-      <div className="rounded-2xl border border-border bg-card p-8 text-center">
-        <AlertTriangle className="mx-auto h-8 w-8 text-muted-foreground" />
-        <p className="mt-3 text-sm font-semibold text-muted-foreground">{error}</p>
+      <div className="rounded-2xl border border-slate-200 p-8 text-center dark:border-slate-800">
+        <AlertTriangle className="mx-auto h-8 w-8 text-slate-400" />
+        <p className="mt-3 text-[14px] text-slate-600 dark:text-slate-300">{error}</p>
       </div>
     );
   }
 
   if (!wallet.enabled) {
     return (
-      <div className="rounded-2xl border border-border bg-card p-8 text-center">
-        <Coins className="mx-auto h-8 w-8 text-muted-foreground" />
-        <p className="mt-3 text-sm font-semibold text-muted-foreground">
+      <div className="rounded-2xl border border-slate-200 p-8 text-center dark:border-slate-800">
+        <Coins className="mx-auto h-8 w-8 text-slate-400" />
+        <p className="mt-3 text-[14px] text-slate-600 dark:text-slate-300">
           The RozSewa Coins programme isn't active right now.
         </p>
       </div>
@@ -140,44 +141,52 @@ const CoinWalletPanel = () => {
       ? "subscription purchases and renewals"
       : "discounts at checkout";
 
+  const fmtDate = (d) => new Date(d).toLocaleString("en-IN", { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" });
+
   return (
     <div className="space-y-5">
       {/* Balance */}
       <motion.div
         initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
-        className="relative overflow-hidden rounded-[28px] bg-gradient-to-br from-amber-500 via-amber-500 to-orange-600 p-7 text-white shadow-xl"
+        className="relative overflow-hidden rounded-3xl border border-amber-200/70 bg-gradient-to-br from-amber-50 via-orange-50 to-white p-5 dark:border-amber-500/20 dark:from-amber-500/15 dark:via-orange-500/10 dark:to-slate-900"
       >
-        <div className="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-white/10 blur-2xl" />
-        <div className="relative z-10">
-          <div className="flex items-center gap-2">
-            <Coins className="h-5 w-5" />
-            <span className="text-[11px] font-black uppercase tracking-widest opacity-90">
-              RozSewa Coins
-            </span>
+        <div className="pointer-events-none absolute -right-8 -top-8 h-36 w-36 rounded-full bg-amber-300/30 blur-2xl dark:bg-amber-400/10" />
+        <div className="relative flex items-start justify-between gap-4">
+          <div className="min-w-0">
+            <p className="text-[13px] font-medium text-amber-800 dark:text-amber-300">Your balance</p>
+            <p className="mt-1 flex items-baseline gap-2">
+              <span className="text-[40px] font-semibold leading-none tracking-tight tabular-nums text-slate-900 dark:text-white">
+                {wallet.balance.toLocaleString("en-IN")}
+              </span>
+              <span className="text-[15px] font-medium text-slate-600 dark:text-slate-300">coins</span>
+            </p>
+            <p className="mt-2 text-[14px] text-slate-700 dark:text-slate-300">
+              Worth <span className="font-semibold text-slate-900 dark:text-white">₹{wallet.balanceValue.toLocaleString("en-IN")}</span>
+            </p>
           </div>
-          <p className="mt-4 text-5xl font-black tabular-nums leading-none">
-            {wallet.balance.toLocaleString("en-IN")}
-          </p>
-          <p className="mt-2 text-sm font-bold opacity-90">
-            Worth ₹{wallet.balanceValue.toLocaleString("en-IN")} ·{" "}
+          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 text-white shadow-lg shadow-amber-500/30">
+            <Coins className="h-7 w-7" />
+          </div>
+        </div>
+        <div className="relative mt-4 flex flex-wrap gap-2">
+          <span className="rounded-full bg-white/80 px-2.5 py-1 text-[12px] font-medium text-slate-700 ring-1 ring-amber-200/70 dark:bg-slate-900/60 dark:text-slate-200 dark:ring-amber-500/20">
             {wallet.config.coinsPerRupee} coins = ₹1
-          </p>
-          <p className="mt-4 text-xs font-semibold opacity-80">
-            Use them for {spendOn} — up to {wallet.config.maxDiscountPercent}% of
-            each payment.
-          </p>
+          </span>
+          <span className="rounded-full bg-white/80 px-2.5 py-1 text-[12px] font-medium text-slate-700 ring-1 ring-amber-200/70 dark:bg-slate-900/60 dark:text-slate-200 dark:ring-amber-500/20">
+            Up to {wallet.config.maxDiscountPercent}% off each payment
+          </span>
         </div>
       </motion.div>
 
       {wallet.isFrozen && (
-        <div className="flex items-start gap-3 rounded-2xl border border-rose-200 bg-rose-50 p-4 dark:border-rose-900/40 dark:bg-rose-950/20">
-          <Lock className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" />
+        <div className="flex items-start gap-3 rounded-2xl bg-rose-50 p-4 dark:bg-rose-500/10">
+          <Lock className="mt-0.5 h-4 w-4 shrink-0 text-rose-600 dark:text-rose-400" />
           <div>
-            <p className="text-sm font-bold text-rose-700 dark:text-rose-400">
+            <p className="text-[14px] font-semibold text-rose-700 dark:text-rose-300">
               This wallet is on hold
             </p>
-            <p className="text-xs font-medium text-rose-600/80 dark:text-rose-400/70">
+            <p className="text-[12.5px] text-rose-600/90 dark:text-rose-300/80">
               {wallet.freezeReason} — you can still earn coins, but redeeming is
               paused. Please contact support.
             </p>
@@ -186,10 +195,10 @@ const CoinWalletPanel = () => {
       )}
 
       {wallet.expiringSoon > 0 && (
-        <div className="flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 dark:border-amber-900/40 dark:bg-amber-950/20">
-          <Clock className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
-          <p className="text-sm font-semibold text-amber-800 dark:text-amber-300">
-            {wallet.expiringSoon.toLocaleString("en-IN")} coins expire on{" "}
+        <div className="flex items-start gap-3 rounded-2xl bg-amber-50 p-4 dark:bg-amber-500/10">
+          <Clock className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
+          <p className="text-[13.5px] text-amber-900 dark:text-amber-200">
+            <span className="font-semibold">{wallet.expiringSoon.toLocaleString("en-IN")} coins</span> expire on{" "}
             {new Date(wallet.nextExpiryDate).toLocaleDateString("en-IN", {
               day: "numeric",
               month: "short",
@@ -201,64 +210,72 @@ const CoinWalletPanel = () => {
       )}
 
       {/* Lifetime aggregates */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <StatTile icon={TrendingUp} label="Total earned" value={wallet.totalEarned} tone="emerald" />
-        <StatTile icon={TrendingDown} label="Total used" value={wallet.totalUsed} tone="blue" />
+      <div className="grid grid-cols-4 divide-x divide-slate-100 rounded-2xl border border-slate-200 dark:divide-slate-800 dark:border-slate-800">
+        <StatTile icon={TrendingUp} label="Earned" value={wallet.totalEarned} tone="emerald" />
+        <StatTile icon={TrendingDown} label="Used" value={wallet.totalUsed} tone="blue" />
         <StatTile icon={Clock} label="Expired" value={wallet.totalExpired} tone="amber" />
         <StatTile icon={RotateCcw} label="Refunded" value={wallet.totalRefunded} tone="slate" />
       </div>
 
-      {/* Ledger */}
-      <div className="overflow-hidden rounded-2xl border border-border bg-card">
-        <div className="border-b border-border px-5 py-4">
-          <h3 className="text-sm font-black uppercase tracking-wider text-foreground">
-            Coin history
-          </h3>
+      {/* How coins work */}
+      <section>
+        <h3 className="mb-2 text-[17px] font-semibold tracking-tight text-slate-900 dark:text-white">How coins work</h3>
+        <div className="divide-y divide-slate-100 dark:divide-slate-800">
+          {[
+            { icon: Gift, tone: "bg-violet-50 text-violet-600 dark:bg-violet-500/10 dark:text-violet-400", title: "Earn", text: "Get coins for referrals, your first order and rewards." },
+            { icon: ShoppingBag, tone: "bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-400", title: "Use", text: `Apply them for ${spendOn}, up to ${wallet.config.maxDiscountPercent}% of each payment.` },
+            { icon: Ban, tone: "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300", title: "Keep in mind", text: "Coins can't be withdrawn as cash, sent to a bank or given to another user." },
+          ].map(({ icon: Icon, tone, title, text }) => (
+            <div key={title} className="flex items-start gap-3 py-3">
+              <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${tone}`}><Icon className="h-[18px] w-[18px]" /></span>
+              <div className="min-w-0">
+                <p className="text-[14.5px] font-medium text-slate-900 dark:text-white">{title}</p>
+                <p className="text-[13px] text-slate-500 dark:text-slate-400">{text}</p>
+              </div>
+            </div>
+          ))}
         </div>
+      </section>
+
+      {/* Ledger */}
+      <section>
+        <h3 className="mb-1 text-[17px] font-semibold tracking-tight text-slate-900 dark:text-white">Coin history</h3>
 
         {entries.length === 0 ? (
-          <div className="px-5 py-12 text-center">
-            <Coins className="mx-auto h-8 w-8 text-muted-foreground/50" />
-            <p className="mt-3 text-sm font-semibold text-muted-foreground">
-              No coin activity yet.
-            </p>
+          <div className="flex flex-col items-center rounded-2xl bg-slate-50 px-5 py-10 text-center dark:bg-slate-900">
+            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-white shadow-sm dark:bg-slate-800">
+              <Coins className="h-6 w-6 text-amber-500" />
+            </div>
+            <p className="mt-3 text-[14.5px] font-medium text-slate-900 dark:text-white">No coin activity yet</p>
+            <p className="mt-0.5 text-[13px] text-slate-500 dark:text-slate-400">Coins you earn and use will show up here.</p>
           </div>
         ) : (
-          <div className="divide-y divide-border">
+          <div className="divide-y divide-slate-100 dark:divide-slate-800">
             {entries.map((entry) => {
               const style = TYPE_STYLES[entry.type] || TYPE_STYLES.DEBIT;
+              const Icon = style.icon;
               return (
-                <div
-                  key={entry._id}
-                  className="flex items-start justify-between gap-4 px-5 py-4"
-                >
-                  <div className="min-w-0">
-                    <p className="text-sm font-bold text-foreground">
+                <div key={entry._id} className="flex items-start gap-3 py-3.5">
+                  <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${style.bg}`}>
+                    <Icon className="h-4 w-4" />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-[14.5px] font-medium text-slate-900 dark:text-white">
                       {SOURCE_LABELS[entry.source] || entry.source}
                     </p>
-                    <p className="mt-0.5 truncate text-xs font-medium text-muted-foreground">
-                      {entry.description}
-                    </p>
-                    <p className="mt-1 text-[11px] font-semibold text-muted-foreground/70">
-                      {new Date(entry.createdAt).toLocaleString("en-IN", {
-                        day: "numeric",
-                        month: "short",
-                        year: "numeric",
-                        hour: "2-digit",
-                        minute: "2-digit",
-                      })}
-                      {" · "}
-                      {entry.transactionId}
+                    {entry.description && (
+                      <p className="truncate text-[12.5px] text-slate-500 dark:text-slate-400">{entry.description}</p>
+                    )}
+                    <p className="mt-0.5 truncate text-[11.5px] text-slate-400">
+                      {fmtDate(entry.createdAt)}{entry.transactionId ? ` · ${entry.transactionId}` : ""}
                     </p>
                   </div>
                   <div className="shrink-0 text-right">
-                    <p className={`text-sm font-black tabular-nums ${style.cls}`}>
+                    <p className={`text-[15px] font-semibold tabular-nums ${style.cls}`}>
                       {style.sign}
                       {entry.coins.toLocaleString("en-IN")}
                     </p>
-                    <p className="text-[11px] font-semibold text-muted-foreground">
-                      ₹{entry.monetaryValue}
-                    </p>
+                    <p className="text-[11.5px] text-slate-400">₹{entry.monetaryValue}</p>
                   </div>
                 </div>
               );
@@ -271,18 +288,13 @@ const CoinWalletPanel = () => {
             type="button"
             onClick={loadMore}
             disabled={loadingMore}
-            className="flex w-full items-center justify-center gap-2 border-t border-border py-4 text-xs font-black uppercase tracking-wider text-muted-foreground transition hover:bg-muted disabled:opacity-50"
+            className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 py-2.5 text-[14px] font-medium text-slate-900 transition hover:bg-slate-50 disabled:opacity-50 dark:border-slate-700 dark:text-white dark:hover:bg-slate-800"
           >
-            {loadingMore && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+            {loadingMore && <Loader2 className="h-4 w-4 animate-spin" />}
             Load more
           </button>
         )}
-      </div>
-
-      <p className="px-1 text-center text-[11px] font-medium leading-relaxed text-muted-foreground">
-        RozSewa Coins are platform reward points. They cannot be withdrawn as
-        cash, transferred to a bank account, or sent to another user.
-      </p>
+      </section>
     </div>
   );
 };

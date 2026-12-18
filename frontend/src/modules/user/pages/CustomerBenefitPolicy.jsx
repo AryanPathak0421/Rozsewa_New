@@ -55,8 +55,8 @@ const CustomerBenefitPolicy = () => {
   };
 
   if (loading) return (
-    <div className="flex h-screen items-center justify-center bg-background">
-      <Loader2 className="h-10 w-10 animate-spin text-emerald-600" />
+    <div className="flex h-screen items-center justify-center bg-white dark:bg-slate-950">
+      <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
     </div>
   );
 
@@ -64,90 +64,113 @@ const CustomerBenefitPolicy = () => {
   const guidelines = policies.filter(p => p.type === 'policy');
 
   return (
-    <div className="min-h-screen bg-white dark:bg-slate-950 pb-20">
-      <PageHeader title="Benefit Policy" subtitle="Your privileges as a RozSewa customer" back="/profile" />
-      <main className="container max-w-4xl px-4 py-8 space-y-10 animate-in fade-in slide-in-from-bottom-4 duration-700">
+    <div className="min-h-screen bg-white dark:bg-slate-950 pb-24 md:pb-0">
+      <PageHeader title="Benefit policy" subtitle="Your privileges as a RozSewa customer" back="/profile" />
+      <main className="mx-auto max-w-2xl space-y-7 px-4 pb-6 pt-2">
 
+        {/* Intro */}
+        <section className="relative overflow-hidden rounded-3xl border border-emerald-200/70 bg-gradient-to-br from-emerald-50 via-teal-50 to-white p-5 dark:border-emerald-500/20 dark:from-emerald-500/15 dark:via-teal-500/10 dark:to-slate-900">
+          <div className="pointer-events-none absolute -right-8 -top-8 h-32 w-32 rounded-full bg-emerald-300/30 blur-2xl dark:bg-emerald-400/10" />
+          <div className="relative flex items-start gap-4">
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-lg shadow-emerald-500/30">
+              <Crown className="h-6 w-6" />
+            </span>
+            <div className="min-w-0">
+              <h2 className="text-[17px] font-semibold text-slate-900 dark:text-white">Perks made for you</h2>
+              <p className="mt-0.5 text-[13.5px] text-slate-600 dark:text-slate-300">Request a benefit below. Our team reviews every request and lets you know.</p>
+            </div>
+          </div>
+        </section>
 
-        {/* Benefits Grid */}
-        <section className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {benefits.length > 0 ? benefits.map((benefit, i) => {
-            const Icon = icons[benefit.icon] || ShieldCheck;
-            const status = requestStatusFor(benefit._id);
-            return (
-              <motion.div
-                key={benefit._id}
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: i * 0.1 }}
-                className="flex flex-col gap-5 rounded-2xl border border-border bg-card p-6 shadow-sm hover:shadow-md transition-shadow group"
-              >
-                <div className="flex gap-5">
-                  <div className={`h-14 w-14 shrink-0 flex items-center justify-center rounded-2xl ${benefit.bgColor} ${benefit.color} group-hover:scale-110 transition-transform`}>
-                    <Icon className="h-7 w-7" />
-                  </div>
-                  <div className="text-left space-y-2">
-                    <h3 className="font-semibold text-foreground uppercase tracking-tight text-lg">{benefit.title}</h3>
-                    <p className="text-xs text-muted-foreground leading-relaxed font-medium">{benefit.description}</p>
-                  </div>
-                </div>
-                <div>
-                  {status === 'pending' && (
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 text-amber-600 px-3 py-1.5 text-[10px] font-semibold"><Clock className="h-3 w-3" /> Request Pending</span>
-                  )}
-                  {status === 'approved' && (
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 text-emerald-600 px-3 py-1.5 text-[10px] font-semibold"><CheckCircle2 className="h-3 w-3" /> Approved</span>
-                  )}
-                  {status === 'rejected' && (
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-rose-50 text-rose-600 px-3 py-1.5 text-[10px] font-semibold"><XCircle className="h-3 w-3" /> Rejected</span>
-                  )}
-                  {!status && (
-                    <button
-                      onClick={() => handleRequest(benefit._id)}
-                      disabled={requestingId === benefit._id}
-                      className="inline-flex items-center gap-1.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-1.5 text-[10px] font-semibold transition-all active:scale-95 disabled:opacity-60"
-                    >
-                      {requestingId === benefit._id ? <Loader2 className="h-3 w-3 animate-spin" /> : <Send className="h-3 w-3" />} Request This Benefit
-                    </button>
-                  )}
-                </div>
-              </motion.div>
-            );
-          }) : (
-            <div className="md:col-span-2 py-12 text-center border-2 border-dashed border-border rounded-2xl">
-              <p className="text-sm font-bold text-muted-foreground">No active benefits at the moment.</p>
+        {/* Benefits */}
+        <section>
+          <h3 className="mb-1 text-[17px] font-semibold tracking-tight text-slate-900 dark:text-white">Available benefits</h3>
+          {benefits.length > 0 ? (
+            <div className="divide-y divide-slate-100 dark:divide-slate-800">
+              {benefits.map((benefit, i) => {
+                const Icon = icons[benefit.icon] || ShieldCheck;
+                const status = requestStatusFor(benefit._id);
+                return (
+                  <motion.div
+                    key={benefit._id}
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: Math.min(i, 6) * 0.05 }}
+                    className="flex items-start gap-3 py-4"
+                  >
+                    <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full ${benefit.bgColor || "bg-emerald-50 dark:bg-emerald-500/10"} ${benefit.color || "text-emerald-600"}`}>
+                      <Icon className="h-5 w-5" />
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <h4 className="text-[15px] font-semibold text-slate-900 dark:text-white">{benefit.title}</h4>
+                      <p className="mt-0.5 text-[13.5px] leading-relaxed text-slate-600 dark:text-slate-400">{benefit.description}</p>
+                      <div className="mt-2.5">
+                        {status === 'pending' && (
+                          <span className="inline-flex items-center gap-1.5 rounded-md bg-amber-50 px-2 py-1 text-[12px] font-medium text-amber-700 dark:bg-amber-500/10 dark:text-amber-300"><Clock className="h-3.5 w-3.5" /> Request Pending</span>
+                        )}
+                        {status === 'approved' && (
+                          <span className="inline-flex items-center gap-1.5 rounded-md bg-emerald-50 px-2 py-1 text-[12px] font-medium text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300"><CheckCircle2 className="h-3.5 w-3.5" /> Approved</span>
+                        )}
+                        {status === 'rejected' && (
+                          <span className="inline-flex items-center gap-1.5 rounded-md bg-rose-50 px-2 py-1 text-[12px] font-medium text-rose-700 dark:bg-rose-500/10 dark:text-rose-300"><XCircle className="h-3.5 w-3.5" /> Rejected</span>
+                        )}
+                        {!status && (
+                          <button
+                            onClick={() => handleRequest(benefit._id)}
+                            disabled={requestingId === benefit._id}
+                            className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3.5 py-2 text-[13px] font-semibold text-white transition-colors hover:bg-blue-700 disabled:opacity-60"
+                          >
+                            {requestingId === benefit._id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Send className="h-3.5 w-3.5" />} Request This Benefit
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  </motion.div>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="flex flex-col items-center rounded-2xl bg-slate-50 px-6 py-10 text-center dark:bg-slate-900">
+              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-white shadow-sm dark:bg-slate-800">
+                <Gift className="h-6 w-6 text-emerald-600 dark:text-emerald-400" />
+              </div>
+              <p className="mt-3 text-[14.5px] font-medium text-slate-900 dark:text-white">No active benefits at the moment.</p>
+              <p className="mt-0.5 text-[13px] text-slate-500 dark:text-slate-400">New perks will show up here as soon as they go live.</p>
             </div>
           )}
         </section>
 
         {/* Terms Section */}
         {guidelines.length > 0 && (
-          <section className="space-y-6">
-             <div className="flex items-center gap-2 px-2">
-               <Info className="h-5 w-5 text-emerald-500" />
-               <h2 className="text-sm font-semibold text-foreground">Platform Policies</h2>
-             </div>
-             <div className="space-y-4">
-               {guidelines.map((p, i) => (
-                 <div key={i} className="rounded-2xl bg-muted/50 p-6 border border-border/50 text-left">
-                   <h4 className="font-semibold text-foreground uppercase tracking-tight text-sm mb-2">{p.title}</h4>
-                   <p className="text-xs text-muted-foreground leading-relaxed font-medium">{p.description}</p>
-                 </div>
-               ))}
-             </div>
+          <section>
+            <h3 className="mb-1 flex items-center gap-2 text-[17px] font-semibold tracking-tight text-slate-900 dark:text-white">
+              <Info className="h-4 w-4 text-slate-400" /> Platform Policies
+            </h3>
+            <div className="divide-y divide-slate-100 dark:divide-slate-800">
+              {guidelines.map((p, i) => (
+                <div key={i} className="py-3.5">
+                  <h4 className="text-[14.5px] font-medium text-slate-900 dark:text-white">{p.title}</h4>
+                  <p className="mt-0.5 text-[13.5px] leading-relaxed text-slate-600 dark:text-slate-400">{p.description}</p>
+                </div>
+              ))}
+            </div>
           </section>
         )}
 
-        {/* Action Call */}
-        <section className="rounded-[3rem] bg-slate-900 p-10 text-center relative overflow-hidden group">
-          <div className="absolute top-0 right-0 h-64 w-64 bg-emerald-600/10 rounded-full -mr-32 -mt-32 blur-[100px] group-hover:bg-emerald-600/20 transition-all duration-1000" />
-          <h3 className="text-xl font-semibold tracking-tight text-white">Enjoy exclusive perks</h3>
-          <p className="text-xs font-bold text-gray-400 mt-3 max-w-sm mx-auto leading-relaxed">Explore your benefits and stay updated with our latest policies.</p>
+        {/* More perks */}
+        <section className="flex items-center gap-3 rounded-2xl border border-slate-200 p-4 dark:border-slate-800">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-violet-50 text-violet-600 dark:bg-violet-500/10 dark:text-violet-400">
+            <Star className="h-5 w-5" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="text-[14.5px] font-medium text-slate-900 dark:text-white">Want more perks?</p>
+            <p className="text-[12.5px] text-slate-500 dark:text-slate-400">Refer friends and earn RozSewa Coins.</p>
+          </div>
           <button
-            onClick={() => navigate('/')}
-            className="mt-8 rounded-2xl bg-white px-10 py-4 text-[10px] font-semibold text-black shadow-sm active:scale-95 transition-all"
+            onClick={() => navigate('/refer-earn')}
+            className="shrink-0 rounded-lg border border-slate-300 px-3 py-1.5 text-[13px] font-medium text-slate-900 hover:bg-slate-50 dark:border-slate-700 dark:text-white dark:hover:bg-slate-800"
           >
-            Back to Home
+            Refer now
           </button>
         </section>
 

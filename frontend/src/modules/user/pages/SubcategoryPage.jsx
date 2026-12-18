@@ -441,18 +441,35 @@ const SubcategoryPage = () => {
 
 
           {/* RIGHT MAIN CONTENT AREA: Grouped Services or Filtered Subcategory Services */}
-          <div className="lg:col-span-3 space-y-6">
+          <div className="lg:col-span-3 space-y-4">
             {/* Search Bar */}
             <div className="relative">
-              <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400" />
+              <Search className="absolute left-3.5 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-slate-400" />
               <input
                 type="text"
-                placeholder={`Search for services in ${categoryName}...`}
+                placeholder={`Search in ${categoryName}`}
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl py-3.5 pl-12 pr-4 text-sm font-bold text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 transition-all shadow-sm"
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 py-3 pl-10 pr-4 text-[14.5px] text-slate-900 placeholder:text-slate-400 transition-colors focus:border-blue-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600/15 dark:border-slate-800 dark:bg-slate-900 dark:text-white dark:focus:bg-slate-900"
               />
             </div>
+
+            {/* Subcategory chips — switch without going back */}
+            {selectedSubcategory !== null && subcategories.length > 0 && (
+              <div className="-mx-4 flex gap-2 overflow-x-auto px-4 scrollbar-hide lg:hidden">
+                {[{ _id: "all", name: "All" }, ...subcategories].map(sub => {
+                  const on = sub._id === "all" ? selectedSubcategory === "all" : (activeSubcategoryObj?._id === sub._id);
+                  return (
+                    <button key={sub._id} type="button" onClick={() => setSelectedSubcategory(sub._id)}
+                      className={`shrink-0 rounded-full border px-3.5 py-1.5 text-[13px] font-medium transition-colors ${on
+                        ? "border-slate-900 bg-slate-900 text-white dark:border-white dark:bg-white dark:text-slate-900"
+                        : "border-slate-200 text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-900"}`}>
+                      {sub.name}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
 
             {loadingServices ? (
               <div className="flex flex-col items-center justify-center py-20 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm">
@@ -460,59 +477,71 @@ const SubcategoryPage = () => {
                 <p className="text-xs font-bold text-slate-600 dark:text-slate-400">Loading services...</p>
               </div>
             ) : selectedSubcategory === null ? (
-              // GRID OF SUBCATEGORIES
-              <div className="space-y-4">
-                <div className="flex flex-col gap-3">
-                  {subcategories.length > 0 ? subcategories.map(sub => (
-                    <button
-                      key={sub._id}
-                      onClick={() => setSelectedSubcategory(sub._id)}
-                      className="flex items-center gap-4 bg-white dark:bg-[#151c2c] rounded-2xl border border-slate-200 dark:border-slate-800/80 p-3 transition-all hover:border-emerald-500/50 active:scale-[0.98] text-left w-full shadow-sm group"
-                    >
-                      <div className="h-12 w-16 bg-slate-50 dark:bg-[#1a2333] rounded-xl flex items-center justify-center overflow-hidden shrink-0 group-hover:scale-105 transition-transform">
-                        {sub.image ? (
-                          <img src={sub.image} alt={sub.name} className="h-full w-full object-cover" />
-                        ) : (
-                          <Sparkles className="h-5 w-5 text-emerald-500" />
-                        )}
-                      </div>
-                      <div className="flex-1">
-                        <h3 className="font-bold text-slate-800 dark:text-slate-100 text-sm line-clamp-1">{sub.name}</h3>
-                        <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-1">{sub.description || `${subcategoryCounts[sub._id] || 0} Services`}</p>
-                      </div>
-                      <div className="w-5 h-5 rounded-full border border-slate-200 dark:border-slate-800 flex items-center justify-center group-hover:border-emerald-500 transition-colors mr-1"></div>
-                    </button>
-                  )) : (
-                    <div className="col-span-full flex flex-col items-center justify-center py-16 text-slate-400">
-                      <Layers className="w-12 h-12 mb-3 opacity-20" />
-                      <p className="font-bold text-sm">No subcategories found.</p>
+              // LIST OF SUBCATEGORIES
+              <div>
+                {subcategories.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setSelectedSubcategory("all")}
+                    className="mb-1 flex w-full items-center gap-3 rounded-2xl bg-blue-50 px-4 py-3 text-left transition-colors hover:bg-blue-100 dark:bg-blue-500/10 dark:hover:bg-blue-500/15"
+                  >
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-blue-600 shadow-sm dark:bg-slate-900 dark:text-blue-400">
+                      <Grid className="h-5 w-5" />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-[14.5px] font-semibold text-slate-900 dark:text-white">See all services</span>
+                      <span className="block text-[12.5px] text-slate-600 dark:text-slate-400">{services.length} {services.length === 1 ? "service" : "services"} in {categoryName}</span>
+                    </span>
+                    <ChevronRight className="h-5 w-5 shrink-0 text-blue-600 dark:text-blue-400" />
+                  </button>
+                )}
+                <div className="divide-y divide-slate-100 dark:divide-slate-800">
+                  {subcategories.length > 0 ? subcategories.map(sub => {
+                    const count = subcategoryCounts[sub._id] || 0;
+                    return (
+                      <button
+                        key={sub._id}
+                        onClick={() => setSelectedSubcategory(sub._id)}
+                        className="group flex w-full items-center gap-4 py-3.5 text-left"
+                      >
+                        <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-slate-100 dark:bg-slate-800">
+                          {sub.image ? (
+                            <img src={sub.image} alt={sub.name} loading="lazy" className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" />
+                          ) : (
+                            <Sparkles className="h-6 w-6 text-blue-500" />
+                          )}
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <h3 className="line-clamp-1 text-[15px] font-semibold text-slate-900 dark:text-white">{sub.name}</h3>
+                          {sub.description && <p className="mt-0.5 line-clamp-2 text-[12.5px] leading-snug text-slate-500 dark:text-slate-400">{sub.description}</p>}
+                          <span className="mt-1.5 inline-block rounded-md bg-slate-100 px-1.5 py-0.5 text-[11px] font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                            {count} {count === 1 ? "service" : "services"}
+                          </span>
+                        </div>
+                        <ChevronRight className="h-5 w-5 shrink-0 text-slate-400 transition-transform group-hover:translate-x-0.5" />
+                      </button>
+                    );
+                  }) : (
+                    <div className="flex flex-col items-center justify-center py-16 text-slate-400">
+                      <Layers className="mb-3 h-12 w-12 opacity-30" />
+                      <p className="text-[14px] font-medium">No subcategories found.</p>
                     </div>
                   )}
                 </div>
               </div>
             ) : selectedSubcategory === "all" ? (
               // ALL SERVICES MODE: Grouped by Subcategory Sections
-              <div className="space-y-10">
+              <div className="space-y-6">
                 {groupedSections.length > 0 ? (
                   groupedSections.map((section) => (
-                    <section key={section.id} id={`sub-${section.id}`} className="space-y-4">
-                      {/* Section Header */}
-                      <div className="flex items-center justify-between border-b border-slate-200/80 dark:border-slate-800 pb-3">
-                        <div className="flex items-center gap-2.5">
-                          <div className="h-8 w-8 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-bold">
-                            <Sparkles className="h-4 w-4" />
-                          </div>
-                          <h2 className="text-lg font-semibold text-slate-900 dark:text-white tracking-tight">
-                            {section.name}
-                          </h2>
-                        </div>
-                        <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-500/20 px-3 py-1 rounded-full">
-                          {section.services.length} {section.services.length === 1 ? 'Service' : 'Services'}
+                    <section key={section.id} id={`sub-${section.id}`}>
+                      <div className="flex items-baseline justify-between gap-3">
+                        <h2 className="text-[18px] font-semibold tracking-tight text-slate-900 dark:text-white">{section.name}</h2>
+                        <span className="shrink-0 text-[12.5px] text-slate-500 dark:text-slate-400">
+                          {section.services.length} {section.services.length === 1 ? 'service' : 'services'}
                         </span>
                       </div>
-
-                      {/* Section Services Grid */}
-                      <div className="space-y-4">
+                      <div className="divide-y divide-slate-100 dark:divide-slate-800">
                         {section.services.map((service) => (
                           <HierarchicalServiceCard
                             key={service._id}
@@ -521,13 +550,14 @@ const SubcategoryPage = () => {
                           />
                         ))}
                       </div>
+                      <div className="-mx-4 mt-1 h-2 bg-slate-100 dark:bg-slate-900 lg:mx-0 lg:rounded-full" />
                     </section>
                   ))
                 ) : (
-                  <div className="flex flex-col items-center justify-center py-16 px-6 text-center bg-white dark:bg-slate-900 rounded-2xl border-2 border-dashed border-slate-200 dark:border-slate-800 shadow-sm">
-                    <Layers className="h-12 w-12 text-slate-300 dark:text-slate-700 mb-3" />
-                    <p className="text-base font-semibold text-slate-900 dark:text-white">No Services Found</p>
-                    <p className="text-xs text-slate-500 mt-1 max-w-xs">
+                  <div className="flex flex-col items-center px-6 py-16 text-center">
+                    <Layers className="mb-3 h-10 w-10 text-slate-300 dark:text-slate-700" />
+                    <p className="text-[16px] font-semibold text-slate-900 dark:text-white">No services found</p>
+                    <p className="mt-1 max-w-xs text-[13px] text-slate-500">
                       {search ? `No services matching "${search}"` : "There are currently no listed services in this category."}
                     </p>
                   </div>
@@ -535,25 +565,7 @@ const SubcategoryPage = () => {
               </div>
             ) : (
               // SINGLE SUBCATEGORY MODE
-              <div className="space-y-4">
-                <div className="flex items-center justify-between border-b border-slate-200/80 dark:border-slate-800 pb-3">
-                  <div className="flex items-center gap-2.5">
-                    <div className="h-8 w-8 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-bold">
-                      <Sparkles className="h-4 w-4" />
-                    </div>
-                    <h2 className="text-lg font-semibold text-slate-900 dark:text-white tracking-tight">
-                      {activeSubcategoryObj?.name || "Selected Subcategory"}
-                    </h2>
-                  </div>
-                  <button
-                    onClick={() => setSelectedSubcategory("all")}
-                    className="text-xs font-bold text-emerald-600 dark:text-emerald-400 hover:underline flex items-center gap-1"
-                  >
-                    View All Categories <ChevronRight className="h-3.5 w-3.5" />
-                  </button>
-                </div>
-
-                {/* Filter services for single subcategory */}
+              <div>
                 {(() => {
                   const singleSubId = activeSubcategoryObj?._id || selectedSubcategory;
                   const singleSubName = activeSubcategoryObj?.name || "";
@@ -561,25 +573,33 @@ const SubcategoryPage = () => {
                   const singleSubServices = filteredServices.filter(s => matchServiceToSubcategory(s, activeSubcategoryObj || { _id: singleSubId, name: singleSubName }));
 
                   return singleSubServices.length > 0 ? (
-                    <div className="space-y-4">
-                      {singleSubServices.map((service) => (
-                        <HierarchicalServiceCard
-                          key={service._id}
-                          service={service}
-                          onBookNow={handleBookNow}
-                        />
-                      ))}
-                    </div>
+                    <>
+                      <div className="flex items-baseline justify-between gap-3">
+                        <h2 className="text-[18px] font-semibold tracking-tight text-slate-900 dark:text-white">{singleSubName || "Services"}</h2>
+                        <span className="shrink-0 text-[12.5px] text-slate-500 dark:text-slate-400">
+                          {singleSubServices.length} {singleSubServices.length === 1 ? "service" : "services"}
+                        </span>
+                      </div>
+                      <div className="divide-y divide-slate-100 dark:divide-slate-800">
+                        {singleSubServices.map((service) => (
+                          <HierarchicalServiceCard
+                            key={service._id}
+                            service={service}
+                            onBookNow={handleBookNow}
+                          />
+                        ))}
+                      </div>
+                    </>
                   ) : (
-                    <div className="flex flex-col items-center justify-center py-16 px-6 text-center bg-white dark:bg-slate-900 rounded-2xl border-2 border-dashed border-slate-200 dark:border-slate-800 shadow-sm">
-                      <Layers className="h-10 w-10 text-slate-300 dark:text-slate-700 mb-3" />
-                      <p className="text-base font-semibold text-slate-900 dark:text-white">No Services Found</p>
-                      <p className="text-xs text-slate-500 mt-1 max-w-xs">
-                        No listed services found under {singleSubName}. Tap "View All Categories" to see available options.
+                    <div className="flex flex-col items-center px-6 py-16 text-center">
+                      <Layers className="mb-3 h-10 w-10 text-slate-300 dark:text-slate-700" />
+                      <p className="text-[16px] font-semibold text-slate-900 dark:text-white">No services found</p>
+                      <p className="mt-1 max-w-xs text-[13px] text-slate-500">
+                        No listed services found under {singleSubName}.
                       </p>
                       <button
                         onClick={() => setSelectedSubcategory("all")}
-                        className="mt-4 px-5 py-2.5 rounded-2xl bg-emerald-600 text-white font-bold text-xs shadow-md shadow-emerald-600/20 hover:bg-emerald-500 transition-all"
+                        className="mt-4 rounded-xl bg-blue-600 px-5 py-2.5 text-[14px] font-semibold text-white hover:bg-blue-700"
                       >
                         Show All Services ({services.length})
                       </button>

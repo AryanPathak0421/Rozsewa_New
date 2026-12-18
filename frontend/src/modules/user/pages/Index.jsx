@@ -277,46 +277,102 @@ const Index = () => {
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950 pb-28 md:pb-8">
       {/* Service Mode Selection Modal */}
+      <AnimatePresence>
       {!serviceMode && (
-        <div className="fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-md flex items-center justify-center p-6">
-          <div className="bg-white dark:bg-slate-900 rounded-[32px] p-6 w-full max-w-sm shadow-2xl border border-slate-200/60 dark:border-slate-800/80 text-center relative overflow-hidden animate-in fade-in zoom-in duration-300">
-            <div className="absolute top-0 left-0 w-full h-32 bg-gradient-to-b from-blue-500/10 to-transparent pointer-events-none" />
-            
-            <div className="w-20 h-20 bg-blue-50 dark:bg-blue-900/30 rounded-full flex items-center justify-center mx-auto mb-6 border border-blue-100 dark:border-blue-800/50 relative z-10">
-              <UserCircle className="w-10 h-10 text-blue-600 dark:text-blue-400" />
+        <motion.div
+          key="mode-chooser"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0, transition: { duration: 0.25, delay: 0.1 } }}
+          className="fixed inset-0 z-[9999] flex items-end justify-center bg-slate-900/60 backdrop-blur-sm sm:items-center sm:p-6"
+        >
+          <motion.div
+            role="dialog" aria-modal="true" aria-labelledby="mode-title"
+            initial={{ y: "100%", opacity: 0.6 }}
+            animate={{ y: 0, opacity: 1, transition: { type: "spring", damping: 26, stiffness: 260 } }}
+            exit={{ y: 40, opacity: 0, scale: 0.97, transition: { duration: 0.25 } }}
+            className="relative w-full max-w-md overflow-hidden rounded-t-[28px] bg-white px-5 pb-7 pt-3 text-center shadow-2xl dark:bg-slate-900 sm:rounded-[28px] sm:pt-6"
+          >
+            <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-slate-200 dark:bg-slate-700 sm:hidden" />
+            <div className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-blue-50 to-transparent dark:from-blue-500/10" />
+
+            {/* Animated emblem: a soft ring pulses while the two modes orbit */}
+            <div className="relative mx-auto mb-5 h-24 w-24">
+              <motion.span
+                className="absolute inset-0 rounded-full bg-blue-400/20"
+                animate={{ scale: [1, 1.35], opacity: [0.6, 0] }}
+                transition={{ duration: 1.8, repeat: Infinity, ease: "easeOut" }}
+              />
+              <motion.span
+                initial={{ scale: 0, rotate: -30 }}
+                animate={{ scale: 1, rotate: 0 }}
+                transition={{ type: "spring", damping: 12, stiffness: 200, delay: 0.15 }}
+                className="absolute inset-2 flex items-center justify-center rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 text-white shadow-lg shadow-blue-500/30"
+              >
+                <UserCircle className="h-9 w-9" />
+              </motion.span>
+              <motion.span
+                className="absolute inset-0"
+                animate={{ rotate: 360 }}
+                transition={{ duration: 10, repeat: Infinity, ease: "linear" }}
+              >
+                <span className="absolute -left-1 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-white text-blue-600 shadow-md ring-1 ring-slate-100 dark:bg-slate-800 dark:text-blue-400 dark:ring-slate-700">
+                  <motion.span className="flex" animate={{ rotate: -360 }} transition={{ duration: 10, repeat: Infinity, ease: "linear" }}><Briefcase className="h-4 w-4" /></motion.span>
+                </span>
+                <span className="absolute -right-1 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-white text-rose-500 shadow-md ring-1 ring-slate-100 dark:bg-slate-800 dark:ring-slate-700">
+                  <motion.span className="flex" animate={{ rotate: -360 }} transition={{ duration: 10, repeat: Infinity, ease: "linear" }}><Heart className="h-4 w-4" /></motion.span>
+                </span>
+              </motion.span>
             </div>
-            
-            <h2 className="text-2xl font-black text-slate-900 dark:text-white tracking-tight mb-3 relative z-10">Choose Your Mode</h2>
-            <p className="text-sm font-medium text-slate-500 dark:text-slate-400 leading-relaxed mb-8 relative z-10">
-              Select the service mode you want to proceed with. You can always change this later.
-            </p>
-            
-            <div className="space-y-3 relative z-10">
+
+            <motion.h2 id="mode-title"
+              initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}
+              className="relative text-[22px] font-semibold tracking-tight text-slate-900 dark:text-white">
+              How can we help you today?
+            </motion.h2>
+            <motion.p
+              initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.27 }}
+              className="relative mx-auto mt-1.5 max-w-xs text-[13.5px] leading-relaxed text-slate-500 dark:text-slate-400">
+              Choose a mode to get started. You can switch anytime from the home screen.
+            </motion.p>
+
+            <div className="relative mt-6 space-y-3">
               {[
-                { mode: 'partner', Icon: Briefcase, title: 'Local Expert', desc: 'Find verified professionals & shops', primary: true },
-                { mode: 'sewak', Icon: Heart, title: 'Sewak', desc: 'Find domestic helpers & daily wagers', primary: false },
-              ].map(({ mode, Icon, title, desc, primary }) => (
-                <button
+                { mode: 'partner', Icon: Briefcase, title: 'Local Expert', desc: 'Verified professionals & shops', tags: ['Plumbers', 'Electricians', 'Salons'], primary: true },
+                { mode: 'sewak', Icon: Heart, title: 'Sewak', desc: 'Domestic helpers & daily wagers', tags: ['Maids', 'Cooks', 'Drivers'], primary: false },
+              ].map(({ mode, Icon, title, desc, tags, primary }, i) => (
+                <motion.button
                   key={mode}
+                  initial={{ opacity: 0, y: 16 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.32 + i * 0.08, type: "spring", damping: 22, stiffness: 260 }}
+                  whileHover={{ y: -2 }}
+                  whileTap={{ scale: 0.97 }}
                   onClick={() => setServiceMode(mode)}
-                  className={`w-full flex items-center gap-3 rounded-2xl p-3 text-left transition-all active:scale-[0.98] ${primary
-                    ? 'bg-blue-600 hover:bg-blue-700 text-white shadow-lg shadow-blue-500/20'
-                    : 'bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-900 dark:text-white'}`}
+                  className={`group flex w-full items-center gap-3.5 rounded-2xl border p-3.5 text-left transition-colors ${primary
+                    ? 'border-blue-600 bg-blue-600 text-white shadow-lg shadow-blue-600/25 hover:bg-blue-700'
+                    : 'border-slate-200 bg-white text-slate-900 hover:border-slate-300 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-white dark:hover:bg-slate-800'}`}
                 >
-                  <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${primary ? 'bg-white/20' : 'bg-white dark:bg-slate-900'}`}>
-                    <Icon className="h-5 w-5" />
+                  <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl ${primary ? 'bg-white/15' : 'bg-rose-50 text-rose-500 dark:bg-rose-500/10'}`}>
+                    <Icon className="h-6 w-6" />
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block text-base font-black leading-tight">{title}</span>
-                    <span className={`mt-0.5 block text-xs font-semibold leading-snug ${primary ? 'text-blue-100/90' : 'text-slate-500 dark:text-slate-400'}`}>{desc}</span>
+                    <span className="block text-[16px] font-semibold leading-tight">{title}</span>
+                    <span className={`mt-0.5 block text-[12.5px] leading-snug ${primary ? 'text-blue-100' : 'text-slate-500 dark:text-slate-400'}`}>{desc}</span>
+                    <span className="mt-2 flex flex-wrap gap-1">
+                      {tags.map(t => (
+                        <span key={t} className={`rounded-md px-1.5 py-0.5 text-[10.5px] font-medium ${primary ? 'bg-white/15 text-white' : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'}`}>{t}</span>
+                      ))}
+                    </span>
                   </span>
-                  <ChevronRight className="h-4 w-4 shrink-0 opacity-70" />
-                </button>
+                  <ChevronRight className="h-5 w-5 shrink-0 opacity-70 transition-transform group-hover:translate-x-0.5" />
+                </motion.button>
               ))}
             </div>
-          </div>
-        </div>
+          </motion.div>
+        </motion.div>
       )}
+      </AnimatePresence>
 
       <TopNav />
 

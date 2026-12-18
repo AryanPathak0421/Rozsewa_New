@@ -7,16 +7,20 @@ import BottomNav from "@/modules/user/components/BottomNav";
 import { useToast } from "@/components/ui/use-toast";
 import API from "@/lib/api";
 import PageHeader from "@/modules/user/components/PageHeader";
+import { useConfirm } from "@/hooks/useConfirm";
+import { useScrollLock } from "@/lib/scrollLock";
 
 const Addresses = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
+  const confirm = useConfirm();
   const [addresses, setAddresses] = useState([]);
   const [showAddForm, setShowAddForm] = useState(false);
   const [newAddr, setNewAddr] = useState({ label: "", address: "", icon: "home" });
   const [editingId, setEditingId] = useState(null);
   const [loading, setLoading] = useState(false);
   const [fetching, setFetching] = useState(true);
+  useScrollLock(showAddForm);
 
   useEffect(() => {
     const fetchAddresses = async () => {
@@ -68,6 +72,8 @@ const Addresses = () => {
   };
 
   const handleDelete = async (id) => {
+    const ok = await confirm("This address will be removed from your saved list.", { title: "Delete this address?", confirmLabel: "Delete", destructive: true });
+    if (!ok) return;
     try {
       await API.delete(`/auth/addresses/${id}`);
       setAddresses(addresses.filter(addr => addr._id !== id));
@@ -77,177 +83,183 @@ const Addresses = () => {
     }
   };
 
+  const openAdd = () => { setEditingId(null); setNewAddr({ label: "", address: "", icon: "home" }); setShowAddForm(true); };
+  const TYPES = [
+    { id: "home", label: "Home", icon: Home },
+    { id: "office", label: "Office", icon: Briefcase },
+  ];
+
   return (
-    <div className="min-h-screen bg-white dark:bg-slate-950 pb-24 md:pb-0 font-sans selection:bg-blue-500/30">
-      <PageHeader title="Saved Addresses" subtitle="Manage your delivery locations" back="/profile"
+    <div className="min-h-screen bg-white dark:bg-slate-950 pb-24 md:pb-0">
+      <PageHeader title="Saved addresses" subtitle="Manage your service locations" back="/profile"
         right={(
           <motion.button 
             whileTap={{ scale: 0.95 }} 
-            onClick={() => setShowAddForm(true)}
-            className="flex items-center gap-1.5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white px-4 py-2.5 text-sm font-bold shadow-sm transition-all"
+            onClick={openAdd}
+            className="flex items-center gap-1 rounded-full border border-slate-200 px-3 py-1.5 text-[13px] font-medium text-slate-900 hover:bg-slate-50 dark:border-slate-700 dark:text-white dark:hover:bg-slate-800"
           >
-            <Plus className="h-4 w-4" /> Add
+            <Plus className="h-4 w-4 text-blue-600 dark:text-blue-400" /> Add new
           </motion.button>
         )}
       />
       
-      <main className="container max-w-2xl px-4 py-6 space-y-6 mx-auto">
-
-        <div className="space-y-4">
-          {fetching ? (
-             <div className="space-y-4 animate-pulse">
-                {[...Array(3)].map((_, i) => (
-                  <div key={i} className="h-28 bg-slate-200 dark:bg-slate-900 rounded-[24px]"></div>
-                ))}
-             </div>
-          ) : (
-            <AnimatePresence mode="popLayout">
-              {addresses.map((addr) => (
-                <motion.div 
-                  key={addr._id} 
-                  initial={{ opacity: 0, y: 20 }} 
-                  animate={{ opacity: 1, y: 0 }} 
-                  exit={{ opacity: 0, scale: 0.95, filter: "blur(4px)" }}
-                  className="relative overflow-hidden rounded-[24px] bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm hover:shadow-md transition-all group"
-                >
-                  <div className="flex gap-4 items-start">
-                    <div className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-[18px] ${addr.icon === "office" ? "bg-amber-50 dark:bg-amber-500/10 text-amber-600 dark:text-amber-400" : "bg-blue-50 dark:bg-blue-500/10 text-blue-600 dark:text-blue-400"}`}>
-                      {addr.icon === "office" ? <Briefcase className="h-6 w-6" /> : <Home className="h-6 w-6" />}
-                    </div>
-                    <div className="flex-1 min-w-0 pt-0.5">
-                      <div className="flex items-center justify-between gap-2 mb-1">
-                        <h3 className="text-[16px] font-semibold text-slate-900 dark:text-white truncate">{addr.label}</h3>
-                        <div className="flex items-center gap-1.5 opacity-0 group-hover:opacity-100 sm:opacity-100 transition-opacity">
-                          <button 
-                            onClick={() => handleEditClick(addr)} 
-                            className="flex h-8 w-8 items-center justify-center rounded-full bg-blue-50 dark:bg-blue-500/10 text-blue-600 hover:bg-blue-100 dark:hover:bg-blue-500/20 transition-colors"
-                            title="Edit Address"
-                          >
-                            <Edit2 className="h-3.5 w-3.5" />
+      <main className="mx-auto max-w-2xl px-4 pb-6 pt-2">
+        {fetching ? (
+          <div className="space-y-3 animate-pulse">
+            {[...Array(3)].map((_, i) => (
+              <div key={i} className="h-[92px] rounded-2xl bg-slate-100 dark:bg-slate-900"></div>
+            ))}
+          </div>
+        ) : addresses.length === 0 ? (
+          <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col items-center px-6 py-16 text-center">
+            <div className="flex h-16 w-16 items-center justify-center rounded-full bg-blue-50 dark:bg-blue-500/10">
+              <Map className="h-8 w-8 text-blue-600 dark:text-blue-400" />
+            </div>
+            <h3 className="mt-4 text-[17px] font-semibold text-slate-900 dark:text-white">No saved addresses</h3>
+            <p className="mt-1 max-w-[260px] text-[13.5px] text-slate-500 dark:text-slate-400">Add your home or office address for quicker checkouts.</p>
+            <button onClick={openAdd} className="mt-5 flex items-center gap-1.5 rounded-xl bg-blue-600 px-5 py-2.5 text-[14px] font-semibold text-white hover:bg-blue-700">
+              <Plus className="h-4 w-4" /> Add an address
+            </button>
+          </motion.div>
+        ) : (
+          <>
+            <button type="button" onClick={openAdd}
+              className="mb-2 flex w-full items-center gap-3 rounded-2xl border border-dashed border-slate-300 px-4 py-3.5 text-left transition-colors hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-900">
+              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-400"><Plus className="h-5 w-5" /></span>
+              <span className="text-[14.5px] font-medium text-blue-600 dark:text-blue-400">Add another address</span>
+            </button>
+            <p className="mb-1 mt-4 text-[13px] font-semibold text-slate-500 dark:text-slate-400">{addresses.length} saved</p>
+            <div className="divide-y divide-slate-100 dark:divide-slate-800">
+              <AnimatePresence mode="popLayout">
+                {addresses.map((addr) => {
+                  const isOffice = addr.icon === "office";
+                  const Icon = isOffice ? Briefcase : Home;
+                  return (
+                    <motion.div 
+                      key={addr._id} 
+                      layout
+                      initial={{ opacity: 0 }} 
+                      animate={{ opacity: 1 }} 
+                      exit={{ opacity: 0, height: 0 }}
+                      className="flex items-start gap-3 py-4"
+                    >
+                      <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${isOffice ? "bg-amber-50 text-amber-600 dark:bg-amber-500/10 dark:text-amber-400" : "bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-400"}`}>
+                        <Icon className="h-5 w-5" />
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-2">
+                          <h3 className="truncate text-[15px] font-semibold text-slate-900 dark:text-white">{addr.label}</h3>
+                          <span className="rounded-md bg-slate-100 px-1.5 py-0.5 text-[10.5px] font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">{isOffice ? "Office" : "Home"}</span>
+                        </div>
+                        <p className="mt-0.5 text-[13.5px] leading-relaxed text-slate-600 dark:text-slate-400">{addr.address}</p>
+                        <div className="mt-2.5 flex gap-2">
+                          <button onClick={() => handleEditClick(addr)} title="Edit Address"
+                            className="flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-[13px] font-medium text-slate-900 hover:bg-slate-50 dark:border-slate-700 dark:text-white dark:hover:bg-slate-800">
+                            <Edit2 className="h-3.5 w-3.5" /> Edit
                           </button>
-                          <button 
-                            onClick={() => handleDelete(addr._id)} 
-                            className="flex h-8 w-8 items-center justify-center rounded-full bg-red-50 dark:bg-red-500/10 text-red-500 hover:bg-red-100 dark:hover:bg-red-500/20 transition-colors"
-                            title="Delete Address"
-                          >
-                            <Trash2 className="h-3.5 w-3.5" />
+                          <button onClick={() => handleDelete(addr._id)} title="Delete Address"
+                            className="flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-[13px] font-medium text-red-600 hover:bg-red-50 dark:border-slate-700 dark:text-red-400 dark:hover:bg-red-500/10">
+                            <Trash2 className="h-3.5 w-3.5" /> Delete
                           </button>
                         </div>
                       </div>
-                      <p className="text-[13px] font-medium text-slate-500 dark:text-slate-400 leading-relaxed pr-6">{addr.address}</p>
-                    </div>
-                  </div>
-                </motion.div>
-              ))}
-            </AnimatePresence>
-          )}
+                    </motion.div>
+                  );
+                })}
+              </AnimatePresence>
+            </div>
+          </>
+        )}
+      </main>
 
-          {!fetching && addresses.length === 0 && !showAddForm && (
-            <motion.div 
-              initial={{ opacity: 0 }} animate={{ opacity: 1 }}
-              className="rounded-[32px] border-2 border-dashed border-slate-200 dark:border-slate-800 p-12 flex flex-col items-center justify-center text-center bg-white/50 dark:bg-slate-900/50 backdrop-blur-sm"
-            >
-              <div className="h-20 w-20 rounded-full bg-blue-50 dark:bg-blue-900/20 flex items-center justify-center mb-5">
-                <Map className="h-10 w-10 text-blue-500 dark:text-blue-400" />
-              </div>
-              <h3 className="text-[18px] font-semibold text-slate-900 dark:text-white">No saved addresses</h3>
-              <p className="text-[13px] font-medium text-slate-500 dark:text-slate-400 mt-2 max-w-[200px] leading-relaxed">Add your home or office address for quicker checkouts!</p>
-              
-              <button 
-                onClick={() => setShowAddForm(true)}
-                className="mt-6 font-bold text-blue-600 dark:text-blue-400 text-sm hover:underline"
-              >
-                Add an Address Now
-              </button>
-            </motion.div>
-          )}
-
-          {showAddForm && (
-            <motion.div 
-              initial={{ opacity: 0, y: 20, h: 0 }} 
-              animate={{ opacity: 1, y: 0, h: "auto" }} 
-              className="rounded-[28px] border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 space-y-5 shadow-sm shadow-slate-200/50 dark:shadow-none"
-            >
-              <div className="flex items-center justify-between">
-                <h3 className="text-[16px] font-semibold text-slate-900 dark:text-white flex items-center gap-2">
-                  <MapPin className="w-5 h-5 text-blue-600" /> {editingId ? "Edit Address" : "Add New Address"}
-                </h3>
-                <button 
-                  onClick={handleCloseForm}
-                  className="p-2 rounded-full bg-slate-100 dark:bg-slate-900 text-slate-500 hover:text-slate-800 dark:hover:text-white transition-colors"
-                >
-                  <X className="h-4 w-4" />
+      {/* Add / edit address sheet */}
+      <AnimatePresence>
+        {showAddForm && (
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => !loading && handleCloseForm()}
+            className="fixed inset-0 z-[70] flex items-end justify-center bg-slate-900/50 sm:items-center sm:p-4">
+            <motion.div initial={{ y: "100%" }} animate={{ y: 0 }} exit={{ y: "100%" }} transition={{ type: "spring", damping: 28, stiffness: 300 }}
+              onClick={e => e.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby="addr-title"
+              className="flex max-h-[92vh] w-full max-w-md flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl dark:bg-slate-900 sm:rounded-3xl">
+              <div className="flex items-center justify-between px-5 pb-2 pt-5">
+                <h3 id="addr-title" className="text-[20px] font-semibold tracking-tight text-slate-900 dark:text-white">{editingId ? "Edit address" : "Add new address"}</h3>
+                <button type="button" onClick={handleCloseForm} aria-label="Close"
+                  className="flex h-9 w-9 items-center justify-center rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300">
+                  <X className="h-5 w-5" />
                 </button>
               </div>
-              
-              <div className="space-y-4">
-                <div className="space-y-1.5">
-                  <label className="text-[12px] font-bold text-slate-700 dark:text-slate-300 px-1">Label Name</label>
-                  <input 
-                    type="text" 
-                    placeholder="e.g. Home, Office, Friends House..." 
-                    value={newAddr.label} 
-                    onChange={(e) => {
-                      const val = e.target.value.replace(/[^a-zA-Z\s]/g, '');
-                      setNewAddr({ ...newAddr, label: val });
-                    }}
-                    className="w-full h-12 rounded-[16px] border-2 border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50 px-4 text-[14px] font-bold text-slate-900 dark:text-white focus:border-blue-500 dark:focus:border-blue-500 focus:bg-white dark:focus:bg-slate-900 transition-all outline-none" 
-                  />
-                </div>
-                
-                <div className="space-y-1.5">
-                  <label className="text-[12px] font-bold text-slate-700 dark:text-slate-300 px-1">Complete Address</label>
-                  <textarea 
-                    placeholder="Flat No, Building, Street, Area..." 
-                    value={newAddr.address} 
-                    onChange={(e) => {
-                      const val = e.target.value.replace(/[^a-zA-Z0-9\s,\-\/\.]/g, '');
-                      setNewAddr({ ...newAddr, address: val });
-                    }}
-                    className="w-full rounded-[16px] border-2 border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50 px-4 py-3 text-[14px] font-medium text-slate-900 dark:text-white focus:border-blue-500 dark:focus:border-blue-500 focus:bg-white dark:focus:bg-slate-900 transition-all outline-none resize-none" 
-                    rows={3} 
-                  />
-                </div>
-                
-                <div className="space-y-2 pt-1">
-                  <label className="text-[12px] font-bold text-slate-700 dark:text-slate-300 px-1">Save As</label>
-                  <div className="flex gap-3">
-                    {[
-                      { id: 'home', label: 'Home', icon: Home },
-                      { id: 'office', label: 'Office', icon: Briefcase }
-                    ].map(type => {
+
+              <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-5 pb-5 pt-2">
+                <div>
+                  <label className="mb-1.5 block text-[13px] font-medium text-slate-700 dark:text-slate-300">Save as</label>
+                  <div className="flex gap-2">
+                    {TYPES.map(type => {
                       const Icon = type.icon;
                       const active = newAddr.icon === type.id;
                       return (
                         <button 
                           key={type.id} 
-                          onClick={() => setNewAddr({ ...newAddr, icon: type.id })} 
-                          className={`flex-1 flex items-center justify-center gap-2 py-3 rounded-[16px] border-2 text-[13px] font-bold transition-all ${
-                            active 
-                            ? 'border-blue-600 bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-400' 
-                            : 'border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-500 dark:text-slate-400 hover:border-slate-300 dark:hover:border-slate-700'
-                          }`}
+                          type="button"
+                          onClick={() => setNewAddr({ ...newAddr, icon: type.id, label: newAddr.label && !["Home", "Office"].includes(newAddr.label) ? newAddr.label : type.label })} 
+                          className={`flex items-center gap-1.5 rounded-full border px-4 py-2 text-[13.5px] font-medium transition-colors ${active
+                            ? "border-slate-900 bg-slate-900 text-white dark:border-white dark:bg-white dark:text-slate-900"
+                            : "border-slate-200 text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"}`}
                         >
-                          <Icon className={`w-4 h-4 ${active ? 'fill-blue-600/20 dark:fill-blue-400/20' : ''}`} /> {type.label}
+                          <Icon className="h-4 w-4" /> {type.label}
                         </button>
                       );
                     })}
                   </div>
                 </div>
 
+                <div>
+                  <label htmlFor="addr-label" className="mb-1.5 block text-[13px] font-medium text-slate-700 dark:text-slate-300">Label</label>
+                  <input 
+                    id="addr-label"
+                    type="text" 
+                    placeholder="e.g. Home, Office, Mom's house" 
+                    value={newAddr.label} 
+                    onChange={(e) => {
+                      const val = e.target.value.replace(/[^a-zA-Z\s]/g, '');
+                      setNewAddr({ ...newAddr, label: val });
+                    }}
+                    className="w-full rounded-xl border border-slate-300 bg-white px-3.5 text-[15px] text-slate-900 placeholder:text-slate-400 outline-none transition-colors focus:border-blue-600 focus:ring-2 focus:ring-blue-600/15 dark:border-slate-700 dark:bg-slate-950 dark:text-white h-12" 
+                  />
+                </div>
+                
+                <div>
+                  <label htmlFor="addr-full" className="mb-1.5 block text-[13px] font-medium text-slate-700 dark:text-slate-300">Complete address</label>
+                  <textarea 
+                    id="addr-full"
+                    placeholder="Flat no., building, street, area, city" 
+                    value={newAddr.address} 
+                    onChange={(e) => {
+                      const val = e.target.value.replace(/[^a-zA-Z0-9\s,\-\/\.]/g, '');
+                      setNewAddr({ ...newAddr, address: val });
+                    }}
+                    className="w-full rounded-xl border border-slate-300 bg-white px-3.5 text-[15px] text-slate-900 placeholder:text-slate-400 outline-none transition-colors focus:border-blue-600 focus:ring-2 focus:ring-blue-600/15 dark:border-slate-700 dark:bg-slate-950 dark:text-white resize-none py-3" 
+                    rows={3} 
+                  />
+                </div>
+              </div>
+
+              <div className="flex gap-2.5 border-t border-slate-100 p-4 dark:border-slate-800">
+                <button type="button" onClick={handleCloseForm} disabled={loading}
+                  className="h-12 flex-1 rounded-xl border border-slate-300 text-[14.5px] font-semibold text-slate-900 hover:bg-slate-50 dark:border-slate-700 dark:text-white dark:hover:bg-slate-800">
+                  Cancel
+                </button>
                 <motion.button 
                   whileTap={{ scale: 0.98 }}
                   onClick={handleSaveAddress} 
                   disabled={loading} 
-                  className="w-full bg-blue-600 hover:bg-blue-700 text-white py-4 rounded-[16px] text-[14px] font-semibold uppercase tracking-wide shadow-sm transition-all mt-2 disabled:opacity-70"
+                  className="h-12 flex-[1.6] rounded-xl bg-blue-600 text-[14.5px] font-semibold text-white transition-colors hover:bg-blue-700 disabled:opacity-60"
                 >
-                  {loading ? "Saving Address..." : (editingId ? "Save Changes" : "Save Address")}
+                  {loading ? "Saving…" : (editingId ? "Save changes" : "Save address")}
                 </motion.button>
               </div>
             </motion.div>
-          )}
-        </div>
-      </main>
+          </motion.div>
+        )}
+      </AnimatePresence>
       
       <BottomNav />
     </div>

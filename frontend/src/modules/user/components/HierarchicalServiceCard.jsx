@@ -1,56 +1,58 @@
 import { motion } from "framer-motion";
-import { Sparkles, Clock, CalendarCheck } from "lucide-react";
+import { Sparkles, ShieldCheck } from "lucide-react";
+
+// Live service names carry a pricing tier the customer doesn't choose here.
+const cleanName = (name = "") => name.replace(/\s*\((Standard|Basic|Premium) Service\)\s*$/i, "").replace(/\s+Standard$/i, "");
 
 const HierarchicalServiceCard = ({ service, onBookNow }) => {
   const { name, image, description } = service;
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 15 }}
+      initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
-      whileHover={{ y: -2 }}
-      className="group relative flex flex-col sm:flex-row items-stretch gap-4 rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-sm hover:shadow-md transition-all"
+      className="group flex items-start gap-4 py-5"
     >
-      {/* Optional Image / Icon */}
-      <div className="relative h-36 sm:h-auto sm:w-36 shrink-0 overflow-hidden rounded-2xl bg-slate-100 dark:bg-slate-900 flex items-center justify-center">
-        {image ? (
-          <img
-            src={image}
-            alt={name}
-            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-          />
-        ) : (
-          <div className="flex flex-col items-center justify-center text-slate-400 p-4">
-            <Sparkles className="h-10 w-10 text-primary/60 mb-1" />
-            <span className="text-[10px] font-semibold text-slate-400">RozSewa Local Expert</span>
-          </div>
-        )}
+      {/* Details */}
+      <div className="min-w-0 flex-1">
+        <h3 className="text-[15.5px] font-semibold leading-snug text-slate-900 dark:text-white">
+          {cleanName(name)}
+        </h3>
+        <p className="mt-1 flex items-center gap-1 text-[12.5px] text-emerald-700 dark:text-emerald-400">
+          <ShieldCheck className="h-3.5 w-3.5" /> Verified local experts
+        </p>
+        <div className="my-2.5 border-t border-dashed border-slate-200 dark:border-slate-700" />
+        <p className="line-clamp-2 text-[13px] leading-relaxed text-slate-600 dark:text-slate-400">
+          {description || "Professional service delivered at your doorstep by verified partner experts."}
+        </p>
+        {/* Pricing is agreed directly with the Local Expert, so none is shown here. */}
+        <p className="mt-2 text-[12.5px] text-slate-500 dark:text-slate-400">Price after inspection</p>
       </div>
 
-      {/* Details */}
-      <div className="flex-1 flex flex-col justify-between space-y-3">
-        <div>
-          <div className="flex items-center justify-between gap-2 mb-1">
-            <h3 className="text-base font-bold text-slate-900 dark:text-white group-hover:text-primary transition-colors">
-              {name}
-            </h3>
-          </div>
-          <p className="text-xs text-slate-500 dark:text-slate-400 line-clamp-2 leading-relaxed">
-            {description || "Professional service delivered at your doorstep by verified partner experts."}
-          </p>
+      {/* Photo with the Book button over its bottom edge */}
+      <div className="relative w-[104px] shrink-0 pb-4">
+        <div className="h-[104px] w-[104px] overflow-hidden rounded-xl bg-slate-100 dark:bg-slate-800">
+          {image ? (
+            <img
+              src={image}
+              alt={name}
+              loading="lazy"
+              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+            />
+          ) : (
+            <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-blue-500/10 dark:to-indigo-500/10">
+              <Sparkles className="h-8 w-8 text-blue-500/70" />
+            </div>
+          )}
         </div>
-
-        {/* Book Now — pricing is negotiated directly with the Local Expert, not shown here */}
-        <div className="flex items-center justify-end pt-2 border-t border-slate-100 dark:border-slate-800/80">
-          <motion.button
-            whileTap={{ scale: 0.95 }}
-            onClick={() => onBookNow(service)}
-            className="flex items-center gap-2 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2.5 text-xs font-bold shadow-sm shadow-emerald-600/20 transition-all"
-          >
-            <CalendarCheck className="h-4 w-4" />
-            Book Now
-          </motion.button>
-        </div>
+        <motion.button
+          whileTap={{ scale: 0.95 }}
+          onClick={() => onBookNow(service)}
+          aria-label={`Book ${cleanName(name)}`}
+          className="absolute bottom-0 left-1/2 w-[84px] -translate-x-1/2 rounded-lg border border-slate-200 bg-white py-1.5 text-[13.5px] font-semibold text-blue-600 shadow-sm transition-colors hover:bg-blue-50 dark:border-slate-700 dark:bg-slate-900 dark:text-blue-400 dark:hover:bg-slate-800"
+        >
+          Book
+        </motion.button>
       </div>
     </motion.div>
   );
