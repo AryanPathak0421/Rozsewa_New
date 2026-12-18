@@ -1187,6 +1187,103 @@ const tests = {
 
         const raw = JSON.stringify(r.body);
         assert.ok(!raw.includes(c1.mobile) && !raw.includes('Rose Apts') && !raw.includes(c1.id), 'no customer data in a public response');
+    }],
+    H2: ['home tiles: only an admin sets tile media; public sees active media only', async () => {
+        const a = await user('admin'), c = await user();
+        const put = (who, key, body) => http('PUT', `/admin/home-tiles/${key}`, { token: who.token, body });
+
+        refused(await put(c, 'bazaar', { mediaType: 'image', mediaUrl: 'https://img.test/b.jpg' }), 'a customer cannot set tile media');
+        refused(await http('GET', '/admin/home-tiles', { token: c.token }), 'a customer cannot read the admin list');
+        refused(await put(a, 'nope', { mediaType: 'image', mediaUrl: 'https://img.test/x.jpg' }), 'unknown tile');
+        refused(await put(a, 'bazaar', { mediaType: 'audio', mediaUrl: 'https://img.test/x.mp3' }), 'unknown media type');
+        refused(await put(a, 'bazaar', { mediaType: 'image', mediaUrl: 'javascript:alert(1)' }), 'only http(s) links');
+
+        assert.strictEqual((await put(a, 'bazaar', { mediaType: 'gif', mediaUrl: 'https://img.test/b.gif' })).code, 200);
+        assert.strictEqual((await put(a, 'insta', { mediaType: 'video', mediaUrl: 'https://img.test/i.mp4' })).code, 200);
+        assert.strictEqual((await put(a, 'refer', { mediaType: 'image', mediaUrl: 'https://img.test/r.jpg', isActive: false })).code, 200);
+
+        const list = await http('GET', '/admin/home-tiles', { token: a.token });
+        assert.strictEqual(list.code, 200);
+        assert.deepStrictEqual(list.body.map((t) => t.key).sort(), ['bazaar', 'insta', 'refer', 'scrap'], 'admin sees all four tiles');
+
+        const pub = await http('GET', '/public/home-tiles');
+        assert.strictEqual(pub.code, 200);
+        assert.deepStrictEqual(pub.body.tiles.bazaar, { mediaType: 'gif', mediaUrl: 'https://img.test/b.gif' });
+        assert.deepStrictEqual(pub.body.tiles.insta, { mediaType: 'video', mediaUrl: 'https://img.test/i.mp4' });
+        assert.ok(!pub.body.tiles.refer, 'a switched-off tile is not shown');
+        assert.ok(!pub.body.tiles.scrap, 'a tile with no media is not shown');
+
+        // Clearing the link removes the media.
+        assert.strictEqual((await put(a, 'bazaar', { mediaType: 'image', mediaUrl: '' })).code, 200);
+        assert.ok(!(await http('GET', '/public/home-tiles')).body.tiles.bazaar, 'cleared media is gone');
+    }],
+    H3: ['banners: spotlight banners stay out of the top carousel and come back on their own', async () => {
+        const a = await user('admin');
+        const make = (body) => http('POST', '/admin/banners', { token: a.token, body: { imageUrl: 'https://img.test/b.jpg', ctaLink: '/shops', ...body } });
+
+        refused(await make({ title: 'Bad place', placement: 'sidebar' }), 'unknown placement');
+        const top = await make({ title: 'Top H3' });
+        const spot = await make({ title: 'Spot H3', description: 'Spa for women', ctaText: 'Book now', placement: 'spotlight' });
+        assert.strictEqual(top.code, 201);
+        assert.strictEqual(spot.code, 201);
+        assert.strictEqual(top.body.placement, 'top', 'top is the default');
+        assert.strictEqual(spot.body.placement, 'spotlight');
+        // A banner saved before placements existed counts as a top banner.
+        await model('Banner').collection.insertOne({ title: 'Old H3', imageUrl: 'https://img.test/o.jpg', active: true, priority: 0, startDate: null, endDate: null, createdAt: new Date() });
+
+        const titles = async (q) => (await http('GET', `/public/banners${q}`)).body.map((b) => b.title);
+        const plain = await titles('');
+        assert.ok(plain.includes('Top H3') && plain.includes('Old H3'), 'top and older banners in the top carousel');
+        assert.ok(!plain.includes('Spot H3'), 'a spotlight banner is not in the top carousel');
+        const spotlight = await titles('?placement=spotlight');
+        assert.deepStrictEqual(spotlight.filter((t) => t.endsWith('H3')), ['Spot H3'], 'spotlight lists spotlight banners only');
+
+        const moved = await http('PUT', `/admin/banners/${top.body._id}`, { token: a.token, body: { placement: 'spotlight' } });
+        assert.strictEqual(moved.code, 200);
+        assert.ok((await titles('?placement=spotlight')).includes('Top H3'), 'a banner can be moved to the spotlight');
+
+        // The admin's two sections each list only their own banners.
+        const adminTitles = async (q) => (await http('GET', `/admin/banners${q}`, { token: a.token })).body.map((b) => b.title);
+        const spotAdmin = await adminTitles('?placement=spotlight');
+        const topAdmin = await adminTitles('?placement=top');
+        assert.ok(spotAdmin.includes('Spot H3') && spotAdmin.includes('Top H3') && !spotAdmin.includes('Old H3'), 'Spotlight section lists spotlight banners');
+        assert.ok(topAdmin.includes('Old H3') && !topAdmin.includes('Spot H3'), 'App Banners lists top (and older) banners only');
+        assert.ok((await adminTitles('')).includes('Spot H3') && (await adminTitles('')).includes('Old H3'), 'no filter still lists every banner');
+    }],
+    H4: ['app feedback: a signed-in user sends it, only the admin reads and resolves it', async () => {
+        const a = await user('admin'), c = await user(), other = await user();
+        const send = (who, body) => http('POST', '/app-feedback', { token: who?.token, body });
+
+        refused(await send(null, { rating: 5, topic: 'app', message: 'Great app, very easy to use' }), 'must be signed in');
+        refused(await send(c, { rating: 9, topic: 'app', message: 'Great app, very easy to use' }), 'rating 1-5');
+        refused(await send(c, { rating: 4, topic: 'weather', message: 'Great app, very easy to use' }), 'known topic');
+        refused(await send(c, { rating: 4, topic: 'app', message: 'ok' }), 'a few words at least');
+
+        const ok = await send(c, { rating: 4, topic: 'suggestion', message: '  Please add evening slots for AC service  ' });
+        assert.strictEqual(ok.code, 201, JSON.stringify(ok.body));
+        assert.ok(!JSON.stringify(ok.body).includes(c.mobile), 'the reply does not echo private details');
+
+        refused(await http('GET', '/admin/app-feedback', { token: c.token }), 'a customer cannot read feedback');
+        const list = await http('GET', '/admin/app-feedback', { token: a.token });
+        assert.strictEqual(list.code, 200);
+        const mine = list.body.items.find((f) => f.message === 'Please add evening slots for AC service');
+        assert.ok(mine, 'the admin sees it, trimmed');
+        assert.strictEqual(mine.rating, 4);
+        assert.strictEqual(mine.topic, 'suggestion');
+        assert.strictEqual(mine.status, 'new');
+        assert.strictEqual(mine.user.mobile, c.mobile, 'with who sent it');
+        assert.ok(list.body.stats.total >= 1 && list.body.stats.newCount >= 1 && list.body.stats.avgRating > 0, 'summary figures');
+
+        refused(await http('PATCH', `/admin/app-feedback/${mine.id}`, { token: other.token, body: { status: 'resolved' } }), 'only the admin updates');
+        refused(await http('PATCH', `/admin/app-feedback/${mine.id}`, { token: a.token, body: { status: 'deleted' } }), 'known status');
+        const done = await http('PATCH', `/admin/app-feedback/${mine.id}`, { token: a.token, body: { status: 'resolved' } });
+        assert.strictEqual(done.code, 200);
+        const filtered = await http('GET', '/admin/app-feedback?status=resolved', { token: a.token });
+        assert.ok(filtered.body.items.some((f) => f.id === mine.id) && filtered.body.items.every((f) => f.status === 'resolved'), 'status filter');
+
+        // At most five a day from one person.
+        for (let i = 0; i < 4; i += 1) assert.strictEqual((await send(c, { rating: 5, topic: 'app', message: `Nice work number ${i}` })).code, 201);
+        refused(await send(c, { rating: 5, topic: 'app', message: 'One more message today' }), 'daily limit');
     }]
 };
 

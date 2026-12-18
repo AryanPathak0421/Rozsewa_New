@@ -137,9 +137,14 @@ const getPublicZones = async (req, res) => {
 const getPublicBanners = async (req, res) => {
     try {
         // Switched on, and inside its schedule when it has one.
+        // ?placement=spotlight for the "In the spotlight" row; anything else
+        // is the top carousel, which also takes banners saved before there
+        // was a placement.
         const now = new Date();
+        const placement = req.query.placement === 'spotlight' ? 'spotlight' : 'top';
         const banners = await Banner.find({
             active: true,
+            placement: placement === 'top' ? { $in: ['top', null] } : 'spotlight',
             $and: [
                 { $or: [{ startDate: null }, { startDate: { $lte: now } }] },
                 { $or: [{ endDate: null }, { endDate: { $gte: now } }] }

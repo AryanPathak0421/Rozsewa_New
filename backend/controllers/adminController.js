@@ -1306,6 +1306,10 @@ const readBannerForm = (body, { partial = false } = {}) => {
     if (has('ctaLink')) out.ctaLink = String(body.ctaLink || '').trim() || '/shops';
     if (has('ctaText')) out.ctaText = String(body.ctaText || '').trim().slice(0, 30);
     if (has('active')) out.active = body.active === true || body.active === 'true';
+    if (has('placement')) {
+        out.placement = String(body.placement || '').trim() || 'top';
+        if (!['top', 'spotlight'].includes(out.placement)) return { error: 'Placement must be top or spotlight.' };
+    }
     if (has('priority')) out.priority = Math.max(-1000, Math.min(1000, Math.round(Number(body.priority) || 0)));
     for (const k of ['startDate', 'endDate']) {
         if (!has(k)) continue;
@@ -1328,7 +1332,13 @@ const readBannerForm = (body, { partial = false } = {}) => {
 // @access  Private/Admin
 const getBanners = async (req, res) => {
     try {
-        const banners = await Banner.find().sort({ priority: -1 });
+        // ?placement=top (App Banners; older banners have none) or
+        // ?placement=spotlight (Spotlight section). No filter: every banner.
+        const { placement } = req.query;
+        const filter = placement === 'spotlight' ? { placement: 'spotlight' }
+            : placement === 'top' ? { placement: { $in: ['top', null] } }
+            : {};
+        const banners = await Banner.find(filter).sort({ priority: -1 });
         res.json(banners);
     } catch (error) {
         res.status(500).json({ message: error.message });

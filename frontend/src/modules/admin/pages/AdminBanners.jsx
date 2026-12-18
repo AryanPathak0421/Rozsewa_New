@@ -15,7 +15,15 @@ const InputField = ({ label, children }) => (
 
 const inputCls = "w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm font-bold focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 transition-all";
 
-const AdminBanners = () => {
+// One page, two admin sections: App Banners (the carousel at the top of the
+// customer home) and Spotlight (the "In the spotlight" card row).
+const SECTION = {
+    top: { title: "Banner Management", heading: "Active Promotions", sub: "Manage the big banners at the top of the customer home." },
+    spotlight: { title: "Spotlight", heading: "In the spotlight", sub: "Cards in the \"In the spotlight\" row on the customer home. The description shows as the small line above the headline, and the button text as the button." },
+};
+
+const AdminBanners = ({ placement = "top" }) => {
+    const section = SECTION[placement] || SECTION.top;
     const { setTitle } = useOutletContext();
     const { toast } = useToast();
     const [banners, setBanners] = useState([]);
@@ -27,21 +35,22 @@ const AdminBanners = () => {
     const [isUploading, setIsUploading] = useState(false);
     const [isUploadingVideo, setIsUploadingVideo] = useState(false);
     const MAX_VIDEO_SIZE = 10 * 1024 * 1024; // 10MB
-    const emptyForm = () => ({ title: "", description: "", imageUrl: "", videoUrl: "", ctaLink: "/shops", ctaText: "", active: true, priority: 0, startDate: "", endDate: "" });
+    const emptyForm = () => ({ title: "", description: "", imageUrl: "", videoUrl: "", ctaLink: "/shops", ctaText: "", active: true, priority: 0, startDate: "", endDate: "", placement });
     const [form, setForm] = useState(emptyForm);
     // Dates travel as yyyy-mm-dd for the date inputs; an empty one means
     // "no limit" on that side.
     const toDateInput = (d) => (d ? new Date(d).toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" }) : "");
 
     useEffect(() => {
-        setTitle("Banner Management");
+        setTitle(section.title);
         fetchBanners();
-    }, [setTitle]);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [setTitle, placement]);
 
     const fetchBanners = async () => {
         setLoading(true);
         try {
-            const { data } = await API.get("/admin/banners");
+            const { data } = await API.get("/admin/banners", { params: { placement } });
             setBanners(data);
         } catch (err) {
             toast({ title: "Fetch Failed", variant: "destructive" });
@@ -66,6 +75,7 @@ const AdminBanners = () => {
             ctaText: form.ctaText,
             active: form.active,
             priority: Number(form.priority) || 0,
+            placement,
             // Whole days on Indian time: from the start of the first day to
             // the end of the last.
             startDate: form.startDate ? `${form.startDate}T00:00:00+05:30` : null,
@@ -185,8 +195,8 @@ const AdminBanners = () => {
             {/* Header */}
             <div className="flex flex-col sm:flex-row gap-4 justify-between items-start sm:items-center">
                 <div>
-                    <h2 className="text-2xl font-black text-gray-900 tracking-tight">Active Promotions</h2>
-                    <p className="mt-1 text-sm text-gray-500 font-medium">Manage homepage banners and marketing campaigns.</p>
+                    <h2 className="text-2xl font-black text-gray-900 tracking-tight">{section.heading}</h2>
+                    <p className="mt-1 text-sm text-gray-500 font-medium">{section.sub}</p>
                 </div>
                 <button
                     onClick={() => { resetForm(); setShowForm(true); }}

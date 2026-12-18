@@ -113,6 +113,8 @@ import PartnerProgramConfig from "./modules/admin/pages/PartnerProgramConfig";
 import AdminCommissionAnalytics from "./modules/admin/pages/AdminCommissionAnalytics";
 import AdminDisputes from "./modules/admin/pages/AdminDisputes";
 import AdminBanners from "./modules/admin/pages/AdminBanners";
+import AdminHomeTiles from "./modules/admin/pages/AdminHomeTiles";
+import AdminAppFeedback from "./modules/admin/pages/AdminAppFeedback";
 import AdminProviderBanners from "./modules/admin/pages/AdminProviderBanners";
 import AdminNotifications from "./modules/admin/pages/AdminNotifications";
 import AdminActivityLog from "./modules/admin/pages/AdminActivityLog";
@@ -333,7 +335,10 @@ const App = () => (
                         <Route path="commission-analytics" element={<AdminCommissionAnalytics />} />
                         <Route path="benefit-policies" element={<AdminBenefitPolicies />} />
                         <Route path="disputes" element={<AdminDisputes />} />
-                        <Route path="banners" element={<AdminBanners />} />
+                        <Route path="banners" element={<AdminBanners key="top" placement="top" />} />
+                        <Route path="spotlight" element={<AdminBanners key="spotlight" placement="spotlight" />} />
+                        <Route path="home-tiles" element={<AdminHomeTiles />} />
+                        <Route path="user-feedback" element={<AdminAppFeedback />} />
                         <Route path="provider-banners" element={<AdminProviderBanners />} />
                         <Route path="notifications" element={<AdminNotifications />} />
                         <Route path="activity-log" element={<AdminActivityLog />} />

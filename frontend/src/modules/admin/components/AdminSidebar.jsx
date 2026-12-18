@@ -8,7 +8,7 @@ import {
   MessageSquare, Briefcase, Settings, Image, ShieldCheck, CreditCard,
   Percent, Landmark, Map, Zap, Wallet, BarChart4, ShieldAlert, TrendingUp,
   Gift, HelpCircle, Megaphone, Terminal, ShieldAlert as SuperShield, Lock, LogOut, UserPlus, History, Moon, MapPin, Recycle, FileText, Coins,
-  GraduationCap, Building2, UserCog, Package, Layers, ShoppingCart, ClipboardCheck, Send
+  GraduationCap, Building2, UserCog, Package, Layers, ShoppingCart, ClipboardCheck, Send, LayoutGrid, Sparkles, MessageSquareHeart
 } from "lucide-react";
 
 export const adminSidebarLinks = [
@@ -47,6 +47,7 @@ export const adminSidebarLinks = [
   { path: "/admin/zones", label: "Zones & Cities", icon: Map },
 
   { path: "/admin/feedback", label: "Feedback", icon: MessageSquare },
+  { path: "/admin/user-feedback", label: "User Feedback", icon: MessageSquareHeart },
   { path: "/admin/support", label: "Support Tickets", icon: HelpCircle },
   { path: "/admin/services", label: "Services Catalog", icon: Briefcase },
   { path: "/admin/skill-sessions", label: "Skill Sessions", icon: GraduationCap },
@@ -59,6 +60,8 @@ export const adminSidebarLinks = [
   { path: "/admin/kit-payment-settings", label: "Kit Payment Settings", icon: Coins },
   { path: "/admin/benefit-policies", label: "Benefit Policies", icon: ShieldCheck },
   { path: "/admin/banners", label: "App Banners", icon: Image },
+  { path: "/admin/spotlight", label: "Spotlight", icon: Sparkles },
+  { path: "/admin/home-tiles", label: "Home Tiles Media", icon: LayoutGrid },
   { path: "/admin/provider-banners", label: "Provider Banners", icon: Megaphone },
   { path: "/admin/help-training", label: "Help & Training", icon: HelpCircle },
   { path: "/admin/activity-log", label: "System Logs", icon: Terminal },

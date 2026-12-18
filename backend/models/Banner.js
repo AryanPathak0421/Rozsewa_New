@@ -8,6 +8,9 @@ const bannerSchema = mongoose.Schema({
     ctaLink: { type: String, default: '/shops' },
     ctaText: { type: String, default: 'Book Now' },
     active: { type: Boolean, default: true },
+    // Where it shows on the customer home: the carousel at the top, or the
+    // "In the spotlight" row further down. Older banners have none: top.
+    placement: { type: String, enum: ['top', 'spotlight'], default: 'top' },
     // Higher shows first.
     priority: { type: Number, default: 0 },
     // Optional schedule; an empty end runs until switched off.

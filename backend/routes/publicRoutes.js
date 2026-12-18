@@ -35,6 +35,7 @@ router.post('/provider-banners/:id/click', providerBannerController.trackClick);
 const { getPublicOffers } = require('../controllers/offerManagementController');
 router.get('/offers', getPublicOffers);
 router.get('/home-services', getHomeServices);
+router.get('/home-tiles', require('../controllers/homeTileController').getPublicHomeTiles);
 
 // "Want to become a Sewak?" enquiry, submitted from the Provider Login screen.
 router.post('/sewak-enquiry', require('../controllers/sewakEnquiryController').createEnquiry);

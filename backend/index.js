@@ -126,6 +126,7 @@ app.use('/api/trainer', trainerRoutes);
 app.use('/api/kit-store', kitStoreRoutes);
 app.use('/api/welfare-fund', welfareFundRoutes);
 app.use('/api/tips', tipRoutes);
+app.use('/api/app-feedback', require('./routes/appFeedbackRoutes'));
 app.use('/api/training-panel', trainingPanelRoutes);
 app.use('/api/coins', coinRoutes);
 app.use('/api/insta', instaRoutes);

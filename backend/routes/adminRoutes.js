@@ -198,6 +198,24 @@ router.post('/banners/upload-video', protect, admin, (req, res, next) => {
     });
 }, uploadBannerVideo);
 
+// General user feedback from the home page form
+const appFeedbackController = require('../controllers/appFeedbackController');
+router.get('/app-feedback', protect, admin, appFeedbackController.listAppFeedback);
+router.patch('/app-feedback/:id', protect, admin, appFeedbackController.updateAppFeedbackStatus);
+
+// Home tile media (Bazaar / Insta Work / Refer & Earn / Sell Scrap)
+const homeTileController = require('../controllers/homeTileController');
+router.get('/home-tiles', protect, admin, homeTileController.getHomeTiles);
+router.post('/home-tiles/upload', protect, admin, (req, res, next) => {
+    const { uploadHomeTileFile } = require('../config/cloudinary');
+    uploadHomeTileFile.single('media')(req, res, (err) => {
+        if (!err) return next();
+        const tooBig = err.code === 'LIMIT_FILE_SIZE';
+        return res.status(400).json({ message: tooBig ? 'File must be less than 10MB' : err.message });
+    });
+}, homeTileController.uploadHomeTileMedia);
+router.put('/home-tiles/:key', protect, admin, homeTileController.updateHomeTile);
+
 // Provider Banner management
 const providerBannerController = require('../controllers/providerBannerController');
 router.get('/provider-banners', protect, admin, providerBannerController.getAllBanners);

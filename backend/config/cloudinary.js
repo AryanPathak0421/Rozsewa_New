@@ -41,4 +41,15 @@ const uploadBannerVideoFile = multer({
     }
 });
 
-module.exports = { cloudinary, upload, uploadVideo, uploadBannerVideoFile };
+// Home tile media: a picture, a GIF or a short video, up to 10MB.
+const HOME_TILE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'video/mp4', 'video/webm', 'video/quicktime'];
+const uploadHomeTileFile = multer({
+    storage: multer.memoryStorage(),
+    limits: { fileSize: 10 * 1024 * 1024 },
+    fileFilter: (req, file, cb) => {
+        if (HOME_TILE_TYPES.includes(file.mimetype)) cb(null, true);
+        else cb(new Error('Only JPG, PNG, WEBP, GIF, MP4, WEBM or MOV files are allowed'), false);
+    }
+});
+
+module.exports = { cloudinary, upload, uploadVideo, uploadBannerVideoFile, uploadHomeTileFile };
