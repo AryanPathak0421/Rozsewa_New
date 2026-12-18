@@ -3,10 +3,13 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Search, SlidersHorizontal, ArrowRight } from "lucide-react";
 import API from "@/lib/api";
 
-const SearchBar = ({ onSearch, onFilterClick, initialValue = "", hideFilterIcon = false, mode, glass = false }) => {
+const SearchBar = ({ onSearch, onFilterClick, initialValue = "", hideFilterIcon = false, mode, glass = false, bar = false }) => {
   // glass: laid over a banner photo. See-through with white text, and solid
   // again while typing. Tinted dark so the text reads on light banners too.
-  const look = glass
+  // bar: on a plain white (or dark) bar, where a white box would not show.
+  const look = bar
+    ? "border border-slate-200 bg-slate-100 text-slate-900 placeholder:text-slate-500 dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:placeholder:text-slate-400"
+    : glass
     ? "border border-white/35 bg-slate-900/25 text-white placeholder:text-white/90 focus:text-slate-900 focus:placeholder:text-slate-400 dark:focus:text-white"
     : "border-none bg-white/70 dark:bg-slate-800/50 text-slate-900 dark:text-white placeholder:text-slate-400";
   const [query, setQuery] = useState(initialValue);
@@ -99,7 +102,7 @@ const SearchBar = ({ onSearch, onFilterClick, initialValue = "", hideFilterIcon 
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
-            className="absolute top-full left-0 right-0 mt-2 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl rounded-[20px] shadow-[0_20px_40px_-15px_rgba(0,0,0,0.15)] border border-slate-100 dark:border-slate-800 overflow-hidden z-[60]"
+            className="absolute top-full left-0 right-0 mt-2 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl max-h-[60vh] overflow-y-auto overscroll-contain rounded-[20px] shadow-[0_20px_40px_-15px_rgba(0,0,0,0.15)] border border-slate-100 dark:border-slate-800 z-[60] scrollbar-hide"
           >
             {matches.map((m, idx) => {
               const context = m.type === 'service'

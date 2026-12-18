@@ -12,6 +12,7 @@ import HomeServiceRows from "@/modules/user/components/HomeServiceRows";
 import QuickTilesSlider from "@/modules/user/components/QuickTilesSlider";
 import FeedbackCard from "@/modules/user/components/FeedbackCard";
 import SpotlightRow from "@/modules/user/components/SpotlightRow";
+import StickyHomeSearch from "@/modules/user/components/StickyHomeSearch";
 import OfferCard from "@/components/OfferCard";
 import ServiceCard from "@/modules/user/components/ServiceCard";
 import RecentBookingTracker from "@/modules/user/components/RecentBookingTracker";
@@ -377,30 +378,28 @@ const Index = () => {
 
       <TopNav />
 
+      {/* Search overlaid near the top; stays at the top while scrolling. */}
+      <StickyHomeSearch>
+        {(stuck) => (
+          <SearchBar mode={serviceMode} glass={!stuck} bar={stuck} onSearch={handleSearch} onFilterClick={(query) => {
+            let url = `/shops?mode=${serviceMode}&filterOpen=true`;
+            if (query && query.trim()) url += `&search=${encodeURIComponent(query)}`;
+            navigate(url);
+          }} />
+        )}
+      </StickyHomeSearch>
+
       {/* New Gradient Header Section */}
-      {/* z-30: without an explicit z-index here, this header sits at the
-          same "auto" stacking level as the static <main> below it — a
-          positioned descendant there (a card's favorite heart, a "Coming
-          Soon" badge) painted on top of the search suggestion dropdown
-          nested in here, since <main> comes later in the DOM. */}
-      <div className="relative z-30 h-[340px] md:h-[330px] rounded-b-[2rem] shadow-lg shadow-slate-900/20">
+      {/* z-30: above the cards in the static <main> below; the search
+          (z-35) is above both, so its suggestions are never covered. The
+          negative margin pulls the hero up behind the search. */}
+      <div className="relative z-30 -mt-[142px] md:-mt-[66px] h-[340px] md:h-[330px] rounded-b-[2rem] shadow-lg shadow-slate-900/20">
         {/* Banner fills the whole hero area (replaces the solid colour block) */}
         <div className="absolute inset-0 z-0 rounded-b-[2rem] overflow-hidden">
           <PromoBannerCarousel fill banners={topBanners} defaultBanners={defaultBanners} onBannerClick={handleBannerClick} />
         </div>
         {/* Top scrim so the white search pill stays readable over any banner */}
         <div className="absolute inset-x-0 top-0 h-48 md:h-28 z-10 bg-gradient-to-b from-black/55 via-black/25 to-transparent pointer-events-none" />
-        {/* Search overlaid near the top; parent is NOT clipped so the
-            suggestions dropdown can spill below the hero. */}
-        {/* On mobile the home header is laid over the banner (see TopNav),
-            so the search starts below it. */}
-        <div className="relative z-20 max-w-7xl mx-auto px-4 sm:px-8 pt-[88px] md:pt-3">
-          <SearchBar mode={serviceMode} glass onSearch={handleSearch} onFilterClick={(query) => {
-            let url = `/shops?mode=${serviceMode}&filterOpen=true`;
-            if (query && query.trim()) url += `&search=${encodeURIComponent(query)}`;
-            navigate(url);
-          }} />
-        </div>
       </div>
 
       <main className="max-w-7xl mx-auto px-5 sm:px-8 pt-2 pb-6 space-y-6">
