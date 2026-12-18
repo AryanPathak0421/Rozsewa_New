@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useScrollLock } from "@/lib/scrollLock";
 import { motion, AnimatePresence } from "framer-motion";
-import { User, MapPin, Phone, Mail, ChevronRight, Wallet, Star, Clock, Settings, LogOut, Bell, Shield, Gift, Heart, HelpCircle, Edit3, X, Save, Crown, MessageCircle, ShoppingBag, Loader2, Trash2, Coins, Zap, Share, SquarePlus } from "lucide-react";
+import { User, MapPin, Phone, Mail, ChevronRight, Wallet, Star, Clock, Settings, LogOut, Bell, Shield, Gift, Heart, HelpCircle, Edit3, X, Save, Crown, MessageCircle, ShoppingBag, Loader2, Trash2, Coins, Zap, Share, SquarePlus, ArrowLeft, ClipboardList, Headphones } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import TopNav from "@/modules/user/components/TopNav";
 import BottomNav from "@/modules/user/components/BottomNav";
@@ -208,46 +208,100 @@ const Profile = () => {
     }
   };
 
+  const isIncomplete = !profile.name || !profile.email;
+  const openEdit = () => { setEditForm(profile); setShowEdit(true); };
+  const phoneLabel = profile.phone ? `+91 ${profile.phone}` : "No phone added";
+
+  const quickTiles = [
+    { icon: ClipboardList, label: "My bookings", sub: bookingCount ? `${bookingCount} total` : null, path: "/my-bookings", tint: "text-amber-600" },
+    { icon: Heart, label: "Favorites", sub: null, path: "/favorites", tint: "text-rose-600" },
+    { icon: Headphones, label: "Help & support", sub: null, path: "/help-support", tint: "text-emerald-600" },
+  ];
+
+  // My Bookings, Favorites and Help & Support live in the tiles above, so the list
+  // carries everything else.
+  const listItems = menuItems.filter((m) => !["/my-bookings", "/help-support", "/favorites"].includes(m.path));
+
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-900 pb-20 selection:bg-blue-200">
-      <TopNav />
-      <main className="container max-w-2xl px-4 py-6">
-        {/* Profile Header Card */}
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="relative overflow-hidden rounded-3xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-sm p-6 mb-6">
-          <div className="absolute -top-24 -right-24 w-48 h-48 bg-blue-500/10 rounded-full blur-3xl pointer-events-none"></div>
-          <div className="absolute -bottom-24 -left-24 w-48 h-48 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none"></div>
+    <div className="min-h-screen bg-white dark:bg-slate-950 pb-24 selection:bg-blue-200">
+      <div className="hidden md:block"><TopNav /></div>
 
-          <div className="flex items-center gap-5 relative z-10">
-            <div className="relative group cursor-pointer" onClick={() => { setEditForm(profile); setShowEdit(true); }}>
-              <div className="h-24 w-24 overflow-hidden rounded-[24px] border border-slate-100 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 shadow-inner">
-                {profile.avatar && !profile.avatar.startsWith('blob:') ? (
-                  <img src={profile.avatar} alt="Profile" className="h-full w-full object-cover" />
-                ) : (
-                  <div className="h-full w-full flex items-center justify-center bg-blue-50 dark:bg-slate-800/50 text-blue-500">
-                    <User className="h-10 w-10" />
-                  </div>
-                )}
-              </div>
-              <div className="absolute inset-0 bg-black/40 rounded-[24px] opacity-0 group-hover:opacity-100 flex items-center justify-center transition-all backdrop-blur-sm">
-                <Edit3 className="text-white h-6 w-6" />
-              </div>
-            </div>
+      {/* Mobile: plain back bar, like UC */}
+      <div className="md:hidden sticky top-0 z-40 bg-white/95 dark:bg-slate-950/95 backdrop-blur px-2 h-14 flex items-center">
+        <button onClick={() => navigate(-1)} aria-label="Back" className="h-10 w-10 flex items-center justify-center rounded-full hover:bg-slate-100 dark:hover:bg-slate-800">
+          <ArrowLeft className="h-5 w-5 text-slate-900 dark:text-white" />
+        </button>
+      </div>
 
-            <div className="flex-1">
-              <h1 className="text-2xl font-black text-slate-900 dark:text-white tracking-tight">{profile.name || "Guest User"}</h1>
-              <div className="mt-1.5 flex items-center gap-2 text-[13px] font-bold text-slate-500 dark:text-slate-400">
-                <Phone className="h-4 w-4 text-blue-500" /> {profile.phone || "No phone added"}
-              </div>
-              <div className="mt-1 flex items-center gap-2 text-[13px] font-bold text-slate-500 dark:text-slate-400">
-                <Mail className="h-4 w-4 text-emerald-500" /> {profile.email || "No email added"}
-              </div>
+      <main className="container max-w-2xl px-4 pt-2 md:pt-8">
+        {/* Header: status chip + name + phone */}
+        <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="mb-5">
+          {isIncomplete && (
+            <span className="mb-2 inline-flex items-center gap-1.5 rounded-md bg-red-50 dark:bg-red-500/10 px-2 py-1 text-[12px] font-semibold text-red-600 dark:text-red-400">
+              <span className="h-2 w-2 rounded-full bg-red-500" /> Incomplete profile
+            </span>
+          )}
+          <div className="flex items-start gap-3">
+            {profile.avatar && !profile.avatar.startsWith("blob:") && (
+              <img src={profile.avatar} alt="" className="h-12 w-12 rounded-full object-cover border border-slate-200 dark:border-slate-700" />
+            )}
+            <div className="min-w-0 flex-1">
+              <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white truncate">{profile.name || "Guest User"}</h1>
+              <p className="mt-0.5 text-[14px] text-slate-600 dark:text-slate-400">{phoneLabel}</p>
+              {profile.email && <p className="text-[13px] text-slate-500 dark:text-slate-500 truncate">{profile.email}</p>}
             </div>
+            <button onClick={openEdit}
+              className="mt-1 shrink-0 rounded-lg border border-slate-300 dark:border-slate-600 px-3 py-1.5 text-[13px] font-semibold text-slate-900 dark:text-white hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors">
+              {isIncomplete ? "Complete" : "Edit"}
+            </button>
           </div>
         </motion.div>
 
+        {/* Quick tiles */}
+        <div className="grid grid-cols-3 gap-2.5 mb-4">
+          {quickTiles.map((t) => (
+            <button key={t.label} onClick={() => navigate(t.path)}
+              className="flex flex-col items-start gap-2.5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3 text-left shadow-[0_1px_3px_rgba(15,23,42,0.06)] hover:shadow-md transition-shadow">
+              <t.icon className={`h-7 w-7 ${t.tint}`} strokeWidth={1.75} />
+              <span className="text-[13px] font-semibold leading-tight text-slate-900 dark:text-white">
+                {t.label}
+                {t.sub && <span className="block text-[11px] font-medium text-slate-500 mt-0.5">{t.sub}</span>}
+              </span>
+            </button>
+          ))}
+        </div>
+
+        {/* Refer & earn */}
+        <button onClick={() => navigate("/refer-earn")}
+          className="w-full mb-6 flex items-center gap-3 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3.5 text-left shadow-[0_1px_3px_rgba(15,23,42,0.06)] hover:shadow-md transition-shadow">
+          <div className="h-11 w-11 shrink-0 rounded-xl bg-violet-50 dark:bg-violet-500/10 flex items-center justify-center">
+            <Gift className="h-6 w-6 text-violet-600" />
+          </div>
+          <div className="flex-1 min-w-0">
+            <p className="text-[15px] font-semibold text-slate-900 dark:text-white">Refer &amp; earn</p>
+            <p className="text-[12.5px] text-slate-500 dark:text-slate-400 leading-snug">Invite friends and earn RozSewa Coins</p>
+          </div>
+          <ChevronRight className="h-5 w-5 text-slate-400 shrink-0" />
+        </button>
+
+        {/* Menu list — flat rows */}
+        <div className="mb-6">
+          {listItems.map((item) => {
+            const Icon = item.icon;
+            return (
+              <button key={item.label} onClick={() => item.path && navigate(item.path)}
+                className="flex w-full items-center gap-4 py-3.5 text-left group">
+                <Icon className="h-5 w-5 text-slate-700 dark:text-slate-300 shrink-0" strokeWidth={1.75} />
+                <span className="flex-1 text-[15px] text-slate-900 dark:text-white group-hover:text-blue-600 transition-colors">{item.label}</span>
+                <ChevronRight className="h-5 w-5 text-slate-400 shrink-0" />
+              </button>
+            );
+          })}
+        </div>
+
         {/* Bazaar Chat Requests Section */}
         <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="mb-6">
-          <div className="flex items-center justify-between mb-3 sticky top-[68px] md:top-[72px] z-40 bg-slate-50 dark:bg-slate-900 py-3 -mx-4 px-4 shadow-sm border-b border-slate-200 dark:border-slate-800">
+          <div className="flex items-center justify-between mb-3">
             <div className="flex items-center gap-2">
               <ShoppingBag className="w-4 h-4 text-orange-500" />
               <h2 className="text-sm font-black text-slate-800 dark:text-white uppercase tracking-wider">Bazaar Chat Requests</h2>
@@ -387,58 +441,15 @@ const Profile = () => {
           )}
         </motion.div>
 
-        {/* Stats Grid */}
-        <div className="grid grid-cols-2 gap-3 mb-6">
-          {[
-            { label: "Bookings", value: bookingCount === null ? "–" : String(bookingCount), icon: Clock, color: "text-blue-600 dark:text-blue-400", bg: "bg-blue-100 dark:bg-blue-500/20", path: "/my-bookings" },
-            { label: "Favorites", value: (user?.favorites?.length || 0).toString(), icon: Heart, color: "text-rose-600 dark:text-rose-400", bg: "bg-rose-100 dark:bg-rose-500/20", path: "/favorites" },
-          ].map((stat, i) => (
-            <motion.div key={stat.label} initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: i * 0.1 }}
-              onClick={() => navigate(stat.path)}
-              className="cursor-pointer flex flex-col items-center gap-2 rounded-3xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-5 shadow-sm transition-all hover:shadow-md hover:border-blue-500/30">
-              <div className={`p-2.5 rounded-[16px] ${stat.bg}`}>
-                <stat.icon className={`h-6 w-6 ${stat.color}`} />
-              </div>
-              <div className="text-center">
-                <span className="block text-2xl font-black text-slate-900 dark:text-white leading-none">{stat.value}</span>
-                <span className="mt-1.5 block text-[11px] font-extrabold text-slate-500 dark:text-slate-400 uppercase tracking-widest">{stat.label}</span>
-              </div>
-            </motion.div>
-          ))}
-        </div>
-
-        {/* Menu Items */}
-        <div className="space-y-3 mb-6">
-          {menuItems.map((item, i) => {
-            const Icon = item.icon;
-            return (
-              <motion.button key={item.label} initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.03 }} whileTap={{ scale: 0.98 }}
-                onClick={() => item.path && navigate(item.path)} 
-                className="group flex w-full items-center gap-4 rounded-3xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-4 shadow-sm transition-all hover:shadow-md hover:border-blue-500/30">
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[18px] bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-700 group-hover:bg-blue-50 dark:group-hover:bg-blue-500/10 group-hover:border-blue-200 dark:group-hover:border-blue-500/30 transition-all">
-                  <Icon className="h-5 w-5 text-slate-600 dark:text-slate-400 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-all" />
-                </div>
-                <div className="flex-1 text-left">
-                  <p className="text-[15px] font-bold text-slate-900 dark:text-white">{item.label}</p>
-                  <p className="text-[13px] font-semibold text-slate-500 dark:text-slate-400 mt-0.5">{item.desc}</p>
-                </div>
-                <div className="h-8 w-8 rounded-full bg-slate-50 dark:bg-slate-900/50 flex items-center justify-center group-hover:bg-blue-50 dark:group-hover:bg-blue-500/10 transition-all">
-                  <ChevronRight className="h-4 w-4 text-slate-400 group-hover:text-blue-500 transition-colors" />
-                </div>
-              </motion.button>
-            );
-          })}
-        </div>
-
         {/* iOS Home Screen install notice — Safari cannot receive push at all otherwise */}
         {isIOSNotInstalled && (
-          <div className="rounded-3xl border border-amber-200 dark:border-amber-900/40 bg-amber-50 dark:bg-amber-900/10 p-5 shadow-sm flex items-start gap-3 mb-6">
+          <div className="rounded-2xl border border-amber-200 dark:border-amber-900/40 bg-amber-50 dark:bg-amber-900/10 p-4 flex items-start gap-3 mb-4">
             <div className="h-9 w-9 shrink-0 rounded-full bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center">
               <SquarePlus className="h-4 w-4 text-amber-600 dark:text-amber-400" />
             </div>
             <div className="flex flex-col text-left">
-              <span className="text-[14px] font-bold text-slate-900 dark:text-white">Add RozSewa to your Home Screen</span>
-              <p className="text-[13px] font-semibold text-slate-600 dark:text-slate-400 mt-0.5">
+              <span className="text-[14px] font-semibold text-slate-900 dark:text-white">Add RozSewa to your Home Screen</span>
+              <p className="text-[13px] text-slate-600 dark:text-slate-400 mt-0.5">
                 iPhone only allows notifications for apps added to your Home Screen. Tap <Share className="inline h-3.5 w-3.5 -mt-0.5" /> Share in Safari, then "Add to Home Screen" — open RozSewa from there to enable Push Notifications.
               </p>
             </div>
@@ -446,32 +457,33 @@ const Profile = () => {
         )}
 
         {/* Push Notifications */}
-        <div className="rounded-3xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-5 shadow-sm flex items-center justify-between gap-4 mb-6">
-          <div className="flex flex-col text-left">
-            <span className="text-[15px] font-bold text-slate-900 dark:text-white">Push Notifications</span>
-            <p className="text-[13px] font-semibold text-slate-500 dark:text-slate-400 mt-0.5 max-w-[220px]">Send a test push to this device to confirm broadcasts & alerts are working.</p>
+        <div className="flex items-center gap-4 py-3.5 mb-6 border-t border-slate-100 dark:border-slate-800">
+          <Bell className="h-5 w-5 text-slate-700 dark:text-slate-300 shrink-0" strokeWidth={1.75} />
+          <div className="flex-1 min-w-0">
+            <p className="text-[15px] text-slate-900 dark:text-white">Push notifications</p>
+            <p className="text-[12px] text-slate-500 dark:text-slate-400">Send a test push to this device</p>
           </div>
           <button
             onClick={handleTestNotification}
             disabled={testingNotification || isIOSNotInstalled}
-            className="shrink-0 flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-[10px] font-black uppercase tracking-widest text-white shadow-lg shadow-blue-500/20 hover:bg-blue-700 transition-all active:scale-95 disabled:opacity-60"
+            className="shrink-0 flex items-center gap-1.5 rounded-lg border border-slate-300 dark:border-slate-600 px-3 py-1.5 text-[13px] font-semibold text-slate-900 dark:text-white hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors disabled:opacity-50"
           >
-            {testingNotification ? <Loader2 className="h-4 w-4 animate-spin" /> : <Bell className="h-4 w-4" />}
-            {testingNotification ? "Sending…" : "Send Test"}
+            {testingNotification && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+            {testingNotification ? "Sending…" : "Send test"}
           </button>
         </div>
 
-        {/* Logout Button */}
-        <motion.button whileTap={{ scale: 0.97 }} onClick={handleLogout}
-          className="flex w-full items-center justify-center gap-2 rounded-[20px] border border-rose-200 dark:border-rose-900/30 bg-rose-50 dark:bg-rose-900/10 py-4 text-[15px] font-extrabold text-rose-600 dark:text-rose-400 transition-colors hover:bg-rose-100 dark:hover:bg-rose-900/20 shadow-sm">
-          <LogOut className="h-5 w-5" /> Sign Out
+        {/* Logout — outlined, like UC */}
+        <motion.button whileTap={{ scale: 0.98 }} onClick={handleLogout}
+          className="flex w-full items-center justify-center rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 py-3.5 text-[15px] font-semibold text-red-600 dark:text-red-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors">
+          Logout
         </motion.button>
 
-        {/* Delete Account Button */}
-        <motion.button whileTap={{ scale: 0.97 }} onClick={() => setShowDeleteConfirm(true)} disabled={isSaving}
-          className="flex w-full items-center justify-center gap-2 rounded-[20px] border border-red-200 dark:border-red-900/30 bg-red-50 dark:bg-red-900/10 py-4 text-[15px] font-extrabold text-red-600 dark:text-red-400 transition-colors hover:bg-red-100 dark:hover:bg-red-900/20 shadow-sm mt-3">
-          <Trash2 className="h-5 w-5" /> Delete Account
-        </motion.button>
+        {/* Delete Account — kept, but quiet */}
+        <button onClick={() => setShowDeleteConfirm(true)} disabled={isSaving}
+          className="mt-4 mb-2 w-full text-center text-[13px] font-medium text-slate-500 hover:text-red-600 transition-colors disabled:opacity-50">
+          Delete account
+        </button>
       </main>
       <BottomNav />
 
