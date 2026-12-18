@@ -313,7 +313,7 @@ const libraries = ['places'];
           </div>
         </div>
 
-        {/* Mobile Navbar — Home: UC-style, over the banner */}
+        {/* Home header (UC-style, over the banner) — phones */}
         {isHome && (
           <div className="md:hidden px-4 pt-3 pb-2 flex items-start justify-between gap-3 text-white">
             <button

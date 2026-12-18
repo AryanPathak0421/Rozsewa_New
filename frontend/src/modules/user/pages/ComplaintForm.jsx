@@ -6,6 +6,7 @@ import TopNav from "@/modules/user/components/TopNav";
 import BottomNav from "@/modules/user/components/BottomNav";
 import { useToast } from "@/components/ui/use-toast";
 import API from "@/lib/api";
+import PageHeader from "@/modules/user/components/PageHeader";
 
 const ComplaintForm = () => {
   const navigate = useNavigate();
@@ -63,16 +64,9 @@ const ComplaintForm = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background pb-20 md:pb-0">
-      <TopNav />
+    <div className="min-h-screen bg-white dark:bg-slate-950 pb-20 md:pb-0">
+      <PageHeader title="Report an Issue" back="/my-bookings" />
       <main className="container max-w-2xl px-4 py-6 space-y-6">
-        <div className="flex items-center gap-3">
-          <motion.button whileTap={{ scale: 0.9 }} onClick={() => navigate('/my-bookings')}
-            className="flex h-10 w-10 items-center justify-center rounded-full border border-border hover:bg-muted shrink-0">
-            <ArrowLeft className="h-5 w-5" />
-          </motion.button>
-          <h1 className="text-xl font-bold text-foreground">Report an Issue</h1>
-        </div>
 
         {/* Tabs */}
         <div className="flex rounded-xl bg-muted p-1">
@@ -94,7 +88,7 @@ const ComplaintForm = () => {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-foreground uppercase tracking-wider mb-2">Select Booking</label>
+                <label className="block text-xs font-bold text-foreground mb-2">Select Booking</label>
                 <div className="relative">
                   <select value={selectedBooking} onChange={(e) => setSelectedBooking(e.target.value)}
                     className="w-full appearance-none rounded-xl border border-border bg-background py-3 px-4 pr-10 text-sm font-medium focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20">
@@ -106,7 +100,7 @@ const ComplaintForm = () => {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-foreground uppercase tracking-wider mb-2">Issue Type</label>
+                <label className="block text-xs font-bold text-foreground mb-2">Issue Type</label>
                 <div className="grid grid-cols-2 gap-2">
                   {["Service Quality", "Wrong Charges", "Provider Behaviour", "Incomplete Work", "Damage Caused", "Other"].map(t => (
                     <button key={t} type="button" onClick={() => setIssueType(t)}
@@ -118,14 +112,14 @@ const ComplaintForm = () => {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-foreground uppercase tracking-wider mb-2">Describe the Issue</label>
+                <label className="block text-xs font-bold text-foreground mb-2">Describe the Issue</label>
                 <textarea rows={4} value={description} onChange={(e) => setDescription(e.target.value)}
                   placeholder="Explain what happened in detail..."
                   className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 placeholder:text-muted-foreground" />
               </div>
 
               <motion.button whileTap={{ scale: 0.97 }} type="submit"
-                className="flex w-full items-center justify-center gap-2 rounded-2xl bg-primary py-4 text-sm font-extrabold text-primary-foreground shadow-xl">
+                className="flex w-full items-center justify-center gap-2 rounded-2xl bg-primary py-4 text-sm font-semibold text-primary-foreground shadow-sm">
                 <Send className="h-4 w-4" /> Submit Complaint
               </motion.button>
             </motion.form>

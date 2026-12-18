@@ -135,7 +135,7 @@ const BazaarAdDetails = () => {
             <CheckCircle className="w-5 h-5 text-slate-500" />
           </div>
           <div>
-            <p className="font-black text-slate-700 text-sm">This item has been sold</p>
+            <p className="font-semibold text-slate-700 text-sm">This item has been sold</p>
             <p className="text-xs text-slate-500 mt-0.5">It's no longer available for offers or contact unlock.</p>
           </div>
         </div>
@@ -148,7 +148,7 @@ const BazaarAdDetails = () => {
         <div className="bg-gradient-to-br from-emerald-50 to-teal-50 rounded-2xl border border-emerald-100 overflow-hidden">
           <div className="px-4 py-3 bg-emerald-600 flex items-center gap-2">
             <CheckCircle className="w-4 h-4 text-white" />
-            <p className="text-sm font-black text-white">Contact Details Unlocked ✅</p>
+            <p className="text-sm font-semibold text-white">Contact Details Unlocked ✅</p>
           </div>
           <div className="p-4 space-y-3">
             {contactDetails.phone && (
@@ -159,7 +159,7 @@ const BazaarAdDetails = () => {
                 </div>
                 <div>
                   <p className="text-[10px] text-slate-500 font-semibold">Seller's Phone</p>
-                  <p className="text-base font-black text-slate-900">{contactDetails.phone}</p>
+                  <p className="text-base font-semibold text-slate-900">{contactDetails.phone}</p>
                 </div>
                 <span className="ml-auto text-xs font-bold text-green-600 bg-green-50 px-2 py-1 rounded-lg">Call</span>
               </a>
@@ -177,7 +177,7 @@ const BazaarAdDetails = () => {
                 </div>
                 <div className="flex-1 min-w-0">
                   <p className="text-[10px] text-slate-500 font-semibold">Exact Location <span className="text-blue-500">(Tap to map)</span></p>
-                  <p className="text-sm font-black text-slate-900 truncate">
+                  <p className="text-sm font-semibold text-slate-900 truncate">
                     {[contactDetails.houseNumber, contactDetails.exactAddress, contactDetails.areaName].filter(Boolean).join(', ')}
                   </p>
                 </div>
@@ -194,7 +194,7 @@ const BazaarAdDetails = () => {
         <div className="bg-gradient-to-br from-indigo-50 to-purple-50 rounded-2xl border border-indigo-100 overflow-hidden">
           <div className="px-4 py-3 bg-indigo-600 flex items-center gap-2">
             <CheckCircle className="w-4 h-4 text-white" />
-            <p className="text-sm font-black text-white">🤝 Deal Agreed — Unlock Contact Now</p>
+            <p className="text-sm font-semibold text-white">🤝 Deal Agreed — Unlock Contact Now</p>
           </div>
           <div className="p-4">
             <p className="text-sm text-slate-600 mb-4">
@@ -213,7 +213,7 @@ const BazaarAdDetails = () => {
             <button
               onClick={handleUnlock}
               disabled={unlocking}
-              className="w-full py-4 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white font-black rounded-xl flex items-center justify-center gap-2 shadow-lg shadow-indigo-500/30 transition-all active:scale-[0.98] disabled:opacity-60"
+              className="w-full py-4 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white font-semibold rounded-xl flex items-center justify-center gap-2 shadow-sm transition-all active:scale-[0.98] disabled:opacity-60"
             >
               {unlocking ? <Loader2 className="w-5 h-5 animate-spin" /> : <Unlock className="w-5 h-5" />}
               Pay ₹{fee} — Unlock Contact
@@ -234,7 +234,7 @@ const BazaarAdDetails = () => {
             <Clock className="w-5 h-5 text-amber-600" />
           </div>
           <div className="flex-1">
-            <p className="font-black text-amber-800 text-sm">⏳ Offer Sent — Waiting for Seller</p>
+            <p className="font-semibold text-amber-800 text-sm">⏳ Offer Sent — Waiting for Seller</p>
             <p className="text-xs text-amber-700 mt-1">
               Your offer is with the seller. Once they accept, you can pay to unlock their contact details.
             </p>
@@ -257,7 +257,7 @@ const BazaarAdDetails = () => {
             <MessageSquare className="w-5 h-5 text-orange-600" />
           </div>
           <div className="flex-1">
-            <p className="font-black text-orange-800 text-sm">↔ Seller Counter-Offered</p>
+            <p className="font-semibold text-orange-800 text-sm">↔ Seller Counter-Offered</p>
             <p className="text-xs text-orange-700 mt-1">
               The seller sent a counter offer. Accept or negotiate further to lock the deal and unlock contact.
             </p>
@@ -280,7 +280,7 @@ const BazaarAdDetails = () => {
             <XCircle className="w-5 h-5 text-red-500" />
           </div>
           <div className="flex-1">
-            <p className="font-black text-red-800 text-sm">Offer Rejected</p>
+            <p className="font-semibold text-red-800 text-sm">Offer Rejected</p>
             <p className="text-xs text-red-600 mt-1">The seller declined your offer. Try making a different price offer.</p>
             <button
               onClick={() => navigate(`/bazaar/${ad._id}/offer`)}
@@ -301,7 +301,7 @@ const BazaarAdDetails = () => {
             <Lock className="w-5 h-5 text-blue-500" />
           </div>
           <div>
-            <p className="font-black text-slate-900 text-sm">Contact Details Hidden</p>
+            <p className="font-semibold text-slate-900 text-sm">Contact Details Hidden</p>
             <p className="text-xs text-slate-500">Negotiate a price, then unlock the seller's contact.</p>
           </div>
         </div>
@@ -319,17 +319,17 @@ const BazaarAdDetails = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 pb-36">
+    <div className="min-h-screen bg-white dark:bg-slate-950 pb-36">
       {/* Toast */}
       {toast && (
-        <div className={`fixed top-4 left-1/2 -translate-x-1/2 z-[999] px-5 py-3 rounded-2xl shadow-xl text-sm font-bold text-white max-w-sm text-center ${toast.isError ? 'bg-red-500' : 'bg-green-500'}`}>
+        <div className={`fixed top-4 left-1/2 -translate-x-1/2 z-[999] px-5 py-3 rounded-2xl shadow-sm text-sm font-bold text-white max-w-sm text-center ${toast.isError ? 'bg-red-500' : 'bg-green-500'}`}>
           {toast.msg}
         </div>
       )}
 
       {/* Header */}
       <div className="bg-white p-4 flex items-center gap-3 sticky top-0 z-10 shadow-sm">
-        <button onClick={() => navigate('/bazaar')} className="p-2 bg-slate-100 rounded-full text-slate-600">
+        <button onClick={() => navigate('/bazaar')} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-slate-900 dark:text-white hover:bg-slate-100 dark:hover:bg-slate-800">
           <ArrowLeft className="w-5 h-5" />
         </button>
         <h1 className="font-bold text-slate-800 line-clamp-1 flex-1">{ad.title}</h1>
@@ -346,7 +346,7 @@ const BazaarAdDetails = () => {
         {/* Price & Details */}
         <div className="bg-white p-4 rounded-2xl shadow-sm border border-slate-100">
           <div className="flex items-start justify-between gap-2">
-            <p className="text-3xl font-black text-blue-600">₹{ad.price?.toLocaleString('en-IN')}</p>
+            <p className="text-3xl font-semibold text-blue-600">₹{ad.price?.toLocaleString('en-IN')}</p>
             {ad.isNegotiable && (
               <span className="text-xs font-bold text-emerald-600 bg-emerald-50 px-2 py-1 rounded-lg border border-emerald-100">Negotiable</span>
             )}
@@ -377,7 +377,7 @@ const BazaarAdDetails = () => {
         {/* Seller Info */}
         <div className="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 flex items-center gap-3">
           <div className="w-12 h-12 rounded-full bg-blue-100 flex items-center justify-center shrink-0">
-            <span className="text-xl font-black text-blue-600">{ad.sellerId?.name?.charAt(0)}</span>
+            <span className="text-xl font-semibold text-blue-600">{ad.sellerId?.name?.charAt(0)}</span>
           </div>
           <div className="flex-1 min-w-0">
             <p className="font-bold text-slate-800">{ad.sellerId?.name || 'Seller'}</p>
@@ -401,7 +401,7 @@ const BazaarAdDetails = () => {
             <Eye className="w-5 h-5 text-blue-500 shrink-0" />
             <div>
               <p className="text-xs font-bold text-blue-700">Your Ad — Your Contact Number</p>
-              <p className="font-black text-slate-900">{ad.contactDetails.phone}</p>
+              <p className="font-semibold text-slate-900">{ad.contactDetails.phone}</p>
             </div>
           </div>
         )}
@@ -410,18 +410,18 @@ const BazaarAdDetails = () => {
       {/* ── Floating Action Bar ──────────────────────────────────────────────── */}
       <div className="fixed bottom-0 left-0 right-0 p-4 bg-white border-t border-slate-100 max-w-2xl mx-auto z-20 space-y-2">
         {isOwner ? (
-          <button disabled className="w-full py-4 bg-slate-100 text-slate-400 font-bold rounded-xl cursor-not-allowed uppercase tracking-wide text-sm">
+          <button disabled className="w-full py-4 bg-slate-100 text-slate-400 font-bold rounded-xl cursor-not-allowed text-sm">
             {ad.status === 'sold' ? 'You Sold This Item' : 'This is Your Ad'}
           </button>
         ) : ad.status === 'sold' ? (
-          <button disabled className="w-full py-4 bg-slate-100 text-slate-400 font-bold rounded-xl cursor-not-allowed uppercase tracking-wide text-sm">
+          <button disabled className="w-full py-4 bg-slate-100 text-slate-400 font-bold rounded-xl cursor-not-allowed text-sm">
             Item No Longer Available
           </button>
         ) : (
           <div className="flex gap-2">
             <button
               onClick={() => navigate(`/bazaar/${ad._id}/offer`)}
-              className="flex-1 py-4 bg-blue-600 text-white font-bold rounded-xl active:scale-95 transition-all shadow-lg shadow-blue-500/20 text-sm flex items-center justify-center gap-2"
+              className="flex-1 py-4 bg-blue-600 text-white font-bold rounded-xl active:scale-95 transition-all shadow-sm text-sm flex items-center justify-center gap-2"
             >
               <MessageSquare className="w-4 h-4" />
               {hasExistingOffer ? 'View Offer Chat' : 'Make an Offer'}

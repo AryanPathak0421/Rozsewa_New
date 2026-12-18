@@ -174,7 +174,7 @@ const InstaLocationPicker = ({ value, onChange, user }) => {
         <button
           type="button"
           onClick={useCurrent}
-          className={`flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-black ${v.source === "current" ? "border-amber-500 bg-amber-50 text-amber-700 dark:bg-amber-950/30" : "border-border"}`}
+          className={`flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold ${v.source === "current" ? "border-amber-500 bg-amber-50 text-amber-700 dark:bg-amber-950/30" : "border-border"}`}
         >
           {locating ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Crosshair className="h-3.5 w-3.5" />}
           Use current location
@@ -236,10 +236,10 @@ const InstaLocationPicker = ({ value, onChange, user }) => {
           <span className="text-[11px] font-bold text-muted-foreground">Save as:</span>
           {["Home", "Office", "Other"].map((l) => (
             <button type="button" key={l} onClick={() => setSaveAs(l)}
-              className={`rounded-lg border px-2.5 py-1 text-[11px] font-black ${saveAs === l ? "border-amber-500 text-amber-700" : "border-border"}`}>{l}</button>
+              className={`rounded-lg border px-2.5 py-1 text-[11px] font-semibold ${saveAs === l ? "border-amber-500 text-amber-700" : "border-border"}`}>{l}</button>
           ))}
           {saveAs && (
-            <button type="button" onClick={saveAddress} disabled={saving} className="rounded-lg bg-muted px-2.5 py-1 text-[11px] font-black disabled:opacity-50">
+            <button type="button" onClick={saveAddress} disabled={saving} className="rounded-lg bg-muted px-2.5 py-1 text-[11px] font-semibold disabled:opacity-50">
               {saving ? "Saving…" : `Save ${saveAs}`}
             </button>
           )}
@@ -253,7 +253,7 @@ const InstaLocationPicker = ({ value, onChange, user }) => {
           type="button"
           disabled={!canConfirm}
           onClick={() => onChange({ ...v, confirmed: true })}
-          className={`flex h-11 w-full items-center justify-center gap-2 rounded-xl text-xs font-black uppercase tracking-wider disabled:opacity-50 ${v.confirmed ? "bg-emerald-500 text-white" : "bg-slate-900 text-white dark:bg-white dark:text-slate-900"}`}
+          className={`flex h-11 w-full items-center justify-center gap-2 rounded-xl text-xs font-semibold disabled:opacity-50 ${v.confirmed ? "bg-emerald-500 text-white" : "bg-slate-900 text-white dark:bg-white dark:text-slate-900"}`}
         >
           {v.confirmed ? <><Check className="h-4 w-4" /> Location confirmed</> : "Confirm this location"}
         </button>

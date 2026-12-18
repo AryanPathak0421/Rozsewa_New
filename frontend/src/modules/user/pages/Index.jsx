@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ChevronRight, ArrowRight, Loader2, Image as ImageIcon, Briefcase, Heart, ShoppingBag, Recycle, MessageCircle, Gift } from "lucide-react";
+import { ChevronRight, ArrowRight, Loader2, Image as ImageIcon, Briefcase, Heart, ShoppingBag, Recycle, MessageCircle, Gift, HandHeart } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import TopNav from "@/modules/user/components/TopNav";
 import BottomNav from "@/modules/user/components/BottomNav";
@@ -9,6 +9,9 @@ import SearchBar from "@/modules/user/components/SearchBar";
 import CategoryGrid from "@/modules/user/components/CategoryGrid";
 import PromoBannerCarousel from "@/modules/user/components/PromoBannerCarousel";
 import HomeServiceRows from "@/modules/user/components/HomeServiceRows";
+import QuickTilesSlider from "@/modules/user/components/QuickTilesSlider";
+import FeedbackCard from "@/modules/user/components/FeedbackCard";
+import SpotlightRow from "@/modules/user/components/SpotlightRow";
 import OfferCard from "@/components/OfferCard";
 import ServiceCard from "@/modules/user/components/ServiceCard";
 import RecentBookingTracker from "@/modules/user/components/RecentBookingTracker";
@@ -28,7 +31,6 @@ const defaultBanners = [
 const Index = () => {
   const navigate = useNavigate();
   const { userLocation, userCity, userState, userDistrict, userPincode, detectLocation, serviceMode, setServiceMode, user } = useAuth();
-  const [showAllCategories, setShowAllCategories] = useState(false);
   // Two carousels, each with its own source:
   //  - TOP: admin promotional banners (Banner model, managed at /admin/banners).
   //  - LOWER (above Bazaar Chats): paid partner banners (ProviderBanner model,
@@ -195,6 +197,16 @@ const Index = () => {
     return () => { cancelled = true; };
   }, [user, userCity]);
 
+  // Admin media for the quick tiles; the home page is fine without it.
+  const [tileMedia, setTileMedia] = useState({});
+  useEffect(() => {
+    let cancelled = false;
+    API.get("/public/home-tiles")
+      .then(({ data }) => { if (!cancelled) setTileMedia(data?.tiles || {}); })
+      .catch(() => {});
+    return () => { cancelled = true; };
+  }, []);
+
   useEffect(() => {
     let cancelled = false;
     API.get("/public/offers?limit=10")
@@ -247,62 +259,19 @@ const Index = () => {
   // none, so the slot is never empty.
   const topBanners = adminBanners.length > 0 ? adminBanners : defaultBanners;
 
+  // The four quick tiles. Insta Work drops out when it is off for this city.
+  // A tile the admin gave an image, GIF or video (Admin → Home Tiles Media)
+  // shows that media; the others keep their icon card.
+  const quickTiles = [
+    { key: "bazaar", to: "/bazaar", title: "RozSewa Bazaar", sub: "Buy & sell nearby", Icon: ShoppingBag, tone: "border-teal-100 dark:border-teal-800/50 bg-teal-50/70 dark:bg-teal-900/20", tint: "text-teal-600" },
+    instaEnabled && { key: "insta", to: "/insta-work", title: "Insta Work", sub: "Book by the hour", Icon: Zap, tone: "border-amber-100 dark:border-amber-800/50 bg-amber-50/70 dark:bg-amber-900/20", tint: "text-amber-500" },
+    { key: "refer", to: "/refer-earn", title: "Refer & Earn", sub: "Earn RozSewa Coins", Icon: Gift, tone: "border-fuchsia-100 dark:border-fuchsia-800/50 bg-fuchsia-50/70 dark:bg-fuchsia-900/20", tint: "text-fuchsia-600" },
+    { key: "scrap", to: "/scrap/add", title: "Sell Scrap", sub: "Get instant pickup", Icon: Recycle, tone: "border-blue-100 dark:border-blue-800/50 bg-blue-50/70 dark:bg-blue-900/20", tint: "text-blue-600" },
+  ].filter(Boolean);
+
+  // One horizontal row that slides on its own (was a 2x2 grid).
   const quickLinksGrid = (
-    <section className="grid grid-cols-2 gap-3.5 pt-2 pb-5">
-      <Link
-        to="/bazaar"
-        className="flex items-start gap-3 rounded-[20px] border border-teal-100 dark:border-teal-800/50 bg-teal-50/70 dark:bg-teal-900/20 p-4 min-h-[88px] active:scale-95 transition-all"
-      >
-        <div className="h-12 w-12 shrink-0 rounded-2xl bg-white dark:bg-slate-900 flex items-center justify-center shadow-sm">
-          <ShoppingBag className="w-6 h-6 text-teal-600" />
-        </div>
-        <div className="min-w-0">
-          <h3 className="font-black text-slate-900 dark:text-white text-[14px] leading-tight">RozSewa Bazaar</h3>
-          <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 mt-1">Buy & sell nearby</p>
-        </div>
-      </Link>
-
-      {instaEnabled && (
-        <Link
-          to="/insta-work"
-          className="flex items-start gap-3 rounded-[20px] border border-amber-100 dark:border-amber-800/50 bg-amber-50/70 dark:bg-amber-900/20 p-4 min-h-[88px] active:scale-95 transition-all"
-        >
-          <div className="h-12 w-12 shrink-0 rounded-2xl bg-white dark:bg-slate-900 flex items-center justify-center shadow-sm">
-            <Zap className="w-6 h-6 text-amber-500" />
-          </div>
-          <div className="min-w-0">
-            <h3 className="font-black text-slate-900 dark:text-white text-[14px] leading-tight">Insta Work</h3>
-            <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 mt-1">Book by the hour</p>
-          </div>
-        </Link>
-      )}
-
-      <Link
-        to="/refer-earn"
-        className="flex items-start gap-3 rounded-[20px] border border-fuchsia-100 dark:border-fuchsia-800/50 bg-fuchsia-50/70 dark:bg-fuchsia-900/20 p-4 min-h-[88px] active:scale-95 transition-all"
-      >
-        <div className="h-12 w-12 shrink-0 rounded-2xl bg-white dark:bg-slate-900 flex items-center justify-center shadow-sm">
-          <Gift className="w-6 h-6 text-fuchsia-600" />
-        </div>
-        <div className="min-w-0">
-          <h3 className="font-black text-slate-900 dark:text-white text-[14px] leading-tight">Refer & Earn</h3>
-          <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 mt-1">Earn RozSewa Coins</p>
-        </div>
-      </Link>
-
-      <Link
-        to="/scrap/add"
-        className="flex items-start gap-3 rounded-[20px] border border-blue-100 dark:border-blue-800/50 bg-blue-50/70 dark:bg-blue-900/20 p-4 min-h-[88px] active:scale-95 transition-all"
-      >
-        <div className="h-12 w-12 shrink-0 rounded-2xl bg-white dark:bg-slate-900 flex items-center justify-center shadow-sm">
-          <Recycle className="w-6 h-6 text-blue-600" />
-        </div>
-        <div className="min-w-0">
-          <h3 className="font-black text-slate-900 dark:text-white text-[14px] leading-tight">Sell Scrap</h3>
-          <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 mt-1">Get instant pickup</p>
-        </div>
-      </Link>
-    </section>
+    <QuickTilesSlider tiles={quickTiles} media={tileMedia} />
   );
 
   return (
@@ -357,7 +326,7 @@ const Index = () => {
           positioned descendant there (a card's favorite heart, a "Coming
           Soon" badge) painted on top of the search suggestion dropdown
           nested in here, since <main> comes later in the DOM. */}
-      <div className="relative z-30 h-[370px] md:h-[330px] rounded-b-[2rem] shadow-lg shadow-slate-900/20">
+      <div className="relative z-30 h-[340px] md:h-[330px] rounded-b-[2rem] shadow-lg shadow-slate-900/20">
         {/* Banner fills the whole hero area (replaces the solid colour block) */}
         <div className="absolute inset-0 z-0 rounded-b-[2rem] overflow-hidden">
           <PromoBannerCarousel fill banners={topBanners} defaultBanners={defaultBanners} onBannerClick={handleBannerClick} />
@@ -382,31 +351,46 @@ const Index = () => {
         {/* Active Booking Tracker */}
         <RecentBookingTracker />
 
-        {/* Global Service Mode Toggle */}
-        <div className="flex flex-col items-center justify-center mt-6 mb-8 px-4">
-          <div className="bg-slate-100/80 dark:bg-slate-900/80 backdrop-blur-md p-1.5 rounded-full flex relative w-full max-w-[320px] border border-slate-200/50 dark:border-slate-800/50 shadow-inner">
-            <motion.div
-              className="absolute top-1.5 bottom-1.5 w-[calc(50%-6px)] bg-blue-50/80 dark:bg-blue-900/40 rounded-full shadow-[0_2px_8px_rgba(59,130,246,0.15)] dark:shadow-[0_2px_8px_rgba(59,130,246,0.3)] border border-blue-200/60 dark:border-blue-700/60"
-              initial={false}
-              animate={{ x: (!serviceMode || serviceMode === "partner") ? "6px" : "calc(100% + 6px)" }}
-              transition={{ type: "spring", stiffness: 400, damping: 30 }}
-            />
-            <button
-              onClick={() => setServiceMode("partner")}
-              className={`flex-1 relative z-10 py-2.5 text-[13px] font-bold rounded-full transition-colors flex items-center justify-center gap-1.5 ${(!serviceMode || serviceMode === "partner") ? "text-blue-600 dark:text-blue-400" : "text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-300"
-                }`}
-            >
-              <Briefcase className="w-4 h-4" /> Local Expert
-            </button>
-            <button
-              onClick={() => setServiceMode("sewak")}
-              className={`flex-1 relative z-10 py-2.5 text-[13px] font-bold rounded-full transition-colors flex items-center justify-center gap-1.5 ${serviceMode === "sewak" ? "text-blue-600 dark:text-blue-400" : "text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-300"
-                }`}
-            >
-              <Heart className="w-4 h-4" /> Sewak
-            </button>
-          </div>
-        </div>
+        {/* Global Service Mode Toggle — what each mode means, at a glance */}
+        {(() => {
+          const isPartner = !serviceMode || serviceMode === "partner";
+          const modes = [
+            { id: "partner", Icon: Briefcase, title: "Local Expert", sub: "Pro services", on: "bg-blue-600 text-white" },
+            { id: "sewak", Icon: HandHeart, title: "Sewak", sub: "Home helpers", on: "bg-rose-500 text-white" },
+          ];
+          return (
+            <div role="tablist" aria-label="Service mode" className="relative mb-6 mt-5 grid grid-cols-2 rounded-2xl bg-slate-100 p-1 dark:bg-slate-900">
+              <motion.div
+                aria-hidden="true"
+                className="absolute bottom-1 left-1 top-1 w-[calc(50%-4px)] rounded-xl bg-white shadow-[0_1px_4px_rgba(15,23,42,0.12)] ring-1 ring-slate-200/70 dark:bg-slate-800 dark:ring-slate-700"
+                initial={false}
+                animate={{ x: isPartner ? "0%" : "100%" }}
+                transition={{ type: "spring", stiffness: 400, damping: 32 }}
+              />
+              {modes.map(({ id, Icon, title, sub, on }) => {
+                const active = id === "partner" ? isPartner : !isPartner;
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => setServiceMode(id)}
+                    className="relative z-10 flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-left"
+                  >
+                    <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-colors ${active ? on : "bg-slate-200 text-slate-500 dark:bg-slate-800 dark:text-slate-400"}`}>
+                      <Icon className="h-[18px] w-[18px]" />
+                    </span>
+                    <span className="min-w-0">
+                      <span className={`block text-[14px] font-semibold leading-tight ${active ? "text-slate-900 dark:text-white" : "text-slate-500 dark:text-slate-400"}`}>{title}</span>
+                      <span className="block truncate text-[11.5px] text-slate-500 dark:text-slate-400">{sub}</span>
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          );
+        })()}
 
         {(!serviceMode || serviceMode === "partner") ? (
           <div className="space-y-6">
@@ -416,18 +400,15 @@ const Index = () => {
                 <h2 className="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
                   <span className="inline-block w-1.5 h-6 rounded-full bg-blue-600 dark:bg-blue-500"></span> Your Nearby Experts
                 </h2>
-                <button
-                  onClick={() => setShowAllCategories(!showAllCategories)}
-                  className="text-[13px] font-bold text-blue-600 hover:text-blue-700 dark:text-blue-400 transition-colors"
-                >
-                  {showAllCategories ? "Show Less" : "View all"}
-                </button>
               </div>
-              <CategoryGrid showAll={showAllCategories} mode={serviceMode} />
+              <CategoryGrid showAll={false} mode={serviceMode} />
             </section>
 
             {/* UC-style rows: New and noteworthy + Most booked services */}
             <HomeServiceRows />
+
+            {/* In the spotlight: admin banners placed in the spotlight */}
+            <SpotlightRow onOpen={handleBannerClick} />
 
             {/* 🎁 Live offers carousel */}
             {homeOffers.length > 0 && (
@@ -528,16 +509,10 @@ const Index = () => {
             <section>
               <div className="flex items-center justify-between mb-5">
                 <h2 className="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                  <span className="text-blue-500 text-2xl leading-none">#</span> RozSewa Verified Sewak
+                  <span className="inline-block w-1.5 h-6 rounded-full bg-rose-500"></span> RozSewa Verified Sewak
                 </h2>
-                <button
-                  onClick={() => setShowAllCategories(!showAllCategories)}
-                  className="text-[13px] font-bold text-blue-600 hover:text-blue-700 dark:text-blue-400 transition-colors"
-                >
-                  {showAllCategories ? "Show Less" : "View all"}
-                </button>
               </div>
-              <CategoryGrid showAll={showAllCategories} mode={serviceMode} />
+              <CategoryGrid showAll={false} mode={serviceMode} />
             </section>
 
             {quickLinksGrid}
@@ -545,57 +520,61 @@ const Index = () => {
         )}
 
         {/* 24/7 Emergency Banner */}
-        <section className="mt-8 mb-4">
+        <section className="mt-8">
           <Link
             to="/shops?category=Emergency"
-            className="block relative overflow-hidden rounded-[24px] bg-gradient-to-br from-slate-900 to-slate-950 border border-red-900/40 p-4 shadow-lg shadow-red-950/10 active:scale-[0.98] transition-all"
+            className="block rounded-2xl border border-red-100 bg-red-50 p-4 transition-transform active:scale-[0.98] dark:border-red-500/20 dark:bg-red-500/10"
           >
-            <div className="absolute -right-8 -top-8 w-36 h-36 bg-red-600/10 rounded-full blur-3xl pointer-events-none" />
-
-            <div className="relative z-10 flex items-center gap-3">
-              <div className="shrink-0 h-11 w-11 rounded-2xl bg-red-500/10 border border-red-500/30 flex items-center justify-center">
-                <Siren className="w-5 h-5 text-red-500" />
+            <div className="flex items-start gap-3">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-red-600 text-white">
+                <Siren className="w-5 h-5 text-white" />
               </div>
-              <div className="min-w-0">
-                <div className="flex items-center gap-2 flex-wrap">
-                  <h2 className="text-[15px] font-black text-white tracking-tight">24/7 Emergency Services</h2>
-                  <span className="shrink-0 px-2 py-0.5 rounded-full bg-red-500/15 border border-red-500/30 text-[9px] font-black tracking-wider text-red-400">LIVE</span>
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <h2 className="text-[16px] font-semibold text-slate-900 dark:text-white">24/7 Emergency Services</h2>
+                  <span className="inline-flex items-center gap-1 rounded-full bg-white px-2 py-0.5 text-[11px] font-semibold text-red-600 ring-1 ring-red-200 dark:bg-slate-900 dark:ring-red-500/30">
+                    <span className="relative flex h-1.5 w-1.5">
+                      <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-red-500 opacity-75" />
+                      <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-red-600" />
+                    </span>
+                    Live
+                  </span>
                 </div>
-                <p className="text-[11px] font-medium text-slate-400 mt-1 leading-snug">
-                  Electrician, plumber, ambulance & locksmith — help arrives fast, any time of day.
+                <p className="mt-1 text-[12.5px] leading-snug text-slate-600 dark:text-slate-300">
+                  Electrician, plumber, ambulance &amp; locksmith — help arrives fast, any time of day.
                 </p>
               </div>
             </div>
-
-            <div className="relative z-10 mt-3 flex items-center justify-between rounded-2xl bg-white/5 border border-white/10 px-4 py-2.5">
-              <span className="text-[11px] font-black uppercase tracking-widest text-red-400">Book Emergency Help</span>
-              <ArrowRight className="w-4 h-4 text-red-400" />
-            </div>
+            <span className="mt-3.5 flex items-center justify-center gap-1.5 rounded-xl bg-red-600 py-2.5 text-[14px] font-semibold text-white">
+              Book Emergency Help <ArrowRight className="h-4 w-4" />
+            </span>
           </Link>
         </section>
-        {/* Why Choose Us */}
-        <section className="mt-6 space-y-3 pt-2">
-          <div className="flex items-center justify-between">
-            <h2 className="text-xl font-bold tracking-tight text-slate-900 dark:text-white">Why RozSewa?</h2>
-          </div>
+
+        {/* Why RozSewa — three compact cards (kept as separate cards) */}
+        <section className="pt-2">
+          <h2 className="mb-3 text-[20px] font-semibold tracking-tight text-slate-900 dark:text-white">Why RozSewa?</h2>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
             {[
-              { title: "Verified Pros", desc: "100% background-checked experts", icon: ShieldCheck, color: "emerald" },
-              { title: "Fixed Pricing", desc: "No hidden costs, transparent rates", icon: Tag, color: "blue" },
-              { title: "On-Time Service", desc: "Punctual & reliable doorstep service", icon: Clock, color: "amber" },
-            ].map((item, idx) => (
-              <div key={idx} className="flex items-center gap-3 p-3 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-sm hover:shadow-md transition-all">
-                <div className={`p-2.5 rounded-2xl shrink-0 ${item.color === 'emerald' ? 'bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400' : item.color === 'blue' ? 'bg-blue-50 dark:bg-blue-500/10 text-blue-600 dark:text-blue-400' : 'bg-amber-50 dark:bg-amber-500/10 text-amber-600 dark:text-amber-400'}`}>
+              { title: "Verified Pros", desc: "100% background-checked experts", icon: ShieldCheck, tone: "bg-emerald-50 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-400" },
+              { title: "Fixed Pricing", desc: "No hidden costs, transparent rates", icon: Tag, tone: "bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-400" },
+              { title: "On-Time Service", desc: "Punctual & reliable doorstep service", icon: Clock, tone: "bg-amber-50 text-amber-600 dark:bg-amber-500/10 dark:text-amber-400" },
+            ].map((item) => (
+              <div key={item.title} className="flex items-center gap-3 p-3 rounded-2xl border border-slate-200/80 bg-white dark:border-slate-800 dark:bg-slate-900">
+                <div className={`p-2.5 rounded-2xl shrink-0 ${item.tone}`}>
                   <item.icon className="w-5 h-5" />
                 </div>
-                <div>
-                  <h3 className="font-black text-slate-900 dark:text-white text-[14px] mb-0.5">{item.title}</h3>
-                  <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 leading-snug">{item.desc}</p>
+                <div className="min-w-0">
+                  <h3 className="text-[14px] font-semibold text-slate-900 dark:text-white">{item.title}</h3>
+                  <p className="text-[12px] text-slate-500 dark:text-slate-400 leading-snug">{item.desc}</p>
                 </div>
               </div>
             ))}
           </div>
         </section>
+
+        {/* Feedback — goes to Admin → User Feedback */}
+        <FeedbackCard />
       </main>
 
       <BottomNav mode={serviceMode || 'partner'} />

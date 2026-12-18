@@ -6,6 +6,7 @@ import TopNav from "@/modules/user/components/TopNav";
 import BottomNav from "@/modules/user/components/BottomNav";
 import { useToast } from "@/components/ui/use-toast";
 import API from "@/lib/api";
+import PageHeader from "@/modules/user/components/PageHeader";
 
 const Addresses = () => {
   const navigate = useNavigate();
@@ -77,39 +78,26 @@ const Addresses = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-[#0B1120] pb-24 md:pb-0 font-sans selection:bg-blue-500/30">
-      <TopNav />
-      
-      <main className="container max-w-2xl px-4 py-6 space-y-6 mx-auto">
-        {/* Header Section */}
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <motion.button 
-              whileTap={{ scale: 0.9 }} 
-              onClick={() => navigate('/profile')} 
-              className="flex h-10 w-10 items-center justify-center rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 shadow-sm hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors"
-            >
-              <ArrowLeft className="h-5 w-5" />
-            </motion.button>
-            <div>
-              <h1 className="text-2xl font-black tracking-tight text-slate-900 dark:text-white">Saved Addresses</h1>
-              <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 mt-0.5">Manage your delivery locations</p>
-            </div>
-          </div>
+    <div className="min-h-screen bg-white dark:bg-slate-950 pb-24 md:pb-0 font-sans selection:bg-blue-500/30">
+      <PageHeader title="Saved Addresses" subtitle="Manage your delivery locations" back="/profile"
+        right={(
           <motion.button 
             whileTap={{ scale: 0.95 }} 
             onClick={() => setShowAddForm(true)}
-            className="flex items-center gap-1.5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white px-4 py-2.5 text-sm font-bold shadow-lg shadow-blue-600/20 transition-all"
+            className="flex items-center gap-1.5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white px-4 py-2.5 text-sm font-bold shadow-sm transition-all"
           >
             <Plus className="h-4 w-4" /> Add
           </motion.button>
-        </div>
+        )}
+      />
+      
+      <main className="container max-w-2xl px-4 py-6 space-y-6 mx-auto">
 
         <div className="space-y-4">
           {fetching ? (
              <div className="space-y-4 animate-pulse">
                 {[...Array(3)].map((_, i) => (
-                  <div key={i} className="h-28 bg-slate-200 dark:bg-slate-800 rounded-[24px]"></div>
+                  <div key={i} className="h-28 bg-slate-200 dark:bg-slate-900 rounded-[24px]"></div>
                 ))}
              </div>
           ) : (
@@ -120,7 +108,7 @@ const Addresses = () => {
                   initial={{ opacity: 0, y: 20 }} 
                   animate={{ opacity: 1, y: 0 }} 
                   exit={{ opacity: 0, scale: 0.95, filter: "blur(4px)" }}
-                  className="relative overflow-hidden rounded-[24px] bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-5 shadow-sm hover:shadow-md transition-all group"
+                  className="relative overflow-hidden rounded-[24px] bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm hover:shadow-md transition-all group"
                 >
                   <div className="flex gap-4 items-start">
                     <div className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-[18px] ${addr.icon === "office" ? "bg-amber-50 dark:bg-amber-500/10 text-amber-600 dark:text-amber-400" : "bg-blue-50 dark:bg-blue-500/10 text-blue-600 dark:text-blue-400"}`}>
@@ -128,7 +116,7 @@ const Addresses = () => {
                     </div>
                     <div className="flex-1 min-w-0 pt-0.5">
                       <div className="flex items-center justify-between gap-2 mb-1">
-                        <h3 className="text-[16px] font-black text-slate-900 dark:text-white truncate">{addr.label}</h3>
+                        <h3 className="text-[16px] font-semibold text-slate-900 dark:text-white truncate">{addr.label}</h3>
                         <div className="flex items-center gap-1.5 opacity-0 group-hover:opacity-100 sm:opacity-100 transition-opacity">
                           <button 
                             onClick={() => handleEditClick(addr)} 
@@ -162,7 +150,7 @@ const Addresses = () => {
               <div className="h-20 w-20 rounded-full bg-blue-50 dark:bg-blue-900/20 flex items-center justify-center mb-5">
                 <Map className="h-10 w-10 text-blue-500 dark:text-blue-400" />
               </div>
-              <h3 className="text-[18px] font-black text-slate-900 dark:text-white">No saved addresses</h3>
+              <h3 className="text-[18px] font-semibold text-slate-900 dark:text-white">No saved addresses</h3>
               <p className="text-[13px] font-medium text-slate-500 dark:text-slate-400 mt-2 max-w-[200px] leading-relaxed">Add your home or office address for quicker checkouts!</p>
               
               <button 
@@ -178,15 +166,15 @@ const Addresses = () => {
             <motion.div 
               initial={{ opacity: 0, y: 20, h: 0 }} 
               animate={{ opacity: 1, y: 0, h: "auto" }} 
-              className="rounded-[28px] border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 space-y-5 shadow-xl shadow-slate-200/50 dark:shadow-none"
+              className="rounded-[28px] border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 space-y-5 shadow-sm shadow-slate-200/50 dark:shadow-none"
             >
               <div className="flex items-center justify-between">
-                <h3 className="text-[16px] font-black text-slate-900 dark:text-white flex items-center gap-2">
+                <h3 className="text-[16px] font-semibold text-slate-900 dark:text-white flex items-center gap-2">
                   <MapPin className="w-5 h-5 text-blue-600" /> {editingId ? "Edit Address" : "Add New Address"}
                 </h3>
                 <button 
                   onClick={handleCloseForm}
-                  className="p-2 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-slate-800 dark:hover:text-white transition-colors"
+                  className="p-2 rounded-full bg-slate-100 dark:bg-slate-900 text-slate-500 hover:text-slate-800 dark:hover:text-white transition-colors"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -251,7 +239,7 @@ const Addresses = () => {
                   whileTap={{ scale: 0.98 }}
                   onClick={handleSaveAddress} 
                   disabled={loading} 
-                  className="w-full bg-blue-600 hover:bg-blue-700 text-white py-4 rounded-[16px] text-[14px] font-black uppercase tracking-wide shadow-lg shadow-blue-600/20 transition-all mt-2 disabled:opacity-70"
+                  className="w-full bg-blue-600 hover:bg-blue-700 text-white py-4 rounded-[16px] text-[14px] font-semibold uppercase tracking-wide shadow-sm transition-all mt-2 disabled:opacity-70"
                 >
                   {loading ? "Saving Address..." : (editingId ? "Save Changes" : "Save Address")}
                 </motion.button>

@@ -315,11 +315,11 @@ const AddScrap = () => {
     <div className="min-h-screen pb-20 relative bg-slate-50 dark:bg-slate-950">
       <div className="relative z-10">
         <header className="sticky top-0 z-40 backdrop-blur-xl bg-white/70 dark:bg-slate-900/70 border-b border-black/[0.03] dark:border-white/[0.02] px-4 py-4 flex items-center gap-3">
-          <button onClick={() => navigate('/scrap')} className="w-10 h-10 bg-white dark:bg-slate-800 rounded-xl flex items-center justify-center shadow-sm border border-black/[0.02] dark:border-white/[0.02]">
+          <button onClick={() => navigate('/scrap')} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-slate-900 dark:text-white hover:bg-slate-100 dark:hover:bg-slate-800">
             <ArrowLeft className="w-5 h-5 text-slate-800 dark:text-white" />
           </button>
           <div>
-            <h1 className="text-lg font-black text-slate-900 dark:text-white">Post an Ad</h1>
+            <h1 className="text-lg font-semibold text-slate-900 dark:text-white">Post an Ad</h1>
             <p className="text-[11px] font-semibold text-slate-500">RozSewa Bazaar</p>
           </div>
         </header>
@@ -327,7 +327,7 @@ const AddScrap = () => {
         <form onSubmit={handleCreate} className="p-4 space-y-4 pb-8 max-w-xl mx-auto">
           {/* Photos */}
           <div className="bg-white dark:bg-slate-900 p-4 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-800">
-            <label className="block text-sm font-black text-slate-800 dark:text-white mb-1">Add Photos</label>
+            <label className="block text-sm font-semibold text-slate-800 dark:text-white mb-1">Add Photos</label>
             <p className="text-[11px] text-slate-500 mb-4 font-medium">Upload 2 to 10 photos of your item.</p>
             <div className="grid grid-cols-4 gap-2">
               {selectedFiles.map((item, index) => (
@@ -345,14 +345,14 @@ const AddScrap = () => {
                 </div>
               ))}
               {selectedFiles.length < 10 && !isUploading && (
-                <div onClick={() => document.getElementById('ad-photo-upload')?.click()} className="aspect-square rounded-xl border-2 border-dashed border-slate-200 dark:border-slate-700 flex flex-col items-center justify-center gap-1 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors">
+                <div onClick={() => document.getElementById('ad-photo-upload')?.click()} className="aspect-square rounded-xl border-2 border-dashed border-slate-200 dark:border-slate-800 flex flex-col items-center justify-center gap-1 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors">
                   <Image className="w-5 h-5 text-slate-400" />
                   <span className="text-[9px] font-bold text-slate-500 uppercase">Gallery</span>
                   <input id="ad-photo-upload" type="file" className="hidden" accept="image/*" multiple onChange={handleImageSelect} />
                 </div>
               )}
               {selectedFiles.length < 10 && !isUploading && (
-                <div onClick={() => document.getElementById('ad-camera-upload')?.click()} className="aspect-square rounded-xl border-2 border-dashed border-slate-200 dark:border-slate-700 flex flex-col items-center justify-center gap-1 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors">
+                <div onClick={() => document.getElementById('ad-camera-upload')?.click()} className="aspect-square rounded-xl border-2 border-dashed border-slate-200 dark:border-slate-800 flex flex-col items-center justify-center gap-1 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors">
                   <Camera className="w-5 h-5 text-slate-400" />
                   <span className="text-[9px] font-bold text-slate-500 uppercase">Camera</span>
                   <input id="ad-camera-upload" type="file" className="hidden" accept="image/*" onChange={handleImageSelect} />
@@ -363,11 +363,11 @@ const AddScrap = () => {
 
           {/* Details */}
           <div className="bg-white dark:bg-slate-900 p-4 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-800 space-y-4">
-            <h2 className="text-sm font-black text-slate-800 dark:text-white">Ad Details</h2>
+            <h2 className="text-sm font-semibold text-slate-800 dark:text-white">Ad Details</h2>
             
             <div>
                 <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-2">Category</label>
-                <select className="w-full p-3 bg-slate-50 dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 text-sm outline-none dark:text-white focus:border-blue-500" value={formData.category} onChange={e => handleCategoryChange(e.target.value)} onFocus={handleFocus} required>
+                <select className="w-full p-3 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 text-sm outline-none dark:text-white focus:border-blue-500" value={formData.category} onChange={e => handleCategoryChange(e.target.value)} onFocus={handleFocus} required>
                   {categories.map((c, i) => <option key={i} value={c.name}>{c.name}</option>)}
                 </select>
                 {(() => {
@@ -385,7 +385,7 @@ const AddScrap = () => {
                 return (
                   <div>
                     <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">Sub Category</label>
-                    <select className="w-full p-3 bg-slate-50 dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 text-sm outline-none dark:text-white focus:border-blue-500" value={formData.subCategory} onChange={e => setFormData({ ...formData, subCategory: e.target.value })} onFocus={handleFocus} required>
+                    <select className="w-full p-3 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 text-sm outline-none dark:text-white focus:border-blue-500" value={formData.subCategory} onChange={e => setFormData({ ...formData, subCategory: e.target.value })} onFocus={handleFocus} required>
                       <option value="">Select Sub Category</option>
                       {selectedCat.subCategories.map((sub, i) => <option key={i} value={sub}>{sub}</option>)}
                     </select>
@@ -397,22 +397,22 @@ const AddScrap = () => {
 
             <div>
               <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">Ad Title</label>
-              <input type="text" className="w-full p-3 bg-slate-50 dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-medium outline-none dark:text-white" placeholder="Brand, model, key details" value={formData.title} onChange={e => setFormData({ ...formData, title: e.target.value })} onFocus={handleFocus} required />
+              <input type="text" className="w-full p-3 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 text-sm font-medium outline-none dark:text-white" placeholder="Brand, model, key details" value={formData.title} onChange={e => setFormData({ ...formData, title: e.target.value })} onFocus={handleFocus} required />
             </div>
 
             <div>
               <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">Description (min 20 chars)</label>
-              <textarea className="w-full p-3 bg-slate-50 dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-medium outline-none dark:text-white min-h-[100px]" placeholder="Include condition, features, reason for selling..." value={formData.description} onChange={e => setFormData({ ...formData, description: e.target.value })} onFocus={handleFocus} required />
+              <textarea className="w-full p-3 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 text-sm font-medium outline-none dark:text-white min-h-[100px]" placeholder="Include condition, features, reason for selling..." value={formData.description} onChange={e => setFormData({ ...formData, description: e.target.value })} onFocus={handleFocus} required />
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">Brand (Optional)</label>
-                <input type="text" className="w-full p-3 bg-slate-50 dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-medium outline-none dark:text-white" placeholder="e.g. Apple, Sony" value={formData.brand} onChange={e => setFormData({ ...formData, brand: e.target.value })} onFocus={handleFocus} />
+                <input type="text" className="w-full p-3 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 text-sm font-medium outline-none dark:text-white" placeholder="e.g. Apple, Sony" value={formData.brand} onChange={e => setFormData({ ...formData, brand: e.target.value })} onFocus={handleFocus} />
               </div>
               <div>
                 <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">Condition</label>
-                <select className="w-full p-3 bg-slate-50 dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-medium outline-none dark:text-white" value={formData.condition} onChange={e => setFormData({ ...formData, condition: e.target.value })} onFocus={handleFocus}>
+                <select className="w-full p-3 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 text-sm font-medium outline-none dark:text-white" value={formData.condition} onChange={e => setFormData({ ...formData, condition: e.target.value })} onFocus={handleFocus}>
                   {conditions.map(c => <option key={c} value={c}>{c}</option>)}
                 </select>
               </div>
@@ -421,7 +421,7 @@ const AddScrap = () => {
             {/* Dynamic Fields Section */}
             {visibleFields.length > 0 && (
               <div className="pt-4 mt-4 border-t border-slate-100 dark:border-slate-800 space-y-4">
-                <h3 className="text-sm font-black text-slate-800 dark:text-white">Additional Details</h3>
+                <h3 className="text-sm font-semibold text-slate-800 dark:text-white">Additional Details</h3>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   {visibleFields.map((field) => (
                     <div key={field.name}>
@@ -429,25 +429,25 @@ const AddScrap = () => {
                         {field.label} {field.required && <span className="text-red-500">*</span>}
                       </label>
                       {field.type === 'text' && (
-                        <input type="text" className="w-full p-3 bg-slate-50 dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 text-sm outline-none dark:text-white focus:border-blue-500"
+                        <input type="text" className="w-full p-3 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 text-sm outline-none dark:text-white focus:border-blue-500"
                           value={dynamicFieldsData[field.name] || ''}
                           onChange={e => setDynamicFieldsData({...dynamicFieldsData, [field.name]: e.target.value})}
                           onFocus={handleFocus} required={field.required} />
                       )}
                       {field.type === 'number' && (
-                        <input type="number" className="w-full p-3 bg-slate-50 dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 text-sm outline-none dark:text-white focus:border-blue-500"
+                        <input type="number" className="w-full p-3 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 text-sm outline-none dark:text-white focus:border-blue-500"
                           value={dynamicFieldsData[field.name] || ''}
                           onChange={e => setDynamicFieldsData({...dynamicFieldsData, [field.name]: e.target.value})}
                           onFocus={handleFocus} required={field.required} />
                       )}
                       {field.type === 'textarea' && (
-                        <textarea className="w-full p-3 bg-slate-50 dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 text-sm outline-none dark:text-white focus:border-blue-500 min-h-[80px]"
+                        <textarea className="w-full p-3 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 text-sm outline-none dark:text-white focus:border-blue-500 min-h-[80px]"
                           value={dynamicFieldsData[field.name] || ''}
                           onChange={e => setDynamicFieldsData({...dynamicFieldsData, [field.name]: e.target.value})}
                           onFocus={handleFocus} required={field.required} />
                       )}
                       {field.type === 'dropdown' && (
-                        <select className="w-full p-3 bg-slate-50 dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 text-sm outline-none dark:text-white focus:border-blue-500"
+                        <select className="w-full p-3 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 text-sm outline-none dark:text-white focus:border-blue-500"
                           value={dynamicFieldsData[field.name] || ''}
                           onChange={e => setDynamicFieldsData({...dynamicFieldsData, [field.name]: e.target.value})}
                           onFocus={handleFocus} required={field.required}>
@@ -456,7 +456,7 @@ const AddScrap = () => {
                         </select>
                       )}
                       {field.type === 'checkbox' && (
-                        <label className="flex items-center gap-3 p-3 border border-slate-200 dark:border-slate-700 rounded-xl cursor-pointer">
+                        <label className="flex items-center gap-3 p-3 border border-slate-200 dark:border-slate-800 rounded-xl cursor-pointer">
                           <input type="checkbox" checked={!!dynamicFieldsData[field.name]} onChange={e => setDynamicFieldsData({...dynamicFieldsData, [field.name]: e.target.checked})} className="w-5 h-5 rounded text-blue-600 focus:ring-blue-500" />
                           <span className="text-sm font-bold text-slate-800 dark:text-white">{field.label}</span>
                         </label>
@@ -470,13 +470,13 @@ const AddScrap = () => {
 
           {/* Pricing */}
           <div className="bg-white dark:bg-slate-900 p-4 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-800">
-            <h2 className="text-sm font-black text-slate-800 dark:text-white mb-4">Pricing</h2>
+            <h2 className="text-sm font-semibold text-slate-800 dark:text-white mb-4">Pricing</h2>
             <div className="space-y-4">
               <div className="relative">
                 <IndianRupee className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-                <input type="number" className="w-full pl-10 p-3 bg-slate-50 dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 text-base font-black outline-none dark:text-white" placeholder="0" value={formData.price} onChange={e => setFormData({ ...formData, price: e.target.value })} onFocus={handleFocus} required min="0" />
+                <input type="number" className="w-full pl-10 p-3 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 text-base font-semibold outline-none dark:text-white" placeholder="0" value={formData.price} onChange={e => setFormData({ ...formData, price: e.target.value })} onFocus={handleFocus} required min="0" />
               </div>
-              <label className="flex items-center gap-3 p-3 border border-slate-200 dark:border-slate-700 rounded-xl cursor-pointer">
+              <label className="flex items-center gap-3 p-3 border border-slate-200 dark:border-slate-800 rounded-xl cursor-pointer">
                 <input type="checkbox" checked={formData.isNegotiable} onChange={e => setFormData({ ...formData, isNegotiable: e.target.checked })} className="w-5 h-5 rounded text-blue-600 focus:ring-blue-500" />
                 <span className="text-sm font-bold text-slate-800 dark:text-white">Price is Negotiable</span>
               </label>
@@ -486,7 +486,7 @@ const AddScrap = () => {
           {/* Location details (Masked in public) */}
           <div className="bg-white dark:bg-slate-900 p-4 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-800">
             <div className="flex items-center justify-between mb-3">
-              <h2 className="text-sm font-black text-slate-800 dark:text-white flex items-center gap-2">
+              <h2 className="text-sm font-semibold text-slate-800 dark:text-white flex items-center gap-2">
                 <MapPin className="text-blue-600 w-4 h-4" /> Location Details
               </h2>
               <button
@@ -506,33 +506,33 @@ const AddScrap = () => {
             <div className="space-y-3">
               <div>
                 <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Exact Full Address (Hidden)</label>
-                <input type="text" className="w-full p-2.5 bg-slate-50 dark:bg-slate-800 rounded-lg border border-slate-200 dark:border-slate-700 text-sm font-medium outline-none dark:text-white" placeholder="e.g. 42 MG Road, near Apollo" value={formData.location.exactAddress} onChange={e => updateLocation('exactAddress', e.target.value)} onFocus={handleFocus} required />
+                <input type="text" className="w-full p-2.5 bg-slate-50 dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-800 text-sm font-medium outline-none dark:text-white" placeholder="e.g. 42 MG Road, near Apollo" value={formData.location.exactAddress} onChange={e => updateLocation('exactAddress', e.target.value)} onFocus={handleFocus} required />
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Area Name (Public)</label>
-                  <input type="text" className="w-full p-2.5 bg-slate-50 dark:bg-slate-800 rounded-lg border border-slate-200 dark:border-slate-700 text-sm font-medium outline-none dark:text-white" placeholder="e.g. MG Road" value={formData.location.areaName} onChange={e => updateLocation('areaName', e.target.value)} onFocus={handleFocus} required />
+                  <input type="text" className="w-full p-2.5 bg-slate-50 dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-800 text-sm font-medium outline-none dark:text-white" placeholder="e.g. MG Road" value={formData.location.areaName} onChange={e => updateLocation('areaName', e.target.value)} onFocus={handleFocus} required />
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">House No. (Hidden)</label>
-                  <input type="text" className="w-full p-2.5 bg-slate-50 dark:bg-slate-800 rounded-lg border border-slate-200 dark:border-slate-700 text-sm font-medium outline-none dark:text-white" placeholder="e.g. 42" value={formData.location.houseNumber} onChange={e => updateLocation('houseNumber', e.target.value)} onFocus={handleFocus} />
+                  <input type="text" className="w-full p-2.5 bg-slate-50 dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-800 text-sm font-medium outline-none dark:text-white" placeholder="e.g. 42" value={formData.location.houseNumber} onChange={e => updateLocation('houseNumber', e.target.value)} onFocus={handleFocus} />
                 </div>
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">City (Public)</label>
-                  <input type="text" className="w-full p-2.5 bg-slate-50 dark:bg-slate-800 rounded-lg border border-slate-200 dark:border-slate-700 text-sm font-medium outline-none dark:text-white" placeholder="e.g. Mumbai" value={formData.location.city} onChange={e => updateLocation('city', e.target.value)} onFocus={handleFocus} required />
+                  <input type="text" className="w-full p-2.5 bg-slate-50 dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-800 text-sm font-medium outline-none dark:text-white" placeholder="e.g. Mumbai" value={formData.location.city} onChange={e => updateLocation('city', e.target.value)} onFocus={handleFocus} required />
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">State</label>
-                  <input type="text" className="w-full p-2.5 bg-slate-50 dark:bg-slate-800 rounded-lg border border-slate-200 dark:border-slate-700 text-sm font-medium outline-none dark:text-white" placeholder="e.g. MH" value={formData.location.state} onChange={e => updateLocation('state', e.target.value)} onFocus={handleFocus} required />
+                  <input type="text" className="w-full p-2.5 bg-slate-50 dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-800 text-sm font-medium outline-none dark:text-white" placeholder="e.g. MH" value={formData.location.state} onChange={e => updateLocation('state', e.target.value)} onFocus={handleFocus} required />
                 </div>
               </div>
             </div>
           </div>
 
           <div className="pt-2">
-            <button type="submit" disabled={isUploading} className="w-full py-4 rounded-2xl text-white font-black shadow-lg shadow-blue-200 dark:shadow-none active:scale-[0.98] transition-all disabled:opacity-50 disabled:scale-100 flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700">
+            <button type="submit" disabled={isUploading} className="w-full py-4 rounded-2xl text-white font-semibold shadow-lg shadow-blue-200 dark:shadow-none active:scale-[0.98] transition-all disabled:opacity-50 disabled:scale-100 flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700">
               {isUploading ? (<><Loader2 className="animate-spin w-5 h-5" /><span>Processing...</span></>) : `Pay ₹${listingFee} & Post Ad`}
             </button>
             <p className="text-[10px] text-center font-semibold text-slate-500 mt-2">A one-time listing fee applies before your ad goes live for review.</p>

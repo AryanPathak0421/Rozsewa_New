@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Plus, MapPin, Clock, CheckCircle, Bell, ArrowLeft, Trash2, X } from 'lucide-react';
+import { Plus, MapPin, Clock, CheckCircle, Bell, ArrowLeft, Trash2, X, Recycle } from 'lucide-react';
+import PageHeader from '../../components/PageHeader';
 import { useToast } from '@/components/ui/use-toast';
 import api from '@/lib/api';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -83,281 +84,238 @@ const UserScrapPage = () => {
   const activeScraps = scraps.filter(s => s.status === 'pending' || s.status === 'accepted');
   const historyScraps = scraps.filter(s => s.status === 'completed' || s.status === 'cancelled');
 
-  // Inside return:
+  const list = activeTab === 'active' ? activeScraps : historyScraps;
+  const STATUS_TONE = {
+    pending: 'bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-300',
+    accepted: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300',
+    completed: 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300',
+    cancelled: 'bg-red-50 text-red-600 dark:bg-red-500/10 dark:text-red-300',
+  };
+
   return (
-    <div className="min-h-screen pb-20 relative bg-white">
-      {/* Refined Brand Mesh Gradient Background */}
-      <div className="fixed inset-0 z-0 pointer-events-none">
-        <div className="absolute inset-0"
-          style={{
-            background: `
-              radial-gradient(at 0% 0%, ${themeColors?.brand?.teal || '#347989'}25 0%, transparent 70%),
-              radial-gradient(at 100% 0%, ${themeColors?.brand?.yellow || '#D68F35'}20 0%, transparent 70%),
-              radial-gradient(at 100% 100%, ${themeColors?.brand?.orange || '#BB5F36'}15 0%, transparent 75%),
-              radial-gradient(at 0% 100%, ${themeColors?.brand?.teal || '#347989'}10 0%, transparent 70%),
-              radial-gradient(at 50% 50%, ${themeColors?.brand?.teal || '#347989'}03 0%, transparent 100%),
-              #FFFFFF
-            `
-          }}
-        />
-        {/* Elegant Dot Grid Pattern */}
-        <div className="absolute inset-0 opacity-[0.04]"
-          style={{
-            backgroundImage: `radial-gradient(${themeColors?.brand?.teal || '#347989'} 0.8px, transparent 0.8px)`,
-            backgroundSize: '32px 32px'
-          }}
-        />
-      </div>
+    <div className="min-h-screen bg-white pb-28 dark:bg-slate-950">
+      <PageHeader
+        title="Sell Scrap"
+        subtitle="Your listings"
+        back="/home"
+        right={(
+          <button
+            type="button"
+            onClick={() => navigate('/notifications')}
+            aria-label="Notifications"
+            className="flex h-10 w-10 items-center justify-center rounded-full text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
+          >
+            <Bell className="h-5 w-5" />
+          </button>
+        )}
+      />
 
-      <div className="relative z-10">
-        {/* Modern Glassmorphism Header */}
-        <header className="sticky top-0 z-40 backdrop-blur-xl bg-white/40 border-b border-black/[0.03] px-4 py-4 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <button
-              onClick={() => navigate('/')}
-              className="w-10 h-10 bg-white rounded-xl flex items-center justify-center shadow-sm border border-black/[0.02]"
-            >
-              <ArrowLeft className="w-5 h-5 text-gray-800" />
-            </button>
-            <div className="flex items-center gap-2">
-              <Trash2 className="w-5 h-5" style={{ color: themeColors.button }} />
-              <h1 className="text-xl font-extrabold text-gray-900">Sell Scrap</h1>
-            </div>
-          </div>
-          <NotificationBell />
-        </header>
-
+      <div className="mx-auto max-w-2xl px-4">
         {/* Tabs */}
-        <div className="flex bg-white border-b border-gray-200 mt-1">
-          <button
-            onClick={() => setActiveTab('active')}
-            className={`flex-1 py-3 text-sm font-medium border-b-2 ${activeTab === 'active'
-              ? `border-[${themeColors.primary}] text-[${themeColors.primary}]`
-              : 'border-transparent text-gray-500'
-              }`}
-            style={{ borderColor: activeTab === 'active' ? themeColors.button : 'transparent', color: activeTab === 'active' ? themeColors.button : undefined }}
-          >
-            Active Listings
-          </button>
-          <button
-            onClick={() => setActiveTab('history')}
-            className={`flex-1 py-3 text-sm font-medium border-b-2 ${activeTab === 'history'
-              ? `border-[${themeColors.primary}] text-[${themeColors.primary}]`
-              : 'border-transparent text-gray-500'
-              }`}
-            style={{ borderColor: activeTab === 'history' ? themeColors.button : 'transparent', color: activeTab === 'history' ? themeColors.button : undefined }}
-          >
-            History
-          </button>
+        <div className="mt-1 grid grid-cols-2 rounded-xl bg-slate-100 p-1 dark:bg-slate-900">
+          {[
+            { id: 'active', label: 'Active listings', n: activeScraps.length },
+            { id: 'history', label: 'History', n: historyScraps.length },
+          ].map(t => (
+            <button
+              key={t.id}
+              type="button"
+              onClick={() => setActiveTab(t.id)}
+              className={`rounded-lg py-2 text-[13.5px] font-semibold transition-colors ${activeTab === t.id
+                ? 'bg-white text-slate-900 shadow-sm dark:bg-slate-800 dark:text-white'
+                : 'text-slate-500 dark:text-slate-400'}`}
+            >
+              {t.label}{!loading && <span className="ml-1 text-slate-400">({t.n})</span>}
+            </button>
+          ))}
         </div>
 
         {/* Content */}
-        <div className="p-4 space-y-4">
+        <div className="mt-4">
           {loading ? (
-            <div className="space-y-4">
+            <div className="space-y-3">
               {[1, 2, 3].map(i => (
-                <div key={i} className="bg-white rounded-xl shadow-sm p-4 border border-gray-100 animate-pulse">
-                  <div className="flex justify-between items-start mb-3">
-                    <div className="space-y-2">
-                      <div className="h-4 w-20 bg-gray-200 rounded"></div>
-                      <div className="h-5 w-40 bg-gray-200 rounded"></div>
-                      <div className="h-3 w-32 bg-gray-200 rounded"></div>
-                    </div>
-                    <div className="h-6 w-16 bg-gray-200 rounded"></div>
-                  </div>
-                  <div className="pt-3 border-t border-gray-50 flex justify-between">
-                    <div className="h-4 w-24 bg-gray-200 rounded"></div>
+                <div key={i} className="flex gap-3 rounded-2xl border border-slate-100 p-3 dark:border-slate-800">
+                  <div className="h-16 w-16 animate-pulse rounded-xl bg-slate-100 dark:bg-slate-800" />
+                  <div className="flex-1 space-y-2 pt-1">
+                    <div className="h-4 w-40 animate-pulse rounded bg-slate-100 dark:bg-slate-800" />
+                    <div className="h-3 w-28 animate-pulse rounded bg-slate-100 dark:bg-slate-800" />
                   </div>
                 </div>
               ))}
             </div>
-          ) : (activeTab === 'active' ? activeScraps : historyScraps).length === 0 ? (
-            <div className="text-center py-20">
-              <div className="bg-gray-100 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-4">
-                <Plus className="w-8 h-8 text-gray-400" />
+          ) : list.length === 0 ? (
+            <div className="flex flex-col items-center px-6 py-16 text-center">
+              <div className="flex h-16 w-16 items-center justify-center rounded-full bg-slate-100 dark:bg-slate-900">
+                <Recycle className="h-8 w-8 text-slate-400" />
               </div>
-              <p className="text-gray-500 font-medium">No items found</p>
-              <p className="text-sm text-gray-400 mt-1">Add items to start selling</p>
+              <p className="mt-4 text-[16px] font-semibold text-slate-900 dark:text-white">
+                {activeTab === 'active' ? 'No active listings' : 'Nothing here yet'}
+              </p>
+              <p className="mt-1 text-[13px] text-slate-500 dark:text-slate-400">
+                {activeTab === 'active' ? 'List your scrap or used items and get an instant pickup.' : 'Sold, expired and cancelled listings show up here.'}
+              </p>
+              {activeTab === 'active' && (
+                <button
+                  type="button"
+                  onClick={() => navigate('/scrap/add')}
+                  className="mt-5 flex items-center gap-1.5 rounded-xl bg-blue-600 px-5 py-2.5 text-[14px] font-semibold text-white hover:bg-blue-700"
+                >
+                  <Plus className="h-4 w-4" /> List an item
+                </button>
+              )}
             </div>
           ) : (
-            (activeTab === 'active' ? activeScraps : historyScraps).map(item => (
-              <div
-                key={item._id}
-                className="bg-white rounded-[24px] shadow-sm p-4 border border-gray-100 active:scale-[0.98] transition-all cursor-pointer overflow-hidden relative"
-                onClick={() => (item.isAd ? navigate('/my-bazaar-ads') : setSelectedScrap(item))}
-              >
-                <div className="flex gap-4">
-                  {item.images && item.images.length > 0 && (
-                    <div className="w-20 h-20 rounded-2xl overflow-hidden shrink-0 border border-gray-50 bg-gray-50/50">
-                      <img src={item.images[0]} alt={item.title} className="w-full h-full object-cover" />
-                    </div>
-                  )}
-                  <div className="flex-1">
-                    <div className="flex justify-between items-start">
-                      <div>
-                        <h3 className="font-extrabold text-gray-900 leading-tight line-clamp-1">{item.title}</h3>
-                        <p className="text-xs font-medium text-gray-500 mt-1 line-clamp-1">{item.description}</p>
+            <ul className="space-y-3">
+              {list.map(item => (
+                <li key={item._id}>
+                  <div
+                    role="button"
+                    tabIndex={0}
+                    onClick={() => (item.isAd ? navigate('/my-bazaar-ads') : setSelectedScrap(item))}
+                    onKeyDown={(e) => e.key === 'Enter' && (item.isAd ? navigate('/my-bazaar-ads') : setSelectedScrap(item))}
+                    className="cursor-pointer rounded-2xl border border-slate-200 p-3 transition-colors hover:bg-slate-50 dark:border-slate-800 dark:hover:bg-slate-900"
+                  >
+                    <div className="flex gap-3">
+                      <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-slate-100 dark:bg-slate-800">
+                        {item.images && item.images[0]
+                          ? <img src={item.images[0]} alt={item.title} className="h-full w-full object-cover" />
+                          : <Recycle className="h-6 w-6 text-slate-400" />}
                       </div>
-                      <div className={`px-2.5 py-1 rounded-full text-[9px] font-black uppercase tracking-widest border
-                        ${item.status === 'pending' ? 'bg-amber-50 text-amber-600 border-amber-100' : ''}
-                        ${item.status === 'accepted' ? 'bg-green-50 text-green-600 border-green-100' : ''}
-                        ${item.status === 'completed' ? 'bg-gray-100 text-gray-600 border-gray-200' : ''}
-                        ${item.status === 'cancelled' ? 'bg-red-50 text-red-600 border-red-100' : ''}
-                      `}>
-                        {item.label || item.status}
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-start justify-between gap-2">
+                          <h3 className="line-clamp-1 text-[14.5px] font-semibold text-slate-900 dark:text-white">{item.title}</h3>
+                          <span className={`shrink-0 rounded-md px-1.5 py-0.5 text-[11px] font-semibold ${STATUS_TONE[item.status] || STATUS_TONE.completed}`}>
+                            {item.label || item.status}
+                          </span>
+                        </div>
+                        {item.description && <p className="mt-0.5 line-clamp-1 text-[12.5px] text-slate-500 dark:text-slate-400">{item.description}</p>}
+                        <div className="mt-2 flex items-center justify-between gap-2 text-[12px] text-slate-500 dark:text-slate-400">
+                          <span className="flex items-center gap-1"><Clock className="h-3.5 w-3.5" /> Listed {new Date(item.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}</span>
+                          {!item.isAd && item.status === 'accepted' && (
+                            <span className="flex items-center gap-1 font-medium text-emerald-600"><CheckCircle className="h-3.5 w-3.5" /> Pickup confirmed</span>
+                          )}
+                          {!item.isAd && (item.status === 'pending' || item.status === 'cancelled') && (
+                            <button
+                              type="button"
+                              onClick={(e) => handleDelete(e, item._id)}
+                              className="flex items-center gap-1 rounded-lg px-2 py-1 font-medium text-red-600 hover:bg-red-50 dark:hover:bg-red-500/10"
+                              title="Delete listing"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" /> Delete
+                            </button>
+                          )}
+                        </div>
                       </div>
-                      {!item.isAd && (item.status === 'pending' || item.status === 'cancelled') && (
-                        <button
-                          onClick={(e) => handleDelete(e, item._id)}
-                          className="p-2 ml-2 text-red-500 hover:bg-red-50 rounded-full transition-colors"
-                          title="Delete Listing"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
-                      )}
                     </div>
                   </div>
-                </div>
-
-                <div className="mt-3 pt-3 border-t border-gray-50 flex items-center justify-between text-[11px] font-bold text-gray-400">
-                  <div className="flex items-center gap-1.5">
-                    <Clock className="w-3.5 h-3.5" />
-                    <span>Listed on {new Date(item.createdAt).toLocaleDateString()}</span>
-                  </div>
-                  {!item.isAd && item.status === 'accepted' && (
-                    <div className="flex items-center gap-1.5 text-green-600">
-                      <CheckCircle className="w-3.5 h-3.5" />
-                      <span>Pickup Confirmed</span>
-                    </div>
-                  )}
-                </div>
-              </div>
-            ))
+                </li>
+              ))}
+            </ul>
           )}
         </div>
-
-        {/* FAB */}
-        <button
-          onClick={() => navigate('/scrap/add')}
-          className="fixed bottom-24 right-4 w-14 h-14 rounded-full shadow-lg flex items-center justify-center text-white transition-transform active:scale-95"
-          style={{ backgroundColor: themeColors.button }}
-        >
-          <Plus className="w-7 h-7" />
-        </button>
-
-        {/* Add Modal */}
-
-
-        {/* User Scrap Details Modal */}
-        <AnimatePresence>
-          {selectedScrap && (
-            <>
-              <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                onClick={() => setSelectedScrap(null)}
-                className="fixed inset-0 bg-black/60 z-[60] backdrop-blur-md"
-              />
-              <motion.div
-                initial={{ y: "100%", opacity: 0 }}
-                animate={{ y: 0, opacity: 1 }}
-                exit={{ y: "100%", opacity: 0 }}
-                transition={{ type: "spring", damping: 30, stiffness: 350 }}
-                className="fixed bottom-20 left-4 right-4 bg-white rounded-[32px] z-[70] max-h-[85vh] overflow-y-auto shadow-2xl border border-gray-100 flex flex-col"
-                onClick={e => e.stopPropagation()}
-                style={{
-                  boxShadow: '0 -25px 50px -12px rgba(0,0,0,0.5)'
-                }}
-              >
-                {/* Header */}
-                <div className="p-4 border-b border-gray-100 flex justify-between items-center sticky top-0 bg-white/80 backdrop-blur-md z-10">
-                  <div className="flex flex-col">
-                    <h2 className="text-xl font-black text-gray-900 leading-tight">{selectedScrap.title}</h2>
-                  </div>
-                  <button
-                    onClick={() => setSelectedScrap(null)}
-                    className="w-10 h-10 bg-gray-50 rounded-full flex items-center justify-center text-gray-500 hover:bg-gray-100 active:scale-90 transition-all"
-                  >
-                    <X className="w-6 h-6" />
-                  </button>
-                </div>
-
-                <div className="p-6 space-y-6">
-                  {/* Images */}
-                  {selectedScrap.images && selectedScrap.images.length > 0 && (
-                    <div className="grid grid-cols-2 gap-3">
-                      {selectedScrap.images.map((img, i) => (
-                        <div key={i} className={`rounded-3xl overflow-hidden border border-gray-100 ${i === 0 && selectedScrap.images.length % 2 !== 0 ? 'col-span-2 aspect-video' : 'aspect-square'}`}>
-                          <img src={img} alt="Scrap" className="w-full h-full object-cover" />
-                        </div>
-                      ))}
-                    </div>
-                  )}
-
-
-
-                  {/* Status Badge */}
-                  <div className={`p-4 rounded-3xl border text-center font-black uppercase tracking-widest text-xs
-                    ${selectedScrap.status === 'pending' ? 'bg-amber-50 text-amber-600 border-amber-100' : ''}
-                    ${selectedScrap.status === 'accepted' ? 'bg-green-50 text-green-600 border-green-100' : ''}
-                    ${selectedScrap.status === 'completed' ? 'bg-gray-50 text-gray-500 border-gray-200' : ''}
-                  `}>
-                    Status: {selectedScrap.status}
-                  </div>
-
-                  {/* Description */}
-                  {selectedScrap.description && (
-                    <div className="bg-blue-50/30 p-5 rounded-3xl border border-blue-100/30 italic">
-                      <p className="text-gray-600 font-medium leading-relaxed">"{selectedScrap.description}"</p>
-                    </div>
-                  )}
-
-                  {/* Location */}
-                  <div className="space-y-3">
-                    <h3 className="text-sm font-black text-gray-900 flex items-center gap-2">
-                      <MapPin className="text-red-500" /> Pickup Address
-                    </h3>
-                    <div className="bg-gray-50 p-4 rounded-3xl border border-gray-100">
-                      <p className="font-bold text-gray-800">{selectedScrap.address?.addressLine1}</p>
-                      <p className="text-xs text-gray-400 mt-1 uppercase font-bold">{selectedScrap.address?.city}, {selectedScrap.address?.state}</p>
-                    </div>
-                  </div>
-
-                  {/* Timeline */}
-                  <div className="pt-4 border-t border-gray-100 flex items-center justify-between text-[10px] font-black uppercase text-gray-400 tracking-wider">
-                     <span className="flex items-center gap-1"><Clock className="w-3.5 h-3.5" /> Posted {new Date(selectedScrap.createdAt).toLocaleDateString()}</span>
-                    {selectedScrap.status === 'accepted' && <span className="text-green-600">Vendor Assigned</span>}
-                  </div>
-                </div>
-
-                <div className="p-4 bg-gray-50/50 border-t border-gray-100 flex gap-3">
-                  <button
-                    onClick={() => setSelectedScrap(null)}
-                    className="flex-1 py-4 bg-gray-900 text-white rounded-2xl font-black uppercase tracking-widest text-xs shadow-xl active:scale-95 transition-all"
-                  >
-                    Back to Listings
-                  </button>
-                  {(selectedScrap.status === 'pending' || selectedScrap.status === 'cancelled') && (
-                    <button
-                      onClick={(e) => handleDelete(e, selectedScrap._id)}
-                      className="px-6 py-4 bg-red-50 text-red-600 border border-red-100 rounded-2xl font-black uppercase tracking-widest text-xs active:scale-95 transition-all flex items-center gap-2"
-                    >
-                      <Trash2 />
-                      Delete
-                    </button>
-                  )}
-                </div>
-              </motion.div>
-            </>
-          )}
-        </AnimatePresence>
-
-        {/* Hide bottom nav when modal is open to prevent z-index issues / clutter */}
       </div>
 
+      {/* New listing */}
+      <button
+        type="button"
+        onClick={() => navigate('/scrap/add')}
+        aria-label="List an item"
+        className="fixed bottom-24 right-4 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-blue-600 text-white shadow-lg shadow-blue-600/30 transition-transform active:scale-95"
+      >
+        <Plus className="h-7 w-7" />
+      </button>
 
-    </div >
+      {/* Listing details */}
+      <AnimatePresence>
+        {selectedScrap && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setSelectedScrap(null)}
+            className="fixed inset-0 z-[60] flex items-end justify-center bg-slate-900/50 sm:items-center sm:p-4"
+          >
+            <motion.div
+              initial={{ y: '100%' }}
+              animate={{ y: 0 }}
+              exit={{ y: '100%' }}
+              transition={{ type: 'spring', damping: 28, stiffness: 300 }}
+              onClick={e => e.stopPropagation()}
+              role="dialog"
+              aria-label={selectedScrap.title}
+              className="flex max-h-[85vh] w-full max-w-md flex-col rounded-t-3xl bg-white shadow-2xl dark:bg-slate-900 sm:rounded-3xl"
+            >
+              <div className="flex items-center justify-between gap-3 px-5 pb-2 pt-5">
+                <h2 className="text-[18px] font-semibold text-slate-900 dark:text-white">{selectedScrap.title}</h2>
+                <button
+                  type="button"
+                  onClick={() => setSelectedScrap(null)}
+                  aria-label="Close"
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300"
+                >
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
+
+              <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-5 pb-5">
+                <span className={`inline-block rounded-md px-2 py-0.5 text-[12px] font-semibold capitalize ${STATUS_TONE[selectedScrap.status] || STATUS_TONE.completed}`}>
+                  {selectedScrap.label || selectedScrap.status}
+                </span>
+
+                {selectedScrap.images && selectedScrap.images.length > 0 && (
+                  <div className="grid grid-cols-2 gap-2">
+                    {selectedScrap.images.map((img, i) => (
+                      <div key={i} className={`overflow-hidden rounded-xl bg-slate-100 dark:bg-slate-800 ${i === 0 && selectedScrap.images.length % 2 !== 0 ? 'col-span-2 aspect-video' : 'aspect-square'}`}>
+                        <img src={img} alt="" className="h-full w-full object-cover" />
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {selectedScrap.description && (
+                  <p className="rounded-xl bg-slate-50 p-3.5 text-[13.5px] leading-relaxed text-slate-700 dark:bg-slate-950 dark:text-slate-300">{selectedScrap.description}</p>
+                )}
+
+                <div>
+                  <h3 className="flex items-center gap-1.5 text-[13px] font-semibold text-slate-900 dark:text-white">
+                    <MapPin className="h-4 w-4 text-red-500" /> Pickup address
+                  </h3>
+                  <div className="mt-1.5 rounded-xl border border-slate-200 p-3 dark:border-slate-800">
+                    <p className="text-[13.5px] text-slate-800 dark:text-slate-200">{selectedScrap.address?.addressLine1}</p>
+                    <p className="mt-0.5 text-[12px] text-slate-500">{[selectedScrap.address?.city, selectedScrap.address?.state].filter(Boolean).join(', ')}</p>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between text-[12px] text-slate-500 dark:text-slate-400">
+                  <span className="flex items-center gap-1"><Clock className="h-3.5 w-3.5" /> Posted {new Date(selectedScrap.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</span>
+                  {selectedScrap.status === 'accepted' && <span className="font-medium text-emerald-600">Vendor assigned</span>}
+                </div>
+              </div>
+
+              <div className="flex gap-2 border-t border-slate-100 p-4 dark:border-slate-800">
+                <button
+                  type="button"
+                  onClick={() => setSelectedScrap(null)}
+                  className="flex-1 rounded-xl border border-slate-300 py-3 text-[14px] font-semibold text-slate-900 dark:border-slate-700 dark:text-white"
+                >
+                  Back to listings
+                </button>
+                {(selectedScrap.status === 'pending' || selectedScrap.status === 'cancelled') && (
+                  <button
+                    type="button"
+                    onClick={(e) => handleDelete(e, selectedScrap._id)}
+                    className="flex items-center gap-1.5 rounded-xl bg-red-600 px-5 py-3 text-[14px] font-semibold text-white"
+                  >
+                    <Trash2 className="h-4 w-4" /> Delete
+                  </button>
+                )}
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
   );
 };
 

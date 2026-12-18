@@ -594,7 +594,7 @@ const CustomerLogin = () => {
               className="h-[4.5rem] w-auto object-contain"
             />
           </div>
-          <h1 className="text-3xl font-black tracking-tight text-foreground">
+          <h1 className="text-3xl font-semibold tracking-tight text-foreground">
             Welcome Back
           </h1>
           <p className="mt-2 text-sm font-medium text-muted-foreground">
@@ -607,19 +607,19 @@ const CustomerLogin = () => {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.3 }}
-          className="overflow-hidden rounded-3xl border border-border bg-card/80 backdrop-blur-xl shadow-2xl shadow-black/5"
+          className="overflow-hidden rounded-2xl border border-border bg-card/80 backdrop-blur-xl shadow-2xl shadow-black/5"
         >
           {needsProfileCompletion ? (
             <div className="p-6 sm:p-8 space-y-5">
               <div className="text-center">
-                <h2 className="text-lg font-black text-foreground">Complete Your Profile</h2>
+                <h2 className="text-lg font-semibold text-foreground">Complete Your Profile</h2>
                 <p className="mt-1 text-xs font-medium text-muted-foreground">
                   Just a few more details to start booking services.
                 </p>
               </div>
               <form onSubmit={handleCompleteProfile} className="space-y-4">
                 <div>
-                  <label className="block text-xs font-bold text-foreground uppercase tracking-wider mb-2">
+                  <label className="block text-xs font-bold text-foreground mb-2">
                     Mobile Number
                   </label>
                   <input
@@ -634,7 +634,7 @@ const CustomerLogin = () => {
                   />
                 </div>
                 <div className="flex items-center justify-between">
-                  <label className="block text-xs font-bold text-foreground uppercase tracking-wider">
+                  <label className="block text-xs font-bold text-foreground">
                     Service Location
                   </label>
                   <button
@@ -655,7 +655,7 @@ const CustomerLogin = () => {
                         });
                       }
                     }}
-                    className={`flex items-center gap-1 text-[10px] font-black px-3 py-1 rounded-full uppercase tracking-tighter transition-colors ${coords[0] !== 0 ? "bg-emerald-500 text-white" : "text-primary bg-primary/5 hover:bg-primary/10"}`}
+                    className={`flex items-center gap-1 text-[10px] font-semibold px-3 py-1 rounded-full uppercase tracking-tighter transition-colors ${coords[0] !== 0 ? "bg-emerald-500 text-white" : "text-primary bg-primary/5 hover:bg-primary/10"}`}
                   >
                     <MapPin className="h-3 w-3" /> {coords[0] !== 0 ? "Detected ✓" : "Use Live Location"}
                   </button>
@@ -704,7 +704,7 @@ const CustomerLogin = () => {
                   whileTap={{ scale: 0.97 }}
                   type="submit"
                   disabled={isCompletingProfile}
-                  className="group flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-primary to-emerald-600 py-3.5 text-sm font-extrabold text-white shadow-xl shadow-primary/20 disabled:opacity-60"
+                  className="group flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-primary to-emerald-600 py-3.5 text-sm font-semibold text-white shadow-sm shadow-primary/20 disabled:opacity-60"
                 >
                   {isCompletingProfile ? "Saving..." : "Continue"}
                 </motion.button>
@@ -748,7 +748,7 @@ const CustomerLogin = () => {
                   className="space-y-4"
                 >
                   <div>
-                    <label className="block text-xs font-bold text-foreground uppercase tracking-wider mb-2">
+                    <label className="block text-xs font-bold text-foreground mb-2">
                       Full Name
                     </label>
                     <input
@@ -764,7 +764,7 @@ const CustomerLogin = () => {
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-foreground uppercase tracking-wider mb-2">
+                    <label className="block text-xs font-bold text-foreground mb-2">
                       Email <span className="normal-case font-medium text-muted-foreground">(Optional)</span>
                     </label>
                     <input
@@ -776,7 +776,7 @@ const CustomerLogin = () => {
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-foreground uppercase tracking-wider mb-2">
+                    <label className="block text-xs font-bold text-foreground mb-2">
                       Mobile Number
                     </label>
                     <input
@@ -790,7 +790,7 @@ const CustomerLogin = () => {
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-foreground uppercase tracking-wider mb-2">
+                    <label className="block text-xs font-bold text-foreground mb-2">
                       Password
                     </label>
                     <div className="relative">
@@ -817,7 +817,7 @@ const CustomerLogin = () => {
 
                   {showOtpInput && (
                     <div className="space-y-2">
-                      <label className="block text-xs font-bold text-foreground uppercase tracking-wider">
+                      <label className="block text-xs font-bold text-foreground">
                         Authentication Code
                       </label>
                       <input
@@ -839,7 +839,7 @@ const CustomerLogin = () => {
                           type="button"
                           disabled={countdown > 0}
                           onClick={handleResendOtp}
-                          className="text-[11px] font-black text-emerald-600 hover:text-emerald-700 disabled:text-muted-foreground transition-colors hover:underline"
+                          className="text-[11px] font-semibold text-emerald-600 hover:text-emerald-700 disabled:text-muted-foreground transition-colors hover:underline"
                         >
                           {countdown > 0
                             ? `Resend in ${countdown}s`
@@ -851,7 +851,7 @@ const CustomerLogin = () => {
 
                   <div className="space-y-4 pt-2">
                     <div className="flex items-center justify-between">
-                      <label className="block text-xs font-bold text-foreground uppercase tracking-wider">
+                      <label className="block text-xs font-bold text-foreground">
                         Service Location
                       </label>
                       <button
@@ -876,7 +876,7 @@ const CustomerLogin = () => {
                             );
                           }
                         }}
-                        className={`text-[10px] font-black px-3 py-1 rounded-full uppercase tracking-tighter transition-colors ${coords[0] !== 0 ? "bg-emerald-500 text-white" : "text-primary bg-primary/5 hover:bg-primary/10"}`}
+                        className={`text-[10px] font-semibold px-3 py-1 rounded-full uppercase tracking-tighter transition-colors ${coords[0] !== 0 ? "bg-emerald-500 text-white" : "text-primary bg-primary/5 hover:bg-primary/10"}`}
                       >
                         {coords[0] !== 0 ? "Detected ✓" : "Use Live Location"}
                       </button>
@@ -937,7 +937,7 @@ const CustomerLogin = () => {
                     </div>
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-foreground uppercase tracking-wider mb-2">
+                    <label className="block text-xs font-bold text-foreground mb-2">
                       Referral Code <span className="font-semibold normal-case text-muted-foreground">(optional)</span>
                     </label>
                     <input
@@ -946,7 +946,7 @@ const CustomerLogin = () => {
                       onChange={(e) => setReferralCode(savePendingReferral(e.target.value))}
                       maxLength={20}
                       autoCapitalize="characters"
-                      className="w-full rounded-2xl border border-border bg-background px-4 py-3.5 text-sm font-bold uppercase tracking-wider focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 placeholder:text-muted-foreground placeholder:normal-case placeholder:tracking-normal placeholder:font-semibold"
+                      className="w-full rounded-2xl border border-border bg-background px-4 py-3.5 text-sm font-bold focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 placeholder:text-muted-foreground placeholder:normal-case placeholder:tracking-normal placeholder:font-semibold"
                       placeholder="Friend's code, if you were invited"
                     />
                   </div>
@@ -959,7 +959,7 @@ const CustomerLogin = () => {
                     whileTap={{ scale: 0.97 }}
                     type="submit"
                     disabled={isVerifying}
-                    className="group flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-primary to-emerald-600 py-3.5 text-sm font-extrabold text-white shadow-xl shadow-primary/20"
+                    className="group flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-primary to-emerald-600 py-3.5 text-sm font-semibold text-white shadow-sm shadow-primary/20"
                   >
                     {isVerifying
                       ? "Processing..."
@@ -985,7 +985,7 @@ const CustomerLogin = () => {
                   className="space-y-5"
                 >
                   <div>
-                    <label className="block text-xs font-bold text-foreground uppercase tracking-wider mb-2">
+                    <label className="block text-xs font-bold text-foreground mb-2">
                       Mobile Number
                     </label>
                     <input
@@ -1003,7 +1003,7 @@ const CustomerLogin = () => {
 
                   {loginMethod === "password" ? (
                     <div>
-                      <label className="block text-xs font-bold text-foreground uppercase tracking-wider mb-2">
+                      <label className="block text-xs font-bold text-foreground mb-2">
                         Password
                       </label>
                       <div className="relative">
@@ -1039,7 +1039,7 @@ const CustomerLogin = () => {
                   ) : (
                     showOtpInput && (
                       <div className="space-y-2">
-                        <label className="block text-xs font-bold text-foreground uppercase tracking-wider">
+                        <label className="block text-xs font-bold text-foreground">
                           Authentication Code
                         </label>
                         <input
@@ -1063,7 +1063,7 @@ const CustomerLogin = () => {
                             type="button"
                             disabled={countdown > 0}
                             onClick={handleResendOtp}
-                            className="text-[11px] font-black text-emerald-600 hover:text-emerald-700 disabled:text-muted-foreground transition-colors hover:underline"
+                            className="text-[11px] font-semibold text-emerald-600 hover:text-emerald-700 disabled:text-muted-foreground transition-colors hover:underline"
                           >
                             {countdown > 0
                               ? `Resend in ${countdown}s`
@@ -1084,7 +1084,7 @@ const CustomerLogin = () => {
                     whileTap={{ scale: 0.97 }}
                     type="submit"
                     disabled={isVerifying}
-                    className="group flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-primary to-emerald-600 py-4 text-sm font-extrabold text-white shadow-xl shadow-primary/20 disabled:opacity-60"
+                    className="group flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-primary to-emerald-600 py-4 text-sm font-semibold text-white shadow-sm shadow-primary/20 disabled:opacity-60"
                   >
                     {isVerifying ? (
                       "Processing..."
@@ -1164,7 +1164,7 @@ const CustomerLogin = () => {
                   <svg className="h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z" /></svg>
                   Apple
                   {!appleClientId && (
-                    <span className="absolute -right-7 top-0.5 rotate-45 bg-primary/80 px-7 py-0.5 text-[8px] font-black uppercase text-white">Soon</span>
+                    <span className="absolute -right-7 top-0.5 rotate-45 bg-primary/80 px-7 py-0.5 text-[8px] font-semibold uppercase text-white">Soon</span>
                   )}
                 </button>
               </div>

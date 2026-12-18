@@ -293,7 +293,7 @@ const PostService = () => {
     return (
       <div className="flex h-screen flex-col items-center justify-center gap-4 bg-slate-50 dark:bg-slate-950">
         <div className="h-12 w-12 rounded-full border-4 border-blue-600 border-t-transparent animate-spin" />
-        <p className="text-[11px] font-black uppercase tracking-widest text-slate-400">
+        <p className="text-[11px] font-semibold text-slate-400">
           Preparing Summary...
         </p>
       </div>
@@ -302,7 +302,7 @@ const PostService = () => {
   if (!booking)
     return (
       <div className="flex h-screen flex-col items-center justify-center gap-4 bg-slate-50 dark:bg-slate-950 p-10 text-center">
-        <div className="w-20 h-20 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center">
+        <div className="w-20 h-20 rounded-full bg-slate-100 dark:bg-slate-900 flex items-center justify-center">
           <AlertCircle className="h-8 w-8 text-slate-400" />
         </div>
         <p className="text-sm font-bold text-slate-500 dark:text-slate-400">
@@ -310,7 +310,7 @@ const PostService = () => {
         </p>
         <button
           onClick={() => navigate("/")}
-          className="text-[12px] font-black uppercase text-blue-600 tracking-widest bg-blue-50 dark:bg-blue-900/20 px-6 py-2.5 rounded-full"
+          className="text-[12px] font-semibold uppercase text-blue-600 tracking-widest bg-blue-50 dark:bg-blue-900/20 px-6 py-2.5 rounded-full"
         >
           Back to Home
         </button>
@@ -326,20 +326,20 @@ const PostService = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 pb-24 md:pb-8">
-      <TopNav />
+    <div className="min-h-screen bg-white dark:bg-slate-950 pb-24 md:pb-8">
+      <div className="hidden md:block"><TopNav /></div>
       <main className="max-w-xl mx-auto px-4 py-6 space-y-4">
         {/* Header */}
         <div className="flex items-center gap-3">
           <motion.button
             whileTap={{ scale: 0.9 }}
             onClick={() => navigate("/profile")}
-            className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 shadow-sm transition-all"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-slate-900 dark:text-white hover:bg-slate-100 dark:hover:bg-slate-800"
           >
             <ArrowLeft className="h-5 w-5 text-slate-700 dark:text-white" />
           </motion.button>
           <div>
-            <h1 className="text-xl font-black text-slate-900 dark:text-white">
+            <h1 className="text-xl font-semibold text-slate-900 dark:text-white">
               Service Completed
             </h1>
             <p className="text-[12px] font-medium text-slate-400 dark:text-slate-500">
@@ -354,7 +354,7 @@ const PostService = () => {
             <div className="h-8 w-8 bg-blue-50 dark:bg-blue-900/20 rounded-full flex items-center justify-center">
               <Camera className="h-4 w-4 text-blue-600 dark:text-blue-400" />
             </div>
-            <h3 className="text-[14px] font-black text-slate-900 dark:text-white">
+            <h3 className="text-[14px] font-semibold text-slate-900 dark:text-white">
               Work Verification
             </h3>
           </div>
@@ -388,7 +388,7 @@ const PostService = () => {
                   </div>
                 )}
                 <span
-                  className={`text-[10px] font-black uppercase tracking-wider pb-3 ${color === "amber" ? "text-amber-600 dark:text-amber-400" : "text-emerald-600 dark:text-emerald-400"}`}
+                  className={`text-[10px] font-semibold pb-3 ${color === "amber" ? "text-amber-600 dark:text-amber-400" : "text-emerald-600 dark:text-emerald-400"}`}
                 >
                   {label}
                 </span>
@@ -411,7 +411,7 @@ const PostService = () => {
                   <AlertCircle className="h-4 w-4 text-amber-600" />
                 </div>
                 <div>
-                  <h3 className="text-[14px] font-black text-slate-900 dark:text-white">
+                  <h3 className="text-[14px] font-semibold text-slate-900 dark:text-white">
                     Extra Charges Added
                   </h3>
                   <p className="text-[11px] text-slate-400 dark:text-slate-500">
@@ -419,7 +419,7 @@ const PostService = () => {
                   </p>
                 </div>
               </div>
-              <div className="rounded-[16px] bg-slate-50 dark:bg-slate-800 p-4 space-y-2 mb-4">
+              <div className="rounded-[16px] bg-slate-50 dark:bg-slate-900 p-4 space-y-2 mb-4">
                 {booking?.extraCharges
                   ?.filter((item) => item.status === "pending")
                   .map((item, idx) => (
@@ -432,11 +432,11 @@ const PostService = () => {
                       </span>
                     </div>
                   ))}
-                <div className="border-t border-slate-200 dark:border-slate-700 pt-2 flex justify-between">
-                  <span className="text-[13px] font-black text-slate-900 dark:text-white">
+                <div className="border-t border-slate-200 dark:border-slate-800 pt-2 flex justify-between">
+                  <span className="text-[13px] font-semibold text-slate-900 dark:text-white">
                     Extra Total
                   </span>
-                  <span className="text-[13px] font-black text-amber-600 dark:text-amber-400">
+                  <span className="text-[13px] font-semibold text-amber-600 dark:text-amber-400">
                     ₹{pendingExtraTotal}
                   </span>
                 </div>
@@ -444,14 +444,14 @@ const PostService = () => {
               <div className="flex gap-3">
                 <button
                   onClick={() => handleExtraAction("declined")}
-                  className="flex-1 py-3 rounded-[16px] border-2 border-slate-200 dark:border-slate-700 text-[13px] font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
+                  className="flex-1 py-3 rounded-[16px] border-2 border-slate-200 dark:border-slate-800 text-[13px] font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
                 >
                   Decline
                 </button>
                 <motion.button
                   whileTap={{ scale: 0.97 }}
                   onClick={() => handleExtraAction("approved")}
-                  className="flex-1 py-3 rounded-[16px] bg-amber-500 text-[13px] font-black text-white shadow-md shadow-amber-500/30 hover:bg-amber-600 transition-colors"
+                  className="flex-1 py-3 rounded-[16px] bg-amber-500 text-[13px] font-semibold text-white shadow-md shadow-amber-500/30 hover:bg-amber-600 transition-colors"
                 >
                   Approve ₹{pendingExtraTotal}
                 </motion.button>
@@ -462,7 +462,7 @@ const PostService = () => {
 
         {/* Final Bill */}
         <section className="bg-white dark:bg-slate-900 rounded-[24px] p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm">
-          <h3 className="text-[14px] font-black text-slate-900 dark:text-white mb-4">
+          <h3 className="text-[14px] font-semibold text-slate-900 dark:text-white mb-4">
             Final Bill
           </h3>
           <div className="space-y-2.5">
@@ -494,10 +494,10 @@ const PostService = () => {
               </div>
             ))}
             <div className="border-t border-slate-100 dark:border-slate-800 pt-3 flex justify-between items-center">
-              <span className="text-[15px] font-black text-slate-900 dark:text-white">
+              <span className="text-[15px] font-semibold text-slate-900 dark:text-white">
                 {billTotalLabel}
               </span>
-              <span className="text-[22px] font-black text-blue-600 dark:text-blue-400" data-total-payable={billTotal}>
+              <span className="text-[22px] font-semibold text-blue-600 dark:text-blue-400" data-total-payable={billTotal}>
                 ₹{billTotal}
               </span>
             </div>
@@ -529,7 +529,7 @@ const PostService = () => {
               whileTap={{ scale: 0.98 }}
               onClick={handleRazorpayPayment}
               disabled={isPaying}
-              className="w-full flex items-center justify-center gap-2.5 py-4 rounded-[20px] bg-blue-600 hover:bg-blue-700 text-white text-[15px] font-black shadow-lg shadow-blue-500/30 transition-all disabled:opacity-70"
+              className="w-full flex items-center justify-center gap-2.5 py-4 rounded-[20px] bg-blue-600 hover:bg-blue-700 text-white text-[15px] font-semibold shadow-sm transition-all disabled:opacity-70"
             >
               {isPaying ? (
                 <>
@@ -545,7 +545,7 @@ const PostService = () => {
             <motion.button
               whileTap={{ scale: 0.98 }}
               onClick={() => handlePayment("cod")}
-              className="w-full flex items-center justify-center gap-2.5 py-4 rounded-[20px] border-2 border-emerald-500 text-emerald-600 dark:text-emerald-400 text-[15px] font-black hover:bg-emerald-50 dark:hover:bg-emerald-900/10 transition-all"
+              className="w-full flex items-center justify-center gap-2.5 py-4 rounded-[20px] border-2 border-emerald-500 text-emerald-600 dark:text-emerald-400 text-[15px] font-semibold hover:bg-emerald-50 dark:hover:bg-emerald-900/10 transition-all"
             >
               <Banknote className="h-5 w-5" /> Confirm Cash Payment ₹{payableNow}
             </motion.button>
@@ -578,7 +578,7 @@ const PostService = () => {
             >
               <Check className="h-9 w-9 text-white" strokeWidth={3} />
             </motion.div>
-            <h3 className="text-xl font-black">Payment Successful!</h3>
+            <h3 className="text-xl font-semibold">Payment Successful!</h3>
             <p className="text-[13px] text-white/80 mt-1">
               Your service is complete
             </p>
@@ -637,7 +637,7 @@ const PostService = () => {
               <div className="h-8 w-8 bg-amber-50 dark:bg-amber-900/20 rounded-full flex items-center justify-center">
                 <Star className="h-4 w-4 text-amber-500" />
               </div>
-              <h3 className="text-[14px] font-black text-slate-900 dark:text-white">
+              <h3 className="text-[14px] font-semibold text-slate-900 dark:text-white">
                 Rate Your Experience
               </h3>
             </div>
@@ -661,7 +661,7 @@ const PostService = () => {
                 ))}
               </div>
               {(hoveredStar || rating) > 0 && (
-                <p className="text-[12px] font-black text-amber-500 uppercase tracking-wider">
+                <p className="text-[12px] font-semibold text-amber-500">
                   {starLabels[hoveredStar || rating]}
                 </p>
               )}
@@ -677,7 +677,7 @@ const PostService = () => {
                   className={`flex items-center gap-1 rounded-full px-3.5 py-1.5 text-[12px] font-bold border transition-all ${
                     selectedTags.includes(tag)
                       ? "bg-blue-600 border-blue-600 text-white shadow-sm shadow-blue-500/30"
-                      : "border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:border-blue-300"
+                      : "border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:border-blue-300"
                   }`}
                 >
                   {selectedTags.includes(tag) && (
@@ -720,7 +720,7 @@ const PostService = () => {
                   });
                 }
               }}
-              className="w-full flex items-center justify-center gap-2 py-3.5 rounded-[18px] bg-blue-600 text-[14px] font-black text-white shadow-md shadow-blue-500/30 hover:bg-blue-700 transition-colors"
+              className="w-full flex items-center justify-center gap-2 py-3.5 rounded-[18px] bg-blue-600 text-[14px] font-semibold text-white shadow-md shadow-blue-500/30 hover:bg-blue-700 transition-colors"
             >
               <Sparkles className="h-4 w-4" /> Submit Review
             </motion.button>

@@ -41,7 +41,7 @@ const ServiceCard = ({ id, name, category, rating, reviews, distance, price, pri
       whileHover={{ y: -4 }}
       whileTap={{ scale: 0.98 }}
       onClick={() => navigate(`/shop/${id}`)}
-      className="group relative h-44 w-full overflow-hidden rounded-3xl cursor-pointer"
+      className="group relative h-44 w-full overflow-hidden rounded-2xl cursor-pointer"
     >
       <img src={image} alt={name} className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-110" />
       
@@ -62,7 +62,7 @@ const ServiceCard = ({ id, name, category, rating, reviews, distance, price, pri
       {verified && (
         <div className="absolute right-3 top-3 z-10 flex items-center gap-1 rounded-full bg-white/90 dark:bg-slate-900/80 backdrop-blur-md px-2 py-1 shadow-sm">
           <ShieldCheck className="h-3 w-3 text-emerald-600 dark:text-emerald-400" />
-          <span className="text-[9px] font-black uppercase tracking-wide text-emerald-700 dark:text-emerald-400">Verified</span>
+          <span className="text-[9px] font-semibold uppercase tracking-wide text-emerald-700 dark:text-emerald-400">Verified</span>
         </div>
       )}
 
@@ -77,17 +77,17 @@ const ServiceCard = ({ id, name, category, rating, reviews, distance, price, pri
             {rating > 0 && (
               <div className="flex items-center gap-0.5 shrink-0">
                 <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
-                <span className="text-[10px] font-black text-slate-700 dark:text-slate-200">{Number(rating).toFixed(1)}</span>
+                <span className="text-[10px] font-semibold text-slate-700 dark:text-slate-200">{Number(rating).toFixed(1)}</span>
                 {reviews > 0 && <span className="text-[9px] font-medium text-slate-400">({reviews})</span>}
               </div>
             )}
           </div>
-          <h3 className="text-sm font-black text-slate-900 dark:text-white truncate">{name}</h3>
+          <h3 className="text-sm font-semibold text-slate-900 dark:text-white truncate">{name}</h3>
           <p className="text-[10px] font-semibold text-blue-600 dark:text-blue-400 truncate">{category}</p>
         </div>
 
         {/* Persistent Arrow button inside card bottom */}
-        <div className="absolute right-3 top-1/2 -translate-y-1/2 flex h-7 w-7 items-center justify-center rounded-full bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm border border-slate-100 dark:border-slate-700 transition-colors group-hover:bg-blue-600 group-hover:text-white group-hover:border-blue-600">
+        <div className="absolute right-3 top-1/2 -translate-y-1/2 flex h-7 w-7 items-center justify-center rounded-full bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm border border-slate-100 dark:border-slate-800 transition-colors group-hover:bg-blue-600 group-hover:text-white group-hover:border-blue-600">
           <ArrowUpRight className="h-4 w-4" />
         </div>
       </div>

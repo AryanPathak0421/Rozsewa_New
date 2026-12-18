@@ -250,7 +250,7 @@ const ShopDetail = () => {
   if (loading || !provider) {
     return (
       <div className="min-h-screen flex flex-col pt-16">
-        <TopNav />
+        <div className="hidden md:block"><TopNav /></div>
         <div className="flex-1 flex items-center justify-center">
           <Loader2 className="h-10 w-10 animate-spin text-primary" />
         </div>
@@ -260,8 +260,8 @@ const ShopDetail = () => {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-900 pb-28 md:pb-0 font-sans">
-      <TopNav />
+    <div className="min-h-screen bg-white dark:bg-slate-950 pb-28 md:pb-0 font-sans">
+      <div className="hidden md:block"><TopNav /></div>
       {/* Hero Banner */}
       <div className="relative h-72 sm:h-80 w-full bg-slate-900 rounded-b-[3rem] shadow-sm overflow-hidden mb-6 flex items-center justify-center">
         <img src={provider.image} alt={provider.name} className="absolute inset-0 h-full w-full object-cover opacity-40 blur-xl scale-110" />
@@ -283,7 +283,7 @@ const ShopDetail = () => {
           <div className="flex items-start justify-between gap-4">
             <div>
               <div className="flex items-center gap-2">
-                <h1 className="text-2xl sm:text-3xl font-black text-white tracking-tight">{provider.name}</h1>
+                <h1 className="text-2xl sm:text-3xl font-semibold text-white tracking-tight">{provider.name}</h1>
                 {provider.verified && <BadgeCheck className="h-6 w-6 text-blue-400" />}
               </div>
               
@@ -293,11 +293,11 @@ const ShopDetail = () => {
                 </span>
                 <span className="flex items-center gap-1.5"><MapPin className="h-4 w-4 text-emerald-400" /> {provider.address}</span>
                 {!provider.isOnline ? (
-                  <span className="flex items-center gap-1 rounded-[10px] bg-rose-500/80 backdrop-blur-sm px-3 py-1 text-[11px] font-black uppercase text-white shadow-sm border border-rose-400/50">
+                  <span className="flex items-center gap-1 rounded-[10px] bg-rose-500/80 backdrop-blur-sm px-3 py-1 text-[11px] font-semibold uppercase text-white shadow-sm border border-rose-400/50">
                     <X className="h-3.5 w-3.5" /> Offline
                   </span>
                 ) : !provider.isWithinWorkingHours && (
-                  <span className="flex items-center gap-1 rounded-[10px] bg-rose-500/80 backdrop-blur-sm px-3 py-1 text-[11px] font-black uppercase text-white shadow-sm border border-rose-400/50">
+                  <span className="flex items-center gap-1 rounded-[10px] bg-rose-500/80 backdrop-blur-sm px-3 py-1 text-[11px] font-semibold uppercase text-white shadow-sm border border-rose-400/50">
                     <X className="h-3.5 w-3.5" /> Currently Closed
                   </span>
                 )}
@@ -313,22 +313,22 @@ const ShopDetail = () => {
         {/* Trust Badges */}
         <div className="flex gap-3 overflow-x-auto scrollbar-hide pb-2 -mx-1 px-1">
           {provider.warranty && (
-            <div className="flex shrink-0 items-center justify-center gap-2 rounded-2xl border border-emerald-200 dark:border-emerald-500/20 bg-emerald-50 dark:bg-emerald-500/10 px-4 py-2.5 text-[11px] font-black text-emerald-700 dark:text-emerald-400 uppercase tracking-widest shadow-sm">
+            <div className="flex shrink-0 items-center justify-center gap-2 rounded-2xl border border-emerald-200 dark:border-emerald-500/20 bg-emerald-50 dark:bg-emerald-500/10 px-4 py-2.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 shadow-sm">
               <ShieldCheck className="h-4 w-4" /> {provider.warranty}
             </div>
           )}
           {provider.qualifications.map(q => (
-            <div key={q} className="flex shrink-0 items-center justify-center gap-2 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-2.5 text-[11px] font-black text-slate-600 dark:text-slate-300 uppercase tracking-widest shadow-sm">
+            <div key={q} className="flex shrink-0 items-center justify-center gap-2 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-2.5 text-[11px] font-semibold text-slate-600 dark:text-slate-300 shadow-sm">
               <CheckCircle2 className="h-4 w-4 text-blue-500" /> {q}
             </div>
           ))}
         </div>
 
         {/* Tabs */}
-        <div className="flex rounded-[20px] bg-white dark:bg-slate-800 p-1.5 shadow-sm border border-slate-200 dark:border-slate-700">
+        <div className="flex rounded-[20px] bg-white dark:bg-slate-900 p-1.5 shadow-sm border border-slate-200 dark:border-slate-800">
           {[{ id: "services", label: "Services" }, { id: "reviews", label: "Reviews" }, { id: "about", label: "About" }].map((t) => (
             <button key={t.id} onClick={() => setTab(t.id)}
-              className={`flex-1 rounded-[16px] py-3.5 text-[13px] font-black transition-all ${tab === t.id ? "bg-slate-100 dark:bg-slate-700 text-blue-600 dark:text-blue-400 shadow-sm" : "text-slate-500 hover:text-slate-700 dark:text-slate-400"}`}>
+              className={`flex-1 rounded-[16px] py-3.5 text-[13px] font-semibold transition-all ${tab === t.id ? "bg-slate-100 dark:bg-slate-700 text-blue-600 dark:text-blue-400 shadow-sm" : "text-slate-500 hover:text-slate-700 dark:text-slate-400"}`}>
               {t.label}
             </button>
           ))}
@@ -360,29 +360,29 @@ const ShopDetail = () => {
                 });
                 return visibleCombos.length > 0 && (
                 <div className="space-y-3">
-                  <h2 className="text-sm font-black text-slate-900 dark:text-white flex items-center gap-2 uppercase tracking-widest"><Package className="h-4 w-4 text-blue-500" /> Discounted Combos</h2>
+                  <h2 className="text-sm font-semibold text-slate-900 dark:text-white flex items-center gap-2"><Package className="h-4 w-4 text-blue-500" /> Discounted Combos</h2>
                   <div className="grid grid-cols-1 gap-3">
                     {visibleCombos.map((combo) => (
                       <motion.div key={combo.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
-                        className="relative rounded-[20px] border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 overflow-hidden shadow-sm hover:shadow-md transition-all">
+                        className="relative rounded-[20px] border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden shadow-sm hover:shadow-md transition-all">
                         <div className="p-3.5 flex gap-3.5">
                           <div className="h-20 w-20 shrink-0 rounded-[14px] overflow-hidden bg-slate-100 dark:bg-slate-900">
                             <ServiceVisual src={combo.image} name={combo.name} combo iconClassName="h-8 w-8" />
                           </div>
                           <div className="flex-1 min-w-0">
-                            <h3 className="text-[14px] font-black text-slate-900 dark:text-white leading-tight truncate">{combo.name}</h3>
+                            <h3 className="text-[14px] font-semibold text-slate-900 dark:text-white leading-tight truncate">{combo.name}</h3>
                             {combo.description && <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 line-clamp-1">{combo.description}</p>}
                             {combo.serviceType && (
                               <div className="flex flex-wrap gap-1.5 mt-1.5" data-combo-modes>
                                 {serviceModeTags(combo.serviceType, provider?.isHomeVisitAvailable !== false).map(t => (
-                                  <span key={t.key} data-mode={t.key} className={`text-[9px] px-2 py-0.5 rounded-[6px] uppercase tracking-widest font-black border ${t.tone}`}>{t.label}</span>
+                                  <span key={t.key} data-mode={t.key} className={`text-[9px] px-2 py-0.5 rounded-[6px] font-semibold border ${t.tone}`}>{t.label}</span>
                                 ))}
                               </div>
                             )}
                             
                             <div className="flex flex-wrap gap-1.5 mt-2">
                               {combo.services && combo.services.length > 0 && combo.services.map((svc, i) => (
-                                <span key={i} className="text-[9px] font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-900/30 border border-emerald-100 dark:border-emerald-800/50 px-2 py-0.5 rounded-[6px] uppercase tracking-widest">
+                                <span key={i} className="text-[9px] font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-900/30 border border-emerald-100 dark:border-emerald-800/50 px-2 py-0.5 rounded-[6px]">
                                   + {svc.name || svc}
                                 </span>
                               ))}
@@ -392,18 +392,18 @@ const ShopDetail = () => {
                         
                         <div className="px-4 pb-3.5 flex items-center justify-between">
                           <div>
-                            <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-0.5">Combo Price</p>
-                            <p className="text-lg font-black text-slate-900 dark:text-white leading-none">₹{combo.price}</p>
+                            <p className="text-[10px] font-bold text-slate-400 mb-0.5">Combo Price</p>
+                            <p className="text-lg font-semibold text-slate-900 dark:text-white leading-none">₹{combo.price}</p>
                           </div>
                           <div className="shrink-0">
                             {cart[combo.id] ? (
-                              <div className="flex items-center gap-3 bg-blue-50 dark:bg-blue-900/30 rounded-xl p-1 border border-blue-200 dark:border-blue-800 shadow-sm">
-                                <button onClick={() => removeFromCart(combo.id)} className="h-7 w-7 flex items-center justify-center rounded-[8px] bg-white dark:bg-slate-800 text-blue-600 dark:text-blue-400"><Minus className="h-3.5 w-3.5" /></button>
-                                <span className="w-4 text-center text-[12px] font-bold text-slate-900 dark:text-white">{cart[combo.id]}</span>
-                                <button onClick={() => addToCart(combo.id)} className="h-7 w-7 flex items-center justify-center rounded-[8px] bg-blue-600 text-white"><Plus className="h-3.5 w-3.5" /></button>
+                              <div className="flex items-center rounded-lg border border-violet-300 bg-violet-50 text-violet-700 shadow-sm dark:border-violet-700 dark:bg-slate-900 dark:text-violet-300">
+                                <button type="button" aria-label="Remove one" onClick={() => removeFromCart(combo.id)} className="px-2 py-1.5"><Minus className="h-3.5 w-3.5" /></button>
+                                <span className="w-5 text-center text-[13px] font-semibold">{cart[combo.id]}</span>
+                                <button type="button" aria-label="Add one" onClick={() => addToCart(combo.id)} className="px-2 py-1.5"><Plus className="h-3.5 w-3.5" /></button>
                               </div>
                             ) : (
-                              <button onClick={() => addToCart(combo.id)} className="px-5 py-2 bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 border border-blue-200 dark:border-blue-800 text-[11px] font-black uppercase tracking-widest rounded-xl hover:bg-blue-600 hover:text-white transition-all shadow-sm">ADD</button>
+                              <button onClick={() => addToCart(combo.id)} className="rounded-lg border border-slate-200 bg-white px-5 py-1.5 text-[14px] font-semibold text-violet-700 shadow-sm dark:border-slate-700 dark:bg-slate-900 dark:text-violet-300">Add</button>
                             )}
                           </div>
                         </div>
@@ -416,7 +416,7 @@ const ShopDetail = () => {
 
               {/* Individual Services Section */}
               <div className="space-y-3">
-                <h2 className="text-sm font-black text-slate-900 dark:text-white uppercase tracking-widest">Individual Services</h2>
+                <h2 className="text-sm font-semibold text-slate-900 dark:text-white">Individual Services</h2>
 
                 {(() => {
                   // A provider whose overall availability is 24/7 offers every
@@ -445,116 +445,97 @@ const ShopDetail = () => {
                     );
                   }
 
-                  return filteredServices.map((service, idx) => (
-                    <div key={service.id} className="rounded-[20px] border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 overflow-hidden shadow-sm transition-all hover:border-blue-500/30">
-                      <div className="p-3.5" onClick={() => setExpandedPlan(expandedPlan === service.id ? null : service.id)}>
-                        <div className="flex items-start justify-between gap-3 cursor-pointer">
-                          <div className="flex gap-3 flex-1 min-w-0">
-                            {/* Its own photo, or an icon for the service — every
-                                service without one showed the same stock spa photo. */}
-                            <div className="h-16 w-16 sm:h-20 sm:w-20 shrink-0 overflow-hidden rounded-[14px] shadow-sm bg-slate-100 dark:bg-slate-900">
-                              <ServiceVisual src={service.image} name={service.name} hint={`${service.description || ""} ${provider?.category || ""}`} iconClassName="h-7 w-7" />
+                  return filteredServices.map((service) => {
+                    const plan = service.plans[0];
+                    const qty = cart[plan.id] || 0;
+                    const open = expandedPlan === service.id;
+                    const hasDetails = service.amenities?.length > 0 || service.serviceDetails?.length > 0 || (service.description || "").length > 90;
+                    return (
+                      <div key={service.id} className="border-b border-slate-100 pb-6 pt-2 dark:border-slate-800" data-service-card>
+                        <div className="flex gap-3.5">
+                          <div className="min-w-0 flex-1">
+                            <h3 className="text-[15px] font-semibold leading-snug text-slate-900 dark:text-white">{service.name}</h3>
+                            <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                              <span className="text-[12px] text-slate-500 dark:text-slate-400">{service.duration}</span>
+                              {/* Where the service is offered, as the partner ticked it. Home
+                                  Visit shows unless the partner has home visits switched off. */}
+                              {serviceModeTags(service.serviceType, provider?.isHomeVisitAvailable !== false).map(t => (
+                                <span key={t.key} data-mode={t.key} className={`text-[10px] px-1.5 py-0.5 rounded-md font-semibold border ${t.tone}`}>
+                                  {t.label}
+                                </span>
+                              ))}
                             </div>
-                            <div className="flex-1 min-w-0">
-                              <h3 className="text-[14px] font-bold text-slate-900 dark:text-white truncate">
-                                {service.name}
-                              </h3>
-                              <div className="flex flex-wrap items-center gap-1.5 mt-1">
-                                <span className="text-[9px] font-bold text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-2 py-0.5 rounded-[6px] tracking-widest uppercase">{service.duration}</span>
-                                {/* Where the service is offered, as the partner ticked it. Home
-                                    Visit used to be left out; it shows unless the partner has
-                                    home visits switched off (checkout offers At Shop only then). */}
-                                {serviceModeTags(service.serviceType, provider?.isHomeVisitAvailable !== false).map(t => (
-                                  <span key={t.key} data-mode={t.key} className={`text-[9px] px-2 py-0.5 rounded-[6px] uppercase tracking-widest font-black border ${t.tone}`}>
-                                    {t.label}
-                                  </span>
-                                ))}
-                              </div>
-                              {service.description && <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 line-clamp-1">{service.description}</p>}
-                            </div>
+                            <p className="mt-1.5 text-[14px] font-semibold text-slate-900 dark:text-white">
+                              ₹{plan.price}
+                              {plan.discountPercent > 0 && (
+                                <span className="ml-1.5 text-[12px] font-normal text-slate-400 line-through" data-original-price>₹{plan.originalPrice}</span>
+                              )}
+                              {plan.discountPercent > 0 && (
+                                <span className="ml-1.5 text-[12px] font-semibold text-emerald-600 dark:text-emerald-400">{plan.discountPercent}% OFF</span>
+                              )}
+                            </p>
+                            {service.description && <p className="mt-1 text-[12.5px] leading-snug text-slate-500 line-clamp-2 dark:text-slate-400">{service.description}</p>}
+                            {hasDetails && (
+                              <button type="button" onClick={() => setExpandedPlan(open ? null : service.id)} className="mt-1.5 text-[13px] font-semibold text-violet-700 dark:text-violet-300">
+                                {open ? "Hide details" : "View details"}
+                              </button>
+                            )}
                           </div>
-                          <div className={`shrink-0 h-7 w-7 rounded-full bg-slate-50 dark:bg-slate-700 flex items-center justify-center transition-transform ${expandedPlan === service.id ? "rotate-180 bg-blue-50 dark:bg-blue-900/30 text-blue-600" : "text-slate-400"}`}>
-                            <ChevronDown className="h-4 w-4" />
+                          {/* Its own photo, or an icon for the service, with Add over it. */}
+                          <div className="relative w-[96px] shrink-0">
+                            <div className="h-[96px] w-[96px] overflow-hidden rounded-xl bg-[#f3f3f6] dark:bg-slate-800">
+                              <ServiceVisual src={service.image} name={service.name} hint={`${service.description || ""} ${provider?.category || ""}`} iconClassName="h-8 w-8" />
+                            </div>
+                            <div className="absolute -bottom-3 left-1/2 -translate-x-1/2">
+                              {qty ? (
+                                <div className="flex items-center rounded-lg border border-violet-300 bg-violet-50 text-violet-700 shadow-sm dark:border-violet-700 dark:bg-slate-900 dark:text-violet-300">
+                                  <button type="button" aria-label="Remove one" onClick={() => removeFromCart(plan.id)} className="px-2 py-1.5"><Minus className="h-3.5 w-3.5" /></button>
+                                  <span className="w-5 text-center text-[13px] font-semibold">{qty}</span>
+                                  <button type="button" aria-label="Add one" onClick={() => addToCart(plan.id)} className="px-2 py-1.5"><Plus className="h-3.5 w-3.5" /></button>
+                                </div>
+                              ) : (
+                                <button type="button" onClick={() => addToCart(plan.id)} className="rounded-lg border border-slate-200 bg-white px-5 py-1.5 text-[14px] font-semibold text-violet-700 shadow-sm dark:border-slate-700 dark:bg-slate-900 dark:text-violet-300">
+                                  Add
+                                </button>
+                              )}
+                            </div>
                           </div>
                         </div>
+
+                        <AnimatePresence>
+                          {open && (
+                            <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="mt-4 overflow-hidden rounded-xl bg-slate-50 p-3.5 dark:bg-slate-900">
+                              {service.description && <p className="mb-3 text-[12.5px] text-slate-600 dark:text-slate-400">{service.description}</p>}
+                              {service.amenities?.length > 0 && (
+                                <div className="mb-3">
+                                  <h5 className="mb-1.5 text-[12px] font-semibold text-slate-500">What's included</h5>
+                                  <ul className="space-y-1">
+                                    {service.amenities.map((item, i) => (
+                                      <li key={i} className="flex items-start gap-1.5 text-[12.5px] text-slate-700 dark:text-slate-300">
+                                        <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-500" /> <span>{item}</span>
+                                      </li>
+                                    ))}
+                                  </ul>
+                                </div>
+                              )}
+                              {service.serviceDetails?.length > 0 && (
+                                <div>
+                                  <h5 className="mb-1.5 text-[12px] font-semibold text-slate-500">Details</h5>
+                                  <ul className="space-y-1">
+                                    {service.serviceDetails.map((item, i) => (
+                                      <li key={i} className="flex items-start gap-1.5 text-[12.5px] text-slate-700 dark:text-slate-300">
+                                        <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-slate-400" /> <span>{item}</span>
+                                      </li>
+                                    ))}
+                                  </ul>
+                                </div>
+                              )}
+                            </motion.div>
+                          )}
+                        </AnimatePresence>
                       </div>
-
-                      <AnimatePresence>
-                        {(expandedPlan === service.id || servicesList.length === 1) && (
-                          <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="border-t border-slate-100 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-900/50">
-                            
-                            {/* Amenities & Service Details section */}
-                            {(service.amenities?.length > 0 || service.serviceDetails?.length > 0 || service.description) && (
-                              <div className="p-4 border-b border-slate-100 dark:border-slate-700">
-                                {service.description && (
-                                  <div className="mb-3">
-                                    <h5 className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1">About Service</h5>
-                                    <p className="text-[12px] text-slate-600 dark:text-slate-400">{service.description}</p>
-                                  </div>
-                                )}
-                                {service.amenities?.length > 0 && (
-                                  <div className="mb-3">
-                                    <h5 className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1.5">Amenities / Inclusions</h5>
-                                    <ul className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
-                                      {service.amenities.map((item, idx) => (
-                                        <li key={idx} className="flex items-start gap-1.5 text-[11px] font-medium text-slate-700 dark:text-slate-300">
-                                          <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-500 mt-0.5" />
-                                          <span>{item}</span>
-                                        </li>
-                                      ))}
-                                    </ul>
-                                  </div>
-                                )}
-                                {service.serviceDetails?.length > 0 && (
-                                  <div>
-                                    <h5 className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1.5">Details</h5>
-                                    <ul className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
-                                      {service.serviceDetails.map((item, idx) => (
-                                        <li key={idx} className="flex items-start gap-1.5 text-[11px] font-medium text-slate-700 dark:text-slate-300">
-                                          <div className="h-1.5 w-1.5 rounded-full bg-slate-300 dark:bg-slate-600 mt-1.5 shrink-0" />
-                                          <span>{item}</span>
-                                        </li>
-                                      ))}
-                                    </ul>
-                                  </div>
-                                )}
-                              </div>
-                            )}
-
-                            {service.plans.map((plan, i) => (
-                              <div key={plan.id} className={`p-4 flex flex-row items-center justify-between gap-4 ${i !== service.plans.length - 1 ? "border-b border-slate-100 dark:border-slate-700" : ""}`}>
-                                <div className="flex-1 min-w-0">
-                                  <h4 className="text-[14px] font-bold text-slate-900 dark:text-white truncate">{plan.name}</h4>
-                                  <p className="text-base font-black text-blue-600 dark:text-blue-400 mt-0.5">
-                                    ₹{plan.price}
-                                    {plan.discountPercent > 0 && (
-                                      <span className="ml-2 text-xs font-bold text-slate-400 line-through" data-original-price>₹{plan.originalPrice}</span>
-                                    )}
-                                    {plan.discountPercent > 0 && (
-                                      <span className="ml-2 rounded-md bg-emerald-100 px-1.5 py-0.5 text-[10px] font-black text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300">{plan.discountPercent}% OFF</span>
-                                    )}
-                                  </p>
-                                </div>
-                                <div className="flex items-center gap-2 shrink-0">
-                                  {cart[plan.id] ? (
-                                    <div className="flex items-center gap-2 rounded-xl border border-blue-500 bg-blue-50 dark:bg-blue-900/30 p-1 shadow-sm">
-                                      <button onClick={() => removeFromCart(plan.id)} className="flex h-7 w-7 items-center justify-center rounded-[8px] bg-white dark:bg-slate-800 text-blue-600 dark:text-blue-400 shadow-sm"><Minus className="h-3.5 w-3.5" /></button>
-                                      <span className="w-4 text-center text-[12px] font-bold text-slate-900 dark:text-white">{cart[plan.id]}</span>
-                                      <button onClick={() => addToCart(plan.id)} className="flex h-7 w-7 items-center justify-center rounded-[8px] bg-blue-600 text-white shadow-sm"><Plus className="h-3.5 w-3.5" /></button>
-                                    </div>
-                                  ) : (
-                                    <button onClick={() => addToCart(plan.id)} className="rounded-[10px] border border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-900/20 px-5 py-2 text-[11px] font-black uppercase tracking-widest text-blue-600 dark:text-blue-400 hover:bg-blue-600 hover:text-white hover:border-blue-600 transition-all shadow-sm">
-                                      ADD
-                                    </button>
-                                  )}
-                                </div>
-                              </div>
-                            ))}
-                          </motion.div>
-                        )}
-                      </AnimatePresence>
-                    </div>
-                  ));
+                    );
+                  });
                 })()}
               </div>
             </motion.div>
@@ -569,11 +550,11 @@ const ShopDetail = () => {
                 return (
                   <div className="flex flex-col sm:flex-row items-center gap-6 rounded-[24px] border border-amber-200 dark:border-amber-900/50 bg-gradient-to-br from-amber-50 to-white dark:from-amber-950/20 dark:to-slate-900 p-6 shadow-sm">
                     <div className="text-center w-full sm:w-32 shrink-0 border-b sm:border-b-0 sm:border-r border-amber-200/50 dark:border-amber-900/50 pb-4 sm:pb-0 sm:pr-6">
-                      <p className="text-5xl font-black text-amber-500">{avgRating}</p>
+                      <p className="text-5xl font-semibold text-amber-500">{avgRating}</p>
                       <div className="flex justify-center gap-1 mt-2">
                         {[1, 2, 3, 4, 5].map(s => <Star key={s} className={`h-4 w-4 ${s <= Math.round(parseFloat(avgRating)) ? "fill-amber-400 text-amber-400" : "text-amber-200 dark:text-slate-700"}`} />)}
                       </div>
-                      <p className="text-[11px] font-bold uppercase tracking-widest text-amber-600/70 mt-2">{totalReviews} ratings</p>
+                      <p className="text-[11px] font-bold text-amber-600/70 mt-2">{totalReviews} ratings</p>
                     </div>
                     <div className="flex-1 w-full space-y-2">
                       {[5, 4, 3, 2, 1].map((n) => {
@@ -584,7 +565,7 @@ const ShopDetail = () => {
                             <div className="flex items-center gap-1 w-8 shrink-0">
                               <span className="text-[11px] font-bold text-slate-600 dark:text-slate-400">{n}</span><Star className="h-3 w-3 text-amber-400 fill-amber-400" />
                             </div>
-                            <div className="flex-1 h-2.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                            <div className="flex-1 h-2.5 rounded-full bg-slate-100 dark:bg-slate-900 overflow-hidden">
                               <div className="h-full bg-amber-400 rounded-full" style={{ width: `${percentage}%` }} />
                             </div>
                           </div>
@@ -596,7 +577,7 @@ const ShopDetail = () => {
               })()}
 
               <div className="space-y-4">
-                <h3 className="text-sm font-black text-slate-900 dark:text-white uppercase tracking-widest">Customer Reviews</h3>
+                <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Customer Reviews</h3>
                 {reviewsList.length === 0 ? (
                   <p className="text-center text-sm font-medium text-slate-500 py-10 bg-slate-50 dark:bg-slate-900 rounded-[24px] border border-slate-200 dark:border-slate-800">No reviews yet.</p>
                 ) : reviewsList.map(r => (
@@ -612,7 +593,7 @@ const ShopDetail = () => {
                       <div className="flex gap-0.5">{[1, 2, 3, 4, 5].map(s => <Star key={s} className={`h-3.5 w-3.5 ${s <= r.rating ? "fill-amber-400 text-amber-400" : "text-slate-200 dark:text-slate-700"}`} />)}</div>
                     </div>
                     <p className="text-[13px] text-slate-600 dark:text-slate-300 leading-relaxed">{r.review}</p>
-                    {r.service && <p className="text-[10px] font-bold uppercase tracking-widest text-emerald-600 dark:text-emerald-400 mt-3 inline-block bg-emerald-50 dark:bg-emerald-900/30 px-3 py-1 rounded-full border border-emerald-100 dark:border-emerald-800">Service: {r.service}</p>}
+                    {r.service && <p className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 mt-3 inline-block bg-emerald-50 dark:bg-emerald-900/30 px-3 py-1 rounded-full border border-emerald-100 dark:border-emerald-800">Service: {r.service}</p>}
                   </div>
                 ))}
               </div>
@@ -622,13 +603,13 @@ const ShopDetail = () => {
           {tab === "about" && (
             <motion.div key="about" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} className="space-y-6">
               <div className="rounded-[24px] border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-sm">
-                <h3 className="text-sm font-black text-slate-900 dark:text-white uppercase tracking-widest mb-3">About Provider</h3>
+                <h3 className="text-sm font-semibold text-slate-900 dark:text-white mb-3">About Provider</h3>
                 <p className="text-[13px] text-slate-600 dark:text-slate-400 leading-relaxed">{provider.about}</p>
               </div>
 
               {provider.portfolio?.length > 0 && (
                 <div className="rounded-[24px] border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-sm mt-6">
-                  <h3 className="text-sm font-black text-slate-900 dark:text-white uppercase tracking-widest mb-4 flex items-center gap-2"><Camera className="h-5 w-5 text-blue-500" /> Previous Work</h3>
+                  <h3 className="text-sm font-semibold text-slate-900 dark:text-white mb-4 flex items-center gap-2"><Camera className="h-5 w-5 text-blue-500" /> Previous Work</h3>
                   <div className="grid grid-cols-2 gap-4">
                     {provider.portfolio.map((p, i) => (
                       <div key={i} className="col-span-2 grid grid-cols-2 gap-4">
@@ -636,7 +617,7 @@ const ShopDetail = () => {
                           <div className="group relative rounded-2xl overflow-hidden aspect-video border border-slate-200 dark:border-slate-800 shadow-sm">
                             <img src={p.before} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" alt="Before" />
                             <div className="absolute inset-0 bg-black/40 flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                              <span className="text-[10px] font-bold text-white uppercase tracking-widest border border-white/50 px-3 py-1.5 rounded-full backdrop-blur-sm">Before</span>
+                              <span className="text-[10px] font-bold text-white border border-white/50 px-3 py-1.5 rounded-full backdrop-blur-sm">Before</span>
                             </div>
                           </div>
                         )}
@@ -644,7 +625,7 @@ const ShopDetail = () => {
                           <div className="group relative rounded-2xl overflow-hidden aspect-video border border-slate-200 dark:border-slate-800 shadow-sm">
                             <img src={p.after} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" alt="After" />
                             <div className="absolute inset-0 bg-black/40 flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                              <span className="text-[10px] font-bold text-white uppercase tracking-widest border border-white/50 px-3 py-1.5 rounded-full backdrop-blur-sm">After</span>
+                              <span className="text-[10px] font-bold text-white border border-white/50 px-3 py-1.5 rounded-full backdrop-blur-sm">After</span>
                             </div>
                           </div>
                         )}
@@ -658,29 +639,25 @@ const ShopDetail = () => {
         </AnimatePresence>
       </main>
 
-      {/* Cart Float */}
+      {/* Cart bar (UC-style): count, total, View cart */}
       <AnimatePresence>
         {cartCount > 0 && (
-          <motion.div initial={{ y: 100 }} animate={{ y: 0 }} exit={{ y: 100 }} className="fixed bottom-24 left-0 right-0 z-40 p-4 flex justify-center pointer-events-none">
-            <div className="w-full max-w-sm pointer-events-auto">
-              <div className="flex w-full items-center justify-between rounded-full bg-slate-900 px-6 py-3 shadow-[0_20px_40px_-10px_rgba(0,0,0,0.3)] border border-slate-700/50">
-                <div className="flex flex-col text-left">
-                  <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{cartCount} item{cartCount > 1 ? 's' : ''}</span>
-                  <span className="text-base font-black text-white leading-tight">₹{cartTotal}</span>
-                </div>
-                <button
-                  onClick={handleCheckout}
-                  disabled={!provider.isOnline || !provider.isWithinWorkingHours}
-                  className={`flex items-center gap-2 rounded-full px-5 py-2.5 text-[11px] font-bold tracking-wide transition-all ${(!provider.isOnline || !provider.isWithinWorkingHours) ? 'bg-slate-700 text-slate-400 cursor-not-allowed' : 'bg-blue-600 text-white hover:bg-blue-700 active:scale-95'}`}
-                >
-                  {!provider.isOnline ? 'Offline' : !provider.isWithinWorkingHours ? 'Closed' : 'Continue'} <ArrowRight className="h-3.5 w-3.5" />
-                </button>
-              </div>
+          <motion.div initial={{ y: 100 }} animate={{ y: 0 }} exit={{ y: 100 }} className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white px-4 pb-4 pt-3 dark:border-slate-800 dark:bg-slate-950">
+            <div className="mx-auto flex max-w-2xl items-center gap-3">
+              <span className="rounded-md bg-slate-100 px-2 py-1 text-[13px] font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-200">{cartCount}</span>
+              <span className="flex-1 text-[16px] font-semibold text-slate-900 dark:text-white">₹{cartTotal}</span>
+              <button
+                onClick={handleCheckout}
+                disabled={!provider.isOnline || !provider.isWithinWorkingHours}
+                className="rounded-xl bg-violet-700 px-8 py-3 text-[15px] font-semibold text-white transition-colors hover:bg-violet-800 disabled:bg-slate-200 disabled:text-slate-500 dark:disabled:bg-slate-800"
+              >
+                {!provider.isOnline ? "Offline" : !provider.isWithinWorkingHours ? "Closed" : "View cart"}
+              </button>
             </div>
           </motion.div>
         )}
       </AnimatePresence>
-      <BottomNav />
+      {cartCount === 0 && <BottomNav />}
     </div>
   );
 };

@@ -128,7 +128,7 @@ const WelfareFundCard = ({ walletBalance = 0, onContributed }) => {
     <div className="rounded-[24px] border border-border bg-card p-5 space-y-4">
       <div className="flex items-start justify-between gap-3">
         <div className="flex flex-col">
-          <span className="flex items-center gap-1.5 text-sm font-black text-foreground">
+          <span className="flex items-center gap-1.5 text-sm font-semibold text-foreground">
             <ShieldCheck className="h-4 w-4 text-emerald-500" />
             RozSewa Welfare Fund
           </span>
@@ -152,8 +152,8 @@ const WelfareFundCard = ({ walletBalance = 0, onContributed }) => {
         <div className="flex flex-wrap items-center gap-x-5 gap-y-2 rounded-2xl bg-muted/50 px-4 py-3">
           {given.contributionsCount > 0 && (
             <div>
-              <p className="text-[9px] font-black uppercase tracking-wider text-muted-foreground">You have given</p>
-              <p className="text-sm font-black text-foreground">
+              <p className="text-[9px] font-semibold text-muted-foreground">You have given</p>
+              <p className="text-sm font-semibold text-foreground">
                 ₹{given.totalContributed.toLocaleString("en-IN")}
                 <span className="text-[10px] font-bold text-muted-foreground ml-1.5">
                   over {given.contributionsCount} {given.contributionsCount === 1 ? "time" : "times"}
@@ -163,8 +163,8 @@ const WelfareFundCard = ({ walletBalance = 0, onContributed }) => {
           )}
           {fund && (
             <div>
-              <p className="text-[9px] font-black uppercase tracking-wider text-muted-foreground">Fund raised</p>
-              <p className="text-sm font-black text-foreground flex items-center gap-1.5">
+              <p className="text-[9px] font-semibold text-muted-foreground">Fund raised</p>
+              <p className="text-sm font-semibold text-foreground flex items-center gap-1.5">
                 ₹{fund.totalRaised.toLocaleString("en-IN")}
                 <span className="flex items-center gap-1 text-[10px] font-bold text-muted-foreground">
                   <Users className="h-3 w-3" />

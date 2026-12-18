@@ -158,8 +158,8 @@ const ShopListing = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 pb-20 md:pb-0">
-      <TopNav />
+    <div className="min-h-screen bg-white dark:bg-slate-950 pb-20 md:pb-0">
+      <div className="hidden md:block"><TopNav /></div>
       
       {/* Header */}
       {/* z-30, not z-10: <main> below is position:static, so its own
@@ -171,7 +171,7 @@ const ShopListing = () => {
         <div className="max-w-6xl mx-auto flex flex-col gap-6">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-4">
-              <motion.button whileTap={{ scale: 0.9 }} onClick={() => navigate('/')} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white dark:bg-slate-800 shadow-sm border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300">
+              <motion.button whileTap={{ scale: 0.9 }} onClick={() => navigate('/')} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-slate-900 dark:text-white hover:bg-slate-100 dark:hover:bg-slate-800">
                 <ArrowLeft className="h-5 w-5" />
               </motion.button>
               <div>
@@ -193,7 +193,7 @@ const ShopListing = () => {
               <motion.button 
                 whileTap={{ scale: 0.95 }}
                 onClick={() => setIsFilterOpen(true)}
-                className="relative flex h-10 items-center gap-2 rounded-full bg-white dark:bg-slate-800 px-4 shadow-sm border border-slate-200 dark:border-slate-700"
+                className="relative flex h-10 items-center gap-2 rounded-full bg-white dark:bg-slate-900 px-4 shadow-sm border border-slate-200 dark:border-slate-800"
               >
                 <Filter className="h-4 w-4 text-slate-700 dark:text-slate-300" />
                 <span className="text-[13px] font-bold text-slate-700 dark:text-slate-300 hidden sm:inline">Filters</span>
@@ -265,7 +265,7 @@ const ShopListing = () => {
             ))}
             {sorted.length === 0 && !loading && (
               <div className="col-span-full py-16 flex flex-col items-center justify-center">
-                <div className="h-16 w-16 bg-slate-100 dark:bg-slate-800 rounded-full flex items-center justify-center mb-4">
+                <div className="h-16 w-16 bg-slate-100 dark:bg-slate-900 rounded-full flex items-center justify-center mb-4">
                   <Filter className="h-8 w-8 text-slate-400" />
                 </div>
                 {serviceName && activeFiltersCount === 0 ? (
@@ -437,7 +437,7 @@ const ShopListing = () => {
                     <div className="flex flex-col gap-6 pt-2">
                       <div className="flex items-center justify-between">
                         <span className="text-sm font-bold text-slate-800 dark:text-white">Search Radius</span>
-                        <span className="text-sm font-black text-blue-600">{radius} km</span>
+                        <span className="text-sm font-semibold text-blue-600">{radius} km</span>
                       </div>
                       <input 
                         type="range" 
@@ -461,7 +461,7 @@ const ShopListing = () => {
               <div className="p-4 border-t border-slate-100 dark:border-slate-800 shadow-[0_-10px_20px_-10px_rgba(0,0,0,0.1)]">
                 <button 
                   onClick={() => setIsFilterOpen(false)}
-                  className="w-full h-12 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 transition-colors shadow-lg shadow-blue-600/20 flex items-center justify-center gap-2"
+                  className="w-full h-12 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 transition-colors shadow-sm flex items-center justify-center gap-2"
                 >
                   Apply Filters
                 </button>

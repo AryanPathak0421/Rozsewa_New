@@ -53,7 +53,7 @@ const OfferCard = ({ offer, compact = false }) => {
     <motion.div
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
-      className={`flex shrink-0 flex-col overflow-hidden rounded-3xl border border-border bg-card shadow-sm ${
+      className={`flex shrink-0 flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-sm ${
         compact ? "w-[260px]" : "w-full"
       }`}
     >
@@ -65,7 +65,7 @@ const OfferCard = ({ offer, compact = false }) => {
             className="h-full w-full object-cover"
             loading="lazy"
           />
-          <span className="absolute right-3 top-3 flex items-center gap-1 rounded-full bg-rose-600 px-2.5 py-1 text-[11px] font-black uppercase tracking-wide text-white shadow-md">
+          <span className="absolute right-3 top-3 flex items-center gap-1 rounded-full bg-rose-600 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-white shadow-md">
             <Tag className="h-3 w-3" />
             {offer.discountPercent}% OFF
           </span>
@@ -73,22 +73,22 @@ const OfferCard = ({ offer, compact = false }) => {
       )}
 
       <div className="flex flex-1 flex-col p-4">
-        <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+        <p className="text-[10px] font-semibold text-muted-foreground">
           🎁 {offer.categoryName || "Offer"}
         </p>
-        <h3 className="mt-1 text-sm font-black uppercase leading-tight tracking-tight text-foreground">
+        <h3 className="mt-1 text-sm font-semibold uppercase leading-tight tracking-tight text-foreground">
           {offer.serviceName}
         </h3>
 
         <div className="mt-3 flex flex-wrap items-baseline gap-2">
-          <span className="text-2xl font-black tabular-nums text-foreground">
+          <span className="text-2xl font-semibold tabular-nums text-foreground">
             ₹{offer.offerPrice.toLocaleString("en-IN")}
           </span>
           <span className="text-sm font-bold text-muted-foreground line-through">
             ₹{offer.originalPrice.toLocaleString("en-IN")}
           </span>
           {!offer.image && (
-            <span className="flex items-center gap-1 rounded-full bg-rose-50 px-2 py-0.5 text-[11px] font-black uppercase tracking-wide text-rose-600 dark:bg-rose-950/30 dark:text-rose-400">
+            <span className="flex items-center gap-1 rounded-full bg-rose-50 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-rose-600 dark:bg-rose-950/30 dark:text-rose-400">
               <Tag className="h-3 w-3" />
               {offer.discountPercent}% OFF
             </span>
@@ -117,7 +117,7 @@ const OfferCard = ({ offer, compact = false }) => {
         <motion.button
           whileTap={{ scale: 0.97 }}
           onClick={handleBookNow}
-          className="mt-4 h-11 w-full rounded-xl bg-primary text-xs font-black uppercase tracking-widest text-primary-foreground shadow-sm transition hover:opacity-90"
+          className="mt-4 h-11 w-full rounded-xl bg-primary text-xs font-semibold text-primary-foreground shadow-sm transition hover:opacity-90"
         >
           Book Now
         </motion.button>

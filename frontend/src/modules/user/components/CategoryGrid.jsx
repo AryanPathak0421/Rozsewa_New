@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
+import { useScrollLock } from "@/lib/scrollLock";
 import * as LucideIcons from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import API from "@/lib/api";
@@ -53,6 +54,9 @@ const CategoryGrid = ({ showAll = true, mode = "partner", searchQuery = "" }) =>
   const navigate = useNavigate();
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
+  // "All services" sheet: the categories that don't fit in the first row.
+  const [showSheet, setShowSheet] = useState(false);
+  useScrollLock(showSheet);
 
   useEffect(() => {
     fetchCategories();
@@ -98,7 +102,11 @@ const CategoryGrid = ({ showAll = true, mode = "partner", searchQuery = "" }) =>
     !searchQuery || cat.name.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
-  const displayList = showAll ? filteredCategories : filteredCategories.slice(0, 6);
+  // Collapsed: the first five, then an "All services" tile that opens the
+  // rest in a sheet (Urban Company style). Six or fewer all fit.
+  const collapsed = !showAll && filteredCategories.length > 6;
+  const displayList = collapsed ? filteredCategories.slice(0, 5) : filteredCategories;
+  const restList = collapsed ? filteredCategories.slice(5) : [];
 
   if (loading) return (
     <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-3 sm:gap-4 pb-4 items-stretch">
@@ -168,13 +176,76 @@ const CategoryGrid = ({ showAll = true, mode = "partner", searchQuery = "" }) =>
   };
 
   return (
-    <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-3 sm:gap-4 pb-4 items-stretch">
-      {displayList.map((cat, i) => (
-        <div className="flex w-full h-full" key={cat._id}>
-          {renderCategory(cat, i, true)}
-        </div>
-      ))}
-    </div>
+    <>
+      <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-3 sm:gap-4 pb-4 items-stretch">
+        {displayList.map((cat, i) => (
+          <div className="flex w-full h-full" key={cat._id}>
+            {renderCategory(cat, i, true)}
+          </div>
+        ))}
+        {collapsed && (
+          <div className="flex w-full h-full">
+            <motion.button
+              type="button"
+              whileTap={{ scale: 0.95 }}
+              onClick={() => setShowSheet(true)}
+              className="group relative flex flex-col items-center text-center w-full h-full"
+              aria-haspopup="dialog"
+            >
+              <div className="relative flex items-center justify-center w-full aspect-square rounded-2xl bg-[#f3f3f6] dark:bg-slate-800/80 mb-2 mx-auto shrink-0">
+                <LucideIcons.Grip className="w-9 h-9 text-slate-700 dark:text-slate-200" strokeWidth={2.25} />
+              </div>
+              <div className="flex-1 flex items-center justify-center w-full px-1 pb-1">
+                <span className="text-[11px] sm:text-[12px] font-semibold leading-[1.2] text-slate-700 dark:text-slate-200">All services</span>
+              </div>
+            </motion.button>
+          </div>
+        )}
+      </div>
+
+      {/* All services sheet: the remaining categories */}
+      <AnimatePresence>
+        {showSheet && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setShowSheet(false)}
+            className="fixed inset-0 z-[60] flex items-end justify-center bg-slate-900/50 sm:items-center sm:p-4"
+          >
+            <motion.div
+              initial={{ y: "100%" }}
+              animate={{ y: 0 }}
+              exit={{ y: "100%" }}
+              transition={{ type: "spring", damping: 28, stiffness: 300 }}
+              onClick={(e) => e.stopPropagation()}
+              role="dialog"
+              aria-label="All services"
+              className="relative flex max-h-[85vh] w-full max-w-lg flex-col rounded-t-3xl bg-white shadow-2xl dark:bg-slate-900 sm:rounded-3xl"
+            >
+              <button
+                type="button"
+                onClick={() => setShowSheet(false)}
+                aria-label="Close"
+                className="absolute -top-12 right-3 flex h-9 w-9 items-center justify-center rounded-full bg-white text-slate-900 shadow dark:bg-slate-800 dark:text-white"
+              >
+                <LucideIcons.X className="h-5 w-5" />
+              </button>
+              <h3 className="px-5 pb-3 pt-5 text-[20px] font-semibold text-slate-900 dark:text-white">All services</h3>
+              <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-6">
+                <div className="grid grid-cols-3 sm:grid-cols-4 gap-3 items-stretch">
+                  {restList.map((cat, i) => (
+                    <div className="flex w-full h-full" key={cat._id}>
+                      {renderCategory(cat, i + 5, true)}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </>
   );
 };
 

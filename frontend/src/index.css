@@ -141,6 +141,18 @@
 }
 
 @layer utilities {
+  /* Horizontal rows and carousels scroll by swipe; no visible scrollbar.
+     Both names are used across the app but were never defined. */
+  .scrollbar-hide,
+  .scrollbar-none {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .scrollbar-hide::-webkit-scrollbar,
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+
   .glass {
     @apply bg-white/70 backdrop-blur-xl border border-white/20 shadow-lg dark:bg-[#212121] dark:border-[#212121] dark:shadow-none;
   }

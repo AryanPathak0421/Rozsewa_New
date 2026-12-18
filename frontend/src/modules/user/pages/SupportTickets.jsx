@@ -9,6 +9,7 @@ import { useToast } from "@/components/ui/use-toast";
 import API from "@/lib/api";
 import { useSocket } from "@/context/SocketContext";
 import SupportTicketThread, { ticketNumber, lastSpeaker } from "@/components/support/SupportTicketThread";
+import PageHeader from "@/modules/user/components/PageHeader";
 
 const SupportTickets = () => {
   const navigate = useNavigate();
@@ -73,22 +74,16 @@ const SupportTickets = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background pb-20 md:pb-0">
-      <TopNav />
-      <main className="container max-w-2xl px-4 py-6 space-y-6">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <motion.button whileTap={{ scale: 0.9 }} onClick={() => navigate('/profile')}
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-border hover:bg-muted shrink-0">
-              <ArrowLeft className="h-5 w-5" />
-            </motion.button>
-            <h1 className="text-xl font-bold text-foreground">Support Tickets</h1>
-          </div>
+    <div className="min-h-screen bg-white dark:bg-slate-950 pb-20 md:pb-0">
+      <PageHeader title="Support Tickets" back="/profile"
+        right={(
           <motion.button whileTap={{ scale: 0.95 }} onClick={() => setShowCreate(true)}
             className="flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-xs font-bold text-primary-foreground shadow-lg shadow-primary/20">
             <Plus className="h-4 w-4" /> New Ticket
           </motion.button>
-        </div>
+        )}
+      />
+      <main className="container max-w-2xl px-4 py-6 space-y-6">
 
         {/* Tickets List */}
         <div className="space-y-4">
@@ -140,7 +135,7 @@ const SupportTickets = () => {
               className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-sm"
               onClick={() => { setOpenTicket(null); fetchTickets(); }}>
               <motion.div initial={{ y: 100 }} animate={{ y: 0 }} exit={{ y: 100 }} onClick={(e) => e.stopPropagation()}
-                className="w-full max-w-lg rounded-t-3xl sm:rounded-3xl bg-card p-5 border border-border shadow-2xl max-h-[92vh] overflow-y-auto">
+                className="w-full max-w-lg rounded-t-3xl sm:rounded-2xl bg-card p-5 border border-border shadow-2xl max-h-[92vh] overflow-y-auto">
                 <div className="flex items-start justify-between gap-3 mb-4">
                   <div className="min-w-0">
                     <p className="text-[10px] font-bold uppercase text-muted-foreground">Ticket {ticketNumber(openTicket)} · {openTicket.status}</p>
@@ -161,26 +156,26 @@ const SupportTickets = () => {
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
               className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-foreground/40 backdrop-blur-sm p-4">
               <motion.div initial={{ y: 100 }} animate={{ y: 0 }} exit={{ y: 100 }}
-                className="w-full max-w-md rounded-t-3xl sm:rounded-3xl bg-card border border-border shadow-2xl">
+                className="w-full max-w-md rounded-t-3xl sm:rounded-2xl bg-card border border-border shadow-2xl">
                 <div className="flex items-center justify-between border-b border-border p-4">
                   <h3 className="text-lg font-bold text-foreground">Create Ticket</h3>
                   <button onClick={() => setShowCreate(false)} className="rounded-full p-2 hover:bg-muted"><X className="h-5 w-5" /></button>
                 </div>
                 <form onSubmit={handleCreate} className="p-4 space-y-4">
                   <div>
-                    <label className="block text-xs font-bold text-foreground uppercase tracking-wider mb-2">Subject</label>
+                    <label className="block text-xs font-bold text-foreground mb-2">Subject</label>
                     <input type="text" value={subject} onChange={(e) => setSubject(e.target.value)}
                       placeholder="Brief summary of your issue..."
                       className="w-full rounded-xl border border-border bg-background p-3 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 placeholder:text-muted-foreground" />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-foreground uppercase tracking-wider mb-2">Message</label>
+                    <label className="block text-xs font-bold text-foreground mb-2">Message</label>
                     <textarea rows={4} value={message} onChange={(e) => setMessage(e.target.value)}
                       placeholder="Describe your issue in detail..."
                       className="w-full rounded-xl border border-border bg-background p-3 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 placeholder:text-muted-foreground" />
                   </div>
                   <motion.button whileTap={{ scale: 0.97 }} type="submit"
-                    className="flex w-full items-center justify-center gap-2 rounded-2xl bg-primary py-3.5 text-sm font-extrabold text-primary-foreground">
+                    className="flex w-full items-center justify-center gap-2 rounded-2xl bg-primary py-3.5 text-sm font-semibold text-primary-foreground">
                     <Send className="h-4 w-4" /> Submit Ticket
                   </motion.button>
                 </form>

@@ -22,10 +22,18 @@ import {
   Trash2,
   Loader2,
   Moon,
+  Minus,
+  ChevronRight,
+  BadgePercent,
+  ReceiptText,
+  PlusCircle,
+  Pencil,
+  Phone,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import TopNav from "@/modules/user/components/TopNav";
 import BottomNav from "@/modules/user/components/BottomNav";
+import PageHeader from "@/modules/user/components/PageHeader";
 import { useToast } from "@/components/ui/use-toast";
 import { ToastAction } from "@/components/ui/toast";
 import { useAuth } from "@/context/AuthContext";
@@ -64,6 +72,119 @@ const libraries = ["places"];
 // the admin booking search matches on. Showing the whole database id here gave
 // the customer a reference nobody they quoted it to would recognise.
 const bookingRef = (id) => (id || "").toString().slice(-6).toUpperCase();
+
+// ─── Small UC-style pieces for the cart ─────────────────────────
+const Sheet = ({ open, onClose, title, children, footer }) => (
+  <AnimatePresence>
+    {open && (
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        onClick={onClose}
+        className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/50 sm:items-center sm:p-4"
+      >
+        <motion.div
+          initial={{ y: "100%" }}
+          animate={{ y: 0 }}
+          exit={{ y: "100%" }}
+          transition={{ type: "spring", damping: 28, stiffness: 300 }}
+          onClick={(e) => e.stopPropagation()}
+          role="dialog"
+          aria-label={title}
+          className="relative flex max-h-[85vh] w-full max-w-md flex-col rounded-t-3xl bg-white shadow-2xl dark:bg-slate-900 sm:rounded-3xl"
+        >
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close"
+            className="absolute -top-12 right-3 flex h-9 w-9 items-center justify-center rounded-full bg-white text-slate-900 shadow dark:bg-slate-800 dark:text-white"
+          >
+            <X className="h-5 w-5" />
+          </button>
+          {title && <h3 className="px-5 pb-3 pt-5 text-[20px] font-semibold text-slate-900 dark:text-white">{title}</h3>}
+          <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-4">{children}</div>
+          {footer && <div className="border-t border-slate-100 p-4 dark:border-slate-800">{footer}</div>}
+        </motion.div>
+      </motion.div>
+    )}
+  </AnimatePresence>
+);
+
+const CartRow = ({ icon: Icon, iconClass = "text-slate-700 dark:text-slate-300", title, sub, right, onClick }) => (
+  <button type="button" onClick={onClick} className="flex w-full items-center gap-3.5 py-4 text-left">
+    <Icon className={`h-5 w-5 shrink-0 ${iconClass}`} strokeWidth={1.75} />
+    <span className="min-w-0 flex-1">
+      <span className="block truncate text-[15px] text-slate-900 dark:text-white">{title}</span>
+      {sub && <span className="block truncate text-[12.5px] text-slate-500 dark:text-slate-400">{sub}</span>}
+    </span>
+    {right ?? <ChevronRight className="h-5 w-5 shrink-0 text-slate-400" />}
+  </button>
+);
+
+const CheckRow = ({ checked, onChange, disabled, icon: Icon, title, sub }) => (
+  <label className={`flex cursor-pointer items-center gap-3 rounded-xl border p-3.5 transition-colors ${checked ? "border-violet-500 bg-violet-50 dark:bg-violet-500/10" : "border-slate-200 dark:border-slate-800"}`}>
+    <input type="checkbox" className="sr-only" checked={checked} disabled={disabled} onChange={(e) => onChange(e.target.checked)} />
+    <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md border-2 ${checked ? "border-violet-600 bg-violet-600" : "border-slate-300 dark:border-slate-600"}`}>
+      {checked && <Check className="h-3 w-3 stroke-[3] text-white" />}
+    </span>
+    <Icon className="h-4 w-4 shrink-0 text-slate-600 dark:text-slate-300" />
+    <span className="min-w-0 flex-1">
+      <span className="block text-[14px] text-slate-900 dark:text-white">{title}</span>
+      {sub && <span className="block text-[12px] text-slate-500 dark:text-slate-400">{sub}</span>}
+    </span>
+  </label>
+);
+
+const RadioRow = ({ checked, onClick, title, sub }) => (
+  <button type="button" role="radio" aria-checked={checked} onClick={onClick} className="flex w-full items-center gap-3 py-3 text-left">
+    <span className="min-w-0 flex-1">
+      <span className="block text-[15px] text-slate-900 dark:text-white">{title}</span>
+      {sub && <span className="block text-[12.5px] text-slate-500 dark:text-slate-400">{sub}</span>}
+    </span>
+    <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 ${checked ? "border-violet-600" : "border-slate-300 dark:border-slate-600"}`}>
+      {checked && <span className="h-2.5 w-2.5 rounded-full bg-violet-600" />}
+    </span>
+  </button>
+);
+
+const OptionCard = ({ selected, onSelect, children }) => (
+  <div
+    role="radio"
+    aria-checked={selected}
+    tabIndex={0}
+    onClick={onSelect}
+    onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && onSelect()}
+    className={`relative cursor-pointer rounded-2xl border p-4 pr-10 ${selected ? "border-violet-500" : "border-slate-200 dark:border-slate-700"}`}
+  >
+    <span className={`absolute right-4 top-4 flex h-5 w-5 items-center justify-center rounded-full border-2 ${selected ? "border-violet-600" : "border-slate-300 dark:border-slate-600"}`}>
+      {selected && <span className="h-2.5 w-2.5 rounded-full bg-violet-600" />}
+    </span>
+    {children}
+  </div>
+);
+
+const SummaryLine = ({ icon: Icon, text, onEdit }) => (
+  <div className="flex items-center gap-3 py-1.5">
+    <Icon className="h-4 w-4 shrink-0 text-slate-500" />
+    <p className="min-w-0 flex-1 truncate text-[13.5px] text-slate-700 dark:text-slate-300">{text}</p>
+    {onEdit && (
+      <button type="button" onClick={onEdit} aria-label="Change" className="p-1 text-slate-500 hover:text-violet-700">
+        <Pencil className="h-4 w-4" />
+      </button>
+    )}
+  </div>
+);
+
+const BillLine = ({ label, note, value, tone = "", bold = false }) => (
+  <div className="flex items-start justify-between gap-4">
+    <span className={bold ? "font-semibold" : "text-slate-600 dark:text-slate-400"}>
+      {label}
+      {note && <span className="block text-[11.5px] text-slate-400">{note}</span>}
+    </span>
+    <span className={`shrink-0 ${bold ? "font-semibold" : ""} ${tone}`}>{value}</span>
+  </div>
+);
 
 const Checkout = () => {
   const navigate = useNavigate();
@@ -1224,10 +1345,105 @@ const Checkout = () => {
     }
   };
 
+  // ─── UC-style cart: sheets, quantities, next step ──────────────
+  // Which bottom sheet is open: "slot" | "coupon" | "bill" | "offer" | null.
+  // (The address picker keeps its own showAddressModal.)
+  const [sheet, setSheet] = useState(null);
+  useScrollLock(sheet !== null);
+  // checkoutData is read from storage on every render; bumping this re-reads
+  // it after a quantity change.
+  const [, setCartTick] = useState(0);
+  // Set when the address picker was opened on the way to choosing a slot.
+  const [slotAfterAddress, setSlotAfterAddress] = useState(false);
+
+  const needsAddress = serviceLocation !== "shop" && !selectedAddress;
+  const needsSlot = !isExpress && (!selectedDate || !selectedTime);
+
+  useEffect(() => {
+    if (showAddressModal || !slotAfterAddress) return;
+    setSlotAfterAddress(false);
+    if (selectedAddress && !isExpress && (!selectedDate || !selectedTime)) setSheet("slot");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [showAddressModal]);
+
+  // Quantities can change here only for a partner's own shop basket: an offer
+  // basket is priced as a whole, and a Sewak basket lives in another store.
+  const canEditQty =
+    !!checkoutData.providerId &&
+    !checkoutData.fromOffer &&
+    checkoutData.requiredProviderCategory !== "sewak";
+
+  const removeCoupon = () => {
+    setCouponApplied(false);
+    setAppliedCouponData(null);
+    setCoupon("");
+  };
+
+  const changeQty = async (itemId, delta) => {
+    const data = JSON.parse(localStorage.getItem("rozsewa_checkout_data") || "null");
+    if (!data?.items) return;
+    const items = data.items
+      .map((i) => (i.id === itemId ? { ...i, qty: (i.qty || 1) + delta } : i))
+      .filter((i) => (i.qty || 0) > 0);
+    if (data.providerId) {
+      const shopCart = Object.fromEntries(items.map((i) => [i.id, i.qty]));
+      if (items.length) localStorage.setItem(`rozsewa_cart_shop_${data.providerId}`, JSON.stringify(shopCart));
+      else localStorage.removeItem(`rozsewa_cart_shop_${data.providerId}`);
+    }
+    // The total changed, so a coupon, an offer or a coin hold worked out on
+    // the old one no longer holds.
+    if (couponApplied || customerOffer !== "") {
+      toast({
+        title: couponApplied ? "Coupon removed" : "Your offer was cleared",
+        description: "Your cart changed, so please apply it again.",
+      });
+    }
+    if (couponApplied) removeCoupon();
+    setCustomerOffer("");
+    if (coinRedemption) await releaseCoinHold("Cart changed");
+    if (!items.length) {
+      localStorage.removeItem("rozsewa_checkout_data");
+      navigate(data.providerId ? `/shop/${data.providerId}` : "/home", { replace: true });
+      return;
+    }
+    const total = items.reduce((s, i) => s + (Number(i.price) || 0) * (i.qty || 1), 0);
+    const expressPrice = Math.max(0, ...items.map((i) => Number(i.expressPrice) || 0));
+    localStorage.setItem(
+      "rozsewa_checkout_data",
+      JSON.stringify({ ...data, items, total, expressPrice, serviceId: items[0].id }),
+    );
+    setCartTick((t) => t + 1);
+  };
+
+  const slotLabel = (() => {
+    if (isExpress) return "Instant · in about 45 mins";
+    if (!selectedDate || !selectedTime) return "";
+    const [y, m, d] = selectedDate.split("-").map(Number);
+    const day = new Date(y, m - 1, d).toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" });
+    return `${day} · ${selectedTime}`;
+  })();
+
+  const primaryLabel = needsAddress
+    ? needsSlot ? "Add address and slot" : "Add address"
+    : needsSlot ? "Select slot" : "Confirm booking";
+
+  const onPrimary = () => {
+    if (needsAddress) {
+      setSlotAfterAddress(needsSlot);
+      setShowAddressModal(true);
+      return;
+    }
+    if (needsSlot) {
+      setSheet("slot");
+      return;
+    }
+    handleConfirmBooking();
+  };
+
   // ─── BOOKING CONFIRMED SCREEN ─────────────────────────────────
   if (bookingConfirmed) {
     return (
-      <div className="min-h-screen bg-slate-50 dark:bg-slate-900 font-sans flex items-center justify-center px-4">
+      <div className="min-h-screen bg-white dark:bg-slate-950 font-sans flex items-center justify-center px-4">
         <motion.div
           initial={{ scale: 0.8, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
@@ -1357,7 +1573,7 @@ const Checkout = () => {
           )}
 
           <div>
-            <h1 className="text-2xl font-black text-slate-900 dark:text-white">
+            <h1 className="text-2xl font-semibold text-slate-900 dark:text-white">
               {currentBookingStatus === "pending"
                 ? `Finding Nearby ${providerLabel}...`
                 : currentBookingStatus === "cancelled"
@@ -1377,9 +1593,9 @@ const Checkout = () => {
             </p>
           </div>
 
-          <div className="rounded-[20px] border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-5 space-y-3 text-left shadow-sm">
+          <div className="rounded-[20px] border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-3 text-left shadow-sm">
             <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-700/50">
-              <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              <span className="text-xs font-bold text-slate-500 dark:text-slate-400">
                 Booking ID
               </span>
               <button
@@ -1387,14 +1603,14 @@ const Checkout = () => {
                   navigator.clipboard.writeText(bookingRef(bookingId));
                   toast({ title: "Copied!", description: bookingRef(bookingId) });
                 }}
-                className="flex items-center gap-1.5 text-sm font-black text-blue-600 dark:text-blue-400 hover:text-blue-600 dark:text-blue-400/80 transition-colors"
+                className="flex items-center gap-1.5 text-sm font-semibold text-blue-600 dark:text-blue-400 hover:text-blue-600 dark:text-blue-400/80 transition-colors"
               >
                 #{bookingRef(bookingId)} <Copy className="h-3.5 w-3.5" />
               </button>
             </div>
 
             <div className="flex items-start justify-between">
-              <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 shrink-0 mr-4">
+              <span className="text-xs font-bold text-slate-500 dark:text-slate-400 shrink-0 mr-4">
                 Service
               </span>
               <span className="text-sm font-bold text-slate-900 dark:text-white text-right line-clamp-2">
@@ -1403,7 +1619,7 @@ const Checkout = () => {
             </div>
 
             <div className="flex items-start justify-between gap-4">
-              <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 shrink-0 mr-4">
+              <span className="text-xs font-bold text-slate-500 dark:text-slate-400 shrink-0 mr-4">
                 Location
               </span>
               <span className="text-sm font-medium text-slate-700 dark:text-slate-300 text-right">
@@ -1414,10 +1630,10 @@ const Checkout = () => {
             </div>
 
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              <span className="text-xs font-bold text-slate-500 dark:text-slate-400">
                 Date & Time
               </span>
-              <span className="text-sm font-black text-slate-900 dark:text-white">
+              <span className="text-sm font-semibold text-slate-900 dark:text-white">
                 {createdBooking
                   ? createdBooking.bookingDate === "ASAP"
                     ? "ASAP (Within 45m)"
@@ -1428,18 +1644,18 @@ const Checkout = () => {
               </span>
             </div>
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              <span className="text-xs font-bold text-slate-500 dark:text-slate-400">
                 Total Amount
               </span>
-              <span className="text-sm font-black text-blue-600 dark:text-blue-400">
+              <span className="text-sm font-semibold text-blue-600 dark:text-blue-400">
                 ₹{createdBooking?.totalAmount || total}
               </span>
             </div>
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              <span className="text-xs font-bold text-slate-500 dark:text-slate-400">
                 Payment
               </span>
-              <span className="text-sm font-black text-slate-900 dark:text-white">
+              <span className="text-sm font-semibold text-slate-900 dark:text-white">
                 {createdBooking
                   ? createdBooking.paymentMode === "now"
                     ? "Online (Wait for Acceptance)"
@@ -1456,7 +1672,7 @@ const Checkout = () => {
               <motion.button
                 whileTap={{ scale: 0.97 }}
                 onClick={() => navigate("/home", { replace: true })}
-                className="flex-1 rounded-[20px] bg-blue-600 text-white shadow-xl shadow-blue-600/20 hover:shadow-2xl py-4 text-sm font-black transition-all"
+                className="flex-1 rounded-[20px] bg-blue-600 text-white shadow-sm shadow-blue-600/20 hover:shadow-2xl py-4 text-sm font-semibold transition-all"
               >
                 Go to Home
               </motion.button>
@@ -1469,9 +1685,9 @@ const Checkout = () => {
                   currentBookingStatus !== "pending" &&
                   navigate("/tracking", { replace: true })
                 }
-                className={`flex-1 rounded-[20px] py-4 text-sm font-black transition-all ${currentBookingStatus !== "pending"
-                    ? "bg-blue-600 text-white shadow-xl shadow-blue-600/20 hover:shadow-2xl"
-                    : "bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 cursor-not-allowed"
+                className={`flex-1 rounded-[20px] py-4 text-sm font-semibold transition-all ${currentBookingStatus !== "pending"
+                    ? "bg-blue-600 text-white shadow-sm shadow-blue-600/20 hover:shadow-2xl"
+                    : "bg-slate-100 dark:bg-slate-900 text-slate-500 dark:text-slate-400 cursor-not-allowed"
                   }`}
               >
                 {currentBookingStatus !== "pending"
@@ -1482,7 +1698,7 @@ const Checkout = () => {
             <motion.button
               whileTap={{ scale: 0.97 }}
               onClick={() => navigate("/my-bookings", { replace: true })}
-              className="flex-1 rounded-[20px] border-2 border-slate-200 dark:border-slate-700 py-4 text-sm font-extrabold text-slate-900 dark:text-white hover:bg-slate-100 dark:bg-slate-800 transition-colors"
+              className="flex-1 rounded-[20px] border-2 border-slate-200 dark:border-slate-800 py-4 text-sm font-semibold text-slate-900 dark:text-white hover:bg-slate-100 dark:bg-slate-900 transition-colors"
             >
               My Bookings
             </motion.button>
@@ -1492,7 +1708,7 @@ const Checkout = () => {
             <motion.button
               whileTap={{ scale: 0.97 }}
               onClick={handleCancelBooking}
-              className="w-full mt-3 rounded-[20px] border-2 border-rose-500/20 bg-rose-50 dark:bg-rose-950/20 py-4 text-sm font-black text-rose-600 dark:text-rose-400 hover:bg-rose-100 transition-all flex items-center justify-center gap-2"
+              className="w-full mt-3 rounded-[20px] border-2 border-rose-500/20 bg-rose-50 dark:bg-rose-950/20 py-4 text-sm font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-100 transition-all flex items-center justify-center gap-2"
             >
               <X className="h-4 w-4" /> Cancel Booking request
             </motion.button>
@@ -1502,631 +1718,427 @@ const Checkout = () => {
     );
   }
 
-  // ─── MAIN CHECKOUT ────────────────────────────────────────────
+  // ─── MAIN CHECKOUT (UC-style cart) ─────────────────────────────
+  const items = checkoutData.items || [];
+  const shownTotal = userProposedAmount || total;
+  const itemLabel = (name) => String(name || "").replace(/ \(Standard Service\)$/, "");
+  const slotReady = isExpress || (!!selectedDate && !!selectedTime);
+
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 font-sans pb-32 md:pb-12 text-slate-900 dark:text-slate-100">
-      <TopNav />
-      <main className="container max-w-2xl px-4 py-6 space-y-6">
+    <div className="min-h-screen bg-white dark:bg-slate-950 font-sans text-slate-900 dark:text-slate-100">
+      <PageHeader
+        title="Your cart"
+        subtitle={checkoutData.shopName}
+        back={checkoutData.providerId ? `/shop/${checkoutData.providerId}` : undefined}
+      />
 
-        {/* Header Banner */}
-        <div className="flex items-center justify-between bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 p-4 md:p-5 rounded-3xl shadow-sm">
-          <div className="flex items-center gap-3.5">
-            <motion.button
-              whileTap={{ scale: 0.9 }}
-              onClick={() => navigate('/')}
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 text-slate-700 dark:text-slate-300 hover:text-emerald-600 transition-colors shadow-sm cursor-pointer"
-            >
-              <ArrowLeft className="h-5 w-5" />
-            </motion.button>
-            <div>
-              <div className="flex items-center gap-2">
-                <h1 className="text-xl font-black text-slate-900 dark:text-white tracking-tight">Checkout</h1>
-                <span className="text-[10px] font-black uppercase tracking-wider text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200/60 dark:border-emerald-800/40 px-2.5 py-0.5 rounded-full">
-                  Fast Match
-                </span>
-              </div>
-              <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-1">{serviceNames}</p>
-            </div>
-          </div>
-        </div>
-
-        {/* Service Preference Toggle */}
-        {checkoutData.requiredProviderCategory !== 'sewak' && (() => {
-          const isHomeVisitDisabled = !homeVisitOffered;
-          // Waiting for the partner's details: no choice to show yet.
-          if (checkoutData.providerId && !providerDetails) return null;
-          // Home Visit is off: there is no At Home option to show at all (a
-          // greyed-out card still read as one). At Shop only.
-          if (isHomeVisitDisabled) {
-            return (
-              <section className="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3" data-service-location="shop-only">
-                <h3 className="text-xs font-black uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-2">
-                  <MapPin className="h-4 w-4 text-emerald-500" /> Where would you like your service?
-                </h3>
-                <div className="flex items-center gap-3 p-4 rounded-2xl border-2 border-emerald-500 bg-emerald-50/60 dark:bg-emerald-950/30">
-                  <div className="p-1.5 rounded-xl bg-emerald-600 text-white"><Briefcase className="h-4 w-4" /></div>
-                  <div>
-                    <h3 className="text-xs font-black text-slate-900 dark:text-white">At Shop</h3>
-                    <p className="text-[10px] font-bold text-slate-500 leading-tight">You visit the provider's shop. Home visit isn't offered for this booking.</p>
+      <main className="mx-auto max-w-2xl px-4 pb-56 md:pb-12">
+        {/* Items */}
+        <section className="py-4">
+          <h2 className="text-[17px] font-semibold">{checkoutData.shopName}</h2>
+          {checkoutData.category && checkoutData.category !== "General" && (
+            <p className="text-[12.5px] text-slate-500 dark:text-slate-400">{checkoutData.category}</p>
+          )}
+          <div className="mt-3 space-y-3 border-l-2 border-slate-200 pl-3 dark:border-slate-800">
+            {items.map((item) => (
+              <div key={item.id || item.name} className="flex items-center gap-3">
+                <p className="min-w-0 flex-1 text-[14px] leading-snug text-slate-800 line-clamp-2 dark:text-slate-200">
+                  {itemLabel(item.name)}
+                </p>
+                {canEditQty ? (
+                  <div className="flex items-center rounded-lg border border-violet-300 bg-violet-50 text-violet-700 dark:border-violet-700 dark:bg-violet-500/10 dark:text-violet-300">
+                    <button type="button" aria-label="Remove one" onClick={() => changeQty(item.id, -1)} disabled={isProcessing} className="px-2 py-1.5"><Minus className="h-3.5 w-3.5" /></button>
+                    <span className="w-5 text-center text-[13px] font-semibold">{item.qty || 1}</span>
+                    <button type="button" aria-label="Add one" onClick={() => changeQty(item.id, 1)} disabled={isProcessing} className="px-2 py-1.5"><Plus className="h-3.5 w-3.5" /></button>
                   </div>
-                </div>
-              </section>
-            );
-          }
-
-          return (
-            <section className="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3.5">
-              <h3 className="text-xs font-black uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-2">
-                <MapPin className="h-4 w-4 text-emerald-500" /> Where would you like your service?
-              </h3>
-              <div className="grid grid-cols-2 gap-3">
-                <motion.div
-                  whileTap={{ scale: isHomeVisitDisabled ? 1 : 0.98 }}
-                  onClick={() => {
-                    if (isHomeVisitDisabled) {
-                      toast({
-                        title: "Home Visit Unavailable",
-                        description: "This provider currently operates for At-Shop visits only.",
-                        variant: "destructive"
-                      });
-                      return;
-                    }
-                    setServiceLocation("home");
-                  }}
-                  className={`relative flex flex-col p-4 rounded-2xl border-2 transition-all duration-200 overflow-hidden ${isHomeVisitDisabled
-                      ? "opacity-50 border-slate-200 dark:border-slate-800 cursor-not-allowed bg-slate-100/50 dark:bg-slate-900/30"
-                      : serviceLocation === "home"
-                        ? "border-emerald-500 bg-emerald-50/60 dark:bg-emerald-950/30 shadow-md shadow-emerald-500/10 ring-4 ring-emerald-500/15 cursor-pointer"
-                        : "border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 hover:border-emerald-300 dark:hover:border-emerald-700 cursor-pointer"
-                    }`}
-                >
-                  <div className="flex items-center gap-2 mb-1">
-                    <div className={`p-1.5 rounded-xl ${serviceLocation === "home" && !isHomeVisitDisabled ? "bg-emerald-600 text-white" : "bg-slate-200 dark:bg-slate-800 text-slate-500"}`}>
-                      <Home className="h-4 w-4" />
-                    </div>
-                    <h3 className="text-xs font-black text-slate-900 dark:text-white">At Home</h3>
-                  </div>
-                  <p className="text-[10px] font-bold text-slate-500 leading-tight">
-                    Provider visits your address
-                  </p>
-                </motion.div>
-
-                <motion.div
-                  whileTap={{ scale: 0.98 }}
-                  onClick={() => setServiceLocation("shop")}
-                  className={`relative flex cursor-pointer flex-col p-4 rounded-2xl border-2 transition-all duration-200 overflow-hidden ${serviceLocation === "shop"
-                      ? "border-emerald-500 bg-emerald-50/60 dark:bg-emerald-950/30 shadow-md shadow-emerald-500/10 ring-4 ring-emerald-500/15"
-                      : "border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 hover:border-emerald-300 dark:hover:border-emerald-700"
-                    }`}
-                >
-                  <div className="flex items-center gap-2 mb-1">
-                    <div className={`p-1.5 rounded-xl ${serviceLocation === "shop" ? "bg-emerald-600 text-white" : "bg-slate-200 dark:bg-slate-800 text-slate-500"}`}>
-                      <Briefcase className="h-4 w-4" />
-                    </div>
-                    <h3 className="text-xs font-black text-slate-900 dark:text-white">At Shop</h3>
-                  </div>
-                  <p className="text-[10px] font-bold text-slate-500 leading-tight">You visit provider shop</p>
-                </motion.div>
-              </div>
-            </section>
-          );
-        })()}
-
-        {/* Feature Toggles (Express Service Fee) */}
-        {EXPRESS_FEE > 0 && (
-          <section className="grid grid-cols-2 gap-3">
-            <motion.div
-              whileTap={{ scale: 0.98 }}
-              onClick={() => { setIsExpress(false); }}
-              className={`relative flex cursor-pointer flex-col p-4 rounded-3xl border-2 transition-all overflow-hidden ${!isExpress
-                  ? "border-emerald-500 bg-emerald-50/60 dark:bg-emerald-950/30 shadow-md ring-4 ring-emerald-500/15"
-                  : "border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-emerald-300"
-                }`}
-            >
-              <div className="flex items-center justify-between mb-2">
-                <div className={`p-2 rounded-xl ${!isExpress ? "bg-emerald-600 text-white" : "bg-slate-100 dark:bg-slate-800 text-slate-400"}`}>
-                  <Clock className="h-4 w-4" />
-                </div>
-                {!isExpress && <Check className="h-4 w-4 text-emerald-600 dark:text-emerald-400 stroke-[3]" />}
-              </div>
-              <h3 className="text-xs font-black text-slate-900 dark:text-white">Standard Service</h3>
-              <p className="text-[10px] font-bold text-slate-500 leading-tight mt-1">Book for scheduled time</p>
-            </motion.div>
-
-            <motion.div
-              whileTap={{ scale: 0.98 }}
-              onClick={() => { setIsExpress(true); }}
-              className={`relative flex cursor-pointer flex-col p-4 rounded-3xl border-2 transition-all overflow-hidden ${isExpress
-                  ? "border-amber-500 bg-amber-50/60 dark:bg-amber-950/30 shadow-md ring-4 ring-amber-500/15"
-                  : "border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-amber-300"
-                }`}
-            >
-              <div className="flex items-center justify-between mb-2">
-                <div className={`p-2 rounded-xl ${isExpress ? "bg-amber-500 text-white" : "bg-slate-100 dark:bg-slate-800 text-slate-400"}`}>
-                  <Zap className="h-4 w-4" />
-                </div>
-                {isExpress && <Check className="h-4 w-4 text-amber-600 dark:text-amber-400 stroke-[3]" />}
-              </div>
-              <h3 className="text-xs font-black text-slate-900 dark:text-white">Express Service</h3>
-              <p className="text-[10px] font-bold text-amber-600 dark:text-amber-400 leading-tight mt-1">In 45 mins (+₹{EXPRESS_FEE})</p>
-            </motion.div>
-          </section>
-        )}
-
-        {/* Scheduling Section */}
-        <AnimatePresence mode="wait">
-          <motion.div key="scheduling" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} className="space-y-5 overflow-hidden">
-            <section className={`bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm ${isExpress ? "opacity-40 grayscale-[0.5]" : ""}`}>
-              <div className="flex items-center justify-between mb-3.5">
-                <h2 className="text-xs font-black uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-2">
-                  <Clock className="h-4 w-4 text-emerald-500" /> Select Date
-                </h2>
-                {isExpress && (
-                  <span className="text-[10px] font-black text-amber-600 bg-amber-50 dark:bg-amber-950/60 px-2.5 py-0.5 rounded-full uppercase tracking-wider">
-                    Express Arrival
-                  </span>
+                ) : (
+                  <span className="text-[13px] text-slate-500">× {item.qty || 1}</span>
                 )}
+                <span className="w-16 shrink-0 text-right text-[14px] font-medium">₹{(Number(item.price) || 0) * (item.qty || 1)}</span>
               </div>
-              <div className="flex gap-2.5 overflow-x-auto pb-1 scrollbar-hide -mx-1 px-1">
-                {dates.map((d) => (
-                  <motion.button
-                    key={d.full}
-                    whileTap={{ scale: 0.93 }}
-                    onClick={() => {
-                      setSelectedDate(d.full);
-                      setIsExpress(false);
-                    }}
-                    className={`flex min-w-[76px] shrink-0 flex-col items-center justify-center rounded-2xl border-2 py-3.5 transition-all duration-150 cursor-pointer ${selectedDate === d.full
-                        ? "border-emerald-600 bg-emerald-600 shadow-md shadow-emerald-500/25 text-white"
-                        : "border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950/50 text-slate-700 dark:text-slate-300 hover:border-emerald-300 dark:hover:border-emerald-700"
-                      }`}
-                  >
-                    <span className="text-[10px] font-bold uppercase opacity-80 mb-1">{d.day}</span>
-                    <span className="text-lg font-black">{d.date}</span>
-                  </motion.button>
-                ))}
-              </div>
-            </section>
-
-            <section className="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm">
-              <h2 className="text-xs font-black uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3 flex items-center gap-2">
-                <Clock className="h-4 w-4 text-emerald-500" /> Preferred Time Slot
-              </h2>
-              {!selectedDate || availableSlots.length === 0 ? (
-                <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-4 text-center">
-                  <p className="text-xs font-bold text-slate-500">{!selectedDate ? "Select a date to see available time slots." : "No time slots available for this date."}</p>
-                </div>
-              ) : (
-                <div className="grid grid-cols-3 gap-2.5">
-                  {availableSlots.map((t) => (
-                    <motion.button
-                      key={t}
-                      whileTap={{ scale: 0.95 }}
-                      onClick={() => {
-                        setSelectedTime(t);
-                        setIsExpress(false);
-                      }}
-                      className={`rounded-2xl py-3 px-2 text-xs font-bold transition-all border cursor-pointer ${selectedTime === t
-                          ? "border-emerald-600 bg-emerald-600 text-white shadow-md shadow-emerald-500/20"
-                          : "border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950/50 text-slate-700 dark:text-slate-300 hover:border-emerald-300 dark:hover:border-emerald-700"
-                        }`}
-                    >
-                      {t}
-                    </motion.button>
-                  ))}
-                </div>
-              )}
-            </section>
-          </motion.div>
-        </AnimatePresence>
-
-        {/* Address Card */}
-        <section className="rounded-3xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm space-y-3.5">
-          {serviceLocation === 'shop' ? (
-            <div className="text-center py-3">
-              <h3 className="text-xs font-black uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2 flex items-center justify-center gap-2">
-                <Briefcase className="h-4 w-4 text-emerald-500" /> You will visit the provider's shop
-              </h3>
-              <p className="text-xs font-medium text-slate-400 dark:text-slate-500">The provider's full shop address will be shared upon booking confirmation.</p>
-            </div>
-          ) : (
-            <>
-              <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
-                <h3 className="text-xs font-black uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-2">
-                  <MapPin className="h-4 w-4 text-emerald-500" /> Service Location
-                </h3>
-                <button
-                  onClick={() => setShowAddressModal(true)}
-                  className="rounded-full bg-emerald-50 dark:bg-emerald-950/60 px-3 py-1 text-[10px] font-black uppercase tracking-wider text-emerald-600 dark:text-emerald-400 hover:bg-emerald-100 transition-colors cursor-pointer"
-                >
-                  Change
-                </button>
-              </div>
-              {selectedAddress ? (
-                <div className="flex items-center gap-4 pt-1">
-                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 border border-emerald-200/50 dark:border-emerald-800/40">
-                    {selectedAddress.icon === "office" ? <Briefcase className="h-5 w-5" /> : <Home className="h-5 w-5" />}
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm font-bold text-slate-900 dark:text-white">{selectedAddress.label}</p>
-                    <p className="text-xs font-medium text-slate-500 dark:text-slate-400 mt-0.5 leading-snug truncate">{selectedAddress.address}</p>
-                  </div>
-                </div>
-              ) : (
-                <button
-                  onClick={() => setShowAddressModal(true)}
-                  className="w-full flex items-center justify-center gap-2 py-4 rounded-2xl border-2 border-dashed border-emerald-300 dark:border-emerald-700 bg-emerald-50/40 dark:bg-emerald-950/20 text-xs font-bold text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 transition-colors cursor-pointer"
-                >
-                  <Plus className="h-4 w-4" /> Add Service Address
-                </button>
-              )}
-            </>
+            ))}
+          </div>
+          {canEditQty && (
+            <button
+              type="button"
+              onClick={() => navigate(`/shop/${checkoutData.providerId}`)}
+              className="mt-4 flex items-center gap-2 text-[14px] font-semibold text-violet-700 dark:text-violet-300"
+            >
+              <PlusCircle className="h-4 w-4" /> Add more items
+            </button>
           )}
         </section>
 
-        {/* Notes */}
-        <section className="rounded-3xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm space-y-3">
-          <h3 className="text-xs font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">Service Notes / Special Instructions</h3>
+        {/* Where */}
+        {checkoutData.requiredProviderCategory !== "sewak" && (() => {
+          // Waiting for the partner's details: no choice to show yet.
+          if (checkoutData.providerId && !providerDetails) return null;
+          // Home Visit is off: At Shop only, with no greyed-out At Home card.
+          if (!homeVisitOffered) {
+            return (
+              <>
+                <div className="-mx-4 h-2 bg-slate-100 dark:bg-slate-900" />
+                <section className="py-4" data-service-location="shop-only">
+                  <h2 className="mb-3 text-[17px] font-semibold">Where do you want the service?</h2>
+                  <div className="flex items-start gap-2.5 rounded-xl border border-violet-500 bg-violet-50 p-3 dark:bg-violet-500/10">
+                    <Briefcase className="mt-0.5 h-4 w-4 shrink-0 text-violet-700 dark:text-violet-300" />
+                    <span>
+                      <span className="block text-[14px] font-semibold">At shop</span>
+                      <span className="block text-[12px] text-slate-500 dark:text-slate-400">You visit the provider's shop. Home visit isn't offered for this booking.</span>
+                    </span>
+                  </div>
+                </section>
+              </>
+            );
+          }
+          return (
+            <>
+              <div className="-mx-4 h-2 bg-slate-100 dark:bg-slate-900" />
+              <section className="py-4">
+                <h2 className="mb-3 text-[17px] font-semibold">Where do you want the service?</h2>
+                <div className="grid grid-cols-2 gap-2.5">
+                  {[
+                    { id: "home", Icon: Home, title: "At home", sub: "Professional visits you" },
+                    { id: "shop", Icon: Briefcase, title: "At shop", sub: "You visit the shop" },
+                  ].map(({ id, Icon, title, sub }) => (
+                    <button
+                      key={id}
+                      type="button"
+                      onClick={() => setServiceLocation(id)}
+                      className={`flex items-start gap-2.5 rounded-xl border p-3 text-left transition-colors ${serviceLocation === id ? "border-violet-500 bg-violet-50 dark:bg-violet-500/10" : "border-slate-200 dark:border-slate-800"}`}
+                    >
+                      <Icon className={`mt-0.5 h-4 w-4 shrink-0 ${serviceLocation === id ? "text-violet-700 dark:text-violet-300" : "text-slate-500"}`} />
+                      <span>
+                        <span className="block text-[14px] font-semibold">{title}</span>
+                        <span className="block text-[12px] text-slate-500 dark:text-slate-400">{sub}</span>
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </section>
+            </>
+          );
+        })()}
+
+        <div className="-mx-4 h-2 bg-slate-100 dark:bg-slate-900" />
+
+        {/* Coupons, offer, contact, bill */}
+        <section className="divide-y divide-slate-100 dark:divide-slate-800">
+          <CartRow
+            icon={BadgePercent}
+            iconClass="text-emerald-600"
+            title="Coupons and offers"
+            sub={couponApplied && appliedCouponData ? `${appliedCouponData.code} applied · you save ₹${couponDiscount}` : null}
+            right={<span className="flex items-center gap-1 text-[14px] font-semibold text-violet-700 dark:text-violet-300">{couponApplied ? "Change" : "View all"} <ChevronRight className="h-4 w-4" /></span>}
+            onClick={() => setSheet("coupon")}
+          />
+          {/* Bargain & Save */}
+          {!isSewakBooking && (
+            <section>
+            <CartRow
+              icon={Tag}
+              title="Make an offer"
+              sub={hasCustomOffer ? (isOfferInvalid ? "Your offer needs a change" : `Your offer: ₹${payableSubtotal}`) : "Propose your own price for this request"}
+              onClick={() => setSheet("offer")}
+            />
+            </section>
+          )}
+          <CartRow
+            icon={Phone}
+            title={`${user?.name || "You"}${user?.mobile ? `, +91-${user.mobile}` : ""}`}
+            right={<span className="text-[14px] font-semibold text-violet-700 dark:text-violet-300">Change</span>}
+            onClick={() => navigate("/profile")}
+          />
+          <CartRow
+            icon={ReceiptText}
+            title={`Total bill ₹${shownTotal}`}
+            sub={totalDiscount > 0 ? `You save ₹${totalDiscount} · tap to see the breakup` : "Incl. taxes & charges · tap to see the breakup"}
+            onClick={() => setSheet("bill")}
+          />
+        </section>
+
+        <div className="-mx-4 h-2 bg-slate-100 dark:bg-slate-900" />
+
+        {/* Rewards and extras */}
+        <section className="space-y-3 py-4">
+          <h2 className="text-[17px] font-semibold">Rewards &amp; extras</h2>
+          {!userProposedAmount && offerAllowsCoins && (
+            <CoinRedeemCard amount={grossTotal} purpose="order" value={coinRedemption} onChange={setCoinRedemption} disabled={isProcessing} />
+          )}
+          {!offerAllowsCoins && (
+            <p className="rounded-xl bg-slate-100 px-4 py-3 text-[12px] text-slate-500 dark:bg-slate-900 dark:text-slate-400">
+              RozSewa Coins cannot be combined with this offer.
+            </p>
+          )}
+          {walletCovers > 0 && (
+            <CheckRow
+              checked={useWallet}
+              disabled={isProcessing}
+              onChange={setUseWallet}
+              icon={Wallet}
+              title={`Use ₹${Math.round(walletCovers * 100) / 100} from your wallet`}
+              sub={`Wallet balance ₹${walletBalance}`}
+            />
+          )}
+          {paymentMode === "now" && (
+            <CheckRow
+              checked={contributeWelfare}
+              onChange={setContributeWelfare}
+              icon={ShieldCheck}
+              title={`Give ₹${WELFARE_FUND_AMOUNT} to the RozSewa Welfare Fund`}
+              sub="Added to this booking's payment · Anna Seva & Jeev Seva"
+            />
+          )}
+        </section>
+
+        <div className="-mx-4 h-2 bg-slate-100 dark:bg-slate-900" />
+
+        {/* Pay using */}
+        <section className="py-4">
+          <h2 className="mb-1 text-[17px] font-semibold">Pay using</h2>
+          {!providerDetails?.onlinePaymentDisabled && (
+            <RadioRow
+              checked={paymentMode === "now"}
+              onClick={() => setPaymentMode("now")}
+              title="Pay online"
+              sub="UPI or card · you pay once a professional accepts"
+            />
+          )}
+          {providerDetails?.onlinePaymentDisabled && (
+            <p className="py-2 text-[12px] text-amber-600 dark:text-amber-400">Online payment is not available for this provider — you can pay after the service.</p>
+          )}
+          <RadioRow
+            checked={paymentMode === "after"}
+            onClick={() => setPaymentMode("after")}
+            title="Pay after service"
+            sub="Pay directly when the service is done"
+          />
+        </section>
+
+        <div className="-mx-4 h-2 bg-slate-100 dark:bg-slate-900" />
+
+        {/* Instructions */}
+        <section className="py-4">
+          <h2 className="mb-2 text-[17px] font-semibold">Instructions for the professional</h2>
           <textarea
-            placeholder="Any specific directions, landmark notes, or special instructions for your provider..."
+            placeholder="Landmark, directions or anything they should know (optional)"
             rows={2}
             value={serviceNotes}
             maxLength={500}
             onChange={(e) => setServiceNotes(e.target.value)}
-            className="w-full rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-950/80 px-4 py-3 text-xs font-medium placeholder:text-slate-400 dark:placeholder:text-slate-600 focus:border-emerald-500 focus:outline-none focus:ring-4 focus:ring-emerald-500/15 transition-all leading-relaxed"
+            className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-[14px] placeholder:text-slate-400 focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-500/20 dark:border-slate-800 dark:bg-slate-900"
           />
         </section>
+      </main>
 
-        <>
-          {/* Coupon */}
-          <section className="relative rounded-3xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm space-y-3">
-            <div className="flex items-center justify-between">
-              <h3 className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                <Tag className="h-4 w-4 text-emerald-500" /> Apply Promo Code
-              </h3>
-              <button
-                onClick={() => navigate("/offers")}
-                className="text-[10px] font-black uppercase tracking-wider text-emerald-600 dark:text-emerald-400 hover:underline transition-all cursor-pointer"
-              >
-                View Offers
-              </button>
-            </div>
-            <div className="flex gap-2">
-              <input
-                type="text"
-                value={coupon}
-                onChange={(e) => setCoupon(e.target.value)}
-                placeholder="ENTER PROMO CODE"
-                disabled={couponApplied}
-                className="flex-1 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-950/80 px-4 py-3 text-xs font-bold uppercase tracking-wider placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none focus:ring-4 focus:ring-emerald-500/15 disabled:opacity-50 transition-all"
-              />
-              <motion.button
-                whileTap={{ scale: 0.95 }}
-                onClick={applyCoupon}
-                disabled={couponApplied || !coupon}
-                className="rounded-2xl bg-emerald-600 hover:bg-emerald-700 px-6 py-3 text-xs font-black uppercase tracking-wider text-white shadow-md shadow-emerald-500/20 disabled:opacity-50 transition-all cursor-pointer"
-              >
-                {couponApplied ? "Applied ✓" : "Apply"}
-              </motion.button>
-            </div>
-          </section>
+      {/* Bottom: chosen address and slot, then the next step */}
+      <div className="checkout-bottom-bar fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-950 md:static md:border-0 md:bg-transparent">
+        <div className="mx-auto max-w-2xl space-y-1 px-4 pb-4 pt-2">
+          {serviceLocation === "shop" ? (
+            <SummaryLine icon={Briefcase} text="At the provider's shop · address shared after confirmation" />
+          ) : selectedAddress ? (
+            <SummaryLine icon={Home} text={`${selectedAddress.label} – ${selectedAddress.address}`} onEdit={() => setShowAddressModal(true)} />
+          ) : null}
+          {!needsSlot && <SummaryLine icon={Clock} text={slotLabel} onEdit={() => setSheet("slot")} />}
+          <motion.button
+            whileTap={{ scale: 0.98 }}
+            onClick={onPrimary}
+            disabled={isProcessing}
+            className="mt-1 flex w-full items-center justify-center gap-2 rounded-xl bg-violet-700 py-3.5 text-[15px] font-semibold text-white transition-colors hover:bg-violet-800 disabled:opacity-70"
+          >
+            {isProcessing ? (<><Loader2 className="h-4 w-4 animate-spin" /> Processing…</>) : (
+              <>{primaryLabel}{!needsAddress && !needsSlot && <span className="opacity-90">· ₹{shownTotal}</span>}</>
+            )}
+          </motion.button>
+        </div>
+      </div>
 
-          {/* Bargain & Save */}
-          {!isSewakBooking && (
-          <section className="relative rounded-3xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm space-y-3">
-            <div className="flex items-center justify-between">
-              <h3 className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                <Tag className="h-4 w-4 text-emerald-500" /> Bargain & Save
-              </h3>
-            </div>
-            <p className="text-xs text-slate-500 dark:text-slate-400 leading-normal">
-              Have a budget in mind? Propose a custom customer offer for this service request.
-            </p>
-            <div className="flex gap-2">
-              <div className="relative flex-1">
-                <span className="absolute inset-y-0 left-4 flex items-center text-emerald-600 dark:text-emerald-400 font-bold text-sm">₹</span>
-                <input
-                  type="number"
-                  value={customerOffer}
-                  onChange={(e) => setCustomerOffer(e.target.value)}
-                  placeholder={`Original Price: ₹${subtotal}`}
-                  className="w-full rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-950/80 pl-8 pr-4 py-3 text-xs font-bold focus:border-emerald-500 focus:outline-none focus:ring-4 focus:ring-emerald-500/15 transition-all"
-                />
-              </div>
-              {hasCustomOffer && (
-                <button
-                  onClick={() => setCustomerOffer("")}
-                  className="rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:text-slate-900 px-4 py-3 text-xs font-bold transition-all border border-slate-200 dark:border-slate-700 cursor-pointer"
-                >
-                  Reset
-                </button>
-              )}
-            </div>
-            {hasCustomOffer && (
-              <div className="text-xs font-bold pt-1">
-                {isOfferTooLow && (
-                  <p className="text-red-500 bg-red-50 dark:bg-red-950/60 px-3 py-2 rounded-xl">Customer Offer is too low! Minimum allowed offer: ₹{minAllowedOffer}.</p>
+      {/* Slot sheet */}
+      <Sheet
+        open={sheet === "slot"}
+        onClose={() => setSheet(null)}
+        title="When should the professional arrive?"
+        footer={
+          <button
+            type="button"
+            disabled={!slotReady}
+            onClick={() => setSheet(null)}
+            className="w-full rounded-xl bg-violet-700 py-3.5 text-[15px] font-semibold text-white disabled:opacity-50"
+          >
+            Proceed to checkout
+          </button>
+        }
+      >
+        <div className="space-y-3">
+          {EXPRESS_FEE > 0 && (
+            <OptionCard selected={isExpress} onSelect={() => setIsExpress(true)}>
+              <span className="inline-flex items-center gap-1 rounded-md bg-emerald-600 px-1.5 py-0.5 text-[11px] font-semibold text-white">
+                <Zap className="h-3 w-3" /> Instant
+              </span>
+              <p className="mt-1.5 text-[15px] font-medium">In about 45 mins</p>
+              <p className="text-[12px] text-slate-500 dark:text-slate-400">Express fee +₹{EXPRESS_FEE}</p>
+            </OptionCard>
+          )}
+          <OptionCard selected={!isExpress} onSelect={() => setIsExpress(false)}>
+            <p className="text-[15px] font-medium">Schedule for later</p>
+            <p className="text-[12px] text-slate-500 dark:text-slate-400">Select your preferred day &amp; time</p>
+            {!isExpress && (
+              <div className="mt-3" onClick={(e) => e.stopPropagation()}>
+                <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 scrollbar-hide">
+                  {dates.map((d, i) => (
+                    <button
+                      key={d.full}
+                      type="button"
+                      onClick={() => { setSelectedDate(d.full); setSelectedTime(""); }}
+                      className={`flex min-w-[56px] shrink-0 flex-col items-center rounded-xl border px-2 py-2 ${selectedDate === d.full ? "border-violet-500 bg-violet-50 text-violet-800 dark:bg-violet-500/10 dark:text-violet-200" : "border-slate-200 dark:border-slate-700"}`}
+                    >
+                      <span className="text-[12px] text-slate-500 dark:text-slate-400">{i === 0 ? "Today" : d.day}</span>
+                      <span className="text-[16px] font-semibold">{d.date}</span>
+                    </button>
+                  ))}
+                </div>
+                <p className="mb-2 mt-4 text-[14px] font-semibold">Select start time of service</p>
+                {!selectedDate || availableSlots.length === 0 ? (
+                  <p className="text-[12.5px] text-slate-500">{!selectedDate ? "Select a date to see available time slots." : "No time slots available for this date."}</p>
+                ) : (
+                  <div className="grid grid-cols-3 gap-2">
+                    {availableSlots.map((t) => (
+                      <button
+                        key={t}
+                        type="button"
+                        onClick={() => setSelectedTime(t)}
+                        className={`rounded-xl border py-2.5 text-[13px] ${selectedTime === t ? "border-violet-500 bg-violet-50 font-semibold text-violet-800 dark:bg-violet-500/10 dark:text-violet-200" : "border-slate-200 dark:border-slate-700"}`}
+                      >
+                        {t.replace(/^0/, "")}
+                      </button>
+                    ))}
+                  </div>
                 )}
-                {isOfferTooHigh && (
-                  <p className="text-red-500 bg-red-50 dark:bg-red-950/60 px-3 py-2 rounded-xl">Offer cannot exceed ₹{subtotal - couponDiscount} (subtotal after coupon).</p>
-                )}
-                {isOfferNegative && (
-                  <p className="text-red-500 bg-red-50 dark:bg-red-950/60 px-3 py-2 rounded-xl">Offer cannot be negative.</p>
-                )}
-                {!isOfferInvalid && (
-                  <p className="text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-3 py-2 rounded-xl">
-                    Offer valid! You save a custom bargain discount of ₹{bargainDiscount} (Total savings: ₹{totalDiscount}).
+                {nightChargeAmount > 0 && (
+                  <p className="mt-3 flex items-center gap-1.5 text-[12px] text-indigo-500">
+                    <Moon className="h-3.5 w-3.5" /> A night charge of ₹{nightChargeAmount} applies to this time.
                   </p>
                 )}
               </div>
             )}
-          </section>
-          )}
-
-          {/* Price Summary */}
-          <section className="rounded-3xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm space-y-3.5">
-            <h3 className="text-xs font-black uppercase tracking-wider text-slate-500 dark:text-slate-400 border-b border-slate-100 dark:border-slate-800 pb-2.5">
-              Payment Summary
-            </h3>
-            <div className="space-y-3 text-xs">
-              <div className="flex justify-between text-slate-600 dark:text-slate-400">
-                <span>Subtotal ({checkoutData.items.length} items)</span>
-                <span className="font-bold text-slate-900 dark:text-white">₹{subtotal}</span>
-              </div>
-              {isExpress && (
-                <div className="flex justify-between">
-                  <span className="font-semibold flex items-center gap-1.5 text-amber-600 dark:text-amber-400">
-                    <Zap className="h-3.5 w-3.5" /> Express Fee
-                  </span>
-                  <span className="font-black text-slate-900 dark:text-white">₹{EXPRESS_FEE}</span>
-                </div>
-              )}
-              {distanceChargeConfig?.enabled && (
-                <div className="flex justify-between items-start">
-                  <div className="flex flex-col gap-0.5">
-                    <span className="font-semibold flex items-center gap-1.5 text-slate-500 dark:text-slate-400">
-                      {providerDetails
-                        ? "Travel Charge"
-                        : "Estimated Travel Charge (To be finalized by provider)"}
-                    </span>
-                    {calculatedDistanceKm !== null &&
-                      appliedDistanceConfig &&
-                      providerDetails && (
-                        <span className="text-[10px] text-slate-400 dark:text-slate-500 font-medium">
-                          {calculatedDistanceKm < 0.1 ? "<0.1" : calculatedDistanceKm.toFixed(1)} km
-                          {calculatedDistanceKm <=
-                            appliedDistanceConfig.baseDistance
-                            ? ` (Base fare applied)`
-                            : ` (${appliedDistanceConfig.baseDistance}km base + ${(calculatedDistanceKm - appliedDistanceConfig.baseDistance).toFixed(1)}km @ ₹${appliedDistanceConfig.extraFeePerKm}/km)`}
-                        </span>
-                      )}
-                  </div>
-                  <span className="font-black text-slate-900 dark:text-white mt-0.5">
-                    ₹{estimatedTravelCharge}
-                  </span>
-                </div>
-              )}
-              {nightChargeAmount > 0 && (
-                <div className="flex justify-between items-start">
-                  <div className="flex flex-col gap-0.5">
-                    <span className="font-semibold flex items-center gap-1.5 text-indigo-500">
-                      <Moon className="h-3.5 w-3.5" /> Night Convenience Charge
-                    </span>
-                    <span className="text-[10px] text-slate-400 font-medium">
-                      Applied for service timing {nightChargeConfig.startTime} - {nightChargeConfig.endTime}
-                    </span>
-                  </div>
-                  <span className="font-black text-slate-900 dark:text-white mt-0.5">
-                    ₹{nightChargeAmount}
-                  </span>
-                </div>
-              )}
-              {calculatedGstAmount > 0 && (
-                <div className="flex justify-between text-sm items-start">
-                  <div className="flex flex-col gap-0.5">
-                    <span className="font-semibold flex items-center gap-1.5 text-slate-500 dark:text-slate-400">
-                      GST ({gstPercent}%)
-                    </span>
-                  </div>
-                  <span className="font-black text-slate-900 dark:text-white mt-0.5">
-                    ₹{calculatedGstAmount}
-                  </span>
-                </div>
-              )}
-              {platformFee > 0 && (
-                <div className="flex justify-between text-sm items-start">
-                  <div className="flex flex-col gap-0.5">
-                    <span className="font-semibold flex items-center gap-1.5 text-slate-500 dark:text-slate-400">
-                      Platform Fee
-                    </span>
-                  </div>
-                  <span className="font-black text-slate-900 dark:text-white mt-0.5">
-                    ₹{platformFee}
-                  </span>
-                </div>
-              )}
-              {couponApplied && (
-                <div className="flex justify-between text-sm text-emerald-500">
-                  <span className="font-bold">Coupon Discount</span>
-                  <span className="font-black">-₹{couponDiscount}</span>
-                </div>
-              )}
-              {bargainDiscount > 0 && (
-                <div className="flex justify-between text-sm text-blue-500">
-                  <span className="font-bold">Bargain Discount</span>
-                  <span className="font-black">-₹{bargainDiscount}</span>
-                </div>
-              )}
-              {coinDiscount > 0 && (
-                <div className="flex justify-between text-sm text-amber-600 dark:text-amber-400">
-                  <span className="font-bold">
-                    RozSewa Coins ({coinRedemption.coins.toLocaleString("en-IN")})
-                  </span>
-                  <span className="font-black">-₹{coinDiscount}</span>
-                </div>
-              )}
-              {walletUsed > 0 && (
-                <div className="flex justify-between text-sm text-blue-600 dark:text-blue-400">
-                  <span className="font-bold">Paid from Wallet</span>
-                  <span className="font-black">-₹{walletUsed}</span>
-                </div>
-              )}
-              {totalDiscount > 0 && (
-                <div className="flex justify-between text-sm text-emerald-600 font-bold">
-                  <span className="font-bold">Total Savings</span>
-                  <span className="font-black">-₹{totalDiscount}</span>
-                </div>
-              )}
-              {!userProposedAmount && offerAllowsCoins && (
-                <div className="pt-1">
-                  <CoinRedeemCard
-                    amount={grossTotal}
-                    purpose="order"
-                    value={coinRedemption}
-                    onChange={setCoinRedemption}
-                    disabled={isProcessing}
-                  />
-                </div>
-              )}
-              {!offerAllowsCoins && (
-                <p className="rounded-xl bg-slate-100 dark:bg-slate-800 px-4 py-3 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-                  RozSewa Coins cannot be combined with this offer.
-                </p>
-              )}
-              {walletCovers > 0 && (
-                <label className={`flex items-center gap-3 p-3.5 rounded-2xl border-2 cursor-pointer transition-all ${useWallet
-                    ? 'border-blue-500 bg-blue-50/60 dark:bg-blue-950/30'
-                    : 'border-slate-200 dark:border-slate-800 bg-slate-50/40 dark:bg-slate-950/40'
-                  }`}>
-                  <input type="checkbox" checked={useWallet} disabled={isProcessing} onChange={(e) => setUseWallet(e.target.checked)} className="sr-only" />
-                  <div className={`h-5 w-5 shrink-0 rounded-md border-2 flex items-center justify-center transition-colors ${useWallet ? 'bg-blue-600 border-blue-600' : 'border-slate-300 dark:border-slate-700'}`}>
-                    {useWallet && <Check className="h-3 w-3 text-white stroke-[3]" />}
-                  </div>
-                  <Wallet className="h-4 w-4 text-blue-600 shrink-0" />
-                  <span className="text-xs font-bold text-slate-700 dark:text-slate-300">Use ₹{Math.round(walletCovers * 100) / 100} from your wallet (balance ₹{walletBalance})</span>
-                </label>
-              )}
-              {paymentMode === "now" && (
-                <label className={`flex items-center gap-3 p-3.5 rounded-2xl border-2 cursor-pointer transition-all ${contributeWelfare
-                    ? 'border-emerald-500 bg-emerald-50/60 dark:bg-emerald-950/30'
-                    : 'border-slate-200 dark:border-slate-800 bg-slate-50/40 dark:bg-slate-950/40'
-                  }`}>
-                  <input type="checkbox" checked={contributeWelfare} onChange={(e) => setContributeWelfare(e.target.checked)} className="hidden" />
-                  <div className={`h-5 w-5 shrink-0 rounded-md border-2 flex items-center justify-center transition-colors ${contributeWelfare ? 'bg-emerald-600 border-emerald-600' : 'border-slate-300 dark:border-slate-700'
-                    }`}>
-                    {contributeWelfare && <Check className="h-3 w-3 text-white stroke-[3]" />}
-                  </div>
-                  <ShieldCheck className="h-4 w-4 text-emerald-600 shrink-0" />
-                  <div className="flex-1">
-                    <p className="text-xs font-bold text-slate-900 dark:text-white">Contribute ₹{WELFARE_FUND_AMOUNT} to RozSewa Welfare Fund</p>
-                    <p className="text-[10px] font-medium text-slate-500 dark:text-slate-400 mt-0.5">Added to this booking's payment · Anna Seva & Jeev Seva</p>
-                  </div>
-                </label>
-              )}
-              {welfareFundAmount > 0 && (
-                <div className="flex justify-between text-sm text-emerald-600 dark:text-emerald-400">
-                  <span className="font-bold">Welfare Fund Contribution</span>
-                  <span className="font-black">+₹{welfareFundAmount}</span>
-                </div>
-              )}
-              <div className="border-t border-slate-200 dark:border-slate-700 pt-3 flex justify-between items-center">
-                <span className="text-sm font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                  Total To Pay
-                </span>
-                <span className="text-xl font-black text-blue-600 dark:text-blue-400">
-                  ₹{userProposedAmount || total}
-                </span>
-              </div>
-            </div>
-          </section>
-
-          {/* Payment Mode Selection */}
-          <section className="rounded-3xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm space-y-3.5">
-            <h3 className="text-xs font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">Payment Method</h3>
-            <div className="flex flex-col gap-3">
-              {!providerDetails?.onlinePaymentDisabled && (
-              <label className={`flex items-center gap-3.5 p-4 rounded-2xl border-2 transition-all duration-200 cursor-pointer ${paymentMode === 'now'
-                  ? 'border-emerald-500 bg-emerald-50/60 dark:bg-emerald-950/30 ring-4 ring-emerald-500/15'
-                  : 'border-slate-200 dark:border-slate-800 hover:border-emerald-300 dark:hover:border-emerald-700 bg-slate-50/40 dark:bg-slate-950/40'
-                }`}>
-                <input type="radio" name="paymentMode" value="now" checked={paymentMode === 'now'} onChange={() => setPaymentMode('now')} className="hidden" />
-                <div className="flex-1">
-                  <p className="text-xs font-bold text-slate-900 dark:text-white">Pay Online</p>
-                  <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400 mt-0.5">Pay securely via UPI / Credit / Debit Cards</p>
-                </div>
-                {paymentMode === 'now' ? (
-                  <div className="h-5 w-5 rounded-full bg-emerald-600 flex items-center justify-center shadow-md">
-                    <Check className="h-3 w-3 text-white stroke-[3]" />
-                  </div>
-                ) : (
-                  <div className="h-5 w-5 rounded-full border-2 border-slate-300 dark:border-slate-700"></div>
-                )}
-              </label>
-              )}
-              {providerDetails?.onlinePaymentDisabled && (
-                <p className="text-[11px] font-medium text-amber-600 dark:text-amber-400 px-1">Online payment is not available for this provider — you can pay after the service.</p>
-              )}
-
-              <label className={`flex items-center gap-3.5 p-4 rounded-2xl border-2 transition-all duration-200 cursor-pointer ${paymentMode === 'after'
-                  ? 'border-emerald-500 bg-emerald-50/60 dark:bg-emerald-950/30 ring-4 ring-emerald-500/15'
-                  : 'border-slate-200 dark:border-slate-800 hover:border-emerald-300 dark:hover:border-emerald-700 bg-slate-50/40 dark:bg-slate-950/40'
-                }`}>
-                <input type="radio" name="paymentMode" value="after" checked={paymentMode === 'after'} onChange={() => setPaymentMode('after')} className="hidden" />
-                <div className="flex-1">
-                  <p className="text-xs font-bold text-slate-900 dark:text-white">Pay After Service</p>
-                  <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400 mt-0.5">Pay directly when service is completed</p>
-                </div>
-                {paymentMode === 'after' ? (
-                  <div className="h-5 w-5 rounded-full bg-emerald-600 flex items-center justify-center shadow-md">
-                    <Check className="h-3 w-3 text-white stroke-[3]" />
-                  </div>
-                ) : (
-                  <div className="h-5 w-5 rounded-full border-2 border-slate-300 dark:border-slate-700"></div>
-                )}
-              </label>
-            </div>
-          </section>
-        </>
-      </main>
-
-      {/* Bottom Floating Bar */}
-      {(availableSlots.length > 0 || isExpress) && (
-        <div className="checkout-bottom-bar fixed bottom-0 left-0 right-0 z-40 bg-white/90 dark:bg-slate-900/90 backdrop-blur-2xl border-t border-slate-200/80 dark:border-slate-800 p-4 shadow-2xl md:relative md:bg-transparent md:border-0 md:p-0 md:max-w-2xl md:mx-auto">
-          <motion.button
-            whileTap={{ scale: 0.98 }}
-            onClick={handleConfirmBooking}
-            disabled={isProcessing}
-            className={`flex w-full items-center justify-between rounded-2xl py-4 px-6 shadow-xl transition-all duration-200 cursor-pointer ${isProcessing
-                ? 'bg-emerald-400 cursor-not-allowed'
-                : 'bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 hover:from-emerald-700 hover:to-teal-800 text-white shadow-emerald-500/25 active:scale-[0.98]'
-              }`}
-          >
-            <div className="flex flex-col items-start">
-              <span className="text-[10px] uppercase tracking-wider font-bold opacity-80">
-                Total Payable
-              </span>
-              <span className="text-xl font-black">
-                ₹{userProposedAmount || total}
-              </span>
-            </div>
-            <div className="flex items-center gap-2 font-black text-sm uppercase tracking-wider">
-              {isProcessing ? (
-                <>
-                  <Loader2 className="h-4.5 w-4.5 animate-spin" />
-                  <span>Processing...</span>
-                </>
-              ) : (
-                <>
-                  <span>Confirm Booking</span>
-                  <ArrowLeft className="h-4 w-4 rotate-180 stroke-[2.5]" />
-                </>
-              )}
-            </div>
-          </motion.button>
+          </OptionCard>
         </div>
+      </Sheet>
+
+      {/* Coupon sheet */}
+      <Sheet open={sheet === "coupon"} onClose={() => setSheet(null)} title="Coupons & offers">
+        <div className="flex gap-2">
+          <input
+            type="text"
+            value={coupon}
+            onChange={(e) => setCoupon(e.target.value.toUpperCase())}
+            placeholder="Enter coupon code"
+            disabled={couponApplied}
+            className="min-w-0 flex-1 rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-[14px] uppercase placeholder:normal-case placeholder:text-slate-400 focus:border-violet-500 focus:outline-none disabled:opacity-60 dark:border-slate-700 dark:bg-slate-900"
+          />
+          {couponApplied ? (
+            <button type="button" onClick={removeCoupon} className="rounded-xl px-4 text-[14px] font-semibold text-rose-600">Remove</button>
+          ) : (
+            <button type="button" onClick={applyCoupon} disabled={!coupon} className="rounded-xl px-4 text-[14px] font-semibold text-violet-700 disabled:opacity-40 dark:text-violet-300">Apply</button>
+          )}
+        </div>
+        {couponApplied && appliedCouponData && (
+          <p className="mt-3 rounded-xl bg-emerald-50 px-3.5 py-2.5 text-[13px] text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300">
+            {appliedCouponData.code} applied · you save ₹{couponDiscount}
+          </p>
+        )}
+        <button
+          type="button"
+          onClick={() => navigate("/offers")}
+          className="mt-4 flex w-full items-center justify-between rounded-xl border border-slate-200 px-3.5 py-3 text-left text-[14px] dark:border-slate-700"
+        >
+          See all available offers <ChevronRight className="h-4 w-4 text-slate-400" />
+        </button>
+      </Sheet>
+
+      {/* Make-an-offer sheet */}
+      {!isSewakBooking && (
+        <Sheet
+          open={sheet === "offer"}
+          onClose={() => setSheet(null)}
+          title="Make an offer"
+          footer={
+            <button type="button" onClick={() => setSheet(null)} disabled={hasCustomOffer && isOfferInvalid} className="w-full rounded-xl bg-violet-700 py-3.5 text-[15px] font-semibold text-white disabled:opacity-50">
+              Done
+            </button>
+          }
+        >
+          <p className="text-[13px] text-slate-500 dark:text-slate-400">Have a budget in mind? Propose your own price for this request.</p>
+          <div className="mt-3 flex gap-2">
+            <div className="relative flex-1">
+              <span className="absolute inset-y-0 left-3.5 flex items-center text-[14px] font-semibold text-slate-500">₹</span>
+              <input
+                type="number"
+                value={customerOffer}
+                onChange={(e) => setCustomerOffer(e.target.value)}
+                placeholder={`Price now ₹${subtotal}`}
+                className="w-full rounded-xl border border-slate-200 bg-white py-3 pl-8 pr-3 text-[14px] focus:border-violet-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900"
+              />
+            </div>
+            {hasCustomOffer && (
+              <button type="button" onClick={() => setCustomerOffer("")} className="rounded-xl px-4 text-[14px] font-semibold text-slate-600 dark:text-slate-300">Reset</button>
+            )}
+          </div>
+          {hasCustomOffer && (
+            <div className="mt-3 text-[13px]">
+              {isOfferTooLow && <p className="rounded-xl bg-red-50 px-3 py-2 text-red-600 dark:bg-red-950/60">That's too low. The lowest offer allowed is ₹{minAllowedOffer}.</p>}
+              {isOfferTooHigh && <p className="rounded-xl bg-red-50 px-3 py-2 text-red-600 dark:bg-red-950/60">Your offer can't be more than ₹{subtotal - couponDiscount} (price after coupon).</p>}
+              {isOfferNegative && <p className="rounded-xl bg-red-50 px-3 py-2 text-red-600 dark:bg-red-950/60">Your offer can't be negative.</p>}
+              {!isOfferInvalid && <p className="rounded-xl bg-emerald-50 px-3 py-2 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300">Looks good — you save ₹{bargainDiscount} (total savings ₹{totalDiscount}).</p>}
+            </div>
+          )}
+        </Sheet>
       )}
 
-      {/* Modals -> Address Select Modal, Add Address Form, OTP Verification... (Kept identical structures, slightly styled up) */}
+      {/* Bill summary sheet */}
+      <Sheet
+        open={sheet === "bill"}
+        onClose={() => setSheet(null)}
+        title="Bill summary"
+        footer={
+          <button type="button" onClick={() => setSheet(null)} className="w-full rounded-xl bg-violet-700 py-3.5 text-[15px] font-semibold text-white">
+            Okay, got it
+          </button>
+        }
+      >
+        <div className="space-y-3 text-[14px]">
+          <BillLine label={`Item total (${items.length} ${items.length === 1 ? "item" : "items"})`} value={`₹${subtotal}`} />
+          {isExpress && <BillLine label="Express fee" value={`₹${EXPRESS_FEE}`} />}
+          {distanceChargeConfig?.enabled && (
+            <BillLine
+              label={providerDetails ? "Travel charge" : "Estimated travel charge"}
+              note={calculatedDistanceKm !== null && appliedDistanceConfig && providerDetails
+                ? `${calculatedDistanceKm < 0.1 ? "<0.1" : calculatedDistanceKm.toFixed(1)} km${calculatedDistanceKm <= appliedDistanceConfig.baseDistance ? " · base fare" : ` · ${appliedDistanceConfig.baseDistance} km base + ₹${appliedDistanceConfig.extraFeePerKm}/km`}`
+                : !providerDetails ? "Final amount set by the provider" : null}
+              value={`₹${estimatedTravelCharge}`}
+            />
+          )}
+          {nightChargeAmount > 0 && (
+            <BillLine label="Night charge" note={`For times ${nightChargeConfig.startTime} – ${nightChargeConfig.endTime}`} value={`₹${nightChargeAmount}`} />
+          )}
+          {calculatedGstAmount > 0 && <BillLine label={`GST (${gstPercent}%)`} value={`₹${calculatedGstAmount}`} />}
+          {platformFee > 0 && <BillLine label="Platform fee" value={`₹${platformFee}`} />}
+          {couponApplied && <BillLine label="Coupon discount" value={`−₹${couponDiscount}`} tone="text-emerald-600" />}
+          {bargainDiscount > 0 && <BillLine label="Your offer discount" value={`−₹${bargainDiscount}`} tone="text-emerald-600" />}
+          {coinDiscount > 0 && <BillLine label={`RozSewa Coins (${coinRedemption.coins.toLocaleString("en-IN")})`} value={`−₹${coinDiscount}`} tone="text-emerald-600" />}
+          {walletUsed > 0 && <BillLine label="Paid from wallet" value={`−₹${walletUsed}`} tone="text-emerald-600" />}
+          {welfareFundAmount > 0 && <BillLine label="Welfare Fund" value={`+₹${welfareFundAmount}`} />}
+          <div className="border-t border-slate-200 pt-3 dark:border-slate-700">
+            <BillLine label="Total bill" value={`₹${shownTotal}`} bold />
+          </div>
+          {totalDiscount > 0 && (
+            <p className="rounded-xl bg-emerald-50 px-3 py-2 text-[13px] text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300">
+              You save ₹{totalDiscount} on this booking
+            </p>
+          )}
+        </div>
+      </Sheet>
+
       {/* ADDRESS SELECT MODAL */}
       <AnimatePresence>
         {showAddressModal && (
@@ -2141,18 +2153,18 @@ const Checkout = () => {
               animate={{ y: 0 }}
               exit={{ y: "100%" }}
               transition={{ type: "spring", damping: 25, stiffness: 300 }}
-              className={`w-full max-w-md rounded-t-[32px] sm:rounded-3xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden flex flex-col transition-all duration-300 ${showNewAddressForm ? "h-full max-h-full sm:max-h-[90vh]" : "max-h-[85vh]"}`}
+              className={`w-full max-w-md rounded-t-[32px] sm:rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden flex flex-col transition-all duration-300 ${showNewAddressForm ? "h-full max-h-full sm:max-h-[90vh]" : "max-h-[85vh]"}`}
             >
-              <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/50 p-5 shrink-0">
-                <h3 className="text-base font-black text-slate-900 dark:text-white">
-                  Select Address
+              <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50 p-5 shrink-0">
+                <h3 className="text-base font-semibold text-slate-900 dark:text-white">
+                  Select address
                 </h3>
                 <button
                   onClick={() => {
                     setShowAddressModal(false);
                     setShowNewAddressForm(false);
                   }}
-                  className="rounded-full p-2 hover:bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:text-white transition-colors"
+                  className="rounded-full p-2 hover:bg-slate-100 dark:bg-slate-900 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:text-white transition-colors"
                 >
                   <X className="h-5 w-5" />
                 </button>
@@ -2170,10 +2182,10 @@ const Checkout = () => {
                       }}
                       className={`w-full flex items-center gap-4 rounded-[20px] border-2 p-4 text-left transition-all ${selectedAddress?._id === addr._id
                           ? "border-blue-600 bg-blue-50 dark:bg-blue-900/20 shadow-md shadow-blue-600/5"
-                          : "border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:bg-slate-800 hover:border-slate-200 dark:border-slate-700/80"
+                          : "border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:bg-slate-900 hover:border-slate-200 dark:border-slate-700/80"
                         }`}
                     >
-                      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[20px] bg-slate-100 dark:bg-slate-800">
+                      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[20px] bg-slate-100 dark:bg-slate-900">
                         {addr.icon === "office" ? (
                           <Briefcase className="h-6 w-6 text-slate-900 dark:text-white" />
                         ) : (
@@ -2181,7 +2193,7 @@ const Checkout = () => {
                         )}
                       </div>
                       <div className="flex-1 min-w-0 pr-4">
-                        <p className="text-sm font-black text-slate-900 dark:text-white">
+                        <p className="text-sm font-semibold text-slate-900 dark:text-white">
                           {addr.label}
                         </p>
                         <p className="text-xs font-medium text-slate-500 dark:text-slate-400 truncate leading-relaxed">
@@ -2210,8 +2222,8 @@ const Checkout = () => {
                     <Plus className="h-4 w-4" /> Add New Address
                   </button>
                 ) : (
-                  <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="flex-1 flex flex-col min-h-0 space-y-3.5 rounded-3xl border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-950/80 p-4 sm:p-5 mt-0">
-                    <h4 className="text-xs font-black uppercase tracking-wider text-slate-500 dark:text-slate-400 shrink-0">New Address</h4>
+                  <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="flex-1 flex flex-col min-h-0 space-y-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-950/80 p-4 sm:p-5 mt-0">
+                    <h4 className="text-xs font-semibold text-slate-500 dark:text-slate-400 shrink-0">New Address</h4>
 
                     {isLoaded && (
                       <div className="rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 flex-1 relative min-h-[180px]">
@@ -2259,7 +2271,7 @@ const Checkout = () => {
                           label: e.target.value,
                         }))
                       }
-                      className="w-full rounded-[16px] border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-4 py-3.5 text-sm font-bold focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20 transition-all"
+                      className="w-full rounded-[16px] border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 px-4 py-3.5 text-sm font-bold focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20 transition-all"
                     />
                     <div className="relative">
                       {isLoaded ? (
@@ -2282,7 +2294,7 @@ const Checkout = () => {
                               }))
                             }
                             disabled={isFetchingLocation}
-                            className="w-full rounded-[16px] border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 p-4 pr-12 text-sm font-medium focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20 transition-all disabled:opacity-70"
+                            className="w-full rounded-[16px] border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 p-4 pr-12 text-sm font-medium focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20 transition-all disabled:opacity-70"
                           />
                         </Autocomplete>
                       ) : (
@@ -2301,7 +2313,7 @@ const Checkout = () => {
                             }))
                           }
                           disabled={isFetchingLocation}
-                          className="w-full rounded-[16px] border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 p-4 pr-12 text-sm font-medium focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20 transition-all disabled:opacity-70"
+                          className="w-full rounded-[16px] border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 p-4 pr-12 text-sm font-medium focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20 transition-all disabled:opacity-70"
                         />
                       )}
                       <button
@@ -2318,15 +2330,15 @@ const Checkout = () => {
                     <div className="flex gap-2 pt-2">
                       <button
                         onClick={() => setShowNewAddressForm(false)}
-                        className="flex-1 rounded-[16px] border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 py-3.5 text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-white hover:bg-slate-100 dark:bg-slate-800 transition-colors"
+                        className="flex-1 rounded-[16px] border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 py-3.5 text-xs font-bold text-slate-900 dark:text-white hover:bg-slate-100 dark:bg-slate-900 transition-colors"
                       >
                         Cancel
                       </button>
                       <button
                         onClick={handleSaveNewAddress}
-                        className="flex-1 rounded-[16px] bg-blue-600 py-3.5 text-xs font-bold uppercase tracking-wider text-white shadow-lg shadow-blue-600/20 transition-all hover:shadow-xl"
+                        className="flex-1 rounded-[16px] bg-blue-600 py-3.5 text-xs font-bold text-white shadow-sm transition-all hover:shadow-md"
                       >
-                        Save
+                        Save and continue
                       </button>
                     </div>
                   </motion.div>

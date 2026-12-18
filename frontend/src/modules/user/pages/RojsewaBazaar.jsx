@@ -2,11 +2,12 @@ import { useState, useEffect } from 'react';
 import CategoryIcon from '@/components/CategoryIcon';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Search, MapPin, Phone, MessageCircle, X, ArrowLeft, ShoppingBag, Package, Loader2 } from 'lucide-react';
+import { Search, MapPin, Phone, MessageCircle, X, ArrowLeft, ShoppingBag, Package, Loader2, Plus, BadgeCheck } from 'lucide-react';
 import api from '@/lib/api';
 import { useAuth } from '@/context/AuthContext';
 import BottomNav from '@/modules/user/components/BottomNav';
 import TopNav from '@/modules/user/components/TopNav';
+import PageHeader from '@/modules/user/components/PageHeader';
 import { useScrollLock } from '@/lib/scrollLock';
 
 const RojsewaBazaar = () => {
@@ -112,214 +113,167 @@ const RojsewaBazaar = () => {
     ? (categoryDetails.find(c => c.name === categoryFilter)?.subCategories || [])
     : [];
 
+  // Chip look for the filter rows: dark when chosen, outlined otherwise.
+  const chip = (active) =>
+    `shrink-0 whitespace-nowrap rounded-full border px-3.5 py-1.5 text-[13px] font-medium transition-colors ${active
+      ? "border-slate-900 bg-slate-900 text-white dark:border-white dark:bg-white dark:text-slate-900"
+      : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"}`;
+  // Of everything that matched, not of the page in hand — unless a distance
+  // filter is narrowing it further here.
+  const shown = radiusFilter > 0 ? filteredItems.length : itemsTotal;
+
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 pb-28">
-      <TopNav />
+    <div className="min-h-screen bg-white dark:bg-slate-950 pb-28">
+      <PageHeader
+        title="RozSewa Bazaar"
+        subtitle="Verified second-hand items near you"
+        back="/home"
+        right={(
+          <button
+            type="button"
+            onClick={() => navigate('/scrap/add')}
+            className="flex items-center gap-1 rounded-full bg-blue-600 px-3.5 py-2 text-[13px] font-semibold text-white hover:bg-blue-700"
+          >
+            <Plus className="h-4 w-4" /> Sell
+          </button>
+        )}
+      />
 
-      {/* Header */}
-      <div className="relative bg-gradient-to-br from-blue-600 via-blue-700 to-blue-800 px-5 pt-5 pb-16">
-        <div className="absolute inset-0 opacity-10"
-          style={{ backgroundImage: 'radial-gradient(circle at 20% 50%, white 1px, transparent 1px), radial-gradient(circle at 80% 20%, white 1px, transparent 1px)', backgroundSize: '40px 40px' }}
-        />
-        <div className="relative z-10 max-w-2xl mx-auto">
-          <div className="flex items-center gap-3 mb-4">
-            <button
-              onClick={() => navigate('/')}
-              className="w-9 h-9 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center text-white hover:bg-white/30 transition-colors"
-            >
-              <ArrowLeft className="w-4 h-4" />
+      <div className="mx-auto max-w-2xl px-4">
+        {/* Search */}
+        <div className="relative mt-1">
+          <Search className="absolute left-3.5 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-slate-400" />
+          <input
+            type="text"
+            placeholder="Search for phones, furniture, bikes…"
+            value={search}
+            onChange={e => setSearch(e.target.value)}
+            className="w-full rounded-xl border border-slate-200 bg-slate-50 py-3 pl-10 pr-10 text-[14px] text-slate-900 placeholder:text-slate-400 outline-none focus:border-blue-500 focus:bg-white dark:border-slate-800 dark:bg-slate-900 dark:text-white"
+          />
+          {search && (
+            <button onClick={() => setSearch('')} aria-label="Clear search" className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1 text-slate-400 hover:text-slate-600">
+              <X className="h-4 w-4" />
             </button>
-            <div className="flex items-center gap-2">
-              <div className="w-9 h-9 bg-white/20 rounded-full flex items-center justify-center">
-                <ShoppingBag className="w-5 h-5 text-white" />
-              </div>
-              <div>
-                <h1 className="text-xl font-black text-white leading-tight">Rozsewa Bazaar</h1>
-                <p className="text-blue-200 text-[11px] font-medium">Verified second-hand items near you</p>
-              </div>
-            </div>
-          </div>
+          )}
+        </div>
 
-          {/* Search */}
-          <div className="relative">
-            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-            <input
-              type="text"
-              placeholder="Search items..."
-              value={search}
-              onChange={e => setSearch(e.target.value)}
-              className="w-full pl-10 pr-4 py-3 bg-white rounded-2xl text-sm font-medium text-gray-800 placeholder-gray-400 outline-none shadow-lg focus:ring-2 focus:ring-blue-300"
-            />
-            {search && (
-              <button onClick={() => setSearch('')} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
-                <X className="w-4 h-4" />
+        {/* Distance */}
+        <div className="-mx-4 mt-3 flex items-center gap-2 overflow-x-auto px-4 pb-1 scrollbar-hide">
+          {[0, 5, 10, 20, 50].map(dist => (
+            <button
+              key={dist}
+              onClick={() => {
+                setRadiusFilter(dist);
+                if (dist > 0 && !userLocation?.lat) detectLocation();
+              }}
+              className={chip(radiusFilter === dist)}
+            >
+              {dist === 0 ? (
+                <span className="flex items-center gap-1"><MapPin className="h-3.5 w-3.5" /> Everywhere</span>
+              ) : `Within ${dist} km`}
+            </button>
+          ))}
+        </div>
+
+        {/* Categories — the ones that have something for sale */}
+        {uniqueCategories.length > 0 && (
+          <div className="-mx-4 mt-2 flex items-center gap-2 overflow-x-auto px-4 pb-1 scrollbar-hide">
+            {[{ name: '', label: 'All', icon: 'Store' }, ...uniqueCategories.map(cat => ({
+              name: cat,
+              label: cat,
+              icon: categoryDetails.find(c => c.name === cat)?.icon,
+            }))].map(cat => (
+              <button
+                key={cat.name || 'all'}
+                onClick={() => { setCategoryFilter(cat.name === categoryFilter ? '' : cat.name); setSubCategoryFilter(''); }}
+                className={`${chip(categoryFilter === cat.name)} flex items-center gap-1.5 pl-2`}
+              >
+                <span className="flex h-5 w-5 items-center justify-center overflow-hidden rounded-full bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200">
+                  <CategoryIcon icon={cat.icon} label={cat.label} className="h-3.5 w-3.5" />
+                </span>
+                {cat.label}
               </button>
-            )}
+            ))}
           </div>
-        </div>
-      </div>
+        )}
 
-      <div className="max-w-2xl mx-auto px-4 -mt-8 relative z-10">
-        {/* Filters Section (Sleek Container) */}
-        <div className="mb-6 bg-white dark:bg-slate-900 rounded-2xl shadow-md border border-slate-100 dark:border-slate-800 p-3 space-y-3">
-          
-          {/* Distance Filter */}
-          <div className="flex items-center gap-2 overflow-x-auto pb-1 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
-             <div className="shrink-0 flex items-center gap-1.5 px-3 py-1.5 bg-slate-200/70 dark:bg-slate-800 rounded-full">
-               <MapPin className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
-               <span className="text-[10px] font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider">Distance</span>
-             </div>
-             {[0, 5, 10, 20, 50].map(dist => (
-               <button
-                  key={dist}
-                  onClick={() => {
-                     setRadiusFilter(dist);
-                     if (dist > 0 && !userLocation?.lat) detectLocation();
-                  }}
-                  className={`px-3.5 py-1.5 rounded-full text-[11px] font-bold whitespace-nowrap transition-all shrink-0 border
-                    ${radiusFilter === dist 
-                      ? 'bg-blue-600 border-blue-600 text-white shadow-md shadow-blue-500/20' 
-                      : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'}`}
-                >
-                  {dist === 0 ? 'Everywhere' : `Upto ${dist} km`}
-                </button>
-             ))}
+        {/* Type — only once a category narrows it down */}
+        {categoryFilter && activeSubCategories.length > 0 && (
+          <div className="-mx-4 mt-2 flex items-center gap-2 overflow-x-auto px-4 pb-1 scrollbar-hide">
+            <button onClick={() => setSubCategoryFilter('')} className={chip(!subCategoryFilter)}>All types</button>
+            {activeSubCategories.map(sub => (
+              <button key={sub} onClick={() => setSubCategoryFilter(sub === subCategoryFilter ? '' : sub)} className={chip(subCategoryFilter === sub)}>
+                {sub}
+              </button>
+            ))}
           </div>
+        )}
 
-          {/* Category tiles — an illustrated card per category instead of a
-              text-only chip, so the market reads at a glance. */}
-          {uniqueCategories.length > 0 && (
-            <div className="flex flex-wrap gap-2">
-              {[{ name: '', label: 'All Products', icon: 'Store' }, ...uniqueCategories.map(cat => ({
-                name: cat,
-                label: cat,
-                icon: categoryDetails.find(c => c.name === cat)?.icon,
-              }))].map((cat, i) => {
-                const active = categoryFilter === cat.name;
-                const tints = [
-                  'bg-rose-50 dark:bg-rose-950/30 text-rose-600',
-                  'bg-emerald-50 dark:bg-emerald-950/30 text-emerald-600',
-                  'bg-violet-50 dark:bg-violet-950/30 text-violet-600',
-                  'bg-amber-50 dark:bg-amber-950/30 text-amber-600',
-                  'bg-sky-50 dark:bg-sky-950/30 text-sky-600',
-                ];
-                return (
-                  <button
-                    key={cat.name || 'all'}
-                    onClick={() => { setCategoryFilter(cat.name === categoryFilter ? '' : cat.name); setSubCategoryFilter(''); }}
-                    className={`flex items-center gap-2 rounded-lg border-2 py-1 pl-1.5 pr-3 text-left transition-all active:scale-[0.98] ${tints[i % tints.length]} ${active ? 'border-orange-500 shadow-md shadow-orange-500/20' : 'border-transparent'}`}
-                  >
-                    <span className="flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-md bg-white/70 dark:bg-slate-900/50">
-                      <CategoryIcon icon={cat.icon} label={cat.label} className="h-4 w-4" />
-                    </span>
-                    <span className="text-xs font-black leading-tight text-slate-900 dark:text-white">{cat.label}</span>
-                  </button>
-                );
-              })}
-            </div>
-          )}
+        <p className="mb-3 mt-4 text-[13px] text-slate-500 dark:text-slate-400">
+          {loading ? 'Looking for items…' : `${shown} ${shown === 1 ? 'item' : 'items'}`}
+        </p>
 
-          {/* Subcategory Filter — only once a category narrows it down to a
-              specific list worth showing. */}
-          {categoryFilter && activeSubCategories.length > 0 && (
-            <div className="flex items-center gap-2 overflow-x-auto pb-1 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
-               <div className="shrink-0 flex items-center gap-1.5 px-3 py-1.5 bg-slate-200/70 dark:bg-slate-800 rounded-full">
-                 <Package className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
-                 <span className="text-[10px] font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider">Type</span>
-               </div>
-               <button
-                  onClick={() => setSubCategoryFilter('')}
-                  className={`px-3.5 py-1.5 rounded-full text-[11px] font-bold whitespace-nowrap transition-all shrink-0 border
-                    ${!subCategoryFilter
-                      ? 'bg-blue-600 border-blue-600 text-white shadow-md shadow-blue-500/20'
-                      : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'}`}
-                >
-                  All
-                </button>
-               {activeSubCategories.map(sub => (
-                 <button
-                    key={sub}
-                    onClick={() => setSubCategoryFilter(sub === subCategoryFilter ? '' : sub)}
-                    className={`px-3.5 py-1.5 rounded-full text-[11px] font-bold whitespace-nowrap transition-all shrink-0 border
-                      ${subCategoryFilter === sub
-                        ? 'bg-blue-600 border-blue-600 text-white shadow-md shadow-blue-500/20'
-                        : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'}`}
-                  >
-                    {sub}
-                  </button>
-               ))}
-            </div>
-          )}
-        </div>
-
-        {/* Info row */}
-        <div className="flex items-center justify-between mb-4 px-1">
-          <p className="text-xs font-bold text-slate-500 dark:text-slate-400">
-            {/* Of everything that matched, not of the page in hand — unless a
-                distance filter is narrowing it further here. */}
-            Showing <span className="text-slate-900 dark:text-white">{radiusFilter > 0 ? filteredItems.length : itemsTotal}</span> items
-          </p>
-        </div>
-
-        {/* Items Grid */}
+        {/* Items */}
         {loading ? (
-          <div className="flex flex-col items-center justify-center py-20 gap-3">
-            <Loader2 className="w-8 h-8 text-blue-500 animate-spin" />
-            <p className="text-sm font-semibold text-slate-500">Loading Bazaar...</p>
+          <div className="grid grid-cols-2 items-start gap-x-3 gap-y-5">
+            {[...Array(4)].map((_, i) => (
+              <div key={i}>
+                <div className="aspect-square animate-pulse rounded-xl bg-slate-100 dark:bg-slate-800" />
+                <div className="mt-2 h-4 w-16 animate-pulse rounded bg-slate-100 dark:bg-slate-800" />
+                <div className="mt-1.5 h-3 w-24 animate-pulse rounded bg-slate-100 dark:bg-slate-800" />
+              </div>
+            ))}
           </div>
         ) : filteredItems.length === 0 ? (
-          <div className="text-center py-20">
-            <div className="w-20 h-20 bg-slate-100 dark:bg-slate-800 rounded-full flex items-center justify-center mx-auto mb-4">
-              <ShoppingBag className="w-10 h-10 text-slate-300 dark:text-slate-600" />
+          <div className="flex flex-col items-center px-6 py-16 text-center">
+            <div className="flex h-16 w-16 items-center justify-center rounded-full bg-slate-100 dark:bg-slate-900">
+              <ShoppingBag className="h-8 w-8 text-slate-400" />
             </div>
-            <p className="text-base font-black text-slate-600 dark:text-slate-400">No items found</p>
-            <p className="text-sm text-slate-400 dark:text-slate-500 mt-1">Try a different search or city</p>
+            <p className="mt-4 text-[16px] font-semibold text-slate-900 dark:text-white">No items found</p>
+            <p className="mt-1 text-[13px] text-slate-500 dark:text-slate-400">Try a different search or distance — or be the first to sell here.</p>
+            <button
+              type="button"
+              onClick={() => navigate('/scrap/add')}
+              className="mt-5 flex items-center gap-1.5 rounded-xl border border-slate-300 px-5 py-2.5 text-[14px] font-semibold text-slate-900 hover:bg-slate-50 dark:border-slate-700 dark:text-white dark:hover:bg-slate-900"
+            >
+              <Plus className="h-4 w-4" /> Sell an item
+            </button>
           </div>
         ) : (
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 items-start gap-x-3 gap-y-5">
             {filteredItems.map((item, i) => (
-              <motion.div
+              <motion.button
+                type="button"
                 key={item._id}
-                initial={{ opacity: 0, scale: 0.95 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ delay: i * 0.05 }}
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: Math.min(i, 8) * 0.04 }}
                 onClick={() => setSelectedItem(item)}
-                className="bg-white dark:bg-slate-900 rounded-lg overflow-hidden cursor-pointer active:scale-[0.98] transition-all border border-slate-200 dark:border-slate-800 flex flex-col relative group"
+                className="group text-left"
               >
-                {/* Image Section */}
-                <div className="aspect-[4/3] bg-slate-100 dark:bg-slate-800 relative overflow-hidden">
+                <div className="relative aspect-square overflow-hidden rounded-xl bg-slate-100 dark:bg-slate-900">
                   {item.images && item.images[0] ? (
-                    <img src={item.images[0]} alt={item.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out" />
+                    <img src={item.images[0]} alt={item.title} loading="lazy" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
                   ) : (
-                    <div className="w-full h-full flex items-center justify-center">
-                      <Package className="w-8 h-8 text-slate-300 dark:text-slate-600" />
+                    <div className="flex h-full w-full items-center justify-center">
+                      <Package className="h-8 w-8 text-slate-300 dark:text-slate-600" />
                     </div>
                   )}
-                  
-                  {/* Clean Tags */}
-                  <div className="absolute top-2 left-2 right-2 flex justify-between items-start z-10">
-                    <div className="bg-white/90 backdrop-blur-sm text-slate-800 text-[8px] font-bold px-1.5 py-0.5 rounded shadow-sm flex items-center gap-1 uppercase">
-                      <div className="w-1 h-1 rounded-full bg-green-500 animate-pulse"></div>
-                      Verified
-                    </div>
-                    <div className="bg-black/60 backdrop-blur-sm text-white text-[9px] font-bold px-1.5 py-0.5 rounded shadow-sm">
+                  <span className="absolute left-2 top-2 flex items-center gap-1 rounded-md bg-white/95 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-700 shadow-sm">
+                    <BadgeCheck className="h-3 w-3" /> Verified
+                  </span>
+                  {item.condition && (
+                    <span className="absolute bottom-2 left-2 rounded-md bg-black/60 px-1.5 py-0.5 text-[10px] font-medium text-white">
                       {item.condition}
-                    </div>
-                  </div>
+                    </span>
+                  )}
                 </div>
-
-                {/* Content Section */}
-                <div className="p-2 flex flex-col flex-1">
-                  <p className="text-sm sm:text-base font-black text-slate-900 dark:text-white leading-tight">₹{item.price}</p>
-                  <h3 className="text-[11px] sm:text-xs font-medium text-slate-600 dark:text-slate-300 mt-0.5 line-clamp-1">{item.title}</h3>
-                  
-                  <div className="mt-auto pt-2">
-                    <div className="flex items-center gap-1 mt-1 text-[9px] text-slate-400">
-                      <span className="truncate">{item.sellerId?.name || 'Seller'}</span>
-                    </div>
-                  </div>
-                </div>
-              </motion.div>
+                <p className="mt-2 text-[15px] font-semibold text-slate-900 dark:text-white">₹{Number(item.price || 0).toLocaleString('en-IN')}</p>
+                <h3 className="mt-0.5 line-clamp-2 text-[13px] leading-snug text-slate-700 dark:text-slate-300">{item.title}</h3>
+                <p className="mt-1 truncate text-[11.5px] text-slate-400">
+                  {[item.sellerId?.name, item.location?.city].filter(Boolean).join(' · ') || 'Seller'}
+                </p>
+              </motion.button>
             ))}
           </div>
         )}
@@ -346,10 +300,10 @@ const RojsewaBazaar = () => {
             >
               {/* Drag handle */}
               <div className="sticky top-0 bg-white/80 dark:bg-slate-950/80 backdrop-blur-xl pt-4 pb-2 z-20 rounded-t-[32px]">
-                <div className="w-12 h-1.5 bg-slate-200 dark:bg-slate-800 rounded-full mx-auto mb-2" />
+                <div className="w-12 h-1.5 bg-slate-200 dark:bg-slate-900 rounded-full mx-auto mb-2" />
                 <button
                   onClick={() => { setSelectedItem(null); setShowContact(false); }}
-                  className="absolute right-4 top-4 w-8 h-8 bg-slate-100 dark:bg-slate-800 rounded-full flex items-center justify-center text-slate-500 hover:bg-slate-200 transition-colors shrink-0"
+                  className="absolute right-4 top-4 w-8 h-8 bg-slate-100 dark:bg-slate-900 rounded-full flex items-center justify-center text-slate-500 hover:bg-slate-200 transition-colors shrink-0"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -362,7 +316,7 @@ const RojsewaBazaar = () => {
                     {selectedItem.images.map((img, i) => (
                       <div key={i} className="snap-center rounded-[24px] overflow-hidden shrink-0 border border-slate-100 dark:border-slate-800 w-[92%] aspect-[4/3] bg-slate-50 dark:bg-slate-900 shadow-sm relative">
                         <img src={img} alt="" className="w-full h-full object-contain" />
-                        <div className="absolute bottom-3 right-3 backdrop-blur-md bg-black/50 text-white text-[10px] font-black px-3 py-1.5 rounded-full">
+                        <div className="absolute bottom-3 right-3 backdrop-blur-md bg-black/50 text-white text-[10px] font-semibold px-3 py-1.5 rounded-full">
                           {i + 1} / {selectedItem.images.length}
                         </div>
                       </div>
@@ -373,16 +327,16 @@ const RojsewaBazaar = () => {
                 {/* Title & Price Header */}
                 <div>
                   <div className="flex items-start justify-between gap-4 mb-3">
-                    <h2 className="text-2xl font-black text-slate-900 dark:text-white leading-tight">{selectedItem.title}</h2>
+                    <h2 className="text-2xl font-semibold text-slate-900 dark:text-white leading-tight">{selectedItem.title}</h2>
                     <div className="text-right shrink-0">
-                      <p className="text-2xl font-black text-blue-600 dark:text-blue-400 leading-none">₹{selectedItem.price}</p>
+                      <p className="text-2xl font-semibold text-blue-600 dark:text-blue-400 leading-none">₹{selectedItem.price}</p>
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className="text-[10px] font-black text-emerald-600 bg-emerald-50 border border-emerald-100 dark:bg-emerald-900/30 dark:border-emerald-800/50 dark:text-emerald-400 px-2.5 py-1 rounded-full flex items-center gap-1 uppercase tracking-wider">
+                    <span className="text-[10px] font-semibold text-emerald-600 bg-emerald-50 border border-emerald-100 dark:bg-emerald-900/30 dark:border-emerald-800/50 dark:text-emerald-400 px-2.5 py-1 rounded-full flex items-center gap-1">
                       <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></div> Verified
                     </span>
-                    <span className="text-[10px] font-black text-slate-600 bg-slate-100 dark:bg-slate-800 dark:text-slate-300 px-2.5 py-1 rounded-full uppercase tracking-wider border border-slate-200 dark:border-slate-700">
+                    <span className="text-[10px] font-semibold text-slate-600 bg-slate-100 dark:bg-slate-900 dark:text-slate-300 px-2.5 py-1 rounded-full border border-slate-200 dark:border-slate-800">
                       {selectedItem.condition}
                     </span>
                   </div>
@@ -403,8 +357,8 @@ const RojsewaBazaar = () => {
                       <span className="text-base">📅</span>
                     </div>
                     <div className="min-w-0">
-                      <p className="text-[9px] font-black text-slate-400 uppercase tracking-wider mb-0.5">Posted</p>
-                      <p className="text-[11px] font-black text-slate-800 dark:text-white line-clamp-1 truncate">
+                      <p className="text-[9px] font-semibold text-slate-400 mb-0.5">Posted</p>
+                      <p className="text-[11px] font-semibold text-slate-800 dark:text-white line-clamp-1 truncate">
                         {new Date(selectedItem.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}
                       </p>
                     </div>
@@ -413,13 +367,13 @@ const RojsewaBazaar = () => {
                   {/* Seller Info */}
                   <div className="flex items-center gap-3 p-3 bg-white dark:bg-slate-950 rounded-[20px] border border-slate-200 dark:border-slate-800 shadow-sm">
                     <div className="w-10 h-10 bg-blue-50 dark:bg-blue-900/20 rounded-xl flex items-center justify-center shrink-0">
-                      <span className="text-base font-black text-blue-600">
+                      <span className="text-base font-semibold text-blue-600">
                         {selectedItem.sellerId?.name?.charAt(0) || 'S'}
                       </span>
                     </div>
                     <div className="min-w-0">
-                      <p className="text-[9px] font-black text-slate-400 uppercase tracking-wider mb-0.5">Seller</p>
-                      <p className="text-[11px] font-black text-slate-800 dark:text-white line-clamp-1 truncate">{selectedItem.sellerId?.name || 'User'}</p>
+                      <p className="text-[9px] font-semibold text-slate-400 mb-0.5">Seller</p>
+                      <p className="text-[11px] font-semibold text-slate-800 dark:text-white line-clamp-1 truncate">{selectedItem.sellerId?.name || 'User'}</p>
                     </div>
                   </div>
                 </div>
@@ -435,7 +389,7 @@ const RojsewaBazaar = () => {
                     return isOwner ? (
                       <button
                         disabled
-                        className="w-full py-4 bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500 font-black rounded-2xl cursor-not-allowed uppercase tracking-wide text-sm"
+                        className="w-full py-4 bg-slate-100 dark:bg-slate-900 text-slate-400 dark:text-slate-500 font-semibold rounded-2xl cursor-not-allowed text-sm"
                       >
                         Your Advertisement
                       </button>
@@ -444,7 +398,7 @@ const RojsewaBazaar = () => {
                         onClick={() => {
                           navigate(`/bazaar/${selectedItem._id}/offer`);
                         }}
-                        className="w-full py-4 bg-blue-600 hover:bg-blue-700 text-white font-black rounded-[20px] active:scale-[0.98] transition-all shadow-[0_4px_20px_0_rgba(37,99,235,0.4)] flex items-center justify-center gap-2 text-sm uppercase tracking-wide"
+                        className="w-full py-4 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-[20px] active:scale-[0.98] transition-all shadow-[0_4px_20px_0_rgba(37,99,235,0.4)] flex items-center justify-center gap-2 text-sm"
                       >
                         <MessageCircle className="w-5 h-5 fill-white/20" />
                         Make an Offer

@@ -575,8 +575,8 @@ const LiveTracking = () => {
   // cannot see. Once it has loaded, a missed refresh keeps the last state.
   if (loadFailed && !bookingDetails) {
     return (
-      <div className="min-h-screen bg-slate-50 dark:bg-slate-950 pb-24 md:pb-0">
-        <TopNav />
+      <div className="min-h-screen bg-white dark:bg-slate-950 pb-24 md:pb-0">
+        <div className="hidden md:block"><TopNav /></div>
         <main className="container max-w-2xl px-5 sm:px-8 py-6">
           <LoadError what="your booking" onRetry={fetchBookingStatus} />
         </main>
@@ -586,8 +586,8 @@ const LiveTracking = () => {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 pb-24 md:pb-0">
-      <TopNav />
+    <div className="min-h-screen bg-white dark:bg-slate-950 pb-24 md:pb-0">
+      <div className="hidden md:block"><TopNav /></div>
       <main className="container max-w-2xl px-5 sm:px-8 py-6 space-y-6">
         {/* Header */}
         <div className="flex items-center justify-between">
@@ -595,7 +595,7 @@ const LiveTracking = () => {
             <motion.button
               whileTap={{ scale: 0.9 }}
               onClick={() => navigate("/my-bookings")}
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white dark:bg-slate-800 shadow-sm border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white dark:bg-slate-900 shadow-sm border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300"
             >
               <ArrowLeft className="h-5 w-5" />
             </motion.button>
@@ -629,7 +629,7 @@ const LiveTracking = () => {
               <AlertOctagon className="h-8 w-8" />
             </div>
             <div>
-              <h3 className="text-xl font-black text-rose-700 dark:text-rose-500">
+              <h3 className="text-xl font-semibold text-rose-700 dark:text-rose-500">
                 {bookingDetails.cancelledBy === "provider"
                   ? "Cancelled by Provider"
                   : bookingDetails.cancelledBy === "user"
@@ -665,10 +665,10 @@ const LiveTracking = () => {
                 <Clock className="h-6 w-6" />
               </div>
               <div>
-                <h3 className="text-lg font-black text-amber-700 dark:text-amber-500">
+                <h3 className="text-lg font-semibold text-amber-700 dark:text-amber-500">
                   New Time Proposed
                 </h3>
-                <p className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-widest mt-0.5">
+                <p className="text-[11px] font-bold text-slate-500 dark:text-slate-400 mt-0.5">
                   Provider requested a change
                 </p>
               </div>
@@ -677,7 +677,7 @@ const LiveTracking = () => {
             <div className="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 mt-2 space-y-4">
               <div className="flex justify-between items-center pb-3 border-b border-slate-100 dark:border-slate-800">
                 <div>
-                  <p className="text-[10px] text-slate-400 uppercase font-black tracking-wider">
+                  <p className="text-[10px] text-slate-400 uppercase font-semibold tracking-wider">
                     Date
                   </p>
                   <p className="font-bold text-[13px] text-slate-900 dark:text-white mt-0.5">
@@ -685,7 +685,7 @@ const LiveTracking = () => {
                   </p>
                 </div>
                 <div className="text-right">
-                  <p className="text-[10px] text-slate-400 uppercase font-black tracking-wider">
+                  <p className="text-[10px] text-slate-400 uppercase font-semibold tracking-wider">
                     Time
                   </p>
                   <p className="font-bold text-[13px] text-slate-900 dark:text-white mt-0.5">
@@ -695,10 +695,10 @@ const LiveTracking = () => {
               </div>
               {proposedSchedule.message && (
                 <div>
-                  <p className="text-[10px] text-slate-400 uppercase font-black tracking-wider">
+                  <p className="text-[10px] text-slate-400 uppercase font-semibold tracking-wider">
                     Message
                   </p>
-                  <p className="text-[13px] font-medium italic text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-slate-800 p-3 rounded-xl mt-1.5 border border-slate-100 dark:border-slate-700">
+                  <p className="text-[13px] font-medium italic text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-slate-900 p-3 rounded-xl mt-1.5 border border-slate-100 dark:border-slate-800">
                     "{proposedSchedule.message}"
                   </p>
                 </div>
@@ -708,7 +708,7 @@ const LiveTracking = () => {
             <div className="grid grid-cols-2 gap-3 mt-2">
               <button
                 onClick={handleRejectSchedule}
-                className="h-12 rounded-full border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 flex items-center justify-center gap-2 transition-all font-bold text-[13px] text-slate-600 dark:text-slate-300"
+                className="h-12 rounded-full border-2 border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:bg-slate-50 flex items-center justify-center gap-2 transition-all font-bold text-[13px] text-slate-600 dark:text-slate-300"
               >
                 <X className="h-4 w-4" /> Reject
               </button>
@@ -735,10 +735,10 @@ const LiveTracking = () => {
                   <CreditCard className="h-6 w-6" />
                 </div>
                 <div className="flex-1">
-                  <h3 className="text-lg font-black text-purple-700 dark:text-purple-500">
+                  <h3 className="text-lg font-semibold text-purple-700 dark:text-purple-500">
                     Counter-Offer Received
                   </h3>
-                  <p className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-widest mt-0.5">
+                  <p className="text-[11px] font-bold text-slate-500 dark:text-slate-400 mt-0.5">
                     Local Expert proposed a new price
                   </p>
                 </div>
@@ -747,7 +747,7 @@ const LiveTracking = () => {
               <div className="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 mt-2 space-y-4">
                 <div className="flex justify-between items-center">
                   <div>
-                    <p className="text-[10px] text-slate-400 uppercase font-black tracking-wider">
+                    <p className="text-[10px] text-slate-400 uppercase font-semibold tracking-wider">
                       Original Price
                     </p>
                     <p className="font-bold text-[13px] text-slate-500 line-through mt-0.5">
@@ -755,7 +755,7 @@ const LiveTracking = () => {
                     </p>
                   </div>
                   <div>
-                    <p className="text-[10px] text-slate-400 uppercase font-black tracking-wider">
+                    <p className="text-[10px] text-slate-400 uppercase font-semibold tracking-wider">
                       Your Offer
                     </p>
                     <p className="font-bold text-[13px] text-slate-500 mt-0.5">
@@ -763,10 +763,10 @@ const LiveTracking = () => {
                     </p>
                   </div>
                   <div className="text-right">
-                    <p className="text-[10px] text-purple-600 uppercase font-black tracking-wider">
+                    <p className="text-[10px] text-purple-600 uppercase font-semibold tracking-wider">
                       Local Expert Counter
                     </p>
-                    <p className="font-black text-lg text-purple-700 dark:text-purple-400 mt-0.5">
+                    <p className="font-semibold text-lg text-purple-700 dark:text-purple-400 mt-0.5">
                       ₹{bookingDetails.partnerCounterTotal ?? bookingDetails.partnerCounterOffer}
                     </p>
                   </div>
@@ -778,7 +778,7 @@ const LiveTracking = () => {
 
                 <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex justify-between items-center text-xs">
                   <span className="font-bold text-slate-500">Expires in:</span>
-                  <span className="font-black text-purple-600 animate-pulse">
+                  <span className="font-semibold text-purple-600 animate-pulse">
                     {formatTime(counterTimer)}
                   </span>
                 </div>
@@ -788,7 +788,7 @@ const LiveTracking = () => {
                 <button
                   onClick={() => handleCounterDecision("reject")}
                   disabled={deciding}
-                  className="h-12rounded-full border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 flex items-center justify-center gap-2 transition-all font-bold text-[13px] text-slate-600 dark:text-slate-300"
+                  className="h-12rounded-full border-2 border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:bg-slate-50 flex items-center justify-center gap-2 transition-all font-bold text-[13px] text-slate-600 dark:text-slate-300"
                 >
                   <X className="h-4 w-4" /> Reject & Cancel
                 </button>
@@ -816,10 +816,10 @@ const LiveTracking = () => {
                   <AlertOctagon className="h-6 w-6" />
                 </div>
                 <div className="flex-1">
-                  <h3 className="text-lg font-black text-amber-700 dark:text-amber-500">
+                  <h3 className="text-lg font-semibold text-amber-700 dark:text-amber-500">
                     Extra Charges Added
                   </h3>
-                  <p className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-widest mt-0.5">
+                  <p className="text-[11px] font-bold text-slate-500 dark:text-slate-400 mt-0.5">
                     Technician added extra items
                   </p>
                 </div>
@@ -837,10 +837,10 @@ const LiveTracking = () => {
                   </div>
                 ))}
                 <div className="border-t border-slate-200 dark:border-slate-800 pt-2 flex justify-between">
-                  <span className="text-[13px] font-black text-slate-900 dark:text-white">
+                  <span className="text-[13px] font-semibold text-slate-900 dark:text-white">
                     Extra Total
                   </span>
-                  <span className="text-[14px] font-black text-amber-600 dark:text-amber-500">
+                  <span className="text-[14px] font-semibold text-amber-600 dark:text-amber-500">
                     ₹
                     {bookingDetails?.extraCharges
                       ?.filter((item) => item.status === "pending")
@@ -852,7 +852,7 @@ const LiveTracking = () => {
               <div className="grid grid-cols-2 gap-3 mt-2">
                 <button
                   onClick={() => handleExtraAction("declined")}
-                  className="h-12 rounded-full border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 flex items-center justify-center gap-2 transition-all font-bold text-[13px] text-slate-600 dark:text-slate-300"
+                  className="h-12 rounded-full border-2 border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:bg-slate-50 flex items-center justify-center gap-2 transition-all font-bold text-[13px] text-slate-600 dark:text-slate-300"
                 >
                   <X className="h-4 w-4" /> Decline
                 </button>
@@ -879,10 +879,10 @@ const LiveTracking = () => {
                   <Check className="h-5 w-5" />
                 </div>
                 <div className="flex-1">
-                  <h3 className="text-base font-black text-emerald-700 dark:text-emerald-500">
+                  <h3 className="text-base font-semibold text-emerald-700 dark:text-emerald-500">
                     Additional Charges
                   </h3>
-                  <p className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-widest mt-0.5">
+                  <p className="text-[10px] font-bold text-slate-500 dark:text-slate-400 mt-0.5">
                     Included in your final bill
                   </p>
                 </div>
@@ -900,10 +900,10 @@ const LiveTracking = () => {
                   </div>
                 ))}
                 <div className="border-t border-slate-200 dark:border-slate-800 pt-2 flex justify-between">
-                  <span className="text-[13px] font-black text-slate-900 dark:text-white">
+                  <span className="text-[13px] font-semibold text-slate-900 dark:text-white">
                     Extra Total
                   </span>
-                  <span className="text-[14px] font-black text-emerald-600 dark:text-emerald-500">
+                  <span className="text-[14px] font-semibold text-emerald-600 dark:text-emerald-500">
                     ₹
                     {bookingDetails?.extraCharges
                       ?.filter((item) => item.status !== "declined" && item.status !== "pending" && !item.item.includes("Night Charge") && !item.item.includes("Travel Charge"))
@@ -944,7 +944,7 @@ const LiveTracking = () => {
                           className="h-full w-full object-cover"
                         />
                       ) : (
-                        <div className="flex h-full w-full items-center justify-center text-xl font-black text-blue-600 dark:text-blue-500 bg-blue-50/50">
+                        <div className="flex h-full w-full items-center justify-center text-xl font-semibold text-blue-600 dark:text-blue-500 bg-blue-50/50">
                           {providerInfo.name.substring(0, 2).toUpperCase()}
                         </div>
                       )}
@@ -966,7 +966,7 @@ const LiveTracking = () => {
                         ({providerInfo.jobs} jobs)
                       </span>
                     </div>
-                    <p className="mt-1 text-[11px] font-bold text-slate-500 uppercase tracking-wider truncate">
+                    <p className="mt-1 text-[11px] font-bold text-slate-500 truncate">
                       {providerInfo.tags || "Expert Professional"}
                     </p>
 
@@ -1010,7 +1010,7 @@ const LiveTracking = () => {
                 </div>
               ) : (
                 <div className="flex items-center gap-4 py-2">
-                  <div className="h-16 w-16 shrink-0 rounded-[20px] bg-slate-50 dark:bg-slate-800 flex items-center justify-center relative overflow-hidden border border-slate-100 dark:border-slate-700">
+                  <div className="h-16 w-16 shrink-0 rounded-[20px] bg-slate-50 dark:bg-slate-900 flex items-center justify-center relative overflow-hidden border border-slate-100 dark:border-slate-800">
                     <motion.div
                       className="absolute inset-0 border-[3px] border-transparent rounded-[20px] border-t-emerald-500 border-l-emerald-500 opacity-70"
                       animate={{ rotate: 360 }}
@@ -1050,7 +1050,7 @@ const LiveTracking = () => {
                 partner's shop. The customer holds the OTP for each handover. */}
             {bookingDetails?.workshop?.status && (
               <section className="rounded-[24px] border border-orange-200 dark:border-orange-900/40 bg-orange-50/70 dark:bg-orange-950/20 p-5" data-customer-workshop={bookingDetails.workshop.status}>
-                <h3 className="text-sm font-black text-orange-800 dark:text-orange-200">
+                <h3 className="text-sm font-semibold text-orange-800 dark:text-orange-200">
                   {{ pickup_pending: 'Item going to the workshop', at_workshop: 'Item at the workshop', return_pending: 'Item coming back', returned: 'Item returned' }[bookingDetails.workshop.status]}
                 </h3>
                 {bookingDetails.workshop.reason && (
@@ -1061,7 +1061,7 @@ const LiveTracking = () => {
                     <p className="text-[10px] font-bold uppercase text-orange-600 mb-1">
                       {bookingDetails.workshop.status === 'pickup_pending' ? 'Share only when you hand the item over' : 'Share only when you get the item back'}
                     </p>
-                    <p className="text-2xl font-black tracking-[0.5em] text-orange-700 dark:text-orange-300">
+                    <p className="text-2xl font-semibold tracking-[0.5em] text-orange-700 dark:text-orange-300">
                       {(bookingDetails.workshop.status === 'pickup_pending' ? bookingDetails.workshop.pickupOTP : bookingDetails.workshop.returnOTP) || '----'}
                     </p>
                   </div>
@@ -1159,7 +1159,7 @@ const LiveTracking = () => {
                           <p className="text-[10px] font-bold text-blue-600 uppercase mb-1">
                             Share this OTP to Start Service
                           </p>
-                          <p className="text-2xl font-black tracking-[0.5em] text-blue-700">
+                          <p className="text-2xl font-semibold tracking-[0.5em] text-blue-700">
                             {bookingDetails?.startOTP || "----"}
                           </p>
                         </div>
@@ -1184,7 +1184,7 @@ const LiveTracking = () => {
                             <p className="text-[10px] font-bold text-emerald-600 uppercase mb-1">
                               Share this OTP to Complete Service
                             </p>
-                            <p className="text-2xl font-black tracking-[0.5em] text-emerald-700">
+                            <p className="text-2xl font-semibold tracking-[0.5em] text-emerald-700">
                               {bookingDetails?.endOTP || "----"}
                             </p>
                           </div>

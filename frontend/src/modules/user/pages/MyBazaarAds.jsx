@@ -78,8 +78,8 @@ const MyBazaarAds = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 pb-28">
-      <TopNav />
+    <div className="min-h-screen bg-white dark:bg-slate-950 pb-28">
+      <div className="hidden md:block"><TopNav /></div>
 
       {/* Header */}
       <div className="relative bg-gradient-to-br from-blue-600 via-blue-700 to-blue-800 px-5 pt-5 pb-16">
@@ -99,7 +99,7 @@ const MyBazaarAds = () => {
                 <Package className="w-5 h-5 text-white" />
               </div>
               <div>
-                <h1 className="text-xl font-black text-white leading-tight">My Bazaar Ads</h1>
+                <h1 className="text-xl font-semibold text-white leading-tight">My Bazaar Ads</h1>
                 <p className="text-blue-200 text-[11px] font-medium">Manage the products you've posted</p>
               </div>
             </div>
@@ -114,7 +114,7 @@ const MyBazaarAds = () => {
           </p>
           <button 
             onClick={() => navigate('/scrap/add')}
-            className="text-[11px] font-black text-blue-600 bg-white px-3 py-1.5 rounded-full shadow-sm uppercase tracking-wider"
+            className="text-[11px] font-semibold text-blue-600 bg-white px-3 py-1.5 rounded-full shadow-sm"
           >
             Post New Ad
           </button>
@@ -126,11 +126,11 @@ const MyBazaarAds = () => {
             <p className="text-sm font-semibold text-slate-500">Loading your ads...</p>
           </div>
         ) : ads.length === 0 ? (
-          <div className="text-center py-20 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800">
-            <div className="w-20 h-20 bg-slate-100 dark:bg-slate-800 rounded-full flex items-center justify-center mx-auto mb-4">
+          <div className="text-center py-20 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800">
+            <div className="w-20 h-20 bg-slate-100 dark:bg-slate-900 rounded-full flex items-center justify-center mx-auto mb-4">
               <Package className="w-10 h-10 text-slate-300 dark:text-slate-600" />
             </div>
-            <p className="text-base font-black text-slate-600 dark:text-slate-400">No ads posted yet</p>
+            <p className="text-base font-semibold text-slate-600 dark:text-slate-400">No ads posted yet</p>
             <p className="text-sm text-slate-400 dark:text-slate-500 mt-1 mb-6">Start selling your items on RozSewa Bazaar</p>
             <button 
               onClick={() => navigate('/scrap/add')}
@@ -150,7 +150,7 @@ const MyBazaarAds = () => {
                 className="bg-white dark:bg-slate-900 rounded-[20px] overflow-hidden border border-slate-200 dark:border-slate-800 flex gap-4 p-3 shadow-sm hover:shadow-md transition-shadow"
               >
                 {/* Image Section */}
-                <div className="w-24 h-24 sm:w-32 sm:h-32 bg-slate-100 dark:bg-slate-800 relative overflow-hidden rounded-2xl shrink-0">
+                <div className="w-24 h-24 sm:w-32 sm:h-32 bg-slate-100 dark:bg-slate-900 relative overflow-hidden rounded-2xl shrink-0">
                   {ad.images && ad.images[0] ? (
                     <img src={ad.images[0]} alt={ad.title} className="w-full h-full object-cover" />
                   ) : (
@@ -163,19 +163,19 @@ const MyBazaarAds = () => {
                 {/* Content Section */}
                 <div className="flex flex-col flex-1 py-1">
                   <div className="flex justify-between items-start mb-1">
-                    <h3 className="text-sm sm:text-base font-black text-slate-900 dark:text-white line-clamp-1 pr-2">{ad.title}</h3>
-                    <div className={`px-2 py-0.5 rounded text-[10px] font-black uppercase tracking-wider shrink-0 border ${getStatusColor(ad.status)}`}>
+                    <h3 className="text-sm sm:text-base font-semibold text-slate-900 dark:text-white line-clamp-1 pr-2">{ad.title}</h3>
+                    <div className={`px-2 py-0.5 rounded text-[10px] font-semibold shrink-0 border ${getStatusColor(ad.status)}`}>
                       {getStatusLabel(ad.status)}
                     </div>
                   </div>
-                  <p className="text-sm sm:text-base font-black text-blue-600 dark:text-blue-400">₹{ad.price?.toLocaleString('en-IN')}</p>
+                  <p className="text-sm sm:text-base font-semibold text-blue-600 dark:text-blue-400">₹{ad.price?.toLocaleString('en-IN')}</p>
                   
                   <div className="mt-auto pt-2 flex items-center justify-between">
                     <div className="text-[10px] text-slate-500 font-semibold">
                       Posted on {new Date(ad.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}
                     </div>
                     {/* Add views or other metrics if desired */}
-                    <div className="text-[10px] font-bold text-slate-400 bg-slate-100 dark:bg-slate-800 px-2 py-1 rounded">
+                    <div className="text-[10px] font-bold text-slate-400 bg-slate-100 dark:bg-slate-900 px-2 py-1 rounded">
                       {ad.metrics?.views || 0} Views
                     </div>
                   </div>
@@ -184,7 +184,7 @@ const MyBazaarAds = () => {
                     <button
                       onClick={() => handleMarkSold(ad._id)}
                       disabled={markingSoldId === ad._id}
-                      className="mt-2 flex items-center justify-center gap-1.5 text-[11px] font-black text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-lg py-1.5 disabled:opacity-50 transition-colors"
+                      className="mt-2 flex items-center justify-center gap-1.5 text-[11px] font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-lg py-1.5 disabled:opacity-50 transition-colors"
                     >
                       {markingSoldId === ad._id ? (
                         <Loader2 className="w-3.5 h-3.5 animate-spin" />

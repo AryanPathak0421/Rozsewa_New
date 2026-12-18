@@ -9,10 +9,10 @@ const HierarchicalServiceCard = ({ service, onBookNow }) => {
       initial={{ opacity: 0, y: 15 }}
       animate={{ opacity: 1, y: 0 }}
       whileHover={{ y: -2 }}
-      className="group relative flex flex-col sm:flex-row items-stretch gap-4 rounded-3xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-sm hover:shadow-md transition-all"
+      className="group relative flex flex-col sm:flex-row items-stretch gap-4 rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-sm hover:shadow-md transition-all"
     >
       {/* Optional Image / Icon */}
-      <div className="relative h-36 sm:h-auto sm:w-36 shrink-0 overflow-hidden rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center">
+      <div className="relative h-36 sm:h-auto sm:w-36 shrink-0 overflow-hidden rounded-2xl bg-slate-100 dark:bg-slate-900 flex items-center justify-center">
         {image ? (
           <img
             src={image}
@@ -22,7 +22,7 @@ const HierarchicalServiceCard = ({ service, onBookNow }) => {
         ) : (
           <div className="flex flex-col items-center justify-center text-slate-400 p-4">
             <Sparkles className="h-10 w-10 text-primary/60 mb-1" />
-            <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">RozSewa Local Expert</span>
+            <span className="text-[10px] font-semibold text-slate-400">RozSewa Local Expert</span>
           </div>
         )}
       </div>

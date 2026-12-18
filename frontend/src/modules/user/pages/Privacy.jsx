@@ -2,25 +2,17 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { ArrowLeft } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import PageHeader from "@/modules/user/components/PageHeader";
 
 const Privacy = () => {
   const navigate = useNavigate();
 
   return (
-    <div className="min-h-screen bg-background pb-20 md:pb-0 relative">
+    <div className="min-h-screen bg-white dark:bg-slate-950 pb-20 md:pb-0 relative">
+      <PageHeader title="Privacy Policy" back="/profile" />
       <main className="container max-w-4xl px-4 py-6 space-y-6">
-        <div className="flex items-center gap-3">
-          <motion.button 
-            whileTap={{ scale: 0.9 }} 
-            onClick={() => navigate('/profile')} 
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-border bg-card hover:bg-muted"
-          >
-            <ArrowLeft className="h-5 w-5" />
-          </motion.button>
-          <h1 className="text-xl font-black text-foreground tracking-tight">Privacy Policy</h1>
-        </div>
 
-        <div className="bg-card rounded-3xl p-6 shadow-sm border border-border space-y-6 text-sm text-muted-foreground">
+        <div className="bg-card rounded-2xl p-6 shadow-sm border border-border space-y-6 text-sm text-muted-foreground">
           <p>Last updated: {new Date().toLocaleDateString()}</p>
           
           <h2 className="text-lg font-bold text-foreground">1. Information We Collect</h2>

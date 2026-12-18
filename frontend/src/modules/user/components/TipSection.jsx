@@ -132,23 +132,23 @@ const TipSection = ({ booking, triggerPoint, onTipUpdate, selectOnly = false, va
             <Heart className="h-4 w-4 text-rose-500 fill-rose-500" />
           </div>
           <div>
-            <h3 className="text-[14px] font-black text-slate-900 dark:text-white">Professional ko Tip dena chahenge?</h3>
+            <h3 className="text-[14px] font-semibold text-slate-900 dark:text-white">Professional ko Tip dena chahenge?</h3>
             <p className="text-[11px] font-medium text-slate-500">Added to your total. 100% goes to the professional.</p>
           </div>
         </div>
         <div className="flex flex-wrap gap-2">
           <button onClick={() => { setIsCustom(false); onSelect?.(0); }}
-            className={`px-4 py-2 rounded-full text-sm font-bold border transition-colors ${value === 0 && !isCustom ? "bg-slate-800 text-white border-slate-800 dark:bg-slate-200 dark:text-slate-900" : "border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300"}`}>
+            className={`px-4 py-2 rounded-full text-sm font-bold border transition-colors ${value === 0 && !isCustom ? "bg-slate-800 text-white border-slate-800 dark:bg-slate-200 dark:text-slate-900" : "border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300"}`}>
             No tip
           </button>
           {CHIPS.map((c) => (
             <button key={c} onClick={() => { setIsCustom(false); onSelect?.(c); }}
-              className={`px-4 py-2 rounded-full text-sm font-bold border transition-colors ${!isCustom && value === c ? "bg-rose-600 text-white border-rose-600" : "border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-rose-300"}`}>
+              className={`px-4 py-2 rounded-full text-sm font-bold border transition-colors ${!isCustom && value === c ? "bg-rose-600 text-white border-rose-600" : "border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:border-rose-300"}`}>
               ₹{c}
             </button>
           ))}
           <button onClick={() => { setIsCustom(true); onSelect?.(Math.max(0, Math.floor(Number(customAmount) || 0))); }}
-            className={`px-4 py-2 rounded-full text-sm font-bold border transition-colors ${isCustom || custom ? "bg-rose-600 text-white border-rose-600" : "border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-rose-300"}`}>
+            className={`px-4 py-2 rounded-full text-sm font-bold border transition-colors ${isCustom || custom ? "bg-rose-600 text-white border-rose-600" : "border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:border-rose-300"}`}>
             Custom
           </button>
         </div>
@@ -178,7 +178,7 @@ const TipSection = ({ booking, triggerPoint, onTipUpdate, selectOnly = false, va
         </p>
         <button
           onClick={() => setShowForm(true)}
-          className="text-xs font-black text-rose-600 dark:text-rose-400 underline underline-offset-2"
+          className="text-xs font-semibold text-rose-600 dark:text-rose-400 underline underline-offset-2"
         >
           Add More Tip
         </button>
@@ -199,7 +199,7 @@ const TipSection = ({ booking, triggerPoint, onTipUpdate, selectOnly = false, va
         <div className="h-8 w-8 bg-rose-50 dark:bg-rose-900/20 rounded-full flex items-center justify-center shrink-0">
           <Heart className="h-4 w-4 text-rose-500 fill-rose-500" />
         </div>
-        <h3 className="text-[14px] font-black text-slate-900 dark:text-white">
+        <h3 className="text-[14px] font-semibold text-slate-900 dark:text-white">
           {triggerPoint === "payment_screen"
             ? "Professional ko Tip dena chahenge?"
             : "Kya aap Professional ko Tip dena chahenge?"}
@@ -217,7 +217,7 @@ const TipSection = ({ booking, triggerPoint, onTipUpdate, selectOnly = false, va
             className={`px-4 py-2 rounded-full text-sm font-bold border transition-colors ${
               !isCustom && selected === c
                 ? "bg-rose-600 text-white border-rose-600"
-                : "border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-rose-300"
+                : "border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:border-rose-300"
             }`}
           >
             ₹{c}
@@ -228,7 +228,7 @@ const TipSection = ({ booking, triggerPoint, onTipUpdate, selectOnly = false, va
           className={`px-4 py-2 rounded-full text-sm font-bold border transition-colors ${
             isCustom
               ? "bg-rose-600 text-white border-rose-600"
-              : "border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-rose-300"
+              : "border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:border-rose-300"
           }`}
         >
           Custom
@@ -253,14 +253,14 @@ const TipSection = ({ booking, triggerPoint, onTipUpdate, selectOnly = false, va
             setShowForm(false);
             setSkipped(true);
           }}
-          className="flex-1 py-3 rounded-[16px] border-2 border-slate-200 dark:border-slate-700 text-sm font-bold text-slate-500 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
+          className="flex-1 py-3 rounded-[16px] border-2 border-slate-200 dark:border-slate-800 text-sm font-bold text-slate-500 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
         >
           Skip
         </button>
         <button
           onClick={handleGiveTip}
           disabled={isPaying}
-          className="flex-1 flex items-center justify-center gap-2 py-3 rounded-[16px] bg-rose-600 hover:bg-rose-700 text-white text-sm font-black shadow-md shadow-rose-500/30 transition-colors disabled:opacity-60"
+          className="flex-1 flex items-center justify-center gap-2 py-3 rounded-[16px] bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold shadow-md shadow-rose-500/30 transition-colors disabled:opacity-60"
         >
           {isPaying ? <Loader2 className="h-4 w-4 animate-spin" /> : `Give Tip ₹${amount || 0}`}
         </button>

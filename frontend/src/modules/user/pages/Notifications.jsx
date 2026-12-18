@@ -6,6 +6,7 @@ import TopNav from "@/modules/user/components/TopNav";
 import BottomNav from "@/modules/user/components/BottomNav";
 import { useToast } from "@/components/ui/use-toast";
 import API from "@/lib/api";
+import PageHeader from "@/modules/user/components/PageHeader";
 
 const Notifications = () => {
   const navigate = useNavigate();
@@ -133,20 +134,9 @@ const Notifications = () => {
 
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-900 font-sans pb-28 md:pb-8">
-      <TopNav />
-      <main className="container max-w-2xl px-4 py-6 space-y-6">
-        {/* Header */}
-        <div className="flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3 min-w-0">
-            <motion.button whileTap={{ scale: 0.9 }} onClick={() => navigate('/')} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:bg-slate-800 transition-colors">
-              <ArrowLeft className="h-5 w-5 text-slate-900 dark:text-white" />
-            </motion.button>
-            <div className="min-w-0">
-              <h1 className="text-xl font-black text-slate-900 dark:text-white tracking-tight truncate">Notifications</h1>
-              <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 truncate">{unreadCount} unread message{unreadCount !== 1 && "s"}</p>
-            </div>
-          </div>
+    <div className="min-h-screen bg-white dark:bg-slate-950 font-sans pb-28 md:pb-8">
+      <PageHeader title="Notifications" subtitle={`${unreadCount} unread message${unreadCount !== 1 ? "s" : ""}`} back="/"
+        right={(
           <div className="flex items-center gap-2 shrink-0">
             {unreadCount > 0 && (
               <button onClick={handleMarkAllAsRead} title="Mark Read" className="flex h-9 items-center gap-2 rounded-full bg-blue-50 dark:bg-blue-900/30 px-3 sm:px-4 text-xs font-bold text-blue-600 dark:text-blue-400 hover:bg-blue-100 dark:bg-blue-900/40 transition-colors shrink-0">
@@ -159,21 +149,23 @@ const Notifications = () => {
               </button>
             )}
           </div>
-        </div>
+        )}
+      />
+      <main className="container max-w-2xl px-4 py-6 space-y-6">
 
         {notifications.length === 0 ? (
-          <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} className="flex flex-col items-center justify-center py-20 text-center rounded-[24px] border-2 border-dashed border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50">
-            <div className="flex h-20 w-20 items-center justify-center rounded-full bg-slate-100 dark:bg-slate-800 mb-6">
+          <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} className="flex flex-col items-center justify-center py-20 text-center rounded-[24px] border-2 border-dashed border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50">
+            <div className="flex h-20 w-20 items-center justify-center rounded-full bg-slate-100 dark:bg-slate-900 mb-6">
               <BellRing className="h-10 w-10 text-slate-400 dark:text-slate-600" />
             </div>
-            <h2 className="text-xl font-black text-slate-900 dark:text-white tracking-tight">You're all caught up!</h2>
+            <h2 className="text-xl font-semibold text-slate-900 dark:text-white tracking-tight">You're all caught up!</h2>
             <p className="text-sm font-medium text-slate-500 dark:text-slate-400 mt-2 px-8 leading-relaxed">No new notifications right now. We'll let you know when there's an update.</p>
           </motion.div>
         ) : (
           <div className="space-y-8">
             {groups.map((group) => (
               <div key={group}>
-                <h3 className="text-xs font-black uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-4 flex items-center gap-3">
+                <h3 className="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-4 flex items-center gap-3">
                   {group} <div className="h-px flex-1 bg-slate-200 dark:bg-slate-700/50" />
                 </h3>
                 <div className="space-y-3">
@@ -185,8 +177,8 @@ const Notifications = () => {
                       return (
                         <motion.div key={notif._id} layout initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.95 }} transition={{ delay: index * 0.05 }}
                           onClick={() => handleNotificationClick(notif)}
-                          className={`group relative flex items-start gap-4 rounded-[24px] border border-slate-200 dark:border-slate-700 p-4 transition-all cursor-pointer overflow-hidden ${
-                            notif.isRead ? "bg-white dark:bg-slate-800 hover:bg-slate-100 dark:bg-slate-800" : "bg-blue-50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-800 shadow-lg shadow-blue-500/5"
+                          className={`group relative flex items-start gap-4 rounded-[24px] border border-slate-200 dark:border-slate-800 p-4 transition-all cursor-pointer overflow-hidden ${
+                            notif.isRead ? "bg-white dark:bg-slate-900 hover:bg-slate-100 dark:bg-slate-900" : "bg-blue-50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-800 shadow-lg shadow-blue-500/5"
                           }`}>
                           
                           {/* Unread indicator line */}
@@ -199,7 +191,7 @@ const Notifications = () => {
                           <div className="flex-1 min-w-0 pr-6">
                             <div className="flex justify-between items-start gap-2">
                               <h3 className={`text-sm font-bold truncate ${notif.isRead ? "text-slate-900 dark:text-white" : "text-slate-900 dark:text-white"}`}>{notif.title}</h3>
-                              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 shrink-0 mt-0.5">
+                              <span className="text-[10px] font-bold text-slate-400 dark:text-slate-500 shrink-0 mt-0.5">
                                 {new Date(notif.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                               </span>
                             </div>
@@ -207,7 +199,7 @@ const Notifications = () => {
                             
                             <div className="mt-3 flex justify-end">
                               <button onClick={(e) => { e.stopPropagation(); deleteNotification(notif._id); }}
-                                className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-rose-50 text-rose-600 hover:bg-rose-100 transition-colors dark:bg-rose-900/20 dark:hover:bg-rose-900/40 text-[10px] font-bold uppercase tracking-wider"
+                                className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-rose-50 text-rose-600 hover:bg-rose-100 transition-colors dark:bg-rose-900/20 dark:hover:bg-rose-900/40 text-[10px] font-bold"
                               >
                                 <Trash2 className="h-3 w-3" /> Delete
                               </button>
@@ -225,7 +217,7 @@ const Notifications = () => {
 
         {notifications.length > 0 && (
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="pt-8">
-            <button onClick={handleClearAll} className="flex w-full items-center justify-center gap-2 rounded-[20px] border-2 border-dashed border-rose-200 py-4 text-xs font-black uppercase tracking-widest text-rose-500 hover:border-rose-300 hover:bg-rose-50 transition-colors dark:border-rose-900/40 dark:hover:bg-rose-900/10">
+            <button onClick={handleClearAll} className="flex w-full items-center justify-center gap-2 rounded-[20px] border-2 border-dashed border-rose-200 py-4 text-xs font-semibold text-rose-500 hover:border-rose-300 hover:bg-rose-50 transition-colors dark:border-rose-900/40 dark:hover:bg-rose-900/10">
               <Trash2 className="h-4 w-4" /> Clear All Notifications
             </button>
           </motion.div>

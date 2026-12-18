@@ -135,7 +135,7 @@ const RecentBookingTracker = () => {
                         <XCircle className="h-5 w-5 text-rose-500" />
                     </div>
                     <div className="flex-1 min-w-0">
-                        <p className="text-[11px] font-black uppercase tracking-widest text-rose-500">
+                        <p className="text-[11px] font-semibold text-rose-500">
                             {activeBooking.cancelledBy === 'provider' ? 'Cancelled by Provider' : 'Booking Cancelled'}
                         </p>
                         <p className="text-[13px] font-bold text-slate-700 dark:text-slate-300 truncate">
@@ -186,8 +186,8 @@ const RecentBookingTracker = () => {
                                 <Clock className={`h-4 w-4 ${colors.icon}`} />
                             </div>
                             <div>
-                                <p className="text-[11px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest">Active Booking · #{bookingId}</p>
-                                <p className="text-[14px] font-black text-slate-900 dark:text-white leading-tight">{providerName}</p>
+                                <p className="text-[11px] font-semibold text-slate-400 dark:text-slate-500">Active Booking · #{bookingId}</p>
+                                <p className="text-[14px] font-semibold text-slate-900 dark:text-white leading-tight">{providerName}</p>
                             </div>
                         </div>
                         <div className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full ${colors.pill} border ${colors.border}`}>
@@ -196,7 +196,7 @@ const RecentBookingTracker = () => {
                                 animate={{ opacity: [1, 0.4, 1] }}
                                 transition={{ repeat: Infinity, duration: 1.4 }}
                             />
-                            <span className="text-[10px] font-black uppercase tracking-wider">{currentStepData.fullLabel}</span>
+                            <span className="text-[10px] font-semibold">{currentStepData.fullLabel}</span>
                         </div>
                     </div>
 
@@ -229,7 +229,7 @@ const RecentBookingTracker = () => {
 
                                     {/* Connector Line */}
                                     {i < steps.length - 1 && (
-                                        <div className="flex-1 h-0.5 mx-1 relative overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
+                                        <div className="flex-1 h-0.5 mx-1 relative overflow-hidden rounded-full bg-slate-200 dark:bg-slate-900">
                                             <motion.div
                                                 className={`absolute top-0 left-0 h-full ${i < currentStep ? 'bg-emerald-400' : 'bg-transparent'}`}
                                                 initial={{ width: "0%" }}
@@ -253,7 +253,7 @@ const RecentBookingTracker = () => {
                     {/* Footer */}
                     <div className="flex items-center justify-between mt-4 pt-3 border-t border-slate-100 dark:border-slate-800">
                         <p className="text-[11px] font-medium text-slate-400 dark:text-slate-500">Tap to track in real-time</p>
-                        <div className="flex items-center gap-1 text-[11px] font-black text-blue-600 dark:text-blue-400">
+                        <div className="flex items-center gap-1 text-[11px] font-semibold text-blue-600 dark:text-blue-400">
                             View Tracking <ChevronRight className="h-3.5 w-3.5" />
                         </div>
                     </div>

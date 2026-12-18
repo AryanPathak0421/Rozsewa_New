@@ -13,6 +13,7 @@ import {
   Plus,
   X,
   ChevronRight,
+  ChevronDown,
   CheckCircle2,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
@@ -21,6 +22,7 @@ import BottomNav from "@/modules/user/components/BottomNav";
 import WelfareFundCard from "@/modules/user/components/WelfareFundCard";
 import { useToast } from "@/components/ui/use-toast";
 import API from "@/lib/api";
+import PageHeader from "@/modules/user/components/PageHeader";
 
 const defaultTransactions = [
   {
@@ -49,6 +51,38 @@ const defaultTransactions = [
   },
 ];
 
+// RozSewa's own wallet rules (see CustomerWalletService and the booking flow).
+const WALLET_FAQS = [
+  {
+    q: "What is the RozSewa Wallet?",
+    a: "Money you add, plus any amount RozSewa credits to you, kept in your account so you can pay for bookings with it.",
+  },
+  {
+    q: "How do I add money?",
+    a: "Tap Add money, enter an amount and pay securely by UPI or card. Your balance updates as soon as the payment is confirmed.",
+  },
+  {
+    q: "How do I pay for a booking with my wallet?",
+    a: "At checkout, tick \"Use ₹… from your wallet\". It pays the bill except the travel charge, which is settled after the professional's distance is known.",
+  },
+  {
+    q: "What happens if I cancel a booking I paid with my wallet?",
+    a: "The wallet amount used for that booking goes back to your wallet automatically.",
+  },
+  {
+    q: "Can I withdraw or transfer my wallet balance?",
+    a: "No. Wallet money cannot be sent to a bank or another account — use it to pay when you book a service.",
+  },
+  {
+    q: "What are Total earned and Total spent?",
+    a: "Everything ever added to your wallet, and everything ever paid from it, over your whole wallet history.",
+  },
+  {
+    q: "What is the RozSewa Welfare Fund?",
+    a: "A voluntary contribution you can make from your wallet towards Anna Seva and Jeev Seva.",
+  },
+];
+
 const loadRazorpay = () => {
   return new Promise((resolve) => {
     if (window.Razorpay) {
@@ -73,6 +107,7 @@ const WalletPage = () => {
   const [addAmount, setAddAmount] = useState("");
   const [isProcessing, setIsProcessing] = useState(false);
   const [viewAll, setViewAll] = useState(false);
+  const [activityTab, setActivityTab] = useState("all"); // all | added | spent
   const [currentPage, setCurrentPage] = useState(1);
   // A statement grows for the life of the account, so it arrives one page at
   // a time and the figures that describe all of it come from the server.
@@ -211,116 +246,98 @@ const WalletPage = () => {
 
   const predefinedAmounts = [500, 1000, 2000, 5000];
 
+  // Activity tabs work on the page in hand (the statement comes a page at a time).
+  const shownTransactions = activityTab === "all"
+    ? displayTransactions
+    : displayTransactions.filter((t) => (activityTab === "added" ? t.type === "credit" : t.type !== "credit"));
+
   return (
-    <div className="min-h-screen bg-background pb-20 md:pb-0 relative">
-      <TopNav />
-      <main className="container max-w-2xl px-4 py-6 space-y-6">
-        <div className="flex items-center gap-3">
-          <motion.button
-            whileTap={{ scale: 0.9 }}
-            onClick={() => navigate("/profile")}
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-border bg-card hover:bg-muted"
-          >
-            <ArrowLeft className="h-5 w-5" />
-          </motion.button>
-          <h1 className="text-xl font-black text-foreground tracking-tight">
-            Rozsewa Wallet
-          </h1>
-        </div>
+    <div className="min-h-screen bg-white dark:bg-slate-950 pb-20 md:pb-0 relative">
+      <PageHeader title="RozSewa Wallet" back="/profile" />
+      <main className="mx-auto max-w-2xl px-4 pb-8 pt-1">
 
-        {/* Balance Card */}
+        {/* Balance card */}
         <motion.div
-          initial={{ opacity: 0, scale: 0.95 }}
-          animate={{ opacity: 1, scale: 1 }}
-          className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-blue-600 via-blue-700 to-indigo-900 p-6 shadow-xl shadow-blue-900/10 text-white border border-white/10"
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-violet-700 via-violet-800 to-indigo-950 p-5 text-white"
         >
-          <div className="absolute -right-20 -top-20 h-40 w-40 rounded-full bg-white/20 blur-3xl pointer-events-none" />
-          <div className="absolute -left-10 -bottom-10 h-32 w-32 rounded-full bg-blue-400/30 blur-2xl pointer-events-none" />
-
-          <div className="relative z-10 flex justify-between items-start">
-            <div>
-              <p className="text-[9px] font-black opacity-80 uppercase tracking-widest text-blue-100 mb-0.5">
-                Available Balance
-              </p>
-              <h2 className="text-4xl font-black flex items-center gap-1 tracking-tight">
-                {unknown ? "—" : `₹${Math.max(0, balance).toLocaleString()}`}
-              </h2>
-            </div>
-            <div className="rounded-xl bg-white/10 p-2.5 backdrop-blur-md border border-white/20 shadow-inner">
-              <Wallet className="h-6 w-6 text-blue-100" />
-            </div>
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 opacity-40"
+            style={{
+              backgroundImage: "radial-gradient(rgba(255,255,255,0.55) 1px, transparent 1.4px)",
+              backgroundSize: "12px 12px",
+              WebkitMaskImage: "radial-gradient(120% 90% at 100% 0%, black 25%, transparent 70%)",
+              maskImage: "radial-gradient(120% 90% at 100% 0%, black 25%, transparent 70%)",
+            }}
+          />
+          <div className="relative flex items-center gap-2 text-[13px] font-medium text-white/90">
+            <Wallet className="h-4 w-4" /> RozSewa Wallet
           </div>
-
-          <div className="relative z-10 mt-8 grid grid-cols-2 gap-3">
-            <motion.button
-              whileTap={{ scale: 0.97 }}
-              onClick={() => setShowAddMoney(true)}
-              className="flex items-center justify-center gap-1.5 rounded-xl bg-white py-2.5 text-xs font-black text-blue-700 shadow-md shadow-black/5 hover:bg-blue-50 transition-all hover:scale-[1.02]"
-            >
-              <Plus className="h-3.5 w-3.5" /> Add Money
-            </motion.button>
-            <motion.button
-              whileTap={{ scale: 0.97 }}
-              onClick={() =>
-                toast({
-                  title: "Notice",
-                  description:
-                    "Wallet money cannot be sent to a bank. Use it to pay when you book a service.",
-                })
-              }
-              className="flex items-center justify-center gap-1.5 rounded-xl bg-white/10 py-2.5 text-xs font-black text-white border border-white/20 backdrop-blur-md hover:bg-white/20 transition-all hover:scale-[1.02]"
-            >
-              Transfer <ChevronRight className="h-3.5 w-3.5" />
-            </motion.button>
+          <div className="relative mt-10 flex items-end justify-between gap-3">
+            <div>
+              <p className="text-[11px] font-semibold tracking-wide text-white/70">BALANCE</p>
+              <p className="text-[32px] font-semibold leading-none tracking-tight">
+                {unknown ? "—" : `₹${Math.max(0, balance).toLocaleString("en-IN")}`}
+              </p>
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() =>
+                  toast({
+                    title: "Notice",
+                    description: "Wallet money cannot be sent to a bank. Use it to pay when you book a service.",
+                  })
+                }
+                className="rounded-lg bg-white/15 px-3 py-2 text-[13px] font-semibold text-white hover:bg-white/25"
+              >
+                Transfer
+              </button>
+              <motion.button
+                whileTap={{ scale: 0.97 }}
+                onClick={() => setShowAddMoney(true)}
+                className="rounded-lg bg-white px-3.5 py-2 text-[13px] font-semibold text-slate-900 hover:bg-violet-50"
+              >
+                Add money
+              </motion.button>
+            </div>
           </div>
         </motion.div>
 
-        {/* Quick Stats */}
-        <div className="grid grid-cols-2 gap-3 md:gap-4">
-          <div className="rounded-3xl border border-border bg-gradient-to-br from-card to-muted/30 p-4 md:p-5 flex flex-col items-start gap-3 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden group">
-            <div className="absolute -right-4 -top-4 h-16 w-16 rounded-full bg-blue-50 dark:bg-blue-900/10 blur-2xl group-hover:bg-blue-100 transition-colors" />
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[18px] bg-blue-50 dark:bg-blue-900/30 border border-blue-100 dark:border-blue-800/50 relative z-10">
-              <TrendingUp className="h-5 w-5 text-blue-600 dark:text-blue-400" />
-            </div>
-            <div className="min-w-0 mt-1 relative z-10">
-              <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest mb-1 opacity-80">
-                Total Earned
-              </p>
-              <p className="text-xl md:text-2xl font-black text-foreground tracking-tight truncate">
-                {unknown ? "—" : `₹${totalEarned.toLocaleString()}`}
+        {/* Lifetime totals */}
+        <div className="mt-3 grid grid-cols-2 gap-3">
+          {[
+            { label: "Total earned", value: totalEarned, Icon: TrendingUp, tint: "text-emerald-600 dark:text-emerald-400" },
+            { label: "Total spent", value: totalSpent, Icon: IndianRupee, tint: "text-rose-600 dark:text-rose-400" },
+          ].map(({ label, value, Icon, tint }) => (
+            <div key={label} className="rounded-xl border border-slate-200 p-3.5 dark:border-slate-800">
+              <Icon className={`h-5 w-5 ${tint}`} strokeWidth={1.75} />
+              <p className="mt-3 text-[13px] text-slate-600 dark:text-slate-400">{label}</p>
+              <p className="text-[16px] font-semibold text-slate-900 dark:text-white">
+                {unknown ? "—" : `₹${value.toLocaleString("en-IN")}`}
               </p>
             </div>
-          </div>
-          <div className="rounded-3xl border border-border bg-gradient-to-br from-card to-muted/30 p-4 md:p-5 flex flex-col items-start gap-3 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden group">
-            <div className="absolute -right-4 -top-4 h-16 w-16 rounded-full bg-rose-50 dark:bg-rose-900/10 blur-2xl group-hover:bg-rose-100 transition-colors" />
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[18px] bg-rose-50 dark:bg-rose-900/30 border border-rose-100 dark:border-rose-800/50 relative z-10">
-              <Download className="h-5 w-5 text-rose-600 dark:text-rose-400 rotate-180" />
-            </div>
-            <div className="min-w-0 mt-1 relative z-10">
-              <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest mb-1 opacity-80">
-                Total Spent
-              </p>
-              <p className="text-xl md:text-2xl font-black text-foreground tracking-tight truncate">
-                {unknown ? "—" : `₹${totalSpent.toLocaleString()}`}
-              </p>
-            </div>
-          </div>
+          ))}
         </div>
 
         {/* The same fund partners contribute to, offered here from the
             customer side. Placed under the balance because that is what it
             spends from. */}
-        <WelfareFundCard
-          walletBalance={balance}
-          onContributed={() => fetchWalletData(currentPage)}
-        />
+        <div className="mt-4">
+          <WelfareFundCard
+            walletBalance={balance}
+            onContributed={() => fetchWalletData(currentPage)}
+          />
+        </div>
 
-        {/* Recent Transactions */}
-        <div className="space-y-4 pt-2">
-          <div className="flex items-center justify-between px-1">
-            <h3 className="text-sm font-black uppercase tracking-wider text-muted-foreground flex items-center gap-2">
-              <History className="h-4 w-4 text-primary" /> Recents
-            </h3>
+        <div className="-mx-4 my-5 h-2 bg-slate-100 dark:bg-slate-900" />
+
+        {/* Wallet activity */}
+        <section>
+          <div className="flex items-center justify-between">
+            <h2 className="text-[18px] font-semibold text-slate-900 dark:text-white">Wallet activity</h2>
             {transactions.length > 4 && (
               <button
                 onClick={() => {
@@ -331,92 +348,105 @@ const WalletPage = () => {
                     setViewAll(true);
                   }
                 }}
-                className="text-[10px] font-bold uppercase tracking-wider text-primary hover:text-primary/80"
+                className="text-[13px] font-semibold text-violet-700 dark:text-violet-300"
               >
-                {viewAll ? "Show Less" : "View All"}
+                {viewAll ? "Show less" : "View all"}
               </button>
             )}
           </div>
 
-          <div className="space-y-3">
+          <div className="mt-3 flex gap-2">
+            {[
+              { id: "all", label: "All" },
+              { id: "added", label: "Added" },
+              { id: "spent", label: "Spent" },
+            ].map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                onClick={() => setActivityTab(t.id)}
+                className={`rounded-lg border px-3.5 py-1.5 text-[13px] font-medium ${activityTab === t.id ? "border-slate-900 bg-slate-50 text-slate-900 dark:border-white dark:bg-slate-900 dark:text-white" : "border-slate-200 text-slate-600 dark:border-slate-700 dark:text-slate-400"}`}
+              >
+                {t.label}
+              </button>
+            ))}
+          </div>
+
+          <div className="mt-2">
             {unknown ? (
-              <LoadError what="your wallet" onRetry={() => fetchWalletData(currentPage)} />
-            ) : transactions.length === 0 ? (
-              <div className="text-center py-10 bg-muted/20 border-2 border-dashed border-border rounded-2xl">
-                <p className="text-sm font-semibold text-muted-foreground">
-                  No transactions yet.
-                </p>
-              </div>
+              <div className="pt-3"><LoadError what="your wallet" onRetry={() => fetchWalletData(currentPage)} /></div>
+            ) : shownTransactions.length === 0 ? (
+              <p className="py-10 text-center text-[13px] text-slate-500 dark:text-slate-400">No transactions yet</p>
             ) : (
-              displayTransactions.map((txn, i) => (
-                <motion.div
-                  key={txn._id}
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: i * 0.05 }}
-                  className="group flex items-center justify-between rounded-[24px] border border-border bg-card p-4 hover:border-primary/30 transition-all cursor-pointer"
-                >
-                  <div className="flex items-center gap-4">
-                    <div
-                      className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border ${txn.type === "credit" ? "border-emerald-200 bg-emerald-50 text-emerald-600 dark:border-emerald-900/30 dark:bg-emerald-900/20" : "border-rose-200 bg-rose-50 text-rose-600 dark:border-rose-900/30 dark:bg-rose-900/20"}`}
-                    >
-                      {txn.type === "credit" ? (
-                        <TrendingUp className="h-5 w-5" />
-                      ) : (
-                        <IndianRupee className="h-5 w-5" />
-                      )}
+              <ul className="divide-y divide-slate-100 dark:divide-slate-800">
+                {shownTransactions.map((txn) => (
+                  <li key={txn._id} className="flex items-center gap-3 py-3.5">
+                    <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${txn.type === "credit" ? "bg-emerald-50 text-emerald-600 dark:bg-emerald-500/10" : "bg-rose-50 text-rose-600 dark:bg-rose-500/10"}`}>
+                      {txn.type === "credit" ? <TrendingUp className="h-4 w-4" /> : <IndianRupee className="h-4 w-4" />}
                     </div>
-                    <div>
-                      <h4 className="text-sm font-bold text-foreground leading-tight">
-                        {txn.title}
-                      </h4>
-                      <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider mt-1">
-                        {new Date(txn.createdAt).toLocaleDateString("en-IN", {
-                          month: "short",
-                          day: "numeric",
-                          hour: "2-digit",
-                          minute: "2-digit",
-                        })}{" "}
-                        • {txn._id.slice(-6).toUpperCase()}
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-[14px] font-medium text-slate-900 dark:text-white">{txn.title}</p>
+                      <p className="text-[12px] text-slate-500 dark:text-slate-400">
+                        {new Date(txn.createdAt).toLocaleDateString("en-IN", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })}
+                        {" · "}{txn._id.slice(-6).toUpperCase()}
                       </p>
                     </div>
-                  </div>
-                  <p
-                    className={`font-black text-base tabular-nums ${txn.type === "credit" ? "text-emerald-500" : "text-rose-500"}`}
-                  >
-                    {txn.type === "credit" ? "+" : "-"}₹
-                    {Math.abs(txn.amount).toLocaleString()}
-                  </p>
-                </motion.div>
-              ))
+                    <p className={`shrink-0 text-[14px] font-semibold tabular-nums ${txn.type === "credit" ? "text-emerald-600" : "text-slate-900 dark:text-white"}`}>
+                      {txn.type === "credit" ? "+" : "−"}₹{Math.abs(txn.amount).toLocaleString("en-IN")}
+                    </p>
+                  </li>
+                ))}
+              </ul>
             )}
           </div>
 
-          {/* Pagination Controls */}
+          {/* Pagination */}
           {viewAll && totalPages > 1 && (
-            <div className="flex items-center justify-between mt-6 px-2 py-4 border-t border-border/50">
+            <div className="mt-3 flex items-center justify-between border-t border-slate-100 pt-3 dark:border-slate-800">
               <button
                 disabled={currentPage === 1}
                 onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                className="px-4 py-2 text-xs font-bold uppercase tracking-wider text-muted-foreground hover:text-foreground disabled:opacity-50 disabled:cursor-not-allowed bg-muted/50 rounded-xl"
+                className="rounded-lg border border-slate-200 px-3.5 py-1.5 text-[13px] font-medium disabled:opacity-40 dark:border-slate-700"
               >
                 Previous
               </button>
-              <span className="text-xs font-black text-foreground">
-                Page {currentPage} of {totalPages}
-              </span>
+              <span className="text-[13px] text-slate-500">Page {currentPage} of {totalPages}</span>
               <button
                 disabled={currentPage === totalPages}
-                onClick={() =>
-                  setCurrentPage((p) => Math.min(totalPages, p + 1))
-                }
-                className="px-4 py-2 text-xs font-bold uppercase tracking-wider text-muted-foreground hover:text-foreground disabled:opacity-50 disabled:cursor-not-allowed bg-muted/50 rounded-xl"
+                onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+                className="rounded-lg border border-slate-200 px-3.5 py-1.5 text-[13px] font-medium disabled:opacity-40 dark:border-slate-700"
               >
                 Next
               </button>
             </div>
           )}
-        </div>
+        </section>
+
+        <div className="-mx-4 my-5 h-2 bg-slate-100 dark:bg-slate-900" />
+
+        {/* FAQs — RozSewa's own wallet rules */}
+        <section>
+          <h2 className="text-[18px] font-semibold text-slate-900 dark:text-white">Frequently asked questions</h2>
+          <div className="mt-1 divide-y divide-slate-100 dark:divide-slate-800">
+            {WALLET_FAQS.map(({ q, a }) => (
+              <details key={q} className="group py-3.5">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-[14px] font-medium text-slate-900 dark:text-white [&::-webkit-details-marker]:hidden">
+                  {q}
+                  <ChevronDown className="h-4 w-4 shrink-0 text-slate-500 transition-transform group-open:rotate-180" />
+                </summary>
+                <p className="mt-2 text-[13px] leading-relaxed text-slate-600 dark:text-slate-400">{a}</p>
+              </details>
+            ))}
+            <button
+              type="button"
+              onClick={() => navigate("/help-support")}
+              className="flex w-full items-center justify-between py-3.5 text-left text-[14px] font-medium text-slate-900 dark:text-white"
+            >
+              Need more help with your wallet?
+              <ChevronRight className="h-4 w-4 text-slate-500" />
+            </button>
+          </div>
+        </section>
       </main>
 
       {/* Add Money Modal */}
@@ -436,7 +466,7 @@ const WalletPage = () => {
               className="w-full max-w-sm rounded-[32px] bg-card p-6 shadow-2xl border border-border overflow-hidden relative"
             >
               <div className="flex items-center justify-between mb-6">
-                <h3 className="text-xl font-black text-foreground tracking-tight">
+                <h3 className="text-xl font-semibold text-foreground tracking-tight">
                   Add Money
                 </h3>
                 <button
@@ -449,11 +479,11 @@ const WalletPage = () => {
 
               <form onSubmit={handleAddMoney} className="space-y-6">
                 <div>
-                  <label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground block mb-2 px-1">
+                  <label className="text-[10px] font-semibold text-muted-foreground block mb-2 px-1">
                     Enter Amount
                   </label>
                   <div className="relative">
-                    <div className="absolute left-4 top-1/2 -translate-y-1/2 text-2xl font-black text-muted-foreground">
+                    <div className="absolute left-4 top-1/2 -translate-y-1/2 text-2xl font-semibold text-muted-foreground">
                       ₹
                     </div>
                     <input
@@ -467,7 +497,7 @@ const WalletPage = () => {
                       disabled={isProcessing}
                       placeholder="0"
                       autoFocus
-                      className="w-full rounded-2xl border-2 border-border bg-background py-4 pl-10 pr-4 text-3xl font-black text-foreground focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/10 transition-all placeholder:text-muted-foreground/30"
+                      className="w-full rounded-2xl border-2 border-border bg-background py-4 pl-10 pr-4 text-3xl font-semibold text-foreground focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/10 transition-all placeholder:text-muted-foreground/30"
                     />
                   </div>
                 </div>
@@ -490,7 +520,7 @@ const WalletPage = () => {
                   whileTap={{ scale: 0.97 }}
                   type="submit"
                   disabled={isProcessing || !addAmount}
-                  className="group relative flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-blue-600 to-blue-700 py-4 text-sm font-black uppercase tracking-wider text-white shadow-xl shadow-blue-600/20 disabled:opacity-50 transition-all overflow-hidden"
+                  className="group relative flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-blue-600 to-blue-700 py-4 text-sm font-semibold text-white shadow-sm shadow-blue-600/20 disabled:opacity-50 transition-all overflow-hidden"
                 >
                   {isProcessing ? (
                     <span className="flex items-center gap-2">

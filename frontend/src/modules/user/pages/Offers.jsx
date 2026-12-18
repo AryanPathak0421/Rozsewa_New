@@ -7,6 +7,7 @@ import BottomNav from "@/modules/user/components/BottomNav";
 import { useToast } from "@/components/ui/use-toast";
 import API from "@/lib/api";
 import OfferCard from "@/components/OfferCard";
+import PageHeader from "@/modules/user/components/PageHeader";
 
 const Offers = () => {
   const navigate = useNavigate();
@@ -49,35 +50,15 @@ const Offers = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-900 font-sans pb-20 md:pb-8">
-      <TopNav />
+    <div className="min-h-screen bg-white dark:bg-slate-950 font-sans pb-20 md:pb-8">
+      <PageHeader title="Available Offers" subtitle="Save more on every booking" />
       <main className="container max-w-2xl px-4 py-6 space-y-6">
-        {/* Header */}
-        <div className="flex items-center gap-3">
-          <motion.button
-            whileTap={{ scale: 0.9 }}
-            onClick={() => {
-              if (window.history.length > 1) {
-                navigate(-1);
-              } else {
-                navigate('/');
-              }
-            }}
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 dark:bg-slate-800 hover:bg-slate-100 dark:bg-slate-800"
-          >
-            <ArrowLeft className="h-5 w-5 text-slate-900 dark:text-white" />
-          </motion.button>
-          <div>
-            <h1 className="text-xl font-black text-slate-900 dark:text-white tracking-tight">Available Offers</h1>
-            <p className="text-xs font-medium text-slate-500 dark:text-slate-400 mt-0.5">Save more on every booking</p>
-          </div>
-        </div>
 
         {/* Offer cards — discounted service pricing */}
         {offers.length > 0 && (
           <section className="space-y-4">
             <div className="flex items-baseline justify-between">
-              <h2 className="text-sm font-black uppercase tracking-wider text-slate-900 dark:text-white">
+              <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
                 🎁 Today's Offers
               </h2>
               <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400">
@@ -93,7 +74,7 @@ const Offers = () => {
         )}
 
         {offers.length > 0 && coupons.length > 0 && (
-          <h2 className="pt-2 text-sm font-black uppercase tracking-wider text-slate-900 dark:text-white">
+          <h2 className="pt-2 text-sm font-semibold text-slate-900 dark:text-white">
             Coupon codes
           </h2>
         )}
@@ -106,7 +87,7 @@ const Offers = () => {
             </div>
           ) : coupons.length === 0 ? (
             <div className="text-center py-12">
-              <div className="mx-auto w-16 h-16 bg-slate-100 dark:bg-slate-800 rounded-full flex items-center justify-center mb-4">
+              <div className="mx-auto w-16 h-16 bg-slate-100 dark:bg-slate-900 rounded-full flex items-center justify-center mb-4">
                 <Tag className="h-8 w-8 text-slate-400 dark:text-slate-500" />
               </div>
               {/* Offers and coupons are separate systems, so this empty state
@@ -138,9 +119,9 @@ const Offers = () => {
                       <div className="h-8 w-8 rounded-lg bg-emerald-500/10 flex items-center justify-center">
                         <Tag className="h-4 w-4 text-emerald-600" />
                       </div>
-                      <span className="text-lg font-black text-emerald-600 tracking-tight">{coupon.discount} OFF</span>
+                      <span className="text-lg font-semibold text-emerald-600 tracking-tight">{coupon.discount} OFF</span>
                     </div>
-                    <h3 className="text-sm font-black text-slate-900 dark:text-white font-mono bg-slate-50 dark:bg-slate-900/50 px-2 py-1 rounded w-fit">{coupon.code}</h3>
+                    <h3 className="text-sm font-semibold text-slate-900 dark:text-white font-mono bg-slate-50 dark:bg-slate-900/50 px-2 py-1 rounded w-fit">{coupon.code}</h3>
                     
                     {coupon.targetCategory ? (
                         <div className="mt-2 flex items-center gap-1.5 px-2.5 py-1 bg-blue-50 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400 rounded-lg text-[10px] font-bold w-max">
@@ -157,7 +138,7 @@ const Offers = () => {
                     <p className="text-xs text-slate-500 dark:text-slate-400 mt-2 leading-relaxed">
                       {coupon.description || `Get ${coupon.discount} discount on your order.`}
                     </p>
-                    <div className="flex items-center gap-1.5 mt-3 text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                    <div className="flex items-center gap-1.5 mt-3 text-[10px] font-bold text-slate-500 dark:text-slate-400">
                       <Clock className="h-3 w-3" /> Valid Till: {new Date(coupon.expiryDate).toLocaleDateString()}
                     </div>
                   </div>
@@ -175,7 +156,7 @@ const Offers = () => {
                     ) : (
                       <Copy className="h-5 w-5" />
                     )}
-                    <span className="text-[10px] font-black uppercase tracking-widest">
+                    <span className="text-[10px] font-semibold">
                       {copiedCode === coupon.code ? "COPIED" : "COPY"}
                     </span>
                   </motion.button>
@@ -193,7 +174,7 @@ const Offers = () => {
                         navigate("/checkout");
                       }
                     }}
-                    className="text-[10px] font-black text-blue-600 dark:text-blue-400 hover:underline uppercase tracking-widest"
+                    className="text-[10px] font-semibold text-blue-600 dark:text-blue-400 hover:underline"
                   >
                     Apply Now
                   </button>

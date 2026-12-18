@@ -211,7 +211,7 @@ const CustomSelect = ({ value, onChange, placeholder, options = [], required, di
       </button>
 
       {open && (
-        <div className="absolute z-50 left-0 right-0 top-full mt-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xl max-h-64 overflow-y-auto p-1.5 animate-in fade-in zoom-in-95 duration-150">
+        <div className="absolute z-50 left-0 right-0 top-full mt-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm max-h-64 overflow-y-auto p-1.5 animate-in fade-in zoom-in-95 duration-150">
           {options.length === 0 ? (
             <div className="px-3.5 py-3 text-xs text-slate-400 font-medium text-center">No options available</div>
           ) : (
@@ -279,7 +279,7 @@ const FieldRenderer = ({ field, value, onChange }) => {
             const checked = value === o.value;
             return (
               <label key={o.value} className={`flex items-center gap-3 p-3.5 border rounded-2xl cursor-pointer transition-all duration-200 ${checked ? 'border-emerald-500 bg-emerald-50/60 dark:bg-emerald-950/30 text-emerald-950 dark:text-emerald-100 shadow-sm' : 'border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 hover:border-emerald-300 dark:hover:border-emerald-700'}`}>
-                <div className={`w-5 h-5 rounded-full flex items-center justify-center border-2 transition-all ${checked ? 'border-emerald-600 bg-emerald-600' : 'border-slate-300 dark:border-slate-700'}`}>
+                <div className={`w-5 h-5 rounded-full flex items-center justify-center border-2 transition-all ${checked ? 'border-emerald-600 bg-emerald-600' : 'border-slate-300 dark:border-slate-800'}`}>
                   {checked && <div className="w-2 h-2 rounded-full bg-white" />}
                 </div>
                 <span className="text-sm font-semibold">{o.label}</span>
@@ -294,7 +294,7 @@ const FieldRenderer = ({ field, value, onChange }) => {
       return (
         <label className="flex items-center justify-between p-4 bg-slate-50/80 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 rounded-2xl cursor-pointer hover:border-emerald-400 transition-colors">
           <span className="text-sm font-semibold text-slate-800 dark:text-slate-200">{field.label || 'Enable option'}</span>
-          <div className={`relative w-12 h-6 rounded-full transition-colors duration-200 ${value ? 'bg-emerald-600' : 'bg-slate-200 dark:bg-slate-800'}`} onClick={() => onChange(!value)}>
+          <div className={`relative w-12 h-6 rounded-full transition-colors duration-200 ${value ? 'bg-emerald-600' : 'bg-slate-200 dark:bg-slate-900'}`} onClick={() => onChange(!value)}>
             <div className={`absolute top-1 w-4 h-4 rounded-full bg-white shadow-md transition-transform duration-200 ${value ? 'left-7' : 'left-1'}`} />
           </div>
         </label>
@@ -308,7 +308,7 @@ const FieldRenderer = ({ field, value, onChange }) => {
             const checked = selected.includes(o.value);
             return (
               <label key={o.value} className={`flex items-center gap-3 p-3.5 border rounded-2xl cursor-pointer transition-all duration-200 ${checked ? 'border-emerald-500 bg-emerald-50/80 dark:bg-emerald-950/40 text-emerald-950 dark:text-emerald-100 shadow-sm' : 'border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 hover:border-emerald-300 dark:hover:border-emerald-700'}`}>
-                <div className={`w-5 h-5 rounded-lg flex items-center justify-center border-2 transition-all ${checked ? 'bg-emerald-600 border-emerald-600' : 'border-slate-300 dark:border-slate-700'}`}>
+                <div className={`w-5 h-5 rounded-lg flex items-center justify-center border-2 transition-all ${checked ? 'bg-emerald-600 border-emerald-600' : 'border-slate-300 dark:border-slate-800'}`}>
                   {checked && <Check className="w-3.5 h-3.5 text-white stroke-[3]" />}
                 </div>
                 <span className="text-sm font-semibold">{o.label}</span>
@@ -384,7 +384,7 @@ const SectionRenderer = ({ section, formValues, onFieldChange, renderField }) =>
             <div key={i} className="p-4 bg-slate-50/80 dark:bg-slate-950/50 rounded-2xl border border-slate-200/60 dark:border-slate-800 space-y-4">
               {repeatCount > 1 && (
                 <div className="flex items-center justify-between border-b border-slate-200/40 pb-2">
-                  <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">Entry #{i + 1}</span>
+                  <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400">Entry #{i + 1}</span>
                 </div>
               )}
               {renderFields(i > 0 ? `repeat_${i}` : '')}
@@ -608,7 +608,7 @@ const LeadRequirementForm = () => {
                 className="w-full px-4 pr-24 py-3.5 bg-slate-50/80 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 rounded-2xl text-sm font-medium text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:bg-white dark:focus:bg-slate-950 focus:ring-4 focus:ring-emerald-500/15 focus:border-emerald-500 outline-none transition-all duration-200 shadow-sm"
               />
               <div className="absolute right-3.5 top-1/2 -translate-y-1/2 flex items-center gap-1 pointer-events-none">
-                <span className={`text-[11px] font-bold px-2 py-0.5 rounded-md ${requirementTitle.length >= 10 ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400' : 'bg-slate-100 dark:bg-slate-800 text-slate-400'}`}>
+                <span className={`text-[11px] font-bold px-2 py-0.5 rounded-md ${requirementTitle.length >= 10 ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400' : 'bg-slate-100 dark:bg-slate-900 text-slate-400'}`}>
                   {requirementTitle.length}/10 min
                 </span>
               </div>
@@ -625,7 +625,7 @@ const LeadRequirementForm = () => {
                 className="w-full px-4 pr-24 pb-9 py-3.5 bg-slate-50/80 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 rounded-2xl text-sm font-medium text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:bg-white dark:focus:bg-slate-950 focus:ring-4 focus:ring-emerald-500/15 focus:border-emerald-500 outline-none transition-all duration-200 resize-none leading-relaxed shadow-sm"
               />
               <div className="absolute right-3.5 bottom-3.5 pointer-events-none">
-                <span className={`text-[11px] font-bold px-2 py-0.5 rounded-md ${requirementDesc.length >= 15 ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400' : 'bg-slate-100 dark:bg-slate-800 text-slate-400'}`}>
+                <span className={`text-[11px] font-bold px-2 py-0.5 rounded-md ${requirementDesc.length >= 15 ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400' : 'bg-slate-100 dark:bg-slate-900 text-slate-400'}`}>
                   {requirementDesc.length}/15 min
                 </span>
               </div>
@@ -658,7 +658,7 @@ const LeadRequirementForm = () => {
                   : 'border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950/50 text-slate-700 dark:text-slate-300 hover:border-emerald-300'}`}
               >
                 <span className="text-[10px] font-bold uppercase opacity-80 mb-0.5">{d.day}</span>
-                <span className="text-lg font-black leading-none">{d.date}</span>
+                <span className="text-lg font-semibold leading-none">{d.date}</span>
                 <span className="text-[10px] font-bold uppercase opacity-70 mt-0.5">{d.month}</span>
               </button>
             ))}
@@ -729,7 +729,7 @@ const LeadRequirementForm = () => {
               title="City should not accept special characters and numbers"
               className="w-full px-4 py-3.5 bg-slate-50/80 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 rounded-2xl text-sm font-semibold text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:bg-white dark:focus:bg-slate-950 focus:ring-4 focus:ring-emerald-500/15 focus:border-emerald-500 outline-none transition-all" />
 
-            <div id="city-dropdown" className="hidden absolute z-50 w-full mt-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xl max-h-48 overflow-y-auto top-full left-0 p-1">
+            <div id="city-dropdown" className="hidden absolute z-50 w-full mt-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm max-h-48 overflow-y-auto top-full left-0 p-1">
               {(STATE_CITIES[locationDetail.state] || [])
                 .filter(c => c.toLowerCase().includes((locationDetail.city || '').toLowerCase()))
                 .map(city => (
@@ -1242,20 +1242,20 @@ const LeadRequirementForm = () => {
   // ═══════════════════════════════════════════════════════════════════════════
   if (submitted) {
     return (
-      <div className="min-h-screen bg-slate-50 dark:bg-[#070C18] flex flex-col justify-center items-center p-4">
-        <div className="w-full max-w-lg bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-8 shadow-2xl space-y-6 text-center animate-in zoom-in-95 duration-300">
+      <div className="min-h-screen bg-white dark:bg-slate-950 dark:bg-[#070C18] flex flex-col justify-center items-center p-4">
+        <div className="w-full max-w-lg bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-8 shadow-2xl space-y-6 text-center animate-in zoom-in-95 duration-300">
           <div className="relative mx-auto w-24 h-24">
             <div className="absolute inset-0 rounded-full bg-emerald-500/20 animate-ping" />
-            <div className="h-24 w-24 rounded-full bg-gradient-to-tr from-emerald-500 to-teal-400 flex items-center justify-center shadow-xl shadow-emerald-500/30">
+            <div className="h-24 w-24 rounded-full bg-gradient-to-tr from-emerald-500 to-teal-400 flex items-center justify-center shadow-sm shadow-emerald-500/30">
               <CheckCircle2 className="h-12 w-12 text-white stroke-[2.5]" />
             </div>
           </div>
 
           <div className="space-y-2">
-            <span className="px-3.5 py-1 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 text-xs font-black uppercase tracking-wider">
+            <span className="px-3.5 py-1 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 text-xs font-semibold">
               Request Posted Successfully
             </span>
-            <h2 className="text-2xl font-black text-slate-900 dark:text-white tracking-tight">Requirement Broadcasted!</h2>
+            <h2 className="text-2xl font-semibold text-slate-900 dark:text-white tracking-tight">Requirement Broadcasted!</h2>
             <p className="text-sm text-slate-500 dark:text-slate-400 max-w-md mx-auto">
               Your request has been matched with verified service providers in your area. Providers will contact you shortly with custom quotes.
             </p>
@@ -1264,7 +1264,7 @@ const LeadRequirementForm = () => {
           <div className="bg-slate-50 dark:bg-slate-950 border border-slate-200/60 dark:border-slate-800 rounded-2xl p-5 text-left space-y-3">
             <div className="flex items-center justify-between border-b border-slate-200/60 dark:border-slate-800 pb-3">
               <span className="text-xs font-bold text-slate-500 dark:text-slate-400">Request Category</span>
-              <span className="text-xs font-black text-emerald-600 dark:text-emerald-400">
+              <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400">
                 {categories.find(c => c._id === selectedCategoryId)?.name || 'Service Request'}
               </span>
             </div>
@@ -1288,11 +1288,11 @@ const LeadRequirementForm = () => {
 
           <div className="space-y-3 pt-2">
             <button onClick={() => navigate('/my-leads')}
-              className="w-full py-4 bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 hover:from-emerald-700 hover:to-teal-800 text-white font-black text-sm rounded-2xl shadow-xl shadow-emerald-500/25 transition-all active:scale-[0.98]">
+              className="w-full py-4 bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 hover:from-emerald-700 hover:to-teal-800 text-white font-semibold text-sm rounded-2xl shadow-sm shadow-emerald-500/25 transition-all active:scale-[0.98]">
               View My Active Requests
             </button>
             <button onClick={() => navigate('/home')}
-              className="w-full py-3.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-sm rounded-2xl transition-all flex items-center justify-center gap-2">
+              className="w-full py-3.5 bg-slate-100 dark:bg-slate-900 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-sm rounded-2xl transition-all flex items-center justify-center gap-2">
               <Home className="h-4 w-4" /> Return to Dashboard
             </button>
           </div>
@@ -1307,7 +1307,7 @@ const LeadRequirementForm = () => {
   const activeCategory = categories.find(c => c._id === selectedCategoryId);
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-[#070C18] text-slate-900 dark:text-slate-100 pb-36 font-sans">
+    <div className="min-h-screen bg-white dark:bg-slate-950 dark:bg-[#070C18] text-slate-900 dark:text-slate-100 pb-36 font-sans">
 
       {/* Top bar: back, title, completion ring */}
       <div className="sticky top-0 z-50 bg-white/90 dark:bg-[#070C18]/90 backdrop-blur-xl border-b border-slate-200/80 dark:border-slate-800/80">
@@ -1317,7 +1317,7 @@ const LeadRequirementForm = () => {
               type="button"
               onClick={() => navigate(-1)}
               aria-label="Go back"
-              className="h-10 w-10 shrink-0 flex items-center justify-center rounded-full bg-slate-100 dark:bg-slate-800/80 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 transition-colors"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-slate-900 dark:text-white hover:bg-slate-100 dark:hover:bg-slate-800"
             >
               <ArrowLeft className="h-4 w-4" />
             </button>
@@ -1353,14 +1353,14 @@ const LeadRequirementForm = () => {
       <form onSubmit={handleSubmit} className="max-w-3xl mx-auto px-4 pt-5 space-y-5 md:space-y-6">
 
         {/* Intro card */}
-        <div className="relative overflow-hidden rounded-3xl border border-emerald-200/60 dark:border-emerald-900/40 bg-gradient-to-br from-emerald-50 via-white to-teal-50 dark:from-emerald-950/40 dark:via-[#0B1220] dark:to-teal-950/30 p-5 md:p-6 shadow-sm">
+        <div className="relative overflow-hidden rounded-2xl border border-emerald-200/60 dark:border-emerald-900/40 bg-gradient-to-br from-emerald-50 via-white to-teal-50 dark:from-emerald-950/40 dark:via-[#0B1220] dark:to-teal-950/30 p-5 md:p-6 shadow-sm">
           <div className="absolute -right-12 -top-12 h-40 w-40 rounded-full bg-emerald-400/10 blur-2xl pointer-events-none" />
           <div className="relative flex items-start gap-4">
-            <div className="h-12 w-12 shrink-0 rounded-2xl bg-emerald-600 text-white flex items-center justify-center shadow-lg shadow-emerald-600/25">
+            <div className="h-12 w-12 shrink-0 rounded-2xl bg-emerald-600 text-white flex items-center justify-center shadow-sm">
               <Zap className="h-6 w-6" />
             </div>
             <div className="min-w-0">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">Fast verified matching</p>
+              <p className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">Fast verified matching</p>
               <h2 className="mt-1 text-lg md:text-xl font-bold tracking-tight text-slate-900 dark:text-white leading-snug">
                 Tell us what you need, get offers from local experts
               </h2>
@@ -1386,14 +1386,14 @@ const LeadRequirementForm = () => {
         </div>
 
         {/* STEP 1: SERVICE CATEGORY & SUBCATEGORY */}
-        <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-5 md:p-6 shadow-sm space-y-4">
+        <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-5 md:p-6 shadow-sm space-y-4">
           <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3.5">
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 md:w-10 md:h-10 rounded-2xl bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-black text-xs md:text-sm shrink-0 border border-emerald-200/50 dark:border-emerald-800/40 shadow-sm">
+              <div className="w-9 h-9 md:w-10 md:h-10 rounded-2xl bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-semibold text-xs md:text-sm shrink-0 border border-emerald-200/50 dark:border-emerald-800/40 shadow-sm">
                 01
               </div>
               <div>
-                <h3 className="text-xs md:text-sm font-black text-slate-900 dark:text-white uppercase tracking-wider">Service Category</h3>
+                <h3 className="text-xs md:text-sm font-semibold text-slate-900 dark:text-white">Service Category</h3>
                 <p className="text-[11px] text-slate-500 dark:text-slate-400">Choose the category for your request</p>
               </div>
             </div>
@@ -1427,17 +1427,17 @@ const LeadRequirementForm = () => {
               const SelectedChip = ({ label, value, onChange }) => (
                 <div className="flex items-center justify-between gap-3 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200/60 dark:border-emerald-900/40 px-4 py-2.5">
                   <div className="min-w-0">
-                    <p className="text-[10px] font-black uppercase tracking-wider text-emerald-600 dark:text-emerald-400">{label}</p>
+                    <p className="text-[10px] font-semibold text-emerald-600 dark:text-emerald-400">{label}</p>
                     <p className="text-sm font-bold text-slate-900 dark:text-white truncate">{value}</p>
                   </div>
-                  <button type="button" onClick={onChange} className="text-[11px] font-black uppercase tracking-wider text-emerald-600 dark:text-emerald-400 hover:underline shrink-0">Change</button>
+                  <button type="button" onClick={onChange} className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 hover:underline shrink-0">Change</button>
                 </div>
               );
 
               if (!selectedCategoryId) {
                 return (
                   <div className="space-y-3">
-                    <h4 className="text-xs font-black uppercase tracking-widest text-slate-500 flex items-center gap-2"><Briefcase className="h-4 w-4 text-emerald-500" /> Choose a Category</h4>
+                    <h4 className="text-xs font-semibold text-slate-500 flex items-center gap-2"><Briefcase className="h-4 w-4 text-emerald-500" /> Choose a Category</h4>
                     <div className="flex flex-col gap-3">
                       {categories.map(cat => (
                         <OptionCard key={cat._id} testId="lead-category-card" image={cat.image} title={cat.name} subtitle={cat.description || 'View services'} onClick={() => setSelectedCategoryId(cat._id)} />
@@ -1458,7 +1458,7 @@ const LeadRequirementForm = () => {
                     </div>
                   ) : subcategories.length > 0 && !selectedSubcategoryId ? (
                     <div className="space-y-3">
-                      <h4 className="text-xs font-black uppercase tracking-widest text-slate-500 flex items-center gap-2"><Briefcase className="h-4 w-4 text-emerald-500" /> Choose a Subcategory <span className="ml-auto text-[10px] text-emerald-600 bg-emerald-50 dark:bg-emerald-950/60 px-2.5 py-0.5 rounded-full">{subcategories.length} Options</span></h4>
+                      <h4 className="text-xs font-semibold text-slate-500 flex items-center gap-2"><Briefcase className="h-4 w-4 text-emerald-500" /> Choose a Subcategory <span className="ml-auto text-[10px] text-emerald-600 bg-emerald-50 dark:bg-emerald-950/60 px-2.5 py-0.5 rounded-full">{subcategories.length} Options</span></h4>
                       <div className="flex flex-col gap-3">
                         {subcategories.map(sub => (
                           <OptionCard key={sub._id || sub.name} testId="lead-subcategory-card" image={sub.image} title={sub.name} subtitle={sub.description || 'View services'} onClick={() => setSelectedSubcategoryId(sub._id || sub.name)} />
@@ -1481,19 +1481,19 @@ const LeadRequirementForm = () => {
                       <SelectedChip label="Specific Service" value={selectedService?.name || 'Selected'} onChange={() => setSelectedServiceId('')} />
                     ) : (
                       <div className="space-y-3">
-                        <h4 className="text-xs font-black uppercase tracking-widest text-slate-500 flex items-center gap-2"><Layers className="h-4 w-4 text-emerald-500" /> Select Specific Service *</h4>
+                        <h4 className="text-xs font-semibold text-slate-500 flex items-center gap-2"><Layers className="h-4 w-4 text-emerald-500" /> Select Specific Service *</h4>
                         <div className="flex flex-col gap-3">
                           {subServices.map(srv => (
-                            <div key={srv._id} className="rounded-[20px] border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-sm hover:shadow-md transition-all">
+                            <div key={srv._id} className="rounded-[20px] border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm hover:shadow-md transition-all">
                               <div className="p-3.5 flex items-center gap-3.5">
                                 <div className="h-14 w-14 shrink-0 rounded-[14px] overflow-hidden bg-slate-100 dark:bg-slate-900 flex items-center justify-center">
                                   {srv.image ? <img src={srv.image} alt={srv.name} className="h-full w-full object-cover" /> : <Briefcase className="h-6 w-6 text-slate-300 dark:text-slate-600" />}
                                 </div>
                                 <div className="flex-1 min-w-0">
-                                  <h3 className="text-[14px] font-black text-slate-900 dark:text-white leading-tight">{srv.name}</h3>
+                                  <h3 className="text-[14px] font-semibold text-slate-900 dark:text-white leading-tight">{srv.name}</h3>
                                   {srv.description && <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 line-clamp-2">{srv.description}</p>}
                                 </div>
-                                <button type="button" data-testid="lead-service-select" onClick={() => setSelectedServiceId(srv._id)} className="shrink-0 rounded-xl border border-emerald-300 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/40 px-5 py-2 text-xs font-black text-emerald-700 dark:text-emerald-400 hover:bg-emerald-100 transition-colors">SELECT</button>
+                                <button type="button" data-testid="lead-service-select" onClick={() => setSelectedServiceId(srv._id)} className="shrink-0 rounded-xl border border-emerald-300 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/40 px-5 py-2 text-xs font-semibold text-emerald-700 dark:text-emerald-400 hover:bg-emerald-100 transition-colors">SELECT</button>
                               </div>
                             </div>
                           ))}
@@ -1511,16 +1511,16 @@ const LeadRequirementForm = () => {
         {(formSchema?.sections?.length > 0 ? formSchema.sections : getDefaultSections()).map((section, idx) => {
           const stepNum = String(idx + 2).padStart(2, '0');
           return (
-            <div key={section.id} className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-5 md:p-6 shadow-sm space-y-4 animate-in fade-in duration-300">
+            <div key={section.id} className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-5 md:p-6 shadow-sm space-y-4 animate-in fade-in duration-300">
               
               {/* Section Header with Step Pill */}
               <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3.5">
                 <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 md:w-10 md:h-10 rounded-2xl bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-black text-xs md:text-sm shrink-0 border border-emerald-200/50 dark:border-emerald-800/40 shadow-sm">
+                  <div className="w-9 h-9 md:w-10 md:h-10 rounded-2xl bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-semibold text-xs md:text-sm shrink-0 border border-emerald-200/50 dark:border-emerald-800/40 shadow-sm">
                     {stepNum}
                   </div>
                   <div>
-                    <h3 className="text-xs md:text-sm font-black text-slate-900 dark:text-white uppercase tracking-wider">{section.title}</h3>
+                    <h3 className="text-xs md:text-sm font-semibold text-slate-900 dark:text-white">{section.title}</h3>
                     {section.description && (
                       <p className="text-[11px] text-slate-500 dark:text-slate-400">{section.description}</p>
                     )}
@@ -1556,7 +1556,7 @@ const LeadRequirementForm = () => {
                       type="button"
                       onClick={captureGPS}
                       disabled={gettingGPS}
-                      className="w-full flex items-center justify-center gap-2.5 py-3.5 px-5 bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 hover:from-emerald-700 hover:to-teal-800 text-white font-bold text-xs rounded-2xl shadow-lg shadow-emerald-500/20 transition-all active:scale-95 disabled:opacity-60"
+                      className="w-full flex items-center justify-center gap-2.5 py-3.5 px-5 bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 hover:from-emerald-700 hover:to-teal-800 text-white font-bold text-xs rounded-2xl shadow-sm transition-all active:scale-95 disabled:opacity-60"
                     >
                       {gettingGPS ? (
                         <Loader2 className="h-4 w-4 animate-spin text-white" />
@@ -1599,7 +1599,7 @@ const LeadRequirementForm = () => {
                     <Shield className="h-4 w-4" />
                   </div>
                   <div className="space-y-1">
-                    <h4 className="text-xs font-black text-emerald-950 dark:text-emerald-200">Who can see your contact details</h4>
+                    <h4 className="text-xs font-semibold text-emerald-950 dark:text-emerald-200">Who can see your contact details</h4>
                     <p className="text-[11px] text-emerald-800 dark:text-emerald-300 font-medium leading-relaxed">
                       Your name, phone, email and address are hidden from the public list. A verified partner who pays to take up your request can see them, so they can contact you.
                     </p>
@@ -1618,9 +1618,9 @@ const LeadRequirementForm = () => {
           <div className="hidden sm:block flex-1 min-w-0">
             <div className="flex items-center justify-between text-xs font-bold text-slate-500 mb-1">
               <span>Form Progress</span>
-              <span className="text-emerald-600 dark:text-emerald-400 font-black">{progressPercent}%</span>
+              <span className="text-emerald-600 dark:text-emerald-400 font-semibold">{progressPercent}%</span>
             </div>
-            <div className="w-full bg-slate-100 dark:bg-slate-800 h-2 rounded-full overflow-hidden">
+            <div className="w-full bg-slate-100 dark:bg-slate-900 h-2 rounded-full overflow-hidden">
               <div className="bg-gradient-to-r from-emerald-500 via-teal-500 to-amber-400 h-full rounded-full transition-all duration-300" style={{ width: `${progressPercent}%` }} />
             </div>
           </div>
@@ -1629,7 +1629,7 @@ const LeadRequirementForm = () => {
             type="button"
             onClick={handleSubmit}
             disabled={loading}
-            className="flex-1 sm:flex-initial sm:px-10 py-4 bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 hover:from-emerald-700 hover:to-teal-800 text-white font-black text-sm rounded-2xl shadow-xl shadow-emerald-500/25 transition-all duration-200 active:scale-[0.98] flex items-center justify-center gap-2.5 cursor-pointer disabled:opacity-60"
+            className="flex-1 sm:flex-initial sm:px-10 py-4 bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 hover:from-emerald-700 hover:to-teal-800 text-white font-semibold text-sm rounded-2xl shadow-sm shadow-emerald-500/25 transition-all duration-200 active:scale-[0.98] flex items-center justify-center gap-2.5 cursor-pointer disabled:opacity-60"
           >
             {loading ? (
               <>

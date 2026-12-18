@@ -473,7 +473,7 @@ const BazaarOfferChat = () => {
       {/* Toast */}
       {toastMsg && (
         <div
-          className={`fixed top-4 left-1/2 -translate-x-1/2 z-[999] px-5 py-3 rounded-2xl shadow-xl text-sm font-bold text-white max-w-xs text-center ${toastMsg.isError ? "bg-red-500" : "bg-green-500"}`}
+          className={`fixed top-4 left-1/2 -translate-x-1/2 z-[999] px-5 py-3 rounded-2xl shadow-sm text-sm font-bold text-white max-w-xs text-center ${toastMsg.isError ? "bg-red-500" : "bg-green-500"}`}
         >
           {toastMsg.msg}
         </div>
@@ -483,12 +483,12 @@ const BazaarOfferChat = () => {
       <div className="bg-white border-b border-slate-100 px-4 py-3 flex items-center gap-3 z-10 shrink-0">
         <button
           onClick={() => navigate(`/bazaar/${id}`)}
-          className="w-9 h-9 bg-slate-100 rounded-full flex items-center justify-center text-slate-600 shrink-0"
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-slate-900 dark:text-white hover:bg-slate-100 dark:hover:bg-slate-800"
         >
           <ArrowLeft className="w-4 h-4" />
         </button>
         <div className="flex-1 min-w-0">
-          <h1 className="font-black text-slate-900 text-sm line-clamp-1">
+          <h1 className="font-semibold text-slate-900 text-sm line-clamp-1">
             {ad?.title || "Bazaar Offer"}
           </h1>
           <p className="text-xs text-blue-600 font-bold">
@@ -497,7 +497,7 @@ const BazaarOfferChat = () => {
         </div>
         {offerThread && (
           <span
-            className={`text-[10px] font-black px-2 py-1 rounded-full shrink-0 ${
+            className={`text-[10px] font-semibold px-2 py-1 rounded-full shrink-0 ${
               offerThread.status === "deal_locked"
                 ? "bg-green-100 text-green-700"
                 : offerThread.status === "rejected"
@@ -540,7 +540,7 @@ const BazaarOfferChat = () => {
               />
             )}
             <div>
-              <p className="font-black text-slate-800 text-sm">{ad.title}</p>
+              <p className="font-semibold text-slate-800 text-sm">{ad.title}</p>
               <p className="text-xs text-slate-500">
                 {ad.category} · {ad.condition}
               </p>
@@ -580,7 +580,7 @@ const BazaarOfferChat = () => {
                       <p className="text-[10px] font-bold opacity-70 mb-0.5">
                         {isMe ? "Your Price Offer" : "Offer Received"}
                       </p>
-                      <p className="text-2xl font-black tracking-tight">
+                      <p className="text-2xl font-semibold tracking-tight">
                         ₹
                         {Number(msg.numericAmount || 0).toLocaleString("en-IN")}
                       </p>
@@ -639,7 +639,7 @@ const BazaarOfferChat = () => {
             {isContactUnlocked && contactDetails && !isSeller ? (
               /* Contact revealed */
               <div className="bg-indigo-50 rounded-2xl p-4 border border-indigo-100 space-y-2">
-                <p className="text-xs font-black text-indigo-800 text-center uppercase tracking-wider flex items-center justify-center gap-1">
+                <p className="text-xs font-semibold text-indigo-800 text-center flex items-center justify-center gap-1">
                   <CheckCircle className="w-3.5 h-3.5" /> Contact Unlocked
                 </p>
                 {contactDetails.phone && (
@@ -654,7 +654,7 @@ const BazaarOfferChat = () => {
                       <p className="text-[10px] text-slate-500 font-semibold">
                         Phone Number
                       </p>
-                      <p className="text-base font-black text-slate-900">
+                      <p className="text-base font-semibold text-slate-900">
                         {contactDetails.phone}
                       </p>
                     </div>
@@ -684,7 +684,7 @@ const BazaarOfferChat = () => {
                         Pickup Location{" "}
                         <span className="text-blue-500">(Tap to map)</span>
                       </p>
-                      <p className="text-sm font-black text-slate-900 truncate">
+                      <p className="text-sm font-semibold text-slate-900 truncate">
                         {[
                           contactDetails.houseNumber,
                           contactDetails.exactAddress,
@@ -705,7 +705,7 @@ const BazaarOfferChat = () => {
                     <Lock className="w-5 h-5 text-indigo-600" />
                   </div>
                   <div>
-                    <p className="text-sm font-black text-slate-900">
+                    <p className="text-sm font-semibold text-slate-900">
                       Reveal Seller's Contact
                     </p>
                     <p className="text-[10px] text-slate-500">
@@ -716,7 +716,7 @@ const BazaarOfferChat = () => {
                 <button
                   onClick={handlePayToUnlock}
                   disabled={isUnlocking}
-                  className="w-full py-3.5 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white font-black rounded-xl flex items-center justify-center gap-2 shadow-lg shadow-indigo-500/30 transition-all disabled:opacity-60"
+                  className="w-full py-3.5 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white font-semibold rounded-xl flex items-center justify-center gap-2 shadow-sm transition-all disabled:opacity-60"
                 >
                   {isUnlocking ? (
                     <Loader2 className="w-5 h-5 animate-spin" />
@@ -895,7 +895,7 @@ const BazaarOfferChat = () => {
                       ? "Counter with a new amount..."
                       : "Your offer amount..."
                 }
-                className="flex-1 bg-slate-100 rounded-xl pl-4 pr-4 py-3 border border-transparent focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition-all text-slate-800 font-black text-sm outline-none disabled:opacity-60"
+                className="flex-1 bg-slate-100 rounded-xl pl-4 pr-4 py-3 border border-transparent focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition-all text-slate-800 font-semibold text-sm outline-none disabled:opacity-60"
               />
               <button
                 onClick={handleSendOffer}

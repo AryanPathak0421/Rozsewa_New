@@ -312,53 +312,35 @@ const SubcategoryPage = () => {
   const activeSubcategoryObj = typeof selectedSubcategory === 'object' ? selectedSubcategory : subcategories.find(s => s._id === selectedSubcategory);
 
   return (
-    <div className="min-h-screen bg-slate-50/80 dark:bg-slate-950 pb-24 md:pb-12">
-      <TopNav />
+    <div className="min-h-screen bg-white dark:bg-slate-950/80 dark:bg-slate-950 pb-24 md:pb-12">
+      <div className="hidden md:block"><TopNav /></div>
 
-      {/* Header Banner */}
-      <div className="relative pt-6 px-4 sm:px-8 bg-gradient-to-b from-emerald-950/10 via-emerald-500/5 to-transparent dark:from-emerald-950/50 dark:via-slate-900/60 dark:to-slate-950 border-b border-slate-200/60 dark:border-slate-800/80 pb-4 mb-3">
-        <div className="max-w-7xl mx-auto flex flex-col gap-5">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="flex items-center gap-3.5">
-              <motion.button
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                onClick={() => {
-                  if (selectedSubcategory !== null) {
-                    setSelectedSubcategory(null);
-                  } else {
-                    navigate(-1);
-                  }
-                }}
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-white dark:bg-slate-900 shadow-md shadow-slate-900/5 border border-slate-200/80 dark:border-slate-800 text-slate-700 dark:text-slate-200 transition-all hover:bg-slate-50"
-              >
-                <ArrowLeft className="h-5 w-5" />
-              </motion.button>
-              <div>
-                <div className="flex items-center gap-2">
-                  <span className="text-[10px] font-black uppercase tracking-[0.2em] text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 dark:bg-emerald-500/20 px-2.5 py-0.5 rounded-full">
-                    Local Expert Services
-                  </span>
-                  <span className="text-[10px] font-bold text-slate-500 bg-slate-200/60 dark:bg-slate-800 px-2 py-0.5 rounded-full">
-                    {services.length} Services
-                  </span>
-                </div>
-                <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-900 dark:text-white mt-1">
-                  {categoryName}
-                </h1>
-                {selectedSubcategory === null && (
-                  <div className="flex items-center gap-2 mt-3">
-                    <div className="h-7 w-7 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-bold">
-                      <Layers className="h-3.5 w-3.5" />
-                    </div>
-                    <h2 className="text-base font-black text-slate-900 dark:text-white tracking-tight">
-                      Choose a Subcategory
-                    </h2>
-                  </div>
-                )}
-              </div>
-            </div>
-
+      {/* Header — one compact row (UC-style) */}
+      <div className="sticky top-0 z-30 mb-3 border-b border-slate-100 bg-white/95 backdrop-blur dark:border-slate-800 dark:bg-slate-950/95">
+        <div className="mx-auto flex h-14 max-w-7xl items-center gap-2 px-2 sm:px-6">
+          <motion.button
+            whileTap={{ scale: 0.95 }}
+            onClick={() => {
+              if (selectedSubcategory !== null) {
+                setSelectedSubcategory(null);
+              } else {
+                navigate(-1);
+              }
+            }}
+            aria-label="Back"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-slate-900 dark:text-white hover:bg-slate-100 dark:hover:bg-slate-800"
+          >
+            <ArrowLeft className="h-5 w-5" />
+          </motion.button>
+          <div className="min-w-0 flex-1">
+            <h1 className="truncate text-[17px] font-semibold leading-tight text-slate-900 dark:text-white">
+              {activeSubcategoryObj?.name || categoryName}
+            </h1>
+            <p className="truncate text-[12px] text-slate-500 dark:text-slate-400">
+              {activeSubcategoryObj?.name
+                ? categoryName
+                : `${mode === "sewak" ? "Sewak" : "Local Expert"} · ${services.length} ${services.length === 1 ? "service" : "services"}${selectedSubcategory === null ? " · Choose a subcategory" : ""}`}
+            </p>
           </div>
         </div>
       </div>
@@ -368,11 +350,11 @@ const SubcategoryPage = () => {
 
           {/* DESKTOP SIDEBAR: Subcategories Filter */}
           <aside className="hidden lg:block lg:col-span-1 sticky top-24 space-y-4">
-            <div className="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-xl shadow-slate-900/5 space-y-4">
+            <div className="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm shadow-slate-900/5 space-y-4">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <SlidersHorizontal className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
-                  <h2 className="text-xs font-black uppercase tracking-wider text-slate-900 dark:text-white">Subcategories</h2>
+                  <h2 className="text-xs font-semibold text-slate-900 dark:text-white">Subcategories</h2>
                 </div>
                 <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 rounded-full">
                   {subcategories.length}
@@ -398,8 +380,8 @@ const SubcategoryPage = () => {
                 {/* Subcategories Overview option */}
                 <button
                   onClick={() => setSelectedSubcategory(null)}
-                  className={`w-full flex items-center justify-between p-3 rounded-2xl text-xs font-black transition-all ${selectedSubcategory === null
-                      ? "bg-emerald-600 text-white shadow-lg shadow-emerald-600/30"
+                  className={`w-full flex items-center justify-between p-3 rounded-2xl text-xs font-semibold transition-all ${selectedSubcategory === null
+                      ? "bg-emerald-600 text-white shadow-sm"
                       : "bg-slate-50 dark:bg-slate-800/60 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
                     }`}
                 >
@@ -415,8 +397,8 @@ const SubcategoryPage = () => {
                 {/* All Services option */}
                 <button
                   onClick={() => setSelectedSubcategory("all")}
-                  className={`w-full flex items-center justify-between p-3 rounded-2xl text-xs font-black transition-all ${selectedSubcategory === "all"
-                      ? "bg-emerald-600 text-white shadow-lg shadow-emerald-600/30"
+                  className={`w-full flex items-center justify-between p-3 rounded-2xl text-xs font-semibold transition-all ${selectedSubcategory === "all"
+                      ? "bg-emerald-600 text-white shadow-sm"
                       : "bg-slate-50 dark:bg-slate-800/60 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
                     }`}
                 >
@@ -439,7 +421,7 @@ const SubcategoryPage = () => {
                       key={sub._id}
                       onClick={() => setSelectedSubcategory(sub._id)}
                       className={`w-full flex items-center justify-between p-3 rounded-2xl text-xs font-bold transition-all ${isSelected
-                          ? "bg-emerald-600 text-white shadow-lg shadow-emerald-600/30"
+                          ? "bg-emerald-600 text-white shadow-sm"
                           : "bg-slate-50 dark:bg-slate-800/60 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
                         }`}
                     >
@@ -473,9 +455,9 @@ const SubcategoryPage = () => {
             </div>
 
             {loadingServices ? (
-              <div className="flex flex-col items-center justify-center py-20 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-sm">
+              <div className="flex flex-col items-center justify-center py-20 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm">
                 <Loader2 className="h-8 w-8 animate-spin text-emerald-600 mb-3" />
-                <p className="text-xs font-bold text-slate-600 dark:text-slate-400 uppercase tracking-widest">Loading services...</p>
+                <p className="text-xs font-bold text-slate-600 dark:text-slate-400">Loading services...</p>
               </div>
             ) : selectedSubcategory === null ? (
               // GRID OF SUBCATEGORIES
@@ -498,7 +480,7 @@ const SubcategoryPage = () => {
                         <h3 className="font-bold text-slate-800 dark:text-slate-100 text-sm line-clamp-1">{sub.name}</h3>
                         <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-1">{sub.description || `${subcategoryCounts[sub._id] || 0} Services`}</p>
                       </div>
-                      <div className="w-5 h-5 rounded-full border border-slate-200 dark:border-slate-700 flex items-center justify-center group-hover:border-emerald-500 transition-colors mr-1"></div>
+                      <div className="w-5 h-5 rounded-full border border-slate-200 dark:border-slate-800 flex items-center justify-center group-hover:border-emerald-500 transition-colors mr-1"></div>
                     </button>
                   )) : (
                     <div className="col-span-full flex flex-col items-center justify-center py-16 text-slate-400">
@@ -520,7 +502,7 @@ const SubcategoryPage = () => {
                           <div className="h-8 w-8 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-bold">
                             <Sparkles className="h-4 w-4" />
                           </div>
-                          <h2 className="text-lg font-black text-slate-900 dark:text-white tracking-tight">
+                          <h2 className="text-lg font-semibold text-slate-900 dark:text-white tracking-tight">
                             {section.name}
                           </h2>
                         </div>
@@ -542,9 +524,9 @@ const SubcategoryPage = () => {
                     </section>
                   ))
                 ) : (
-                  <div className="flex flex-col items-center justify-center py-16 px-6 text-center bg-white dark:bg-slate-900 rounded-3xl border-2 border-dashed border-slate-200 dark:border-slate-800 shadow-sm">
+                  <div className="flex flex-col items-center justify-center py-16 px-6 text-center bg-white dark:bg-slate-900 rounded-2xl border-2 border-dashed border-slate-200 dark:border-slate-800 shadow-sm">
                     <Layers className="h-12 w-12 text-slate-300 dark:text-slate-700 mb-3" />
-                    <p className="text-base font-black text-slate-900 dark:text-white">No Services Found</p>
+                    <p className="text-base font-semibold text-slate-900 dark:text-white">No Services Found</p>
                     <p className="text-xs text-slate-500 mt-1 max-w-xs">
                       {search ? `No services matching "${search}"` : "There are currently no listed services in this category."}
                     </p>
@@ -559,7 +541,7 @@ const SubcategoryPage = () => {
                     <div className="h-8 w-8 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-bold">
                       <Sparkles className="h-4 w-4" />
                     </div>
-                    <h2 className="text-lg font-black text-slate-900 dark:text-white tracking-tight">
+                    <h2 className="text-lg font-semibold text-slate-900 dark:text-white tracking-tight">
                       {activeSubcategoryObj?.name || "Selected Subcategory"}
                     </h2>
                   </div>
@@ -589,9 +571,9 @@ const SubcategoryPage = () => {
                       ))}
                     </div>
                   ) : (
-                    <div className="flex flex-col items-center justify-center py-16 px-6 text-center bg-white dark:bg-slate-900 rounded-3xl border-2 border-dashed border-slate-200 dark:border-slate-800 shadow-sm">
+                    <div className="flex flex-col items-center justify-center py-16 px-6 text-center bg-white dark:bg-slate-900 rounded-2xl border-2 border-dashed border-slate-200 dark:border-slate-800 shadow-sm">
                       <Layers className="h-10 w-10 text-slate-300 dark:text-slate-700 mb-3" />
-                      <p className="text-base font-black text-slate-900 dark:text-white">No Services Found</p>
+                      <p className="text-base font-semibold text-slate-900 dark:text-white">No Services Found</p>
                       <p className="text-xs text-slate-500 mt-1 max-w-xs">
                         No listed services found under {singleSubName}. Tap "View All Categories" to see available options.
                       </p>
@@ -629,12 +611,12 @@ const SubcategoryPage = () => {
             >
               <div className="flex items-center justify-between pb-4 border-b border-slate-200/80 dark:border-slate-800">
                 <div>
-                  <h3 className="text-lg font-black text-slate-900 dark:text-white">All Subcategories</h3>
+                  <h3 className="text-lg font-semibold text-slate-900 dark:text-white">All Subcategories</h3>
                   <p className="text-xs text-slate-500">Select a subcategory to filter services</p>
                 </div>
                 <button
                   onClick={() => setShowSubModal(false)}
-                  className="h-9 w-9 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 hover:bg-slate-200"
+                  className="h-9 w-9 rounded-full bg-slate-100 dark:bg-slate-900 flex items-center justify-center text-slate-500 hover:bg-slate-200"
                 >
                   <X className="h-5 w-5" />
                 </button>
@@ -648,12 +630,12 @@ const SubcategoryPage = () => {
                   }}
                   className={`p-4 rounded-2xl border text-left transition-all flex flex-col justify-between ${selectedSubcategory === null
                       ? "bg-emerald-600 text-white border-emerald-600 shadow-md"
-                      : "bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200"
+                      : "bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200"
                     }`}
                 >
                   <Layers className="h-5 w-5 mb-2" />
                   <div>
-                    <p className="text-xs font-black">Subcategories</p>
+                    <p className="text-xs font-semibold">Subcategories</p>
                     <p className="text-[10px] opacity-80 mt-0.5">{subcategories.length} Categories</p>
                   </div>
                 </button>
@@ -665,12 +647,12 @@ const SubcategoryPage = () => {
                   }}
                   className={`p-4 rounded-2xl border text-left transition-all flex flex-col justify-between ${selectedSubcategory === "all"
                       ? "bg-emerald-600 text-white border-emerald-600 shadow-md"
-                      : "bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200"
+                      : "bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200"
                     }`}
                 >
                   <Grid className="h-5 w-5 mb-2" />
                   <div>
-                    <p className="text-xs font-black">All Services</p>
+                    <p className="text-xs font-semibold">All Services</p>
                     <p className="text-[10px] opacity-80 mt-0.5">{services.length} Total Services</p>
                   </div>
                 </button>
@@ -706,7 +688,7 @@ const SubcategoryPage = () => {
                           <Check className="h-3.5 w-3.5 text-white" />
                         </div>
                       ) : (
-                        <div className="shrink-0 h-5 w-5 rounded-full border border-slate-200 dark:border-slate-700 mr-1"></div>
+                        <div className="shrink-0 h-5 w-5 rounded-full border border-slate-200 dark:border-slate-800 mr-1"></div>
                       )}
                     </button>
                   );

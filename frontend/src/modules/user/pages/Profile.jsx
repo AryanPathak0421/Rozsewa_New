@@ -1,11 +1,13 @@
 import { useState, useEffect } from "react";
 import { useScrollLock } from "@/lib/scrollLock";
 import { motion, AnimatePresence } from "framer-motion";
-import { User, MapPin, Phone, Mail, ChevronRight, Wallet, Star, Clock, Settings, LogOut, Bell, Shield, Gift, Heart, HelpCircle, Edit3, X, Save, Crown, MessageCircle, ShoppingBag, Loader2, Trash2, Coins, Zap, Share, SquarePlus, ArrowLeft, ClipboardList, Headphones } from "lucide-react";
+import { User, MapPin, Phone, Mail, ChevronRight, Wallet, Star, Clock, Settings, LogOut, Bell, Shield, Gift, Heart, HelpCircle, Edit3, X, Save, Crown, MessageCircle, ShoppingBag, Loader2, Trash2, Coins, Zap, Share, SquarePlus, ArrowLeft, ClipboardList, Headphones, Moon, Languages, Check } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import TopNav from "@/modules/user/components/TopNav";
 import BottomNav from "@/modules/user/components/BottomNav";
 import { useAuth } from "@/context/AuthContext";
+import { useTheme } from "@/context/ThemeContext";
+import { LANGUAGES, getLanguage, setLanguage, LANGUAGE_EVENT } from "@/lib/language";
 import { useToast } from "@/components/ui/use-toast";
 import API from "@/lib/api";
 import { validateEmail, sanitizeEmail } from "@/lib/emailValidation";
@@ -33,6 +35,19 @@ const Profile = () => {
   const { user, logout, syncFCMToken } = useAuth();
   const { toast } = useToast();
   const confirm = useConfirm();
+  const { isDark, toggleTheme } = useTheme();
+  const [showLang, setShowLang] = useState(false);
+  const [lang, setLang] = useState(getLanguage);
+  useEffect(() => {
+    const onLang = (e) => setLang(e.detail || getLanguage());
+    window.addEventListener(LANGUAGE_EVENT, onLang);
+    return () => window.removeEventListener(LANGUAGE_EVENT, onLang);
+  }, []);
+  const currentLang = LANGUAGES.find((l) => l.code === lang) || LANGUAGES[0];
+  const chooseLang = (code) => {
+    setShowLang(false);
+    if (code !== lang) setLanguage(code);
+  };
   const [testingNotification, setTestingNotification] = useState(false);
 
   // iOS Safari only grants the Web Push API to a site installed to the Home
@@ -292,11 +307,41 @@ const Profile = () => {
               <button key={item.label} onClick={() => item.path && navigate(item.path)}
                 className="flex w-full items-center gap-4 py-3.5 text-left group">
                 <Icon className="h-5 w-5 text-slate-700 dark:text-slate-300 shrink-0" strokeWidth={1.75} />
-                <span className="flex-1 text-[15px] text-slate-900 dark:text-white group-hover:text-blue-600 transition-colors">{item.label}</span>
+                <span className="flex-1 text-[15px] text-slate-900 dark:text-white md:group-hover:text-blue-600 transition-colors">{item.label}</span>
                 <ChevronRight className="h-5 w-5 text-slate-400 shrink-0" />
               </button>
             );
           })}
+
+          {/* Language */}
+          <button
+            type="button"
+            onClick={() => setShowLang(true)}
+            className="flex w-full items-center gap-4 py-3.5 text-left"
+          >
+            <Languages className="h-5 w-5 text-slate-700 dark:text-slate-300 shrink-0" strokeWidth={1.75} />
+            <span className="flex-1 text-[15px] text-slate-900 dark:text-white">Language</span>
+            <span data-no-translate className="text-[14px] text-slate-500 dark:text-slate-400">{currentLang.native}</span>
+            <ChevronRight className="h-5 w-5 text-slate-400 shrink-0" />
+          </button>
+
+          {/* Dark mode on/off */}
+          <button
+            type="button"
+            role="switch"
+            aria-checked={isDark}
+            onClick={toggleTheme}
+            className="flex w-full items-center gap-4 py-3.5 text-left"
+          >
+            <Moon className="h-5 w-5 text-slate-700 dark:text-slate-300 shrink-0" strokeWidth={1.75} />
+            <span className="flex-1 text-[15px] text-slate-900 dark:text-white">Dark mode</span>
+            <span
+              aria-hidden="true"
+              className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${isDark ? "bg-blue-600" : "bg-slate-300"}`}
+            >
+              <span className={`inline-block h-5 w-5 rounded-full bg-white shadow transition-transform ${isDark ? "translate-x-[22px]" : "translate-x-0.5"}`} />
+            </span>
+          </button>
         </div>
 
         {/* Bazaar Chat Requests Section */}
@@ -486,6 +531,40 @@ const Profile = () => {
         </button>
       </main>
       <BottomNav />
+
+      {/* Language picker — bottom sheet */}
+      <AnimatePresence>
+        {showLang && (
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+            onClick={() => setShowLang(false)}
+            className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/40 backdrop-blur-sm sm:items-center sm:p-4">
+            <motion.div initial={{ y: "100%" }} animate={{ y: 0 }} exit={{ y: "100%" }} transition={{ type: "spring", damping: 28, stiffness: 300 }}
+              onClick={(e) => e.stopPropagation()}
+              data-no-translate
+              role="dialog" aria-label="Choose language"
+              className="w-full max-w-md rounded-t-3xl sm:rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl pb-6">
+              <div className="flex items-center justify-between px-5 pt-5 pb-2">
+                <h3 className="text-[18px] font-semibold text-slate-900 dark:text-white">Choose language</h3>
+                <button onClick={() => setShowLang(false)} aria-label="Close" className="rounded-full p-2 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800">
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
+              <div className="max-h-[60vh] overflow-y-auto px-2">
+                {LANGUAGES.map((l) => (
+                  <button key={l.code} type="button" onClick={() => chooseLang(l.code)}
+                    className="flex w-full items-center justify-between rounded-xl px-3 py-3 text-left hover:bg-slate-50 dark:hover:bg-slate-800">
+                    <span className={`text-[15px] ${lang === l.code ? "font-semibold text-blue-600 dark:text-blue-400" : "text-slate-900 dark:text-white"}`}>
+                      {l.native}
+                      {l.code !== "en" && <span className="ml-2 text-[13px] font-normal text-slate-500">{l.label}</span>}
+                    </span>
+                    {lang === l.code && <Check className="h-5 w-5 text-blue-600 dark:text-blue-400" />}
+                  </button>
+                ))}
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Edit Profile Modal */}
       <AnimatePresence>
