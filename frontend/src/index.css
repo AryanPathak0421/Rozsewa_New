@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800;900&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -6,41 +6,41 @@
 
 @layer base {
   :root {
-    --background: 44 60% 95%;
-    --foreground: 44 30% 10%;
+    --background: 210 20% 98%;
+    --foreground: 222 24% 12%;
 
     --card: 0 0% 100%;
-    --card-foreground: 150 30% 8%;
+    --card-foreground: 222 24% 12%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 150 30% 8%;
+    --popover-foreground: 222 24% 12%;
 
-    --primary: 170 26% 36%;
+    --primary: 221 83% 53%;
     --primary-foreground: 0 0% 100%;
 
     --secondary: 42 67% 58%;
     --secondary-foreground: 30 50% 12%;
 
-    --muted: 120 10% 94%;
-    --muted-foreground: 150 10% 45%;
+    --muted: 220 14% 96%;
+    --muted-foreground: 220 9% 46%;
 
-    --accent: 170 30% 92%;
-    --accent-foreground: 170 40% 25%;
+    --accent: 214 95% 93%;
+    --accent-foreground: 221 70% 34%;
 
     --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 120 10% 90%;
-    --input: 120 10% 90%;
-    --ring: 170 26% 36%;
+    --border: 220 15% 91%;
+    --input: 220 15% 91%;
+    --ring: 221 83% 53%;
 
-    --radius: 0.75rem;
+    --radius: 1rem;
 
     --emergency: 42 67% 58%;
     --emergency-foreground: 30 50% 12%;
     --emergency-glow: 42 100% 50%;
 
-    --success: 170 26% 36%;
+    --success: 160 84% 39%;
     --success-foreground: 0 0% 100%;
 
     --warning: 38 92% 50%;
@@ -49,44 +49,44 @@
     --glass: 0 0% 100% / 0.7;
     --glass-border: 0 0% 100% / 0.2;
 
-    --sidebar-background: 142 30% 97%;
+    --sidebar-background: 210 20% 99%;
     --sidebar-foreground: 150 20% 20%;
-    --sidebar-primary: 170 26% 36%;
+    --sidebar-primary: 221 83% 53%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 170 40% 92%;
-    --sidebar-accent-foreground: 170 40% 25%;
+    --sidebar-accent: 214 95% 93%;
+    --sidebar-accent-foreground: 221 70% 34%;
     --sidebar-border: 120 10% 90%;
-    --sidebar-ring: 170 26% 36%;
+    --sidebar-ring: 221 83% 53%;
   }
 
   .dark {
-    --background: 44 30% 8%;
-    --foreground: 44 10% 95%;
+    --background: 222 32% 7%;
+    --foreground: 210 20% 96%;
 
-    --card: 150 20% 9%;
-    --card-foreground: 120 10% 95%;
+    --card: 222 26% 11%;
+    --card-foreground: 210 20% 96%;
 
-    --popover: 150 20% 9%;
+    --popover: 222 26% 11%;
     --popover-foreground: 120 10% 95%;
 
-    --primary: 170 26% 45%;
+    --primary: 217 91% 60%;
     --primary-foreground: 0 0% 100%;
 
     --secondary: 42 67% 58%;
     --secondary-foreground: 30 50% 12%;
 
-    --muted: 150 15% 15%;
-    --muted-foreground: 120 10% 60%;
+    --muted: 222 18% 17%;
+    --muted-foreground: 220 12% 64%;
 
-    --accent: 170 30% 18%;
-    --accent-foreground: 170 50% 80%;
+    --accent: 221 45% 22%;
+    --accent-foreground: 214 95% 85%;
 
     --destructive: 0 62% 30%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 150 15% 18%;
-    --input: 150 15% 18%;
-    --ring: 170 26% 45%;
+    --border: 222 18% 20%;
+    --input: 222 18% 20%;
+    --ring: 217 91% 60%;
 
     --sidebar-background: 150 20% 8%;
     --sidebar-foreground: 120 10% 90%;
@@ -117,7 +117,7 @@
 
   body {
     @apply bg-background text-foreground font-sans antialiased;
-    font-family: 'Inter', sans-serif;
+    font-family: 'Outfit', 'Inter', sans-serif;
   }
 
   /* No page ever scrolls sideways. A decorative glow or pulse that reaches
@@ -150,7 +150,7 @@
   }
 
   .text-gradient-primary {
-    @apply bg-gradient-to-r from-primary to-emerald-400 bg-clip-text text-transparent;
+    @apply bg-gradient-to-r from-primary to-sky-400 bg-clip-text text-transparent;
   }
 
   .shimmer {
