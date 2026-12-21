@@ -6,6 +6,7 @@ import { useState, useEffect, useRef } from "react";
 import { useToast } from "@/components/ui/use-toast";
 import { useScrollLock } from "@/lib/scrollLock";
 import API from "@/lib/api";
+import { actionToast } from "@/lib/bookingText";
 import ChatModal from "@/components/ChatModal";
 import { useSocket } from "@/context/SocketContext";
 import { useAuth } from "@/context/AuthContext";
@@ -304,7 +305,7 @@ const RecentBookingsList = ({ hideCompletedAndCancelled = false, surface = 'book
       if (granted && granted !== newStatus) {
         toast({ title: res.data?.message || 'Another step is needed to finish this booking.' });
       } else {
-        toast({ title: `Booking ${action === 'complete' ? 'Completed' : action === 'reject' ? 'Rejected' : action + 'ed'}` });
+        toast({ title: actionToast(action) });
       }
       fetchBookings();
       // Accepted and confirmed: open the chat with this customer.
@@ -716,7 +717,7 @@ const RecentBookingsList = ({ hideCompletedAndCancelled = false, surface = 'book
           return (
             <button key={tab.id} role="tab" aria-selected={selected} data-tab={tab.id} data-selected={selected}
               onClick={() => setActiveTab(tab.id)}
-              className={`relative flex min-w-0 items-center justify-center rounded-xl py-2.5 font-black transition-all whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-[0.98] sm:gap-2 sm:px-5 sm:text-sm ${tab.ring} ${tabIds.length > 2 ? "flex-auto gap-0.5 px-1 text-[11px] tracking-tight" : "flex-1 gap-2 px-3 text-sm"} lg:flex-none ${selected ? tab.on : tab.off}`}>
+              className={`relative flex min-w-0 items-center justify-center rounded-xl py-2.5 font-semibold transition-all whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-[0.98] sm:gap-2 sm:px-5 sm:text-sm ${tab.ring} ${tabIds.length > 2 ? "flex-auto gap-0.5 px-1 text-[11px] tracking-tight" : "flex-1 gap-2 px-3 text-sm"} lg:flex-none ${selected ? tab.on : tab.off}`}>
               {waiting && (
                 <span className="absolute right-1.5 top-1.5 flex h-2 w-2" aria-hidden="true">
                   <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-blue-500 opacity-75" />
@@ -727,7 +728,7 @@ const RecentBookingsList = ({ hideCompletedAndCancelled = false, surface = 'book
               {/* New and Active always show their number, 0 included — once the
                   real counts are in, so a loading page never reads "0". */}
               {!loading && (count > 0 || tab.id === "pending" || tab.id === "active") && (
-                <span className={`flex h-[18px] min-w-[18px] shrink-0 items-center justify-center rounded-full px-1 text-[10px] font-black sm:h-5 sm:min-w-5 ${selected ? "bg-white/25 text-white dark:bg-black/20" : tab.badgeOff}`} data-count>{count}</span>
+                <span className={`flex h-[18px] min-w-[18px] shrink-0 items-center justify-center rounded-full px-1 text-[11px] font-semibold sm:h-5 sm:min-w-5 ${selected ? "bg-white/25 text-white dark:bg-black/20" : tab.badgeOff}`} data-count>{count}</span>
               )}
             </button>
           );
@@ -740,7 +741,7 @@ const RecentBookingsList = ({ hideCompletedAndCancelled = false, surface = 'book
         const clearFilters = () => { setFilterCity(""); setFilterFromDate(""); setFilterToDate(""); setFromDateDisplay(""); setToDateDisplay(""); };
         const dateField = (label, display, onType, pickerProps, onPick) => (
           <div className="min-w-0">
-            <label className="mb-1 block text-[10px] font-bold uppercase tracking-wide text-muted-foreground">{label}</label>
+            <label className="mb-1 block text-[12.5px] text-muted-foreground">{label}</label>
             <div className="relative">
               <input
                 type="text"
@@ -779,7 +780,7 @@ const RecentBookingsList = ({ hideCompletedAndCancelled = false, surface = 'book
             {!isSewak && (
               <div className="sm:flex-1">
                 <div className="mb-1 flex items-center justify-between">
-                  <label className="block text-[10px] font-bold uppercase tracking-wide text-muted-foreground">Search City / Address</label>
+                  <label className="block text-[12.5px] text-muted-foreground">Search City / Address</label>
                   {filtersOn && (
                     <button onClick={clearFilters} className="flex items-center gap-1 text-[11px] font-bold text-primary sm:hidden" data-clear-filters>
                       <X className="h-3 w-3" /> Clear
@@ -817,7 +818,7 @@ const RecentBookingsList = ({ hideCompletedAndCancelled = false, surface = 'book
           <div key="loading" className="flex justify-center p-12"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>
         ) : filteredRequests.length === 0 && instaShown.length === 0 ? (
           <motion.div key={`empty-${activeTab}`} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}
-            className="flex flex-col items-center justify-center p-12 text-center border-2 border-dashed border-border rounded-3xl">
+            className="flex flex-col items-center justify-center p-12 text-center border-2 border-dashed border-border rounded-2xl">
             <div className="rounded-full bg-muted p-6 mb-4"><Clock className="h-10 w-10 text-muted-foreground opacity-40" /></div>
             <h3 className="text-lg font-bold text-foreground">No {activeTab} bookings</h3>
             <p className="text-sm text-muted-foreground mt-1 max-w-[200px]">Active requests will appear here.</p>
@@ -834,8 +835,8 @@ const RecentBookingsList = ({ hideCompletedAndCancelled = false, surface = 'book
                 className={`relative overflow-hidden rounded-2xl border bg-card p-4 shadow-sm transition-all hover:shadow-md border-border`}>
 
                 <div className="flex justify-between items-start mb-2">
-                  <span className="text-[10px] font-black tracking-wider text-muted-foreground uppercase">{req._id.slice(-6)}</span>
-                  <div className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${req.status === 'pending' ? 'bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300' :
+                  <span className="text-[12.5px] text-muted-foreground">{req._id.slice(-6)}</span>
+                  <div className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${req.status === 'pending' ? 'bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300' :
                     req.status === 'on_the_way' ? 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300' :
                       req.status === 'started' ? 'bg-primary text-primary-foreground' :
                         req.status === 'confirmed' ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300' :
@@ -848,10 +849,10 @@ const RecentBookingsList = ({ hideCompletedAndCancelled = false, surface = 'book
                   </div>
                 </div>
 
-                <h3 className="text-lg font-black text-foreground truncate">{req.serviceName}</h3>
+                <h3 className="text-lg font-semibold text-foreground truncate">{req.serviceName}</h3>
 
                 <div className="mt-1">
-                  <span className={`text-[9px] px-1.5 py-0.5 rounded-md font-bold uppercase ${req.serviceLocation === 'shop' ? 'bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300' : 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300'}`}>
+                  <span className={`text-[10.5px] px-1.5 py-0.5 rounded-md font-bold ${req.serviceLocation === 'shop' ? 'bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300' : 'bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300'}`}>
                     {req.serviceLocation === 'shop' ? 'At Shop' : 'At Home'}
                   </span>
                 </div>
@@ -891,10 +892,10 @@ const RecentBookingsList = ({ hideCompletedAndCancelled = false, surface = 'book
                             : 'bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300';
                           return (
                             <>
-                              {original > 0 && !decided?.noOriginal && <div className="text-sm font-black text-emerald-600/60 dark:text-emerald-400/60 italic line-through">₹{original}</div>}
+                              {original > 0 && !decided?.noOriginal && <div className="text-sm font-semibold text-emerald-600/60 dark:text-emerald-400/60 line-through">₹{original}</div>}
                               <div className="flex items-center gap-2">
-                                <div className="text-xl font-black text-emerald-600 dark:text-emerald-400">₹{price}</div>
-                                <span className={`text-[9px] font-black uppercase px-1.5 py-0.5 rounded ${tone}`}>{decided ? decided.label : 'Proposed'}</span>
+                                <div className="text-xl font-semibold text-emerald-600 dark:text-emerald-400">₹{price}</div>
+                                <span className={`text-[10.5px] font-semibold px-1.5 py-0.5 rounded ${tone}`}>{decided ? decided.label : 'Proposed'}</span>
                               </div>
                             </>
                           );
@@ -902,31 +903,31 @@ const RecentBookingsList = ({ hideCompletedAndCancelled = false, surface = 'book
                       </div>
                     ) : req.discountAmount > 0 ? (
                       <div className="flex flex-col">
-                        <div className="text-sm font-black text-emerald-600/60 dark:text-emerald-400/60 italic line-through">₹{(req.totalAmount || 0) + req.discountAmount}</div>
+                        <div className="text-sm font-semibold text-emerald-600/60 dark:text-emerald-400/60 line-through">₹{(req.totalAmount || 0) + req.discountAmount}</div>
                         <div className="flex items-center gap-2">
-                          <div className="text-xl font-black text-emerald-600 dark:text-emerald-400">₹{req.totalAmount}</div>
-                          <span className="text-[9px] font-black uppercase bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300 px-1.5 py-0.5 rounded">Discounted</span>
+                          <div className="text-xl font-semibold text-emerald-600 dark:text-emerald-400">₹{req.totalAmount}</div>
+                          <span className="text-[10.5px] font-semibold bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300 px-1.5 py-0.5 rounded">Discounted</span>
                         </div>
                       </div>
                     ) : (
-                      <div className="text-xl font-black text-emerald-600 dark:text-emerald-400">₹{req.totalAmount || 0}</div>
+                      <div className="text-xl font-semibold text-emerald-600 dark:text-emerald-400">₹{req.totalAmount || 0}</div>
                     )}
                     {/* Provider payout vs commission breakdown */}
                     {req.providerPayout > 0 ? (
                       <div className="mt-1 space-y-0.5">
                         <div className="flex items-center gap-1.5">
-                          <span className="text-[9px] font-black text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-900/20 px-1.5 py-0.5 rounded">
+                          <span className="text-[10.5px] font-semibold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/20 px-1.5 py-0.5 rounded">
                             Your share: ₹{req.providerPayout}
                           </span>
                         </div>
                         {req.adminCommission > 0 && (
-                          <div className="text-[9px] font-bold text-slate-400">
+                          <div className="text-[10.5px] font-bold text-slate-400">
                             Commission: ₹{req.adminCommission}
                           </div>
                         )}
                       </div>
                     ) : (
-                      <div className="text-[9px] font-bold text-slate-400 dark:text-slate-500 mt-0.5">
+                      <div className="text-[10.5px] font-bold text-slate-400 dark:text-slate-500 mt-0.5">
                         {req.customerOffer !== undefined && req.customerOffer !== null && req.offerStatus !== 'rejected_fixed_price'
                           ? `Service price. Customer pays ₹${req.totalAmount || 0} with travel, taxes & fee`
                           : 'Total billed to customer'}
@@ -935,7 +936,7 @@ const RecentBookingsList = ({ hideCompletedAndCancelled = false, surface = 'book
                     {req.extraCharges && req.extraCharges.length > 0 && (
                       <div className="space-y-1 mt-2">
                         {req.extraCharges.map((extra, idx) => (
-                          <div key={idx} className="flex items-center justify-between gap-2 text-[10px] font-black text-slate-600 dark:text-slate-400 uppercase tracking-tighter bg-slate-50 dark:bg-slate-800/50 px-2 py-1.5 rounded-lg border border-slate-100 dark:border-slate-800">
+                          <div key={idx} className="flex items-center justify-between gap-2 text-[11px] font-semibold text-slate-600 dark:text-slate-400 bg-slate-50 dark:bg-slate-800/50 px-2 py-1.5 rounded-lg border border-slate-100 dark:border-slate-800">
                             <div className="flex items-center gap-2">
                               <span>+ {extra.item}:</span>
                               <span className={extra.status === 'declined' ? 'text-rose-500 line-through' : 'text-emerald-600 dark:text-emerald-500'}>₹{extra.amount}</span>
@@ -985,26 +986,26 @@ const RecentBookingsList = ({ hideCompletedAndCancelled = false, surface = 'book
 
                 {req.customerNotes && (
                   <div className="mt-4 rounded-xl border border-border bg-muted/50 p-3">
-                    <p className="text-[10px] font-black uppercase tracking-wider text-muted-foreground">Customer's note</p>
+                    <p className="text-[12.5px] text-muted-foreground">Customer's note</p>
                     <p className="mt-1 whitespace-pre-line break-words text-xs font-semibold text-foreground">{req.customerNotes}</p>
                   </div>
                 )}
 
                 {req.status === "pending" && req.offerStatus === "countered" && (
                   <div className="mt-5 rounded-xl border-2 border-purple-500/20 bg-purple-50/50 dark:bg-purple-900/10 p-3">
-                    <p className="text-[10px] font-black text-purple-700 uppercase tracking-widest mb-1">Counter-Offer Proposed</p>
+                    <p className="text-[11px] font-semibold text-purple-700 mb-1">Counter-Offer Proposed</p>
                     <div className="flex justify-between items-center bg-background rounded-lg p-2 border border-border">
                       <div>
-                        <p className="text-[9px] text-muted-foreground uppercase font-black tracking-wider">Your Counter</p>
+                        <p className="text-[10.5px] text-muted-foreground font-semibold">Your Counter</p>
                         <p className="font-bold text-xs">₹{req.partnerCounterOffer}</p>
-                        {req.partnerCounterTotal > 0 && <p className="text-[9px] font-bold text-muted-foreground">Customer pays ₹{req.partnerCounterTotal}</p>}
+                        {req.partnerCounterTotal > 0 && <p className="text-[10.5px] font-bold text-muted-foreground">Customer pays ₹{req.partnerCounterTotal}</p>}
                       </div>
                       <div className="text-right">
-                        <p className="text-[9px] text-muted-foreground uppercase font-black tracking-wider">Customer Offer</p>
+                        <p className="text-[10.5px] text-muted-foreground font-semibold">Customer Offer</p>
                         <p className="font-bold text-xs text-amber-600">₹{req.customerOffer}</p>
                       </div>
                     </div>
-                    <p className="mt-2 text-[10px] font-bold text-purple-600 text-center uppercase tracking-widest animate-pulse">Waiting for customer response...</p>
+                    <p className="mt-2 text-[11px] font-bold text-purple-600 text-center animate-pulse">Waiting for customer response...</p>
                   </div>
                 )}
 
@@ -1015,7 +1016,7 @@ const RecentBookingsList = ({ hideCompletedAndCancelled = false, surface = 'book
                       const baseFixedPrice = Math.max(0, req.customerOffer + (req.bargainDiscount || 0));
                       return (
                         <div className="mt-5 bg-muted/50 rounded-xl p-3 border border-border space-y-3">
-                          <p className="text-[10px] font-black uppercase text-purple-700 tracking-wider">Propose Counter Offer</p>
+                          <p className="text-[11px] font-semibold text-purple-700">Propose Counter Offer</p>
                           <input
                             type="number"
                             placeholder={`Enter amount between ₹${baseCustomerOffer + 1} and ₹${baseFixedPrice}`}
@@ -1054,7 +1055,7 @@ const RecentBookingsList = ({ hideCompletedAndCancelled = false, surface = 'book
                           </button>
                           <button
                             onClick={() => handleAction(req._id, 'accept', { offerDecision: 'accept' })}
-                            className="rounded-xl bg-emerald-600 py-2.5 text-xs font-bold text-white shadow-lg hover:bg-emerald-700"
+                            className="rounded-xl bg-blue-600 py-2.5 text-xs font-bold text-white shadow-lg hover:bg-blue-700"
                           >
                             Accept Offer
                           </button>
@@ -1072,29 +1073,29 @@ const RecentBookingsList = ({ hideCompletedAndCancelled = false, surface = 'book
                   ) : (
                     <div className="mt-5 flex gap-3">
                       <button onClick={() => handleRejectRequest(req)} className="flex-1 rounded-xl border-2 border-rose-500/10 py-2.5 text-xs font-bold text-rose-600">Reject</button>
-                      <button onClick={() => handleAction(req._id, 'accept')} className="flex-1 rounded-xl bg-emerald-600 py-2.5 text-xs font-bold text-white shadow-lg">Accept</button>
+                      <button onClick={() => handleAction(req._id, 'accept')} className="flex-1 rounded-xl bg-blue-600 py-2.5 text-xs font-bold text-white shadow-lg">Accept</button>
                     </div>
                   )
                 )}
                 {req.status === "pending" && req.proposedSchedule && req.proposedSchedule.status === 'pending' && (
                   <div className="mt-5 rounded-xl border-2 border-amber-500/20 bg-amber-50/50 dark:bg-amber-900/10 p-3">
-                    <p className="text-[10px] font-black text-amber-700 uppercase tracking-widest mb-2">Schedule Proposed</p>
+                    <p className="text-[11px] font-semibold text-amber-700 mb-2">Schedule Proposed</p>
                     <div className="flex justify-between items-center bg-background rounded-lg p-2 border border-border">
                       <div>
-                        <p className="text-[9px] text-muted-foreground uppercase font-black tracking-wider">Date</p>
+                        <p className="text-[10.5px] text-muted-foreground font-semibold">Date</p>
                         <p className="font-bold text-xs">{req.proposedSchedule.date}</p>
                       </div>
                       <div className="text-right">
-                        <p className="text-[9px] text-muted-foreground uppercase font-black tracking-wider">Time</p>
+                        <p className="text-[10.5px] text-muted-foreground font-semibold">Time</p>
                         <p className="font-bold text-xs">{req.proposedSchedule.time}</p>
                       </div>
                     </div>
                     {req.proposedSchedule.message && (
-                      <p className="mt-2 text-xs italic text-muted-foreground bg-background p-2 rounded-lg border border-border">
+                      <p className="mt-2 text-xs text-muted-foreground bg-background p-2 rounded-lg border border-border">
                         "{req.proposedSchedule.message}"
                       </p>
                     )}
-                    <p className="mt-2 text-[10px] font-bold text-amber-600 text-center uppercase tracking-widest animate-pulse">Waiting for customer approval...</p>
+                    <p className="mt-2 text-[11px] font-bold text-amber-600 text-center animate-pulse">Waiting for customer approval...</p>
                   </div>
                 )}
 
@@ -1143,7 +1144,7 @@ const RecentBookingsList = ({ hideCompletedAndCancelled = false, surface = 'book
                   <div className="mt-5 space-y-3">
                     <button
                       onClick={() => { setOtpBooking(req._id); setOtpType('start'); }}
-                      className="w-full flex items-center justify-center gap-2 rounded-xl bg-primary py-3 text-xs font-black text-white shadow-xl hover:bg-primary/90 transition-all uppercase tracking-widest"
+                      className="w-full flex items-center justify-center gap-2 rounded-xl bg-primary py-3 text-xs font-semibold text-white shadow-xl hover:bg-primary/90 transition-all"
                     >
                       Verify OTP & Start Work
                     </button>
@@ -1156,13 +1157,13 @@ const RecentBookingsList = ({ hideCompletedAndCancelled = false, surface = 'book
                           window.open(`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(req.address)}`, "_blank");
                         }
                       }}
-                      className="w-full flex items-center justify-center gap-2 rounded-xl bg-emerald-600 py-3 text-xs font-black text-white shadow-xl shadow-emerald-500/20 hover:bg-emerald-700 transition-all uppercase tracking-widest"
+                      className="w-full flex items-center justify-center gap-2 rounded-xl bg-blue-600 py-3 text-[14.5px] font-semibold text-white shadow-sm hover:bg-blue-700 transition-all"
                     >
                       <MapIcon className="h-4 w-4" /> Open In-App Live Tracking
                     </button>
                     <button
                       onClick={() => handleCancelBookingByProvider(req._id)}
-                      className="w-full rounded-xl py-2 px-4 text-xs font-extrabold text-rose-500 bg-rose-50 dark:bg-rose-950/20 hover:bg-rose-100 dark:hover:bg-rose-950/30 transition-colors border border-rose-200 dark:border-rose-900"
+                      className="w-full rounded-xl py-2 px-4 text-xs font-semibold text-rose-500 bg-rose-50 dark:bg-rose-950/20 hover:bg-rose-100 dark:hover:bg-rose-950/30 transition-colors border border-rose-200 dark:border-rose-900"
                     >
                       Cancel Booking (₹100 Penalty)
                     </button>
@@ -1173,7 +1174,7 @@ const RecentBookingsList = ({ hideCompletedAndCancelled = false, surface = 'book
                   <div className="mt-5 space-y-4">
                     {/* Before Work Photo Display/Upload */}
                     <div className="space-y-2">
-                      <p className="text-[10px] font-black uppercase text-muted-foreground tracking-widest">Before Work Photo</p>
+                      <p className="text-[12.5px] text-muted-foreground">Before Work Photo</p>
                       {req.beforeImage ? (
                         <div className="w-full h-24 rounded-xl overflow-hidden border border-border">
                           <img src={req.beforeImage} className="w-full h-full object-cover" alt="Before Work" />
@@ -1185,13 +1186,13 @@ const RecentBookingsList = ({ hideCompletedAndCancelled = false, surface = 'book
                               <>
                                 <img src={beforeWorkPhoto} className="w-full h-full object-cover" />
                                 <div className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity">
-                                  <p className="text-[10px] font-bold text-white uppercase tracking-tighter">Click to Change</p>
+                                  <p className="text-[11px] font-bold text-white">Click to Change</p>
                                 </div>
                               </>
                             ) : (
                               <>
                                 <ImagePlus className="h-6 w-6 text-muted-foreground" />
-                                <span className="text-[10px] font-bold text-muted-foreground uppercase">{isUploading ? 'Uploading...' : 'Tap to Upload Before Photo'}</span>
+                                <span className="text-[12.5px] text-muted-foreground">{isUploading ? 'Uploading...' : 'Tap to Upload Before Photo'}</span>
                               </>
                             )}
                             <input type="file" accept="image/*" className="hidden" onChange={async (e) => {
@@ -1218,7 +1219,7 @@ const RecentBookingsList = ({ hideCompletedAndCancelled = false, surface = 'book
                             setShowExtraModal(true);
                             setNewExtraCharges([{ item: '', amount: '' }]);
                           }}
-                          className="w-full flex flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-primary bg-primary/5 dark:bg-primary/10 py-3 text-[10px] font-black uppercase text-primary dark:text-primary-foreground tracking-widest hover:bg-primary/10 dark:hover:bg-primary/20 transition-all"
+                          className="w-full flex flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-primary bg-primary/5 dark:bg-primary/10 py-3 text-[11px] font-semibold text-primary dark:text-primary-foreground hover:bg-primary/10 dark:hover:bg-primary/20 transition-all"
                         >
                           <Plus className="h-4 w-4" /> {isBeautyBooking(req) ? 'Add Products Used' : 'Add Spare Parts'}
                         </button>
@@ -1229,7 +1230,7 @@ const RecentBookingsList = ({ hideCompletedAndCancelled = false, surface = 'book
                             setShowExtraModal(true);
                             setNewExtraCharges([{ item: '', amount: '' }]);
                           }}
-                          className="w-full flex flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-indigo-500 bg-indigo-50 dark:bg-indigo-950/20 py-3 text-[10px] font-black uppercase text-indigo-600 dark:text-indigo-400 tracking-widest hover:bg-indigo-100 dark:hover:bg-indigo-950/30 transition-all"
+                          className="w-full flex flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-indigo-500 bg-indigo-50 dark:bg-indigo-950/20 py-3 text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:bg-indigo-100 dark:hover:bg-indigo-950/30 transition-all"
                         >
                           <Plus className="h-4 w-4" /> Add Extra Service
                         </button>
@@ -1238,7 +1239,7 @@ const RecentBookingsList = ({ hideCompletedAndCancelled = false, surface = 'book
 
                     {req.extraStatus === 'pending' && (
                       <div className="rounded-xl bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900/40 p-3 space-y-2" data-extra-waiting>
-                        <p className="text-center text-[10px] font-bold text-amber-600 uppercase">
+                        <p className="text-center text-[11px] font-bold text-amber-600">
                           Extra Charges Pending Approval · ₹{(req.extraCharges || []).filter(c => c.status === 'pending').reduce((sum, c) => sum + (Number(c.amount) || 0), 0)}
                         </p>
                         <p className="text-center text-[11px] font-medium text-amber-800 dark:text-amber-200">
@@ -1246,11 +1247,11 @@ const RecentBookingsList = ({ hideCompletedAndCancelled = false, surface = 'book
                         </p>
                         <div className="flex gap-2">
                           <button disabled={remindingExtra === req._id} onClick={() => remindExtraCharges(req._id)}
-                            className="flex-1 rounded-lg bg-amber-500 py-2 text-[10px] font-black uppercase tracking-widest text-white hover:bg-amber-600 disabled:opacity-50">
+                            className="flex-1 rounded-lg bg-amber-500 py-2 text-[11px] font-semibold text-white hover:bg-amber-600 disabled:opacity-50">
                             {remindingExtra === req._id ? 'Sending...' : 'Remind Customer'}
                           </button>
                           <button onClick={() => removePendingExtraCharges(req._id, req.extraCharges)}
-                            className="flex-1 rounded-lg border border-amber-300 py-2 text-[10px] font-black uppercase tracking-widest text-amber-700 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-950/40">
+                            className="flex-1 rounded-lg border border-amber-300 py-2 text-[11px] font-semibold text-amber-700 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-950/40">
                             Remove Charges
                           </button>
                         </div>
@@ -1262,7 +1263,7 @@ const RecentBookingsList = ({ hideCompletedAndCancelled = false, surface = 'book
                     <div className="rounded-xl border border-orange-200 dark:border-orange-900/40 bg-orange-50/60 dark:bg-orange-950/20 p-3 space-y-2" data-workshop={req.workshop?.status || 'none'}>
                       {!req.workshop?.status && !(req.endOtpSent || req.endOTP) && (
                         <button onClick={() => { setWorkshopFor(req._id); setWorkshopReason(""); }}
-                          className="w-full rounded-lg border border-orange-300 bg-white dark:bg-transparent py-2.5 text-[10px] font-black uppercase tracking-widest text-orange-700 dark:text-orange-300 hover:bg-orange-100 dark:hover:bg-orange-950/40">
+                          className="w-full rounded-lg border border-orange-300 bg-white dark:bg-transparent py-2.5 text-[11px] font-semibold text-orange-700 dark:text-orange-300 hover:bg-orange-100 dark:hover:bg-orange-950/40">
                           Workshop Required
                         </button>
                       )}
@@ -1270,12 +1271,12 @@ const RecentBookingsList = ({ hideCompletedAndCancelled = false, surface = 'book
                         <>
                           <p className="text-[11px] font-bold text-orange-800 dark:text-orange-200">Pickup OTP sent to the customer — "{req.workshop.reason}"</p>
                           <button onClick={() => { setOtpBooking(req._id); setOtpType('workshop_pickup'); setProviderOtp(""); }}
-                            className="w-full rounded-lg bg-orange-600 py-2.5 text-[10px] font-black uppercase tracking-widest text-white hover:bg-orange-700">
+                            className="w-full rounded-lg bg-orange-600 py-2.5 text-[11px] font-semibold text-white hover:bg-orange-700">
                             Enter Pickup OTP
                           </button>
                           <div className="flex gap-2">
-                            <button disabled={workshopBusy} onClick={() => workshopAction(req._id, 'request', {}, 'Pickup OTP sent again')} className="flex-1 rounded-lg border border-orange-300 py-2 text-[10px] font-bold text-orange-700 dark:text-orange-300 disabled:opacity-50">Resend OTP</button>
-                            <button disabled={workshopBusy} onClick={() => workshopAction(req._id, 'cancel')} className="flex-1 rounded-lg border border-border py-2 text-[10px] font-bold text-muted-foreground disabled:opacity-50">Not needed</button>
+                            <button disabled={workshopBusy} onClick={() => workshopAction(req._id, 'request', {}, 'Pickup OTP sent again')} className="flex-1 rounded-lg border border-orange-300 py-2 text-[11px] font-bold text-orange-700 dark:text-orange-300 disabled:opacity-50">Resend OTP</button>
+                            <button disabled={workshopBusy} onClick={() => workshopAction(req._id, 'cancel')} className="flex-1 rounded-lg border border-border py-2 text-[11px] font-bold text-muted-foreground disabled:opacity-50">Not needed</button>
                           </div>
                         </>
                       )}
@@ -1283,7 +1284,7 @@ const RecentBookingsList = ({ hideCompletedAndCancelled = false, surface = 'book
                         <>
                           <p className="text-[11px] font-bold text-orange-800 dark:text-orange-200">At your workshop: "{req.workshop.reason}"</p>
                           <button disabled={workshopBusy} onClick={() => workshopAction(req._id, 'return-request', {}, 'Return OTP sent to the customer')}
-                            className="w-full rounded-lg bg-orange-600 py-2.5 text-[10px] font-black uppercase tracking-widest text-white hover:bg-orange-700 disabled:opacity-50">
+                            className="w-full rounded-lg bg-orange-600 py-2.5 text-[11px] font-semibold text-white hover:bg-orange-700 disabled:opacity-50">
                             Item Ready — Return to Customer
                           </button>
                         </>
@@ -1292,10 +1293,10 @@ const RecentBookingsList = ({ hideCompletedAndCancelled = false, surface = 'book
                         <>
                           <p className="text-[11px] font-bold text-orange-800 dark:text-orange-200">Return OTP sent to the customer — "{req.workshop.reason}"</p>
                           <button onClick={() => { setOtpBooking(req._id); setOtpType('workshop_return'); setProviderOtp(""); }}
-                            className="w-full rounded-lg bg-orange-600 py-2.5 text-[10px] font-black uppercase tracking-widest text-white hover:bg-orange-700">
+                            className="w-full rounded-lg bg-orange-600 py-2.5 text-[11px] font-semibold text-white hover:bg-orange-700">
                             Enter Return OTP
                           </button>
-                          <button disabled={workshopBusy} onClick={() => workshopAction(req._id, 'return-request', {}, 'Return OTP sent again')} className="w-full rounded-lg border border-orange-300 py-2 text-[10px] font-bold text-orange-700 dark:text-orange-300 disabled:opacity-50">Resend OTP</button>
+                          <button disabled={workshopBusy} onClick={() => workshopAction(req._id, 'return-request', {}, 'Return OTP sent again')} className="w-full rounded-lg border border-orange-300 py-2 text-[11px] font-bold text-orange-700 dark:text-orange-300 disabled:opacity-50">Resend OTP</button>
                         </>
                       )}
                       {req.workshop?.status === 'returned' && (
@@ -1306,20 +1307,20 @@ const RecentBookingsList = ({ hideCompletedAndCancelled = false, surface = 'book
 
                     {/* Upload After Photo */}
                     <div className="space-y-2">
-                      <p className="text-[10px] font-black uppercase text-muted-foreground tracking-widest">After Work Photo (Evidence)</p>
+                      <p className="text-[12.5px] text-muted-foreground">After Work Photo (Evidence)</p>
                       <div className="flex flex-col items-center">
                         <label className={`w-full h-24 rounded-xl border-2 border-dashed border-border bg-muted/50 hover:bg-muted transition-all cursor-pointer flex flex-col items-center justify-center gap-2 overflow-hidden relative ${isUploading ? 'opacity-50 pointer-events-none' : ''}`}>
                           {afterWorkPhoto ? (
                             <>
                               <img src={afterWorkPhoto} className="w-full h-full object-cover" />
                               <div className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity">
-                                <p className="text-[10px] font-bold text-white uppercase tracking-tighter">Change</p>
+                                <p className="text-[11px] font-bold text-white">Change</p>
                               </div>
                             </>
                           ) : (
                             <>
                               <ImagePlus className="h-5 w-5 text-muted-foreground" />
-                              <span className="text-[10px] font-bold text-muted-foreground uppercase">{isUploading ? 'Uploading...' : 'Upload Completion Photo'}</span>
+                              <span className="text-[12.5px] text-muted-foreground">{isUploading ? 'Uploading...' : 'Upload Completion Photo'}</span>
                             </>
                           )}
                           <input type="file" accept="image/*" className="hidden" onChange={async (e) => {
@@ -1344,14 +1345,14 @@ const RecentBookingsList = ({ hideCompletedAndCancelled = false, surface = 'book
                           handleAction(req._id, 'complete', { afterImage: afterWorkPhoto });
                         }}
                         disabled={!afterWorkPhoto || isUploading}
-                        className={`w-full rounded-xl py-2.5 text-xs font-bold text-white shadow-lg transition-all ${!afterWorkPhoto ? 'bg-muted text-muted-foreground cursor-not-allowed' : 'bg-emerald-600 hover:bg-emerald-700'}`}
+                        className={`w-full rounded-xl py-2.5 text-xs font-bold text-white shadow-lg transition-all ${!afterWorkPhoto ? 'bg-muted text-muted-foreground cursor-not-allowed' : 'bg-blue-600 hover:bg-blue-700'}`}
                       >
                         {!afterWorkPhoto ? "Upload Photo to Complete" : "Generate Completion OTP"}
                       </button>
                     ) : (
                       <button
                         onClick={() => { setOtpBooking(req._id); setOtpType('complete'); }}
-                        className="w-full flex items-center justify-center gap-2 rounded-xl bg-emerald-600 py-3 text-xs font-black text-white shadow-xl hover:bg-emerald-700 transition-all uppercase tracking-widest"
+                        className="w-full flex items-center justify-center gap-2 rounded-xl bg-blue-600 py-3 text-[14.5px] font-semibold text-white shadow-xl hover:bg-blue-700 transition-all"
                       >
                         Verify Completion OTP
                       </button>
@@ -1362,19 +1363,19 @@ const RecentBookingsList = ({ hideCompletedAndCancelled = false, surface = 'book
                 {/* Payment Collection UI (Visible after Completion if unpaid) */}
                 {req.status === 'completed' && req.paymentStatus !== "paid" && (
                   <div className="mt-5 space-y-4 border-t border-border pt-4">
-                    <div className="rounded-xl border border-border p-4 bg-emerald-50/50 dark:bg-emerald-900/10">
-                      <h4 className="text-sm font-black text-foreground mb-3 uppercase tracking-wider text-center">Payment Collection</h4>
-                      <div className="flex justify-between text-xs font-bold text-muted-foreground mb-2">
+                    <div className="rounded-xl border border-border p-4 bg-blue-50/50 dark:bg-blue-900/10">
+                      <h4 className="text-sm font-semibold text-foreground mb-3 text-center">Payment Collection</h4>
+                      <div className="flex justify-between text-[12.5px] text-muted-foreground mb-2">
                         <span>Base Price</span>
                         <span>₹{(req.totalAmount || 0) - ((req.extraCharges || []).filter(c => c.item.includes('Travel Charge') || c.item.includes('Night Charge')).reduce((sum, c) => sum + (c.amount || 0), 0) || 0)}</span>
                       </div>
                       {req.extraCharges && req.extraCharges.filter(c => c.status !== 'declined').length > 0 && (
-                        <div className="flex justify-between text-xs font-bold text-muted-foreground mb-2">
+                        <div className="flex justify-between text-[12.5px] text-muted-foreground mb-2">
                           <span>Extra Charges (Travel, Parts, etc.)</span>
                           <span>₹{req.extraCharges.filter(c => c.status !== 'declined').reduce((sum, c) => sum + (c.amount || 0), 0)}</span>
                         </div>
                       )}
-                      <div className="flex justify-between text-sm font-black text-emerald-700 dark:text-emerald-400 mt-3 pt-3 border-t border-emerald-100 dark:border-emerald-900">
+                      <div className="flex justify-between text-sm font-semibold text-blue-700 dark:text-blue-400 mt-3 pt-3 border-t border-blue-100 dark:border-blue-900">
                         <span>Total Bill</span>
                         <span>₹{(req.totalAmount || 0) + ((req.extraCharges || []).filter(c => c.status !== 'declined' && !c.item.includes('Travel Charge') && !c.item.includes('Night Charge')).reduce((sum, c) => sum + (c.amount || 0), 0) || 0)}</span>
                       </div>
@@ -1384,7 +1385,7 @@ const RecentBookingsList = ({ hideCompletedAndCancelled = false, surface = 'book
                             <span>Tip (cash, 100% yours)</span>
                             <span>+₹{req.cashTip}</span>
                           </div>
-                          <div className="flex justify-between text-sm font-black text-foreground mt-1" data-collect-total>
+                          <div className="flex justify-between text-sm font-semibold text-foreground mt-1" data-collect-total>
                             <span>Collect in cash</span>
                             <span>₹{(req.totalAmount || 0) + ((req.extraCharges || []).filter(c => c.status !== 'declined' && !c.item.includes('Travel Charge') && !c.item.includes('Night Charge')).reduce((sum, c) => sum + (c.amount || 0), 0) || 0) + req.cashTip}</span>
                           </div>
@@ -1395,16 +1396,16 @@ const RecentBookingsList = ({ hideCompletedAndCancelled = false, surface = 'book
                     {req.paymentMode === 'now' ? (
                       <div className="space-y-3">
                         <div className="w-full flex flex-col items-center justify-center gap-2 rounded-xl bg-blue-50 border border-blue-200 p-3 shadow-sm">
-                          <div className="flex items-center gap-2 text-xs font-black text-blue-600 uppercase tracking-widest">
+                          <div className="flex items-center gap-2 text-xs font-semibold text-blue-600">
                             <Clock className="h-4 w-4 animate-pulse" /> Waiting for Online Payment
                           </div>
-                          <button onClick={fetchBookings} className="text-[10px] bg-white border border-blue-200 text-blue-600 px-3 py-1 rounded-lg hover:bg-blue-100 transition-all font-bold">
+                          <button onClick={fetchBookings} className="text-[11px] bg-white border border-blue-200 text-blue-600 px-3 py-1 rounded-lg hover:bg-blue-100 transition-all font-bold">
                             Refresh Status
                           </button>
                         </div>
                         <button
                           onClick={() => handleAction(req._id, 'completed', { paymentStatus: 'paid', paymentMode: 'after' })}
-                          className="w-full flex items-center justify-center gap-2 rounded-xl bg-slate-100 border border-slate-200 py-2.5 text-[10px] font-black text-slate-500 hover:bg-slate-200 hover:text-slate-700 transition-all uppercase tracking-widest"
+                          className="w-full flex items-center justify-center gap-2 rounded-xl bg-slate-100 border border-slate-200 py-2.5 text-[11px] font-semibold text-slate-500 hover:bg-slate-200 hover:text-slate-700 transition-all"
                         >
                           <Check className="h-3 w-3" /> Mark as Cash Collected (Skip Online)
                         </button>
@@ -1413,31 +1414,31 @@ const RecentBookingsList = ({ hideCompletedAndCancelled = false, surface = 'book
                       <>
                         <button
                           onClick={() => handleAction(req._id, 'completed', { paymentStatus: 'paid' })}
-                          className="w-full flex items-center justify-center gap-2 rounded-xl bg-emerald-600 py-3 text-xs font-black text-white shadow-xl shadow-emerald-500/20 hover:bg-emerald-700 transition-all uppercase tracking-widest"
+                          className="w-full flex items-center justify-center gap-2 rounded-xl bg-blue-600 py-3 text-[14.5px] font-semibold text-white shadow-sm hover:bg-blue-700 transition-all"
                         >
                           <Check className="h-4 w-4" /> Confirm Payment Collected
                         </button>
-                        <p className="text-[10px] text-center text-muted-foreground font-bold uppercase tracking-tight mt-1">Click this after receiving cash or online transfer from customer.</p>
+                        <p className="text-[11px] text-center text-muted-foreground font-bold tracking-tight mt-1">Click this after receiving cash or online transfer from customer.</p>
                       </>
                     )}
 
                     {!req.adminRequest || req.adminRequest.status === 'none' ? (
                       <button
                         onClick={() => { setReportBookingId(req._id); setReportReason(""); }}
-                        className="w-full flex items-center justify-center gap-2 rounded-xl bg-rose-50 border border-rose-200 py-2.5 text-xs font-black text-rose-600 hover:bg-rose-100 transition-all uppercase tracking-widest mt-2"
+                        className="w-full flex items-center justify-center gap-2 rounded-xl bg-rose-50 border border-rose-200 py-2.5 text-xs font-semibold text-rose-600 hover:bg-rose-100 transition-all mt-2"
                       >
                         <AlertTriangle className="h-4 w-4" /> Report Issue to Admin
                       </button>
                     ) : (
                       <div className="mt-2 rounded-xl bg-amber-50 border border-amber-200 p-3 text-center">
-                        <p className="text-[10px] font-bold text-amber-600 uppercase">Report Sent to Admin. Pending Action.</p>
+                        <p className="text-[11px] font-bold text-amber-600">Report Sent to Admin. Pending Action.</p>
                       </div>
                     )}
                   </div>
                 )}
 
                 {['started', 'completed'].includes(req.status) && req.paymentStatus === "paid" && (
-                  <div className="mt-4 flex items-center justify-center gap-2 rounded-xl bg-emerald-100 dark:bg-emerald-900/30 p-2 text-xs font-black text-emerald-700 dark:text-emerald-400 uppercase tracking-widest">
+                  <div className="mt-4 flex items-center justify-center gap-2 rounded-xl bg-emerald-50 dark:bg-emerald-500/10 p-2 text-[13px] font-medium text-emerald-700 dark:text-emerald-400">
                     <Check className="h-4 w-4" /> Payment Settled
                   </div>
                 )}
@@ -1451,17 +1452,17 @@ const RecentBookingsList = ({ hideCompletedAndCancelled = false, surface = 'book
       <AnimatePresence>
         {workshopFor && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
-            <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="w-full max-w-sm rounded-[32px] bg-card p-7 border border-border shadow-2xl">
-              <h3 className="text-lg font-black text-center mb-1">Workshop Required</h3>
+            <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="w-full max-w-sm rounded-2xl bg-card p-7 border border-border shadow-2xl">
+              <h3 className="text-lg font-semibold text-center mb-1">Workshop Required</h3>
               <p className="text-xs text-muted-foreground text-center mb-5">The customer gets a pickup OTP. Take the item only after they tell you the code.</p>
-              <label className="block text-[10px] font-black uppercase tracking-widest text-muted-foreground mb-1.5">What are you taking? *</label>
+              <label className="block text-[12.5px] text-muted-foreground mb-1.5">What are you taking? *</label>
               <textarea value={workshopReason} onChange={(e) => setWorkshopReason(e.target.value)} rows={3} maxLength={300}
                 placeholder="e.g. Mixer motor for rewinding"
                 className="w-full rounded-xl border border-border bg-background p-3 text-sm focus:border-orange-500 focus:outline-none" />
               <div className="flex gap-3 mt-5">
                 <button onClick={() => setWorkshopFor(null)} className="flex-1 py-3 text-xs font-bold text-muted-foreground">Cancel</button>
                 <button onClick={submitWorkshopRequest} disabled={workshopBusy}
-                  className="flex-1 py-3 rounded-xl text-xs font-black bg-orange-600 text-white hover:bg-orange-700 disabled:opacity-50">
+                  className="flex-1 py-3 rounded-xl text-xs font-semibold bg-orange-600 text-white hover:bg-orange-700 disabled:opacity-50">
                   {workshopBusy ? 'Sending…' : 'Send Pickup OTP'}
                 </button>
               </div>
@@ -1474,17 +1475,17 @@ const RecentBookingsList = ({ hideCompletedAndCancelled = false, surface = 'book
       <AnimatePresence>
         {otpBooking && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4 touch-none">
-            <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="w-full max-w-sm rounded-[32px] bg-card p-8 border border-border shadow-2xl touch-auto">
-              <h3 className="text-lg font-black text-center mb-2">{OTP_TEXT[otpType]?.title || 'Verification'}</h3>
+            <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="w-full max-w-sm rounded-2xl bg-card p-8 border border-border shadow-2xl touch-auto">
+              <h3 className="text-lg font-semibold text-center mb-2">{OTP_TEXT[otpType]?.title || 'Verification'}</h3>
               <p className="text-xs text-muted-foreground text-center mb-6">Ask the customer for the 4-digit code {OTP_TEXT[otpType]?.ask}.</p>
 
               <div className="flex justify-center mb-8">
                 <InputOTP maxLength={4} value={providerOtp} onChange={(val) => setProviderOtp(val)}>
                   <InputOTPGroup className="gap-3">
-                    <InputOTPSlot index={0} className="w-14 h-16 text-3xl font-black rounded-xl border-2 border-border !border-l" />
-                    <InputOTPSlot index={1} className="w-14 h-16 text-3xl font-black rounded-xl border-2 border-border !border-l" />
-                    <InputOTPSlot index={2} className="w-14 h-16 text-3xl font-black rounded-xl border-2 border-border !border-l" />
-                    <InputOTPSlot index={3} className="w-14 h-16 text-3xl font-black rounded-xl border-2 border-border !border-l" />
+                    <InputOTPSlot index={0} className="w-14 h-16 text-3xl font-semibold rounded-xl border-2 border-border !border-l" />
+                    <InputOTPSlot index={1} className="w-14 h-16 text-3xl font-semibold rounded-xl border-2 border-border !border-l" />
+                    <InputOTPSlot index={2} className="w-14 h-16 text-3xl font-semibold rounded-xl border-2 border-border !border-l" />
+                    <InputOTPSlot index={3} className="w-14 h-16 text-3xl font-semibold rounded-xl border-2 border-border !border-l" />
                   </InputOTPGroup>
                 </InputOTP>
               </div>
@@ -1492,20 +1493,20 @@ const RecentBookingsList = ({ hideCompletedAndCancelled = false, surface = 'book
               {/* Upload Before Photo */}
               {otpType === 'start' && (
                 <div className="mb-8 space-y-3">
-                  <p className="text-[10px] font-black uppercase text-muted-foreground text-center tracking-widest">Before Work Photo (Mandatory)</p>
+                  <p className="text-[12.5px] text-muted-foreground text-center">Before Work Photo (Mandatory)</p>
                   <div className="flex flex-col items-center">
                     <label className={`w-full h-32 rounded-2xl border-2 border-dashed border-border bg-muted/50 hover:bg-muted transition-all cursor-pointer flex flex-col items-center justify-center gap-2 overflow-hidden relative ${isUploading ? 'opacity-50 pointer-events-none' : ''}`}>
                       {beforeWorkPhoto ? (
                         <>
                           <img src={beforeWorkPhoto} className="w-full h-full object-cover" />
                           <div className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity">
-                            <p className="text-[10px] font-bold text-white uppercase tracking-tighter">Click to Change</p>
+                            <p className="text-[11px] font-bold text-white">Click to Change</p>
                           </div>
                         </>
                       ) : (
                         <>
                           <ImagePlus className="h-6 w-6 text-muted-foreground" />
-                          <span className="text-[10px] font-bold text-muted-foreground uppercase">{isUploading ? 'Uploading...' : 'Tap to Upload Photo'}</span>
+                          <span className="text-[12.5px] text-muted-foreground">{isUploading ? 'Uploading...' : 'Tap to Upload Photo'}</span>
                         </>
                       )}
                       <input type="file" accept="image/*" className="hidden" onChange={async (e) => {
@@ -1519,7 +1520,7 @@ const RecentBookingsList = ({ hideCompletedAndCancelled = false, surface = 'book
 
               <div className="flex gap-3">
                 <button onClick={() => setOtpBooking(null)} className="flex-1 py-3 text-xs font-bold text-muted-foreground">Cancel</button>
-                <button onClick={handleOtpVerify} disabled={isVerifyingOtp || (otpType === 'start' && !beforeWorkPhoto)} className={`flex-1 py-3 rounded-xl text-xs font-black shadow-lg transition-all ${((otpType === 'start' && !beforeWorkPhoto) || isVerifyingOtp) ? 'bg-muted text-muted-foreground cursor-not-allowed' : 'bg-primary text-white hover:bg-primary/90'}`}>
+                <button onClick={handleOtpVerify} disabled={isVerifyingOtp || (otpType === 'start' && !beforeWorkPhoto)} className={`flex-1 py-3 rounded-xl text-xs font-semibold shadow-lg transition-all ${((otpType === 'start' && !beforeWorkPhoto) || isVerifyingOtp) ? 'bg-muted text-muted-foreground cursor-not-allowed' : 'bg-primary text-white hover:bg-primary/90'}`}>
                   {(otpType === 'start' && !beforeWorkPhoto) ? "Upload Photo to Start" : (isVerifyingOtp ? "Verifying..." : OTP_TEXT[otpType]?.verify || "Verify")}
                 </button>
               </div>
@@ -1532,9 +1533,9 @@ const RecentBookingsList = ({ hideCompletedAndCancelled = false, surface = 'book
       <AnimatePresence>
         {showExtraModal && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4 overflow-y-auto">
-            <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="w-full max-w-sm rounded-[32px] bg-card p-6 border border-border shadow-2xl my-auto">
-              <h3 className="text-lg font-black text-center mb-1">{extraMode === 'services' ? 'Add Extra Services' : (isBeautyBooking(requests.find(r => r._id === activeBookingForExtra)) ? 'Add Products Used' : 'Add Spare Parts')}</h3>
-              <p className="text-[10px] text-muted-foreground text-center mb-5 font-bold uppercase tracking-widest">Customer will approve before payment</p>
+            <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="w-full max-w-sm rounded-2xl bg-card p-6 border border-border shadow-2xl my-auto">
+              <h3 className="text-lg font-semibold text-center mb-1">{extraMode === 'services' ? 'Add Extra Services' : (isBeautyBooking(requests.find(r => r._id === activeBookingForExtra)) ? 'Add Products Used' : 'Add Spare Parts')}</h3>
+              <p className="text-[11px] text-muted-foreground text-center mb-5 font-bold">Customer will approve before payment</p>
 
               <div className="space-y-3 mb-6 max-h-[40vh] overflow-y-auto pr-2 custom-scrollbar">
                 {newExtraCharges.map((charge, idx) => (
@@ -1562,7 +1563,7 @@ const RecentBookingsList = ({ hideCompletedAndCancelled = false, surface = 'book
                             updated[idx] = { item: '', amount: '' };
                             setNewExtraCharges(updated);
                           }}
-                          className="h-11 shrink-0 rounded-xl bg-muted px-2.5 text-[10px] font-black uppercase text-muted-foreground"
+                          className="h-11 shrink-0 rounded-xl bg-muted px-2.5 text-[11px] font-semibold text-muted-foreground"
                         >
                           List
                         </button>
@@ -1632,7 +1633,7 @@ const RecentBookingsList = ({ hideCompletedAndCancelled = false, surface = 'book
 
               <div className="flex gap-3">
                 <button onClick={() => setShowExtraModal(false)} className="flex-1 py-3 text-xs font-bold text-muted-foreground">Cancel</button>
-                <button onClick={submitExtraCharges} className="flex-1 py-3 rounded-xl bg-primary text-xs font-black text-white shadow-lg shadow-primary/20">
+                <button onClick={submitExtraCharges} className="flex-1 py-3 rounded-xl bg-primary text-xs font-semibold text-white shadow-lg shadow-primary/20">
                   Send for Approval
                 </button>
               </div>
@@ -1652,13 +1653,13 @@ const RecentBookingsList = ({ hideCompletedAndCancelled = false, surface = 'book
       <AnimatePresence>
         {reportBookingId && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
-            <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="w-full max-w-sm rounded-[32px] bg-card p-8 border border-border shadow-2xl">
-              <h3 className="text-lg font-black text-center mb-2 text-rose-600">Report Issue</h3>
+            <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="w-full max-w-sm rounded-2xl bg-card p-8 border border-border shadow-2xl">
+              <h3 className="text-lg font-semibold text-center mb-2 text-rose-600">Report Issue</h3>
               <p className="text-xs text-muted-foreground text-center mb-6">Describe the issue you are facing with this customer or booking.</p>
 
               <div className="space-y-4 mb-6">
                 <div>
-                  <label className="text-xs font-bold text-muted-foreground uppercase">Reason</label>
+                  <label className="text-[12.5px] text-muted-foreground">Reason</label>
                   <textarea
                     value={reportReason}
                     onChange={(e) => setReportReason(e.target.value)}
@@ -1678,7 +1679,7 @@ const RecentBookingsList = ({ hideCompletedAndCancelled = false, surface = 'book
                 <button
                   onClick={submitReport}
                   disabled={isReporting}
-                  className="flex-1 rounded-xl bg-rose-600 py-3 text-xs font-black text-white hover:bg-rose-700 shadow-lg shadow-rose-500/20 uppercase tracking-widest"
+                  className="flex-1 rounded-xl bg-rose-600 py-3 text-[14.5px] font-semibold text-white hover:bg-rose-700 shadow-sm"
                 >
                   {isReporting ? "Sending..." : "Submit Report"}
                 </button>
@@ -1695,10 +1696,10 @@ const RecentBookingsList = ({ hideCompletedAndCancelled = false, surface = 'book
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
-              className="w-full max-w-sm rounded-3xl bg-background p-6 shadow-2xl"
+              className="w-full max-w-sm rounded-2xl bg-background p-6 shadow-2xl"
             >
               <div className="mb-6 flex items-center justify-between">
-                <h3 className="text-xl font-black text-foreground">
+                <h3 className="text-xl font-semibold text-foreground">
                   {cancelMode === "reject" ? "Reject Booking" : "Cancel Booking"}
                 </h3>
                 <button
@@ -1743,7 +1744,7 @@ const RecentBookingsList = ({ hideCompletedAndCancelled = false, surface = 'book
                 <button
                   onClick={submitCancellation}
                   disabled={isCancelling}
-                  className="flex-1 rounded-xl bg-rose-600 py-3 text-xs font-black text-white hover:bg-rose-700 shadow-lg shadow-rose-500/20 tracking-wide"
+                  className="flex-1 rounded-xl bg-rose-600 py-3 text-[14.5px] font-semibold text-white hover:bg-rose-700 shadow-sm"
                 >
                   {isCancelling ? "Processing..." : cancelMode === "reject" ? "Confirm Reject" : "Confirm Cancel"}
                 </button>

@@ -1139,8 +1139,9 @@ const createBooking = async (req, res) => {
                             message: `Your offer of ₹${booking.customerOffer} for ${booking.serviceName} was sent. We'll notify you when the partner responds.`
                         }
                         : {
-                            title: 'Booking Confirmed! ✓',
-                            message: `Your booking #${booking._id.toString().slice(-6)} for ${booking.serviceName} has been placed.`
+                            // "Confirmed" is for when a partner accepts.
+                            title: 'Booking placed',
+                            message: `Your booking #${booking._id.toString().slice(-6).toUpperCase()} for ${booking.serviceName} has been placed. We'll tell you when a partner accepts.`
                         }),
                     type: 'booking',
                     bookingId: booking._id

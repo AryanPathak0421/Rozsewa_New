@@ -611,7 +611,7 @@ const Checkout = () => {
             title: "Schedule Proposed",
             description: "The provider proposed a new time for your booking.",
           });
-          navigate("/tracking", { replace: true });
+          navigate(`/tracking?bookingId=${bookingId}`, { replace: true });
         }
       };
       window.addEventListener("SCHEDULE_PROPOSED", handleScheduleProposed);
@@ -623,7 +623,7 @@ const Checkout = () => {
             title: "Counter-Offer Received",
             description: "The provider proposed a new price for your booking.",
           });
-          navigate("/tracking", { replace: true });
+          navigate(`/tracking?bookingId=${bookingId}`, { replace: true });
         }
       };
       window.addEventListener(
@@ -646,7 +646,7 @@ const Checkout = () => {
               myBooking.offerStatus === "countered"
             ) {
               clearInterval(interval);
-              navigate("/tracking", { replace: true });
+              navigate(`/tracking?bookingId=${bookingId}`, { replace: true });
               return;
             }
 
@@ -1575,14 +1575,19 @@ const Checkout = () => {
           <div>
             <h1 className="text-2xl font-semibold text-slate-900 dark:text-white">
               {currentBookingStatus === "pending"
-                ? `Finding Nearby ${providerLabel}...`
+                // A chosen partner was asked; an open request goes to everyone near.
+                ? createdBooking?.providerId
+                  ? `Waiting for ${providerDetails?.shopName || "your partner"}`
+                  : `Finding Nearby ${providerLabel}...`
                 : currentBookingStatus === "cancelled"
                   ? "Booking Cancelled ❌"
                   : `${providerLabel} Assigned! 🎉`}
             </h1>
             <p className="mt-2 text-sm font-medium text-slate-500 dark:text-slate-400 leading-relaxed">
               {currentBookingStatus === "pending"
-                ? `Broadcasting your request to all available ${providerLabelPlural} in your area. Please wait...`
+                ? createdBooking?.providerId
+                  ? "Your request has been sent. We'll tell you as soon as they accept."
+                  : `Broadcasting your request to all available ${providerLabelPlural} in your area. Please wait...`
                 : currentBookingStatus === "cancelled"
                   ? createdBooking?.cancelledBy === "user"
                     ? "You cancelled this booking request."
@@ -1683,7 +1688,7 @@ const Checkout = () => {
                 }}
                 onClick={() =>
                   currentBookingStatus !== "pending" &&
-                  navigate("/tracking", { replace: true })
+                  navigate(`/tracking?bookingId=${bookingId}`, { replace: true })
                 }
                 className={`flex-1 rounded-[20px] py-4 text-sm font-semibold transition-all ${currentBookingStatus !== "pending"
                     ? "bg-blue-600 text-white shadow-sm shadow-blue-600/20 hover:shadow-2xl"
