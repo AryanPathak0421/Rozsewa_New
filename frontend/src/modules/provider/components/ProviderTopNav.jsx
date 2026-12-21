@@ -7,7 +7,39 @@ import { useState, useEffect } from "react";
 import API from "@/lib/api";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 
-const ProviderTopNav = ({ title, showBack = false }) => {
+// What each screen is called in the bar; a page can pass its own `title`.
+const TITLES = {
+  "/provider/profile": "Profile",
+  "/provider/bookings": "Bookings",
+  "/provider/staff": "Staff",
+  "/provider/earnings": "Earnings",
+  "/provider/services": "Services",
+  "/provider/skill-sessions": "Skill sessions",
+  "/provider/kit-store": "Starter kits",
+  "/provider/availability": "Availability",
+  "/provider/documents": "Documents",
+  "/provider/reviews": "Reviews",
+  "/provider/99card": "Registration plan",
+  "/provider/benefit-policy": "Benefit policy",
+  "/provider/settings": "Settings",
+  "/provider/support": "Help & support",
+  "/provider/auth/support": "Help & support",
+  "/provider/notifications": "Notifications",
+  "/provider/wallet": "Wallet",
+  "/provider/coins": "RozSewa Coins",
+  "/provider/insta-work": "Insta Work",
+  "/provider/subscriptions": "Subscription plans",
+  "/provider/leads": "Leads",
+  "/provider/banner-promotions": "Banner promotions",
+  "/provider/offers": "Offers",
+};
+
+/**
+ * Partner / Sewak header, in the customer app's style. On the dashboard: the
+ * shop's name and the icon buttons. On every other screen: a back arrow and
+ * the screen's name. `onBack` replaces the usual step back to the dashboard.
+ */
+const ProviderTopNav = ({ title, onBack }) => {
   const navigate = useNavigate();
   const location = useLocation();
   const { user } = useAuth();
@@ -67,52 +99,58 @@ const ProviderTopNav = ({ title, showBack = false }) => {
   }, [user, location.pathname]);
 
   const showFull = !((user?.role === 'sewak' || user?.providerCategory === 'sewak') ? !user?.kycVerified : user?.status !== 'verified');
+  const isHome = /^\/provider\/?$/.test(location.pathname);
+  const pageTitle = title || TITLES[location.pathname.replace(/\/$/, "")] || "Partner";
+  const shopName = user?.shopName || user?.ownerName || user?.name || "Partner";
   // One look for every icon button; each keeps only a touch of colour on its icon.
-  const iconBtn = "relative flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-600 ring-1 ring-black/5 transition-colors hover:bg-slate-200 dark:bg-white/[0.06] dark:text-slate-300 dark:ring-white/10 dark:hover:bg-white/10";
-  const initial = (user?.ownerName || user?.name || user?.shopName || "R").trim().charAt(0).toUpperCase();
+  const iconBtn = "relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800";
+  const initial = shopName.trim().charAt(0).toUpperCase();
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-slate-200/70 bg-white/90 backdrop-blur-md dark:border-white/5 dark:bg-slate-950/85">
-      <div className="container mx-auto flex h-14 max-w-6xl items-center justify-between gap-1.5 px-3 sm:gap-2 sm:px-4">
-        <div className="flex min-w-0 items-center gap-2.5">
-          <Link to="/provider" className="group shrink-0">
-            <div className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-xl bg-white p-1 ring-1 ring-black/5 transition-transform group-hover:scale-105 dark:ring-white/10">
-              {/* The SR monogram alone — the full logo (wordmark + tagline) was
-                  unreadable at this size, and the name is written right beside it. */}
+    <header className="sticky top-0 z-40 w-full bg-white/95 backdrop-blur dark:bg-slate-950/95 md:border-b md:border-slate-200 md:dark:border-slate-800">
+      <div className={`mx-auto flex max-w-6xl items-center justify-between gap-2 px-2 md:h-16 md:px-4 ${isHome ? "h-16 px-4" : "h-14"}`}>
+        <div className="flex min-w-0 flex-1 items-center gap-2 md:gap-3">
+          <Link to="/provider" aria-label="Dashboard" className="hidden shrink-0 md:block">
+            <span className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-xl bg-white p-1 ring-1 ring-slate-200 dark:ring-slate-700">
+              {/* The SR monogram alone: the full logo is unreadable at this size. */}
               <img src="/assets/logo-mark.png" alt="RozSewa" className="h-full w-full object-contain" />
-            </div>
+            </span>
           </Link>
 
-          {showBack && (
-            <motion.button
-              whileTap={{ scale: 0.9 }}
-              onClick={() => navigate('/provider')}
-              className={iconBtn}
-              aria-label="Back to dashboard"
-            >
-              <ArrowLeft className="h-4 w-4" />
-            </motion.button>
+          {isHome ? (
+            <div className="min-w-0">
+              <p className="text-[12.5px] leading-tight text-slate-500 dark:text-slate-400">Welcome back</p>
+              <h1 data-no-translate className="truncate text-[20px] font-semibold leading-tight tracking-tight text-slate-900 dark:text-white">{shopName}</h1>
+            </div>
+          ) : (
+            <>
+              <button
+                type="button"
+                onClick={() => (onBack ? onBack() : navigate("/provider"))}
+                aria-label="Back"
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-slate-900 hover:bg-slate-100 dark:text-white dark:hover:bg-slate-800"
+              >
+                <ArrowLeft className="h-5 w-5" />
+              </button>
+              <p className="truncate text-[17px] font-semibold text-slate-900 dark:text-white">{pageTitle}</p>
+            </>
           )}
-
-          <div className="flex min-w-0 flex-col leading-tight">
-            <span data-no-translate className="text-[15px] font-black tracking-tight text-slate-900 dark:text-white">
-              Roz<span className="text-emerald-600 dark:text-emerald-400">Sewa</span>
-            </span>
-            <span className="truncate text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-              {title || "Pro Dashboard"}
-            </span>
-          </div>
         </div>
 
-        <div className="hidden md:flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1.5 text-[11px] font-semibold text-slate-500 ring-1 ring-black/5 dark:bg-white/[0.06] dark:text-slate-400 dark:ring-white/10">
-          <Clock className="h-3 w-3 text-emerald-600 dark:text-emerald-400" />
+        <div className="hidden items-center gap-1.5 text-[12.5px] text-slate-500 dark:text-slate-400 lg:flex">
+          <Clock className="h-3.5 w-3.5" />
           <span>{currentTime.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })} · {currentTime.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })}</span>
         </div>
 
-        <div className="flex shrink-0 items-center gap-1 sm:gap-2">
-          <LanguageSwitcher className={iconBtn} />
-          <motion.button onClick={toggleTheme} whileTap={{ scale: 0.9 }} className={iconBtn} aria-label="Switch theme" title="Switch theme">
-            {theme === "dark" ? <Sun className="h-4 w-4 text-amber-400" /> : <Moon className="h-4 w-4" />}
+        <div className="flex shrink-0 items-center gap-2">
+          {/* On phones these two are on the dashboard (and in Profile), so the
+              other screens keep their title readable. The theme button stays
+              for a partner not approved yet, who cannot open Profile. */}
+          <div className={isHome ? "" : "hidden md:block"}>
+            <LanguageSwitcher className={iconBtn} />
+          </div>
+          <motion.button onClick={toggleTheme} whileTap={{ scale: 0.9 }} className={`${iconBtn} ${isHome && !showFull ? "" : "!hidden md:!flex"}`} aria-label="Switch theme" title="Switch theme">
+            {theme === "dark" ? <Sun className="h-[18px] w-[18px] text-amber-400" /> : <Moon className="h-[18px] w-[18px]" />}
           </motion.button>
 
           {user && (
@@ -120,36 +158,36 @@ const ProviderTopNav = ({ title, showBack = false }) => {
               {walletBalance !== null && (
                 <Link
                   to="/provider/wallet"
-                  className={`hidden sm:flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-black ring-1 transition-all duration-300 ${
-                    walletFlash ? 'scale-105 ring-2 ring-emerald-400' : 'scale-100'
+                  className={`hidden items-center gap-1.5 rounded-full border px-3 py-2 text-[12.5px] font-semibold transition-all duration-300 md:flex ${
+                    walletFlash ? 'scale-105 ring-2 ring-blue-400' : 'scale-100'
                   } ${
                     walletBalance < 0
-                      ? 'bg-rose-50 text-rose-600 ring-rose-200 dark:bg-rose-900/20 dark:text-rose-400 dark:ring-rose-800'
-                      : 'bg-emerald-50 text-emerald-700 ring-emerald-200 dark:bg-emerald-900/20 dark:text-emerald-400 dark:ring-emerald-800'
+                      ? 'border-rose-200 bg-rose-50 text-rose-600 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-400'
+                      : 'border-slate-200 text-slate-900 dark:border-slate-700 dark:text-white'
                   }`}
                 >
-                  <Wallet className="h-3.5 w-3.5" />
+                  <Wallet className="h-4 w-4 text-violet-600 dark:text-violet-400" />
                   <span>{walletBalance < 0 ? `Dues ₹${Math.abs(walletBalance).toLocaleString('en-IN')}` : `₹${walletBalance.toLocaleString('en-IN')}`}</span>
                 </Link>
               )}
 
               {showFull && (
-                <Link to="/provider/insta-work" title="Insta Work" aria-label="Insta Work" className={iconBtn}>
-                  <Zap className="h-4 w-4 text-amber-500 dark:text-amber-400" />
+                <Link to="/provider/insta-work" title="Insta Work" aria-label="Insta Work" className={`${iconBtn} !hidden md:!flex`}>
+                  <Zap className="h-[18px] w-[18px] text-amber-500 dark:text-amber-400" />
                 </Link>
               )}
 
               {showFull && (
-                <Link to="/provider/coins" title="RozSewa Coins" aria-label="RozSewa Coins" className={iconBtn}>
-                  <Coins className="h-4 w-4 text-amber-500 dark:text-amber-400" />
+                <Link to="/provider/coins" title="RozSewa Coins" aria-label="RozSewa Coins" className={`${iconBtn} !hidden md:!flex`}>
+                  <Coins className="h-[18px] w-[18px] text-amber-500 dark:text-amber-400" />
                 </Link>
               )}
 
               {/* Always shown: admin's KYC/document messages come before approval. */}
               <Link to="/provider/notifications" title="Notifications" aria-label="Notifications" className={iconBtn}>
-                <Bell className="h-4 w-4" />
+                <Bell className="h-[18px] w-[18px]" />
                 {unreadCount > 0 && (
-                  <span className="absolute -right-1 -top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] font-bold leading-none text-white ring-2 ring-white dark:ring-slate-950">
+                  <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold leading-none text-white ring-2 ring-white dark:ring-slate-950">
                     {unreadCount > 99 ? '99+' : unreadCount}
                   </span>
                 )}
@@ -159,7 +197,7 @@ const ProviderTopNav = ({ title, showBack = false }) => {
                 to="/provider/profile"
                 title="Profile"
                 aria-label="Profile"
-                className="flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-emerald-500 to-teal-600 text-sm font-black text-white ring-2 ring-emerald-500/30 transition-transform hover:scale-105"
+                className={`h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-blue-600 text-[14px] font-semibold text-white md:flex ${isHome ? "flex" : "hidden"}`}
               >
                 {user?.profileImage ? (
                   <img src={user.profileImage} alt="Profile" className="h-full w-full object-cover" />

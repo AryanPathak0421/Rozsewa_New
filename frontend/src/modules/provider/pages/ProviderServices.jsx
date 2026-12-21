@@ -547,11 +547,11 @@ const ProviderServices = () => {
   return (
     <div className="min-h-screen bg-background pb-20 md:pb-0">
       {!showForm && !showComboForm && <ProviderTopNav title="Service Hub" />}
-      <main className="container max-w-3xl px-4 py-6 space-y-6">
+      <main className="mx-auto max-w-3xl px-4 pb-6 pt-3 md:pt-8 space-y-6">
         <div className="flex flex-col gap-6">
           {leadBased && (
             <div className="rounded-2xl border border-indigo-200 dark:border-indigo-900/50 bg-indigo-50 dark:bg-indigo-950/30 p-4 text-left" data-lead-based-note>
-              <p className="text-[10px] font-black uppercase tracking-widest text-indigo-600 dark:text-indigo-300">Lead-based category</p>
+              <p className="text-[11px] font-semibold text-indigo-600 dark:text-indigo-300">Lead-based category</p>
               <p className="mt-1 text-xs font-medium text-slate-700 dark:text-slate-300">
                 Add the services you do. You get customer leads for these services — no price is needed here; you agree the price with the customer after unlocking a lead.
               </p>
@@ -572,7 +572,7 @@ const ProviderServices = () => {
                   className={`flex items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-[13px] font-bold transition-all ${active ? "bg-card text-primary shadow-sm ring-1 ring-border/60" : "text-muted-foreground hover:text-foreground"}`}
                 >
                   <span className="truncate">{t === "services" ? "Individual Jobs" : "Combos"}</span>
-                  <span className={`min-w-[1.4rem] rounded-full px-1.5 py-0.5 text-[10px] font-black leading-none ${active ? "bg-primary/10 text-primary" : "bg-background/70 text-muted-foreground"}`}>{count}</span>
+                  <span className={`min-w-[1.4rem] rounded-full px-1.5 py-0.5 text-[11px] font-semibold leading-none ${active ? "bg-primary/10 text-primary" : "bg-background/70 text-muted-foreground"}`}>{count}</span>
                 </button>
               );
             })}
@@ -581,7 +581,7 @@ const ProviderServices = () => {
 
           {user?.providerCategory !== 'sewak' && (
             <div className="flex items-center justify-between gap-3 px-1">
-              <p className="text-xs font-semibold text-muted-foreground">
+              <p className="text-[12.5px] text-muted-foreground">
                 {activeTab === "services" ? "Services you offer to customers" : "Bundles that give customers a discount"}
               </p>
               <motion.button whileTap={{ scale: 0.96 }} onClick={() => { activeTab === "services" ? (resetForm(), setShowForm(true)) : (resetComboForm(), setShowComboForm(true)) }}
@@ -593,7 +593,7 @@ const ProviderServices = () => {
           {/* A Sewak's combos come from admin, so only services can be added. */}
           {user?.providerCategory === 'sewak' && activeTab === "services" && (
             <div className="flex items-center justify-between gap-3 px-1">
-              <p className="text-xs font-semibold text-muted-foreground">Services you offer to customers</p>
+              <p className="text-[12.5px] text-muted-foreground">Services you offer to customers</p>
               <motion.button whileTap={{ scale: 0.96 }} onClick={openSewakAdd} data-sewak-add-service
                 className="flex shrink-0 items-center gap-1.5 rounded-xl bg-primary px-4 py-2.5 text-xs font-bold text-primary-foreground shadow-sm shadow-primary/25 transition-shadow hover:shadow-md">
                 <Plus className="h-4 w-4" /> Add Service
@@ -618,7 +618,7 @@ const ProviderServices = () => {
                   <Zap className="h-5 w-5 text-amber-600" />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="text-[10px] font-black uppercase tracking-widest text-amber-600">
+                  <p className="text-[11px] font-semibold text-amber-600">
                     Skill Session Required
                   </p>
                   <p className="mt-0.5 text-xs font-bold text-slate-700 dark:text-slate-300">
@@ -627,7 +627,7 @@ const ProviderServices = () => {
                     {skillGated.length > 2 ? ` +${skillGated.length - 2} more` : ""}
                   </p>
                 </div>
-                <span className="shrink-0 rounded-lg bg-amber-600 px-3 py-1.5 text-[10px] font-black uppercase tracking-wider text-white">
+                <span className="shrink-0 rounded-lg bg-amber-600 px-3 py-1.5 text-[11px] font-semibold text-white">
                   Book
                 </span>
               </motion.button>
@@ -636,26 +636,26 @@ const ProviderServices = () => {
             {/* Catalog for this category, grouped by subcategory */}
             {catalogGroups.length > 0 && !showForm && !showComboForm && activeTab === "services" && !isSewakUser && (
               <section className="space-y-5 mb-8">
-                <div className="flex items-center justify-between gap-3 rounded-2xl border border-emerald-100 bg-emerald-50/70 px-3.5 py-3 dark:border-emerald-900/40 dark:bg-emerald-950/20">
+                <div className="flex items-center justify-between gap-3 rounded-2xl border border-blue-100 bg-blue-50/70 px-3.5 py-3 dark:border-blue-900/40 dark:bg-blue-950/20">
                   <div className="flex min-w-0 items-center gap-3">
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-emerald-600 shadow-sm dark:bg-emerald-950/60">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-blue-600 shadow-sm dark:bg-blue-950/60">
                       <Gift className="h-4 w-4" />
                     </span>
                     <div className="min-w-0">
-                      <h2 className="truncate text-sm font-extrabold text-foreground">Catalog for {categoryName}</h2>
-                      <p className="text-[11px] font-medium text-muted-foreground">Pick a service to add it</p>
+                      <h2 className="truncate text-sm font-semibold text-foreground">Catalog for {categoryName}</h2>
+                      <p className="text-[12.5px] text-muted-foreground">Pick a service to add it</p>
                     </div>
                   </div>
-                  <span className="shrink-0 rounded-full bg-emerald-600 px-2.5 py-1 text-[10px] font-black uppercase tracking-wider text-white">Tap to add</span>
+                  <span className="shrink-0 rounded-full bg-blue-600 px-2.5 py-1 text-[11px] font-semibold text-white">Tap to add</span>
                 </div>
                 {catalogGroups.map(group => (
                   <div key={group.key} className="space-y-2.5">
                     <div className="flex items-center gap-2 px-1">
                       {group.image && <img src={group.image} alt="" className="h-6 w-6 rounded-md object-cover" />}
-                      <h3 className="text-[11px] font-black uppercase tracking-wider text-foreground">{group.name}</h3>
-                      <span className="text-[10px] font-bold text-muted-foreground">{group.items.length}</span>
+                      <h3 className="text-[11px] font-semibold text-foreground">{group.name}</h3>
+                      <span className="text-[12.5px] text-muted-foreground">{group.items.length}</span>
                     </div>
-                    <div className="flex gap-3 overflow-x-auto pb-2 no-scrollbar -mx-1 px-1">
+                    <div className="flex gap-3 overflow-x-auto pb-2 scrollbar-hide -mx-1 px-1">
                       {group.items.map(item => {
                         const owned = ownedService(item.name);
                         const suggested = Number(item.basePrice ?? item.price) > 0 ? Number(item.basePrice ?? item.price) : null;
@@ -665,22 +665,22 @@ const ProviderServices = () => {
                             type="button"
                             whileTap={{ scale: 0.96 }}
                             onClick={() => openServiceForm(item)}
-                            className={`w-36 shrink-0 overflow-hidden rounded-2xl border text-left transition-all ${owned ? "border-emerald-500/60 bg-emerald-50/60 dark:bg-emerald-950/30" : "border-border bg-card hover:border-emerald-500"}`}
+                            className={`w-36 shrink-0 overflow-hidden rounded-2xl border text-left transition-all ${owned ? "border-blue-500/60 bg-blue-50/60 dark:bg-blue-950/30" : "border-border bg-card hover:border-blue-500"}`}
                           >
                             <div className="relative h-20 w-full bg-muted">
                               <ServiceVisual src={item.image} name={item.name} hint={`${item.description || ""} ${categoryName}`} iconClassName="h-7 w-7" />
                               {owned && (
-                                <span className="absolute top-1.5 right-1.5 flex items-center gap-1 rounded-full bg-emerald-600 px-2 py-0.5 text-[8px] font-black uppercase text-white shadow">
+                                <span className="absolute top-1.5 right-1.5 flex items-center gap-1 rounded-full bg-blue-600 px-2 py-0.5 text-[10.5px] font-semibold text-white shadow">
                                   <CheckCircle2 className="h-2.5 w-2.5" /> Added
                                 </span>
                               )}
                             </div>
                             <div className="p-2.5">
-                              <p className="text-[11px] font-black leading-tight text-foreground line-clamp-2">{item.name}</p>
-                              <p className="mt-1 text-[10px] font-bold text-emerald-600">
+                              <p className="text-[11px] font-semibold leading-tight text-foreground line-clamp-2">{item.name}</p>
+                              <p className="mt-1 text-[11px] font-bold text-blue-600">
                                 {leadBased ? (owned ? "You get leads for this" : "Tap to add") : (owned ? `Your price ₹${owned.price}` : (suggested ? `Catalog ₹${suggested}` : "Set your price"))}
                               </p>
-                              <p className="mt-1.5 flex items-center gap-1 text-[9px] font-black uppercase tracking-wider text-muted-foreground">
+                              <p className="mt-1.5 flex items-center gap-1 text-[10.5px] font-semibold text-muted-foreground">
                                 {owned ? <><Edit3 className="h-2.5 w-2.5" /> Edit</> : <><Plus className="h-2.5 w-2.5" /> {leadBased ? "Add now" : "Add details"}</>}
                               </p>
                             </div>
@@ -697,13 +697,13 @@ const ProviderServices = () => {
               <div className="flex items-center justify-end gap-4 px-2 -mt-2 mb-2">
                 <button
                   onClick={() => setServiceSubTab("active")}
-                  className={`text-[10px] font-black uppercase tracking-widest transition-colors ${serviceSubTab === "active" ? "text-emerald-600 dark:text-emerald-500" : "text-muted-foreground hover:text-foreground"}`}
+                  className={`text-[12.5px] transition-colors ${serviceSubTab === "active" ? "text-blue-600 dark:text-blue-500" : "text-muted-foreground hover:text-foreground"}`}
                 >
                   Active
                 </button>
                 <button
                   onClick={() => setServiceSubTab("hidden")}
-                  className={`text-[10px] font-black uppercase tracking-widest transition-colors ${serviceSubTab === "hidden" ? "text-slate-600 dark:text-slate-300" : "text-muted-foreground hover:text-foreground"}`}
+                  className={`text-[12.5px] transition-colors ${serviceSubTab === "hidden" ? "text-slate-600 dark:text-slate-300" : "text-muted-foreground hover:text-foreground"}`}
                 >
                   Combo-Only
                 </button>
@@ -727,9 +727,9 @@ const ProviderServices = () => {
                   </div>
                   <div className="p-4 flex-1 text-left">
                     <div className="flex items-start justify-between gap-2 mb-2">
-                      <h3 className="text-sm font-black text-foreground">
+                      <h3 className="text-sm font-semibold text-foreground">
                         {s.name}
-                        {!s.visible && <span className="ml-2 text-[8px] bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 px-1.5 py-0.5 rounded-md uppercase align-middle">Combo Only</span>}
+                        {!s.visible && <span className="ml-2 text-[10.5px] bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 px-1.5 py-0.5 rounded-md align-middle">Combo Only</span>}
                       </h3>
                       {user?.providerCategory !== 'sewak' && (
                         <div className="flex gap-1 shrink-0">
@@ -739,16 +739,16 @@ const ProviderServices = () => {
                         </div>
                       )}
                     </div>
-                    {s.description && <p className="text-[10px] text-muted-foreground mb-2 line-clamp-1 italic">{s.description}</p>}
+                    {s.description && <p className="text-[11px] text-muted-foreground mb-2 line-clamp-1">{s.description}</p>}
                     <div className="flex gap-2 flex-wrap items-center">
-                      {leadBased && <span className="rounded-lg bg-indigo-50 dark:bg-indigo-900/30 px-2 py-1 text-[9px] font-bold text-indigo-700 dark:text-indigo-300">Leads</span>}
+                      {leadBased && <span className="rounded-lg bg-indigo-50 dark:bg-indigo-900/30 px-2 py-1 text-[10.5px] font-bold text-indigo-700 dark:text-indigo-300">Leads</span>}
                       {/* A price set before the category moved to leads still
                           shows on the shop page, so the partner sees it too. */}
-                      {(!leadBased || s.price > 0) && <span className="rounded-lg bg-emerald-50 dark:bg-emerald-900/30 px-2 py-1 text-[9px] font-bold text-emerald-700 dark:text-emerald-300">
+                      {(!leadBased || s.price > 0) && <span className="rounded-lg bg-blue-50 dark:bg-blue-900/30 px-2 py-1 text-[10.5px] font-bold text-blue-700 dark:text-blue-300">
                         {s.discountPercent > 0 ? <><span className="line-through opacity-60">₹{s.originalPrice}</span> ₹{s.price} · {s.discountPercent}% off</> : <>Price ₹{s.price}</>}
                       </span>}
-                      {s.duration && <span className="rounded-lg bg-slate-100 dark:bg-slate-800 px-2 py-1 text-[9px] font-bold text-slate-600 dark:text-slate-300">{s.duration}</span>}
-                      {s.subcategory && <span className="rounded-lg bg-slate-100 dark:bg-slate-800 px-2 py-1 text-[9px] font-bold text-slate-600 dark:text-slate-300">{s.subcategory}</span>}
+                      {s.duration && <span className="rounded-lg bg-slate-100 dark:bg-slate-800 px-2 py-1 text-[10.5px] font-bold text-slate-600 dark:text-slate-300">{s.duration}</span>}
+                      {s.subcategory && <span className="rounded-lg bg-slate-100 dark:bg-slate-800 px-2 py-1 text-[10.5px] font-bold text-slate-600 dark:text-slate-300">{s.subcategory}</span>}
                     </div>
                   </div>
                 </motion.div>
@@ -764,28 +764,28 @@ const ProviderServices = () => {
                     </div>
                   ) : combos.map((c, i) => (
                     <motion.div key={c._id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }}
-                      className="flex flex-col rounded-[2.5rem] border border-emerald-500/20 bg-emerald-500/5 dark:bg-emerald-950/20 overflow-hidden transition-all shadow-xl shadow-emerald-500/5">
+                      className="flex flex-col rounded-2xl border border-blue-500/20 bg-blue-500/5 dark:bg-blue-950/20 overflow-hidden transition-all shadow-sm">
                       {c.image && (
                         <div className="h-32 w-full relative">
                           <img src={c.image} alt={c.name} className="h-full w-full object-cover" />
-                          <div className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-emerald-900/40 to-transparent" />
-                          <div className="absolute top-3 right-3 bg-emerald-500 text-white px-3 py-1 rounded-full text-[9px] font-black uppercase tracking-widest shadow-lg">Save Bundle</div>
+                          <div className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-blue-900/40 to-transparent" />
+                          <div className="absolute top-3 right-3 bg-emerald-500 text-white px-3 py-1 rounded-full text-[10.5px] font-semibold shadow-lg">Save Bundle</div>
                         </div>
                       )}
                       <div className="p-4 text-left space-y-2">
                         <div className="flex items-start justify-between">
                           <div>
-                            <h3 className="text-base font-black text-slate-900 dark:text-slate-100 tracking-tight leading-tight">{c.name}</h3>
+                            <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100 tracking-tight leading-tight">{c.name}</h3>
                             {Array.isArray(c.serviceType) && c.serviceType.length > 0 && (
                               <div className="mt-1 flex flex-wrap gap-1" data-combo-types>
                                 {c.serviceType.map(t => (
-                                  <span key={t} className="rounded-md bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 text-[9px] font-bold text-slate-600 dark:text-slate-300">{SERVICE_TYPE_LABEL[t] || t}</span>
+                                  <span key={t} className="rounded-md bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 text-[10.5px] font-bold text-slate-600 dark:text-slate-300">{SERVICE_TYPE_LABEL[t] || t}</span>
                                 ))}
                               </div>
                             )}
                             <div className="flex items-center gap-2 mt-1">
-                              <p className="text-[10px] font-bold text-emerald-600 uppercase tracking-widest">Combo Price: ₹{c.price}</p>
-                              <span className={`text-[8px] font-black px-1.5 py-0.5 rounded uppercase ${c.status === 'approved' ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400' :
+                              <p className="text-[11px] font-bold text-emerald-600">Combo Price: ₹{c.price}</p>
+                              <span className={`text-[10.5px] font-semibold px-1.5 py-0.5 rounded ${c.status === 'approved' ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400' :
                                 c.status === 'rejected' ? 'bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-400' :
                                   'bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-400'
                                 }`}>
@@ -802,7 +802,7 @@ const ProviderServices = () => {
                         </div>
                         <div className="flex flex-wrap gap-1.5">
                           {c.services.map(s => (
-                            <span key={s._id} className="inline-flex items-center px-2 py-0.5 rounded-md bg-card border border-border text-[9px] font-bold text-muted-foreground capitalize">
+                            <span key={s._id} className="inline-flex items-center px-2 py-0.5 rounded-md bg-card border border-border text-[10.5px] font-bold text-muted-foreground capitalize">
                               + {s.name}
                             </span>
                           ))}
@@ -822,14 +822,14 @@ const ProviderServices = () => {
           <motion.div key="service-form-modal" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
             className="fixed inset-0 z-[999] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm overflow-y-auto">
             <motion.div initial={{ scale: 0.95, y: 20 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.95, y: 20 }} transition={{ type: "tween", duration: 0.3 }}
-              className="w-full bg-card max-w-md mx-auto rounded-[32px] overflow-hidden border border-border shadow-2xl flex flex-col max-h-[90vh]">
+              className="w-full bg-card max-w-md mx-auto rounded-2xl overflow-hidden border border-border shadow-2xl flex flex-col max-h-[90vh]">
               <div className="flex items-center justify-between border-b border-border px-5 py-3 bg-card shrink-0">
-                <h3 className="text-lg font-black uppercase tracking-tighter">{editId ? "Edit Service" : "Add Service"}</h3>
+                <h3 className="text-lg font-semibold">{editId ? "Edit Service" : "Add Service"}</h3>
                 <button type="button" onClick={resetForm} className="rounded-full h-10 w-10 flex items-center justify-center hover:bg-muted transition-colors"><X className="h-5 w-5" /></button>
               </div>
               <form onSubmit={handleSave} className="p-6 space-y-5 overflow-y-auto flex-1">
                 <div className="text-left">
-                  <label className="block text-[10px] font-black uppercase tracking-[0.2em] mb-2 text-muted-foreground">Service Photo</label>
+                  <label className="block text-[12.5px] mb-2 text-muted-foreground">Service Photo</label>
                   {(() => {
                     // Which photo customers will see: the partner's own upload, or
                     // the RozSewa catalog photo for this service. The form used to
@@ -840,14 +840,14 @@ const ProviderServices = () => {
                     const canUseCatalog = !!form.catalogImage && form.image !== form.catalogImage;
                     return (
                       <div className="space-y-2" data-service-photo={photoPreview ? "uploading" : !form.image ? "none" : isCatalog ? "catalog" : "own"}>
-                        <div className="relative h-48 w-full overflow-hidden rounded-[24px] bg-muted/50 border-2 border-dashed border-border">
+                        <div className="relative h-48 w-full overflow-hidden rounded-2xl bg-muted/50 border-2 border-dashed border-border">
                           {shown ? (
                             <img src={shown} alt="Service" className="h-full w-full object-cover" />
                           ) : (
                             <label className="flex h-full w-full cursor-pointer flex-col items-center justify-center gap-2">
                               <div className="h-12 w-12 rounded-2xl bg-primary/10 flex items-center justify-center text-primary"><Camera className="h-6 w-6" /></div>
-                              <span className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Upload a photo of your work</span>
-                              <span className="text-[9px] font-bold text-muted-foreground">JPG, PNG, WEBP · up to {MAX_PHOTO_MB} MB</span>
+                              <span className="text-[12.5px] text-muted-foreground">Upload a photo of your work</span>
+                              <span className="text-[10.5px] font-bold text-muted-foreground">JPG, PNG, WEBP · up to {MAX_PHOTO_MB} MB</span>
                               <input type="file" accept="image/jpeg,image/png,image/webp,image/heic" className="hidden" onChange={handleImageUpload} disabled={uploading} />
                             </label>
                           )}
@@ -855,33 +855,33 @@ const ProviderServices = () => {
                             <div className="absolute inset-0 bg-black/40 flex items-center justify-center"><Loader2 className="h-8 w-8 animate-spin text-white" /></div>
                           )}
                           {shown && !uploading && (
-                            <span className={`absolute left-3 top-3 rounded-full px-2.5 py-1 text-[9px] font-black uppercase tracking-wider shadow ${isCatalog ? "bg-white/90 text-slate-700" : "bg-emerald-600 text-white"}`}>
+                            <span className={`absolute left-3 top-3 rounded-full px-2.5 py-1 text-[10.5px] font-semibold shadow ${isCatalog ? "bg-white/90 text-slate-700" : "bg-blue-600 text-white"}`}>
                               {isCatalog ? "RozSewa catalog photo" : "Your photo"}
                             </span>
                           )}
                         </div>
-                        <p className="text-[10px] font-medium text-muted-foreground">
+                        <p className="text-[12.5px] text-muted-foreground">
                           {!form.image
                             ? "No photo yet: customers see a service icon until you add one."
                             : isCatalog
                               ? "Customers see this catalog photo. Upload your own to show your work."
                               : "Customers see this photo on this service."}
                         </p>
-                        {photoError && <p className="text-[10px] font-bold text-rose-500">{photoError}</p>}
+                        {photoError && <p className="text-[11px] font-bold text-rose-500">{photoError}</p>}
                         <div className="flex flex-wrap gap-2">
-                          <label className={`inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-primary px-3 py-2 text-[10px] font-black uppercase tracking-wider text-white ${uploading ? "opacity-50 pointer-events-none" : ""}`}>
+                          <label className={`inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-primary px-3 py-2 text-[11px] font-semibold text-white ${uploading ? "opacity-50 pointer-events-none" : ""}`}>
                             <Camera className="h-3.5 w-3.5" /> {form.image && !isCatalog ? "Replace photo" : "Upload your photo"}
                             <input type="file" accept="image/jpeg,image/png,image/webp,image/heic" className="hidden" onChange={handleImageUpload} disabled={uploading} />
                           </label>
                           {canUseCatalog && (
                             <button type="button" disabled={uploading} onClick={() => { setForm({ ...form, image: form.catalogImage }); setPhotoError(""); }}
-                              className="rounded-xl border border-border px-3 py-2 text-[10px] font-black uppercase tracking-wider text-muted-foreground hover:bg-muted disabled:opacity-50">
+                              className="rounded-xl border border-border px-3 py-2 text-[11px] font-semibold text-muted-foreground hover:bg-muted disabled:opacity-50">
                               Use catalog photo
                             </button>
                           )}
                           {form.image && (
                             <button type="button" disabled={uploading} onClick={() => { setForm({ ...form, image: "" }); setPhotoError(""); }}
-                              className="inline-flex items-center gap-1 rounded-xl border border-border px-3 py-2 text-[10px] font-black uppercase tracking-wider text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/30 disabled:opacity-50">
+                              className="inline-flex items-center gap-1 rounded-xl border border-border px-3 py-2 text-[11px] font-semibold text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/30 disabled:opacity-50">
                               <Trash2 className="h-3.5 w-3.5" /> Remove
                             </button>
                           )}
@@ -892,7 +892,7 @@ const ProviderServices = () => {
                 </div>
 
                 <div className="text-left">
-                  <label className="block text-[10px] font-black uppercase tracking-[0.2em] mb-2 text-muted-foreground">Category *</label>
+                  <label className="block text-[12.5px] mb-2 text-muted-foreground">Category *</label>
                   <select
                     disabled
                     value={categoryName}
@@ -904,7 +904,7 @@ const ProviderServices = () => {
 
                 {subcategories.length > 0 && (
                   <div className="text-left">
-                    <label className="block text-[10px] font-black uppercase tracking-[0.2em] mb-2 text-muted-foreground">Subcategory *</label>
+                    <label className="block text-[12.5px] mb-2 text-muted-foreground">Subcategory *</label>
                     <select
                       disabled={!!editId}
                       value={form.subcategory || ""}
@@ -936,12 +936,12 @@ const ProviderServices = () => {
                         <option key={sub._id} value={sub.name}>{sub.name}</option>
                       ))}
                     </select>
-                    {errors.subcategory && <p className="text-[10px] text-rose-500 font-bold mt-1">{errors.subcategory}</p>}
+                    {errors.subcategory && <p className="text-[11px] text-rose-500 font-bold mt-1">{errors.subcategory}</p>}
                   </div>
                 )}
 
                 <div className="text-left">
-                  <label className="block text-[10px] font-black uppercase tracking-[0.2em] mb-2 text-muted-foreground">Service Name *</label>
+                  <label className="block text-[12.5px] mb-2 text-muted-foreground">Service Name *</label>
                   <div className="relative space-y-3">
                     <select
                       disabled={!!editId}
@@ -1000,12 +1000,12 @@ const ProviderServices = () => {
                         <option key={s._id || s.name} value={s.name}>{s.label || s.name}</option>
                       ))}
                     </select>
-                    {errors.name && <p className="text-[10px] text-rose-500 font-bold mt-1">{errors.name}</p>}
+                    {errors.name && <p className="text-[11px] text-rose-500 font-bold mt-1">{errors.name}</p>}
                   </div>
                 </div>
 
                 <div className="text-left">
-                  <label className="block text-[10px] font-black uppercase tracking-[0.2em] mb-2 text-muted-foreground">Description</label>
+                  <label className="block text-[12.5px] mb-2 text-muted-foreground">Description</label>
                   <textarea rows={2} value={form.description} onChange={e => setForm({ ...form, description: e.target.value })}
                     className="w-full rounded-2xl border border-border bg-background p-4 text-xs font-bold focus:border-primary focus:outline-none" placeholder="Describe the service..." />
                 </div>
@@ -1013,23 +1013,23 @@ const ProviderServices = () => {
                 <div className="grid grid-cols-2 gap-3 text-left">
                   <div>
                     {!leadBased && (<>
-                    <label className="block text-[10px] font-black uppercase tracking-[0.2em] mb-2 text-muted-foreground flex items-center justify-between">
+                    <label className="block text-[12.5px] mb-2 text-muted-foreground flex items-center justify-between">
                       Service Price (₹) *
-                      {user?.providerCategory === 'sewak' && <span className="text-[7px] text-emerald-600 bg-emerald-50 dark:bg-emerald-950/40 px-1 rounded uppercase">Master Rate</span>}
+                      {user?.providerCategory === 'sewak' && <span className="text-[10.5px] text-blue-600 bg-blue-50 dark:bg-blue-950/40 px-1 rounded">Master Rate</span>}
                     </label>
                     <input type="number" min="1" max={MAX_PRICE} inputMode="numeric" placeholder="Your price" value={form.price} onChange={e => { setForm({ ...form, price: e.target.value }); setErrors(prev => ({ ...prev, price: undefined })); }}
                       onFocus={(e) => setTimeout(() => e.target.scrollIntoView({ behavior: 'smooth', block: 'center' }), 300)}
                       readOnly={user?.providerCategory === 'sewak'}
-                      className={`w-full rounded-2xl border ${errors.price ? 'border-rose-500' : 'border-border'} p-4 text-xs font-black focus:border-primary focus:outline-none ${user?.providerCategory === 'sewak' ? 'bg-slate-50 cursor-not-allowed opacity-80' : 'bg-background'}`} />
-                    {errors.price && <p className="text-[10px] text-rose-500 font-bold mt-1">{errors.price}</p>}
+                      className={`w-full rounded-2xl border ${errors.price ? 'border-rose-500' : 'border-border'} p-4 text-xs font-semibold focus:border-primary focus:outline-none ${user?.providerCategory === 'sewak' ? 'bg-slate-50 cursor-not-allowed opacity-80' : 'bg-background'}`} />
+                    {errors.price && <p className="text-[11px] text-rose-500 font-bold mt-1">{errors.price}</p>}
                     {user?.providerCategory !== 'sewak' && (
                       <div className="mt-3" data-discount-field>
-                        <label className="block text-[10px] font-black uppercase tracking-[0.2em] mb-2 text-muted-foreground">Discount (%) <span className="normal-case tracking-normal font-bold">optional</span></label>
+                        <label className="block text-[12.5px] mb-2 text-muted-foreground">Discount (%) <span className="normal-case tracking-normal font-bold">optional</span></label>
                         <input type="number" min="0" max="90" inputMode="numeric" placeholder="0" value={form.discountPercent ?? ""}
                           onChange={e => { const v = e.target.value; if (v === "" || (Number(v) >= 0 && Number(v) <= 90)) setForm({ ...form, discountPercent: v }); }}
-                          className="w-full rounded-2xl border border-border bg-background p-4 text-xs font-black focus:border-primary focus:outline-none" />
+                          className="w-full rounded-2xl border border-border bg-background p-4 text-xs font-semibold focus:border-primary focus:outline-none" />
                         {Number(form.discountPercent) > 0 && Number(form.price) > 0 && (
-                          <p className="mt-1.5 text-[11px] font-bold text-emerald-600" data-discount-preview>
+                          <p className="mt-1.5 text-[11px] font-bold text-blue-600" data-discount-preview>
                             Customers pay ₹{Math.max(1, Math.round(Number(form.price) * (100 - Number(form.discountPercent)) / 100))} <span className="text-muted-foreground line-through">₹{Number(form.price)}</span> · {Math.round(Number(form.discountPercent))}% off
                           </p>
                         )}
@@ -1037,13 +1037,13 @@ const ProviderServices = () => {
                     )}
                     {!errors.price && form.suggestedPrice && String(form.price) !== String(form.suggestedPrice) && user?.providerCategory !== 'sewak' && (
                       <button type="button" onClick={() => setForm({ ...form, price: String(form.suggestedPrice) })}
-                        className="mt-1.5 text-[10px] font-bold text-emerald-600 hover:underline">
+                        className="mt-1.5 text-[11px] font-bold text-blue-600 hover:underline">
                         Use catalog price ₹{form.suggestedPrice}
                       </button>
                     )}
                     </>)}
 
-                    <label className={`block text-[10px] font-black uppercase tracking-[0.2em] mb-2 text-muted-foreground ${leadBased ? '' : 'mt-4'}`}>Time / Duration {leadBased ? '(optional)' : '*'}</label>
+                    <label className={`block text-[12.5px] mb-2 text-muted-foreground ${leadBased ? '' : 'mt-4'}`}>Time / Duration {leadBased ? '(optional)' : '*'}</label>
                     <select
                       value={form.duration || ""}
                       onChange={e => { setForm({ ...form, duration: e.target.value }); setErrors(prev => ({ ...prev, duration: undefined })); }}
@@ -1054,16 +1054,16 @@ const ProviderServices = () => {
                         <option key={d} value={d}>{d}</option>
                       ))}
                     </select>
-                    {errors.duration && <p className="text-[10px] text-rose-500 font-bold mt-1">{errors.duration}</p>}
+                    {errors.duration && <p className="text-[11px] text-rose-500 font-bold mt-1">{errors.duration}</p>}
                   </div>
                   <div>
-                    <label className="block text-[10px] font-black uppercase tracking-[0.2em] mb-2 text-muted-foreground">Service Types</label>
+                    <label className="block text-[12.5px] mb-2 text-muted-foreground">Service Types</label>
                     <ServiceTypePicker value={form.serviceType} onChange={(serviceType) => setForm({ ...form, serviceType })} />
                   </div>
                 </div>
 
                 <div className="text-left">
-                  <label className="block text-[10px] font-black uppercase tracking-[0.2em] mb-2 text-muted-foreground">Amenities / Inclusions</label>
+                  <label className="block text-[12.5px] mb-2 text-muted-foreground">Amenities / Inclusions</label>
                   <div className="flex gap-2 mb-2">
                     <input
                       type="text"
@@ -1089,7 +1089,7 @@ const ProviderServices = () => {
                           setNewAmenity("");
                         }
                       }}
-                      className="rounded-2xl bg-slate-100 dark:bg-slate-800 px-6 font-black uppercase text-[10px] hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors"
+                      className="rounded-2xl bg-slate-100 dark:bg-slate-800 px-6 font-semibold text-[11px] hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors"
                     >
                       Add
                     </button>
@@ -1097,12 +1097,12 @@ const ProviderServices = () => {
                   {form.amenities && form.amenities.length > 0 && (
                     <div className="flex flex-wrap gap-2 mt-3">
                       {form.amenities.map((amenity, idx) => (
-                        <div key={idx} className="flex items-center gap-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-900/30 px-3 py-1.5 text-[10px] font-bold text-emerald-700 dark:text-emerald-300 border border-emerald-100 dark:border-emerald-800">
+                        <div key={idx} className="flex items-center gap-1.5 rounded-lg bg-blue-50 dark:bg-blue-900/30 px-3 py-1.5 text-[11px] font-bold text-blue-700 dark:text-blue-300 border border-blue-100 dark:border-blue-800">
                           {amenity}
                           <button
                             type="button"
                             onClick={() => setForm({ ...form, amenities: form.amenities.filter((_, i) => i !== idx) })}
-                            className="ml-1 text-emerald-500 hover:text-emerald-700 dark:hover:text-emerald-200"
+                            className="ml-1 text-blue-500 hover:text-blue-700 dark:hover:text-blue-200"
                           >
                             <X className="h-3 w-3" />
                           </button>
@@ -1113,7 +1113,7 @@ const ProviderServices = () => {
                 </div>
 
                 <div className="text-left">
-                  <label className="block text-[10px] font-black uppercase tracking-[0.2em] mb-2 text-muted-foreground">Service Details / Inclusions</label>
+                  <label className="block text-[12.5px] mb-2 text-muted-foreground">Service Details / Inclusions</label>
                   <div className="flex gap-2 mb-2">
                     <input
                       type="text"
@@ -1139,7 +1139,7 @@ const ProviderServices = () => {
                           setNewServiceDetail("");
                         }
                       }}
-                      className="rounded-2xl bg-slate-100 dark:bg-slate-800 px-6 font-black uppercase text-[10px] hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors"
+                      className="rounded-2xl bg-slate-100 dark:bg-slate-800 px-6 font-semibold text-[11px] hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors"
                     >
                       Add
                     </button>
@@ -1147,7 +1147,7 @@ const ProviderServices = () => {
                   {form.serviceDetails && form.serviceDetails.length > 0 && (
                     <div className="flex flex-col gap-2 mt-3">
                       {form.serviceDetails.map((detail, idx) => (
-                        <div key={idx} className="flex items-center justify-between gap-1.5 rounded-lg bg-blue-50 dark:bg-blue-900/30 px-3 py-2 text-[10px] font-bold text-blue-700 dark:text-blue-300 border border-blue-100 dark:border-blue-800">
+                        <div key={idx} className="flex items-center justify-between gap-1.5 rounded-lg bg-blue-50 dark:bg-blue-900/30 px-3 py-2 text-[11px] font-bold text-blue-700 dark:text-blue-300 border border-blue-100 dark:border-blue-800">
                           <span>{idx + 1}. {detail}</span>
                           <button
                             type="button"
@@ -1164,8 +1164,8 @@ const ProviderServices = () => {
 
                 <div className="text-left bg-muted/50 p-4 rounded-2xl flex items-center justify-between border border-border">
                   <div>
-                    <p className="text-xs font-black text-foreground">Visible on Public Shop</p>
-                    <p className="text-[10px] font-bold text-muted-foreground mt-0.5">Turn off to use only in Combos</p>
+                    <p className="text-xs font-semibold text-foreground">Visible on Public Shop</p>
+                    <p className="text-[12.5px] text-muted-foreground mt-0.5">Turn off to use only in Combos</p>
                   </div>
                   <label className="relative inline-flex items-center cursor-pointer">
                     <input type="checkbox" className="sr-only peer" checked={form.visible} onChange={(e) => setForm({ ...form, visible: e.target.checked })} />
@@ -1174,7 +1174,7 @@ const ProviderServices = () => {
                 </div>
 
                 <motion.button disabled={saving || uploading} whileTap={{ scale: 0.97 }} type="submit"
-                  className="flex w-full items-center justify-center gap-2 rounded-[24px] bg-primary h-16 text-xs font-black uppercase tracking-[0.2em] text-primary-foreground shadow-2xl shadow-primary/30 disabled:opacity-50 disabled:cursor-not-allowed">
+                  className="flex w-full items-center justify-center gap-2 rounded-2xl bg-primary h-16 text-xs font-semibold text-primary-foreground shadow-2xl shadow-primary/30 disabled:opacity-50 disabled:cursor-not-allowed">
                   {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />} {saving ? "Saving..." : editId ? "Update Service" : "Add Service"}
                 </motion.button>
               </form>
@@ -1185,24 +1185,24 @@ const ProviderServices = () => {
           <motion.div key="combo-form-modal" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
             className="fixed inset-0 z-[999] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm overflow-y-auto">
             <motion.div initial={{ scale: 0.95, y: 20 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.95, y: 20 }} transition={{ type: "tween", duration: 0.3 }}
-              className="w-full bg-card max-w-md mx-auto rounded-[32px] overflow-hidden border border-border shadow-2xl flex flex-col max-h-[90vh]">
+              className="w-full bg-card max-w-md mx-auto rounded-2xl overflow-hidden border border-border shadow-2xl flex flex-col max-h-[90vh]">
               <div className="flex items-center justify-between border-b border-border px-5 py-3 bg-card shrink-0 text-foreground">
-                <h3 className="text-lg font-black uppercase tracking-tighter">{editId ? "Edit Combo" : "Create Combo"}</h3>
+                <h3 className="text-lg font-semibold">{editId ? "Edit Combo" : "Create Combo"}</h3>
                 <button type="button" onClick={resetComboForm} className="rounded-full h-10 w-10 flex items-center justify-center hover:bg-muted transition-colors"><X className="h-5 w-5" /></button>
               </div>
               <form onSubmit={handleComboSave} className="p-6 space-y-5 overflow-y-auto flex-1">
                 <div className="text-left">
-                  <label className="block text-[10px] font-black uppercase tracking-[0.2em] mb-2 text-muted-foreground">Banner Image</label>
-                  <div className="group relative h-40 w-full overflow-hidden rounded-[24px] bg-emerald-50 dark:bg-emerald-950/20 border-2 border-dashed border-emerald-200 dark:border-emerald-800/50">
+                  <label className="block text-[12.5px] mb-2 text-muted-foreground">Banner Image</label>
+                  <div className="group relative h-40 w-full overflow-hidden rounded-2xl bg-blue-50 dark:bg-blue-950/20 border-2 border-dashed border-blue-200 dark:border-blue-800/50">
                     {comboForm.image ? (
                       <>
                         <img src={comboForm.image} className="h-full w-full object-cover" />
                         <button type="button" onClick={() => setComboForm({ ...comboForm, image: "" })} className="absolute top-2 right-2 h-8 w-8 rounded-full bg-white dark:bg-slate-800 text-rose-500 shadow-md flex items-center justify-center"><X className="h-4 w-4" /></button>
                       </>
                     ) : (
-                      <label className="flex h-full w-full cursor-pointer flex-col items-center justify-center gap-1 group-hover:bg-emerald-100/30 transition-all">
-                        {uploading ? <Loader2 className="h-6 w-6 animate-spin text-emerald-600" /> : <Camera className="h-6 w-6 text-emerald-400" />}
-                        <span className="text-[10px] font-black uppercase tracking-widest text-emerald-600">Upload Banner</span>
+                      <label className="flex h-full w-full cursor-pointer flex-col items-center justify-center gap-1 group-hover:bg-blue-100/30 transition-all">
+                        {uploading ? <Loader2 className="h-6 w-6 animate-spin text-blue-600" /> : <Camera className="h-6 w-6 text-blue-400" />}
+                        <span className="text-[11px] font-semibold text-blue-600">Upload Banner</span>
                         <input type="file" accept="image/*" className="hidden" onChange={async (e) => {
                           const file = e.target.files[0];
                           if (!file) return;
@@ -1222,13 +1222,13 @@ const ProviderServices = () => {
                 </div>
 
                 <div className="text-left">
-                  <label className="block text-[10px] font-black uppercase tracking-[0.2em] mb-2 text-muted-foreground">Bundle Name *</label>
+                  <label className="block text-[12.5px] mb-2 text-muted-foreground">Bundle Name *</label>
                   <input required value={comboForm.name} onChange={e => setComboForm({ ...comboForm, name: e.target.value })}
-                    className="w-full rounded-2xl border border-border bg-background p-4 text-xs font-bold focus:border-emerald-500" placeholder="e.g. Full Home Cleaning Pack" />
+                    className="w-full rounded-2xl border border-border bg-background p-4 text-xs font-bold focus:border-blue-500" placeholder="e.g. Full Home Cleaning Pack" />
                 </div>
 
                 <div className="text-left">
-                  <label className="block text-[10px] font-black uppercase tracking-[0.2em] mb-2 text-muted-foreground">Included Services * (Select Multiple)</label>
+                  <label className="block text-[12.5px] mb-2 text-muted-foreground">Included Services * (Select Multiple)</label>
                   <div className="flex flex-wrap gap-2 max-h-56 overflow-y-auto p-4 bg-slate-50 dark:bg-slate-900 rounded-2xl border border-slate-100 dark:border-slate-800 min-h-[100px]">
                     {comboCatalog.filter(c => isSewakUser || c.visibleTo !== "sewak").map((catSvc, i) => {
                       const existingSvc = ownedService(catSvc.name);
@@ -1250,13 +1250,13 @@ const ProviderServices = () => {
                               services: isSelected ? comboForm.services.filter(id => id !== existingSvc._id) : [...comboForm.services, existingSvc._id]
                             });
                           }}
-                          className={`px-3 py-1.5 rounded-xl text-[10px] font-bold border transition-all flex items-center gap-1.5 ${isSelected
-                            ? "bg-emerald-600 text-white border-emerald-700 shadow-lg shadow-emerald-600/20"
+                          className={`px-3 py-1.5 rounded-xl text-[11px] font-bold border transition-all flex items-center gap-1.5 ${isSelected
+                            ? "bg-blue-600 text-white border-blue-700 shadow-sm"
                             : isAdded
                               ? "bg-white dark:bg-emerald-900/40 text-emerald-600 border-emerald-100 dark:border-emerald-800"
                               : isPending
                                 ? "bg-amber-50 dark:bg-amber-900/30 text-amber-700 border-amber-300"
-                                : "bg-white dark:bg-slate-900 text-slate-400 border-dashed border-slate-300 dark:border-slate-700 italic"
+                                : "bg-white dark:bg-slate-900 text-slate-400 border-dashed border-slate-300 dark:border-slate-700 "
                             }`}
                         >
                           {!isAdded && <Plus className="h-2.5 w-2.5" />}
@@ -1279,9 +1279,9 @@ const ProviderServices = () => {
                               services: selected ? comboForm.services.filter(id => id !== customSvc._id) : [...comboForm.services, customSvc._id]
                             });
                           }}
-                          className={`px-3 py-1.5 rounded-xl text-[10px] font-bold border transition-all flex items-center gap-1.5 ${isSelected
-                            ? "bg-emerald-600 text-white border-emerald-700 shadow-lg shadow-emerald-600/20"
-                            : "bg-white dark:bg-emerald-900/40 text-emerald-600 border-emerald-100 dark:border-emerald-800"
+                          className={`px-3 py-1.5 rounded-xl text-[11px] font-bold border transition-all flex items-center gap-1.5 ${isSelected
+                            ? "bg-blue-600 text-white border-blue-700 shadow-sm"
+                            : "bg-white dark:bg-blue-900/40 text-blue-600 border-blue-100 dark:border-blue-800"
                             }`}
                         >
                           {customSvc.name} (Custom)
@@ -1290,39 +1290,39 @@ const ProviderServices = () => {
                       );
                     })}
                     {comboCatalog.length === 0 && services.length === 0 && (
-                      <p className="text-[10px] font-bold text-slate-400 text-center w-full py-4">Loading catalog...</p>
+                      <p className="text-[11px] font-bold text-slate-400 text-center w-full py-4">Loading catalog...</p>
                     )}
                   </div>
                   {comboPending && (
                     <div className="mt-3 rounded-2xl border border-amber-300 bg-amber-50/60 dark:bg-amber-950/20 p-4 space-y-3">
-                      <p className="text-[11px] font-black text-foreground">
+                      <p className="text-[11px] font-semibold text-foreground">
                         Add “{comboPending.item.name}” to your services
-                        <span className="block text-[10px] font-bold text-muted-foreground mt-0.5">Set your price and time for it; it's added to this combo.</span>
+                        <span className="block text-[12.5px] text-muted-foreground mt-0.5">Set your price and time for it; it's added to this combo.</span>
                       </p>
                       <div className="grid grid-cols-2 gap-2">
                         <input type="number" min="1" max={MAX_PRICE} inputMode="numeric" placeholder="Your price ₹"
                           value={comboPending.price}
                           onChange={e => setComboPending({ ...comboPending, price: e.target.value, error: "" })}
-                          className="w-full rounded-xl border border-border bg-background p-3 text-xs font-bold focus:border-emerald-500 focus:outline-none" />
+                          className="w-full rounded-xl border border-border bg-background p-3 text-xs font-bold focus:border-blue-500 focus:outline-none" />
                         <select value={comboPending.duration}
                           onChange={e => setComboPending({ ...comboPending, duration: e.target.value, error: "" })}
-                          className="w-full rounded-xl border border-border bg-background p-3 text-xs font-bold focus:border-emerald-500 focus:outline-none">
+                          className="w-full rounded-xl border border-border bg-background p-3 text-xs font-bold focus:border-blue-500 focus:outline-none">
                           <option value="">Duration</option>
                           {DURATION_OPTIONS.map(d => <option key={d} value={d}>{d}</option>)}
                         </select>
                       </div>
                       {Number(comboPending.item.basePrice ?? comboPending.item.price) > 0 && String(comboPending.price) !== String(comboPending.item.basePrice ?? comboPending.item.price) && (
                         <button type="button" onClick={() => setComboPending({ ...comboPending, price: String(comboPending.item.basePrice ?? comboPending.item.price), error: "" })}
-                          className="text-[10px] font-bold text-emerald-600 hover:underline">
+                          className="text-[11px] font-bold text-blue-600 hover:underline">
                           Use catalog price ₹{comboPending.item.basePrice ?? comboPending.item.price}
                         </button>
                       )}
-                      {comboPending.error && <p className="text-[10px] text-rose-500 font-bold">{comboPending.error}</p>}
+                      {comboPending.error && <p className="text-[11px] text-rose-500 font-bold">{comboPending.error}</p>}
                       <div className="flex gap-2">
                         <button type="button" onClick={() => setComboPending(null)}
-                          className="flex-1 rounded-xl border border-border py-2.5 text-[10px] font-black uppercase tracking-wider text-muted-foreground">Cancel</button>
+                          className="flex-1 rounded-xl border border-border py-2.5 text-[11px] font-semibold text-muted-foreground">Cancel</button>
                         <button type="button" disabled={comboPending.saving} onClick={addPendingToCombo}
-                          className="flex-1 rounded-xl bg-emerald-600 py-2.5 text-[10px] font-black uppercase tracking-wider text-white disabled:opacity-60">
+                          className="flex-1 rounded-xl bg-blue-600 py-2.5 text-[11px] font-semibold text-white disabled:opacity-60">
                           {comboPending.saving ? "Adding..." : "Add to combo"}
                         </button>
                       </div>
@@ -1331,18 +1331,18 @@ const ProviderServices = () => {
                 </div>
 
                 <div className="text-left">
-                  <label className="block text-[10px] font-black uppercase tracking-[0.2em] mb-2 text-muted-foreground">Service Types *</label>
+                  <label className="block text-[12.5px] mb-2 text-muted-foreground">Service Types *</label>
                   <ServiceTypePicker layout="row" value={comboForm.serviceType} onChange={(serviceType) => setComboForm({ ...comboForm, serviceType })} />
                 </div>
 
                 <div className="text-left">
-                  <label className="block text-[10px] font-black uppercase tracking-[0.2em] mb-2 text-muted-foreground">Combo Display Price ₹ *</label>
+                  <label className="block text-[12.5px] mb-2 text-muted-foreground">Combo Display Price ₹ *</label>
                   <input type="number" required value={comboForm.price} onChange={e => setComboForm({ ...comboForm, price: e.target.value })}
-                    className="w-full rounded-2xl border border-border bg-background p-4 text-xs font-black focus:border-emerald-500" placeholder="Bundle Price" />
+                    className="w-full rounded-2xl border border-border bg-background p-4 text-xs font-semibold focus:border-blue-500" placeholder="Bundle Price" />
                 </div>
 
                 <motion.button disabled={saving || uploading} whileTap={{ scale: 0.97 }} type="submit"
-                  className="flex w-full items-center justify-center gap-2 rounded-[24px] bg-emerald-600 h-16 text-xs font-black uppercase tracking-[0.2em] text-white shadow-2xl shadow-emerald-500/30 disabled:opacity-50 disabled:cursor-not-allowed">
+                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 h-16 text-[14.5px] font-semibold text-white shadow-sm disabled:opacity-50 disabled:cursor-not-allowed">
                   {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />} {saving ? "Saving..." : editId ? "Update Combo" : "Launch Combo Offer"}
                 </motion.button>
               </form>
@@ -1356,13 +1356,13 @@ const ProviderServices = () => {
             <motion.div key="sewak-add-service-modal" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
               className="fixed inset-0 z-[999] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm overflow-y-auto" data-sewak-add-modal>
               <motion.div initial={{ scale: 0.95, y: 20 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.95, y: 20 }} transition={{ type: "tween", duration: 0.3 }}
-                className="w-full bg-card max-w-md mx-auto rounded-[32px] overflow-hidden border border-border shadow-2xl flex flex-col max-h-[90vh]">
+                className="w-full bg-card max-w-md mx-auto rounded-2xl overflow-hidden border border-border shadow-2xl flex flex-col max-h-[90vh]">
                 <div className="flex items-center justify-between border-b border-border px-5 py-3 bg-card shrink-0">
-                  <h3 className="text-lg font-black uppercase tracking-tighter">Add Service</h3>
+                  <h3 className="text-lg font-semibold">Add Service</h3>
                   <button type="button" onClick={() => setShowSewakAdd(false)} className="rounded-full h-10 w-10 flex items-center justify-center hover:bg-muted transition-colors"><X className="h-5 w-5" /></button>
                 </div>
                 <div className="flex-1 overflow-y-auto p-5 space-y-2">
-                  <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">{categoryName} services · Master Rate</p>
+                  <p className="text-[12.5px] text-muted-foreground">{categoryName} services · Master Rate</p>
                   {sewakAddable.length === 0 ? (
                     <div className="rounded-2xl border-2 border-dashed border-border p-8 text-center">
                       <CheckCircle2 className="mx-auto h-8 w-8 text-emerald-500/60 mb-2" />
@@ -1372,15 +1372,15 @@ const ProviderServices = () => {
                     const picked = sewakPicks.includes(c.name);
                     return (
                       <button key={c._id || c.name} type="button" onClick={() => toggleSewakPick(c.name)} data-sewak-add-option
-                        className={`flex w-full items-center gap-3 rounded-2xl border p-3 text-left transition-colors ${picked ? "border-emerald-500 bg-emerald-50 dark:bg-emerald-950/30" : "border-border hover:bg-muted"}`}>
+                        className={`flex w-full items-center gap-3 rounded-2xl border p-3 text-left transition-colors ${picked ? "border-blue-500 bg-blue-50 dark:bg-blue-950/30" : "border-border hover:bg-muted"}`}>
                         <span className="relative h-11 w-11 shrink-0 overflow-hidden rounded-xl bg-muted">
                           <ServiceVisual src={c.image} name={c.name} hint={c.description || ""} iconClassName="h-5 w-5" />
                         </span>
                         <span className="min-w-0 flex-1">
-                          <span className="block text-sm font-black text-foreground">{c.name}</span>
-                          <span className="block text-[10px] font-bold text-emerald-600">₹{Number(c.basePrice)}{c.locked ? " · Skill Session needed" : ""}</span>
+                          <span className="block text-sm font-semibold text-foreground">{c.name}</span>
+                          <span className="block text-[11px] font-bold text-emerald-600">₹{Number(c.basePrice)}{c.locked ? " · Skill Session needed" : ""}</span>
                         </span>
-                        <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md border-2 ${picked ? "border-emerald-500 bg-emerald-500 text-white" : "border-slate-300 dark:border-slate-600"}`}>
+                        <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md border-2 ${picked ? "border-blue-500 bg-blue-500 text-white" : "border-slate-300 dark:border-slate-600"}`}>
                           {picked && <CheckCircle2 className="h-3.5 w-3.5" />}
                         </span>
                       </button>
@@ -1390,7 +1390,7 @@ const ProviderServices = () => {
                 {sewakAddable.length > 0 && (
                   <div className="border-t border-border p-4 shrink-0">
                     <button type="button" onClick={saveSewakAdd} disabled={!sewakPicks.length || sewakAdding}
-                      className="flex w-full items-center justify-center gap-2 rounded-2xl bg-primary py-3.5 text-xs font-black uppercase tracking-widest text-primary-foreground disabled:opacity-50">
+                      className="flex w-full items-center justify-center gap-2 rounded-2xl bg-primary py-3.5 text-xs font-semibold text-primary-foreground disabled:opacity-50">
                       {sewakAdding ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
                       {sewakPicks.length > 1 ? `Add ${sewakPicks.length} Services` : "Add Service"}
                     </button>
@@ -1405,7 +1405,7 @@ const ProviderServices = () => {
         <AnimatePresence key="view-service-presence">
           {viewService && (
             <motion.div key="view-service-modal" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[1000] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-              <motion.div initial={{ scale: 0.95, y: 20 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.95, y: 20 }} className="bg-card w-full max-w-md rounded-[32px] overflow-hidden shadow-2xl border border-border flex flex-col max-h-[90vh]">
+              <motion.div initial={{ scale: 0.95, y: 20 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.95, y: 20 }} className="bg-card w-full max-w-md rounded-2xl overflow-hidden shadow-2xl border border-border flex flex-col max-h-[90vh]">
                 {viewService.image && (
                   <div className="w-full h-48 bg-muted shrink-0 relative">
                     <img src={viewService.image} alt={viewService.name} className="w-full h-full object-cover" />
@@ -1415,10 +1415,10 @@ const ProviderServices = () => {
                 <div className="p-6 overflow-y-auto flex-1">
                   <div className="flex justify-between items-start mb-4">
                     <div>
-                      <h3 className="text-xl font-black text-foreground">{viewService.name}</h3>
-                      <p className="text-xs font-bold text-emerald-500 uppercase tracking-widest">{viewService.category}</p>
+                      <h3 className="text-xl font-semibold text-foreground">{viewService.name}</h3>
+                      <p className="text-xs font-bold text-blue-500">{viewService.category}</p>
                     </div>
-                    {!viewService.visible && <span className="bg-slate-100 text-slate-500 px-2 py-1 rounded-md text-[9px] uppercase font-bold">Combo Only</span>}
+                    {!viewService.visible && <span className="bg-slate-100 text-slate-500 px-2 py-1 rounded-md text-[10.5px] font-bold">Combo Only</span>}
                   </div>
 
                   <p className="text-xs text-muted-foreground font-medium mb-6 leading-relaxed">{viewService.description}</p>
@@ -1426,22 +1426,22 @@ const ProviderServices = () => {
                   <div className="space-y-4">
 {!leadBased && (
                     <div className="bg-muted/50 rounded-2xl p-4 border border-border/50">
-                      <p className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground mb-3">Pricing Tiers</p>
+                      <p className="text-[12.5px] text-muted-foreground mb-3">Pricing Tiers</p>
                       <div className="space-y-2">
                         <div className="flex justify-between items-center text-sm">
                           <span className="font-bold text-foreground">Basic</span>
-                          <span className="font-black text-primary">₹{viewService.pricing?.basic}</span>
+                          <span className="font-semibold text-primary">₹{viewService.pricing?.basic}</span>
                         </div>
                         {viewService.pricing?.standard > 0 && (
                           <div className="flex justify-between items-center text-sm">
                             <span className="font-bold text-foreground">Standard</span>
-                            <span className="font-black text-primary">₹{viewService.pricing.standard}</span>
+                            <span className="font-semibold text-primary">₹{viewService.pricing.standard}</span>
                           </div>
                         )}
                         {viewService.pricing?.premium > 0 && (
                           <div className="flex justify-between items-center text-sm">
                             <span className="font-bold text-foreground">Premium</span>
-                            <span className="font-black text-primary">₹{viewService.pricing.premium}</span>
+                            <span className="font-semibold text-primary">₹{viewService.pricing.premium}</span>
                           </div>
                         )}
                       </div>
@@ -1450,12 +1450,12 @@ const ProviderServices = () => {
 
                     <div className="grid grid-cols-2 gap-3">
                       <div className="bg-muted/50 rounded-2xl p-4 border border-border/50">
-                        <p className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground mb-1">Duration</p>
+                        <p className="text-[12.5px] text-muted-foreground mb-1">Duration</p>
                         <p className="text-sm font-bold text-foreground">{viewService.duration}</p>
                       </div>
                       {viewService.pricing?.express > 0 && (
                         <div className="bg-amber-50/50 border border-amber-100 rounded-2xl p-4">
-                          <p className="text-[10px] font-black uppercase tracking-[0.2em] text-amber-600 mb-1 flex items-center gap-1"><Zap className="h-3 w-3" /> Express</p>
+                          <p className="text-[11px] font-semibold text-amber-600 mb-1 flex items-center gap-1"><Zap className="h-3 w-3" /> Express</p>
                           <p className="text-sm font-bold text-amber-700">+₹{viewService.pricing.express}</p>
                         </div>
                       )}
@@ -1463,7 +1463,7 @@ const ProviderServices = () => {
                   </div>
                 </div>
                 <div className="p-4 bg-card border-t border-border shrink-0">
-                  <button onClick={() => setViewService(null)} className="w-full h-14 bg-primary text-primary-foreground rounded-2xl font-black uppercase tracking-widest text-xs">Close Details</button>
+                  <button onClick={() => setViewService(null)} className="w-full h-14 bg-primary text-primary-foreground rounded-2xl font-semibold text-xs">Close Details</button>
                 </div>
               </motion.div>
             </motion.div>

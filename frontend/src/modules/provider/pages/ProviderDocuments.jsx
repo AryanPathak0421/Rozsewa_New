@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
-  ArrowLeft, Upload, FileText, CheckCircle2, XCircle, Clock,
+  Upload, FileText, CheckCircle2, XCircle, Clock,
   ShieldCheck, AlertTriangle, Loader2, Video, Eye, Camera
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
@@ -564,15 +564,15 @@ const ProviderDocuments = () => {
       {/* Upload Modal */}
       <AnimatePresence>
         {isModalOpen && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-background/80 backdrop-blur-sm">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
             <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
-              className="w-full max-w-sm rounded-3xl border border-border bg-card p-6 shadow-2xl"
+              className="w-full max-w-sm rounded-2xl border border-border bg-card p-6 shadow-2xl"
             >
               <div className="flex items-center justify-between mb-4">
-                <h3 className="text-lg font-black uppercase tracking-tight">Submit Document</h3>
+                <h3 className="text-lg font-semibold tracking-tight">Submit Document</h3>
                 <button onClick={() => setIsModalOpen(false)} className="text-muted-foreground hover:text-foreground">
                   <XCircle className="h-6 w-6" />
                 </button>
@@ -581,7 +581,7 @@ const ProviderDocuments = () => {
 
               <div className="space-y-4">
                 <div>
-                  <label className="text-xs font-bold uppercase tracking-widest text-muted-foreground mb-1 block">
+                  <label className="text-[12.5px] text-muted-foreground mb-1 block">
                     {activeDocType === 'license' ? 'Driving License Number' : 'Document Number'}
                   </label>
                   <input
@@ -604,7 +604,7 @@ const ProviderDocuments = () => {
 
                   {activeDocType === 'license' && (
                     <div className="mt-4">
-                      <label className="text-xs font-bold uppercase tracking-widest text-muted-foreground mb-1 block">Date of Birth</label>
+                      <label className="text-[12.5px] text-muted-foreground mb-1 block">Date of Birth</label>
                       <input
                         type="date"
                         value={dobInput}
@@ -615,53 +615,53 @@ const ProviderDocuments = () => {
                   )}
 
                   {activeDocType === 'pan' && !isVerified && (
-                    <button onClick={handleVerifyPAN} disabled={isVerifying || !/^[A-Z]{5}[0-9]{4}[A-Z]{1}$/.test(docNumberInput)} className="mt-2 w-full flex items-center justify-center gap-2 rounded-xl bg-emerald-100 text-emerald-700 px-4 py-3 text-sm font-black uppercase tracking-widest hover:bg-emerald-200 disabled:opacity-50">
+                    <button onClick={handleVerifyPAN} disabled={isVerifying || !/^[A-Z]{5}[0-9]{4}[A-Z]{1}$/.test(docNumberInput)} className="mt-2 w-full flex items-center justify-center gap-2 rounded-xl bg-blue-100 text-blue-700 px-4 py-3 text-sm font-semibold hover:bg-blue-200 disabled:opacity-50">
                       {isVerifying ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShieldCheck className="h-4 w-4" />}
                       {isVerifying ? "Verifying..." : "Verify PAN API"}
                     </button>
                   )}
                   {activeDocType === 'gst' && !isVerified && (
-                    <button onClick={handleVerifyGST} disabled={isVerifying || !docNumberInput} className="mt-2 w-full flex items-center justify-center gap-2 rounded-xl bg-emerald-100 text-emerald-700 px-4 py-3 text-sm font-black uppercase tracking-widest hover:bg-emerald-200 disabled:opacity-50">
+                    <button onClick={handleVerifyGST} disabled={isVerifying || !docNumberInput} className="mt-2 w-full flex items-center justify-center gap-2 rounded-xl bg-blue-100 text-blue-700 px-4 py-3 text-sm font-semibold hover:bg-blue-200 disabled:opacity-50">
                       {isVerifying ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShieldCheck className="h-4 w-4" />}
                       {isVerifying ? "Verifying..." : "Verify GST API"}
                     </button>
                   )}
                   {activeDocType === 'police' && !isVerified && (
-                    <button onClick={handleVerifyCriminal} disabled={isVerifying || !docNumberInput} className="mt-2 w-full flex items-center justify-center gap-2 rounded-xl bg-emerald-100 text-emerald-700 px-4 py-3 text-sm font-black uppercase tracking-widest hover:bg-emerald-200 disabled:opacity-50">
+                    <button onClick={handleVerifyCriminal} disabled={isVerifying || !docNumberInput} className="mt-2 w-full flex items-center justify-center gap-2 rounded-xl bg-blue-100 text-blue-700 px-4 py-3 text-sm font-semibold hover:bg-blue-200 disabled:opacity-50">
                       {isVerifying ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShieldCheck className="h-4 w-4" />}
                       {isVerifying ? "Verifying..." : "Verify Criminal Record"}
                     </button>
                   )}
                   {activeDocType === 'license' && !isVerified && (
-                    <button onClick={handleVerifyDrivingLicence} disabled={isVerifying || !docNumberInput || !dobInput} className="mt-2 w-full flex items-center justify-center gap-2 rounded-xl bg-emerald-100 text-emerald-700 px-4 py-3 text-sm font-black uppercase tracking-widest hover:bg-emerald-200 disabled:opacity-50">
+                    <button onClick={handleVerifyDrivingLicence} disabled={isVerifying || !docNumberInput || !dobInput} className="mt-2 w-full flex items-center justify-center gap-2 rounded-xl bg-blue-100 text-blue-700 px-4 py-3 text-sm font-semibold hover:bg-blue-200 disabled:opacity-50">
                       {isVerifying ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShieldCheck className="h-4 w-4" />}
                       {isVerifying ? "Verifying..." : "Verify Driving License"}
                     </button>
                   )}
                   {activeDocType === 'aadhaar' && !isVerified && !otpSent && (
-                    <button onClick={handleInitiateOKYC} disabled={isVerifying || docNumberInput.length !== 12} className="mt-2 w-full flex items-center justify-center gap-2 rounded-xl bg-emerald-100 text-emerald-700 px-4 py-3 text-sm font-black uppercase tracking-widest hover:bg-emerald-200 disabled:opacity-50">
+                    <button onClick={handleInitiateOKYC} disabled={isVerifying || docNumberInput.length !== 12} className="mt-2 w-full flex items-center justify-center gap-2 rounded-xl bg-blue-100 text-blue-700 px-4 py-3 text-sm font-semibold hover:bg-blue-200 disabled:opacity-50">
                       {isVerifying ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShieldCheck className="h-4 w-4" />}
                       {isVerifying ? "Sending..." : "Send Aadhaar OTP"}
                     </button>
                   )}
                   {activeDocType === 'aadhaar' && !isVerified && otpSent && (
                     <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="mt-4 border-t border-border pt-4">
-                      <label className="text-xs font-bold uppercase tracking-widest text-muted-foreground mb-1 block">Aadhaar OTP</label>
+                      <label className="text-[12.5px] text-muted-foreground mb-1 block">Aadhaar OTP</label>
                       <input type="text" value={aadhaarOtp} onChange={(e) => setAadhaarOtp(e.target.value)} placeholder="6-digit OTP" className="w-full rounded-xl border border-input bg-background px-4 py-3 text-sm font-medium mb-2 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary" />
-                      <button onClick={handleVerifyOKYC} disabled={isVerifying || !aadhaarOtp} className="w-full flex items-center justify-center gap-2 rounded-xl bg-emerald-600 text-white px-4 py-3 text-sm font-black uppercase tracking-widest hover:bg-emerald-700 disabled:opacity-50">
+                      <button onClick={handleVerifyOKYC} disabled={isVerifying || !aadhaarOtp} className="w-full flex items-center justify-center gap-2 rounded-xl bg-blue-600 text-white px-4 py-3 text-sm font-semibold hover:bg-blue-700 disabled:opacity-50">
                         {isVerifying ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />}
                         {isVerifying ? "Verifying..." : "Verify OTP"}
                       </button>
                     </motion.div>
                   )}
                   {isVerified && (
-                    <div className="mt-3 text-[10px] bg-emerald-50 text-emerald-600 px-3 py-2 rounded-xl font-bold uppercase flex items-center justify-center gap-1.5 border border-emerald-100">
+                    <div className="mt-3 text-[11px] bg-blue-50 text-blue-600 px-3 py-2 rounded-xl font-bold flex items-center justify-center gap-1.5 border border-blue-100">
                       <CheckCircle2 className="h-4 w-4" /> API Verification Complete
                     </div>
                   )}
 
                   <div className="mt-4 border-t border-border pt-4">
-                    <label className="text-xs font-bold uppercase tracking-widest text-muted-foreground mb-2 block">Upload Photo Proof (Required)</label>
+                    <label className="text-[12.5px] text-muted-foreground mb-2 block">Upload Photo Proof (Required)</label>
                     <input
                       type="file"
                       accept="image/*"
@@ -674,7 +674,7 @@ const ProviderDocuments = () => {
                 <button
                   onClick={handleSubmitDocument}
                   disabled={!docNumberInput || (['aadhaar', 'pan', 'gst', 'police', 'license'].includes(activeDocType) && !isVerified) || !selectedFile}
-                  className="w-full flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-sm font-black uppercase tracking-widest text-primary-foreground hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="w-full flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   <ShieldCheck className="h-4 w-4" /> Save Details
                 </button>
@@ -684,27 +684,23 @@ const ProviderDocuments = () => {
         )}
       </AnimatePresence>
 
-      <main className="container max-w-2xl px-4 py-6 space-y-6">
+      <main className="mx-auto max-w-2xl px-4 pb-6 pt-3 md:pt-8 space-y-6">
         <div className="flex items-center gap-3">
-          <motion.button whileTap={{ scale: 0.9 }} onClick={() => navigate('/provider')}
-            className="flex h-10 w-10 items-center justify-center rounded-full border border-border hover:bg-muted shrink-0 shadow-sm">
-            <ArrowLeft className="h-5 w-5" />
-          </motion.button>
           <div className="text-left">
-            <h1 className="text-xl font-black text-foreground tracking-tight">KYC Verification</h1>
-            <p className="text-[10px] font-black uppercase text-muted-foreground tracking-widest">{verifiedCount}/{totalItems} items verified</p>
+            <h1 className="sr-only">KYC Verification</h1>
+            <p className="text-[12.5px] text-muted-foreground">{verifiedCount}/{totalItems} items verified</p>
           </div>
         </div>
 
         {/* Progress Card */}
-        <div className="rounded-[32px] bg-emerald-600 dark:bg-emerald-900/40 p-6 text-white shadow-xl border border-emerald-500/20 overflow-hidden relative">
+        <div className="rounded-2xl bg-blue-600 dark:bg-blue-900/40 p-6 text-white shadow-xl border border-blue-500/20 overflow-hidden relative">
           <div className="absolute top-0 right-0 h-32 w-32 -mr-10 -mt-10 rounded-full bg-white/10 blur-2xl"></div>
           <div className="relative z-10 flex items-center gap-5">
             <div className="rounded-2xl bg-white/20 p-3 backdrop-blur-md border border-white/20">
               <ShieldCheck className="h-8 w-8 text-white" />
             </div>
             <div className="flex-1 text-left">
-              <h3 className="font-extrabold text-lg">Identity Score</h3>
+              <h3 className="font-semibold text-lg">Identity Score</h3>
               <p className="text-xs text-white/80 font-medium">
                 {provider?.kycVerified ? "Fully Verified Provider" : `KYC Status: ${provider?.kycStatus?.toUpperCase()?.replace('_', ' ') || 'DRAFT'}`}
               </p>
@@ -718,7 +714,7 @@ const ProviderDocuments = () => {
 
         {/* Live Video Verification Card */}
         {provider?.providerCategory === 'sewak' && (
-          <div className="rounded-[24px] border border-border bg-card p-5 space-y-4 text-left shadow-sm">
+          <div className="rounded-2xl border border-border bg-card p-5 space-y-4 text-left shadow-sm">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="flex items-start sm:items-center gap-3 w-full sm:w-auto">
                 <div className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl ${liveVideoDoc?.status === 'verified'
@@ -731,10 +727,10 @@ const ProviderDocuments = () => {
                 </div>
                 <div className="min-w-0 text-left flex flex-col items-start">
                   <div className="flex flex-wrap items-center gap-1.5 leading-none mb-1.5">
-                    <h3 className="text-sm font-black text-foreground uppercase tracking-tight">Live Video Verification</h3>
-                    <span className="text-[8px] font-black text-rose-600 dark:text-rose-400 uppercase bg-rose-50 dark:bg-rose-950/40 px-1.5 py-0.5 rounded">Required</span>
+                    <h3 className="text-sm font-semibold text-foreground tracking-tight">Live Video Verification</h3>
+                    <span className="text-[10.5px] font-semibold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40 px-1.5 py-0.5 rounded">Required</span>
                   </div>
-                  <span className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[9px] font-black uppercase tracking-wider ${!liveVideoDoc ? 'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-300' :
+                  <span className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[10.5px] font-semibold ${!liveVideoDoc ? 'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-300' :
                       liveVideoDoc.status === 'draft' ? 'bg-blue-50 text-blue-600 dark:bg-blue-950/40 dark:text-blue-400' :
                         liveVideoDoc.status === 'pending' ? 'bg-amber-50 text-amber-600 dark:bg-amber-950/40 dark:text-amber-400' :
                           liveVideoDoc.status === 'verified' ? 'bg-emerald-50 text-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-400' :
@@ -761,7 +757,7 @@ const ProviderDocuments = () => {
                   <motion.button
                     whileTap={{ scale: 0.95 }}
                     onClick={startRecordingFlow}
-                    className="flex items-center gap-1.5 rounded-xl px-4 py-2 text-[10px] font-black uppercase tracking-widest transition-all shadow-sm bg-primary text-white hover:bg-emerald-700"
+                    className="flex items-center gap-1.5 rounded-xl px-4 py-2 text-[11px] font-semibold transition-all shadow-sm bg-primary text-white hover:bg-blue-700"
                   >
                     <Camera className="h-3.5 w-3.5" />
                     {liveVideoDoc?.status === 'rejected' ? 'Retake Video' : liveVideoDoc ? 'Retake Video' : 'Start Verification'}
@@ -792,7 +788,7 @@ const ProviderDocuments = () => {
 
             return (
               <motion.div key={doc.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }}
-                className={`rounded-[24px] border border-border bg-card p-4 transition-all ${isVerified ? 'border-emerald-500/10' : ''}`}>
+                className={`rounded-2xl border border-border bg-card p-4 transition-all ${isVerified ? 'border-emerald-500/10' : ''}`}>
                 <div className="flex flex-col space-y-3">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div className="flex items-start sm:items-center gap-3 w-full sm:w-auto">
@@ -801,18 +797,18 @@ const ProviderDocuments = () => {
                       </div>
                       <div className="min-w-0 text-left flex flex-col items-start">
                         <div className="flex flex-wrap items-center gap-1.5 leading-none mb-1.5">
-                          <h3 className="text-sm font-black text-foreground uppercase tracking-tight">{doc.label}</h3>
-                          {doc.required && <span className="text-[8px] font-black text-rose-500 uppercase bg-rose-50 px-1 py-0.5 rounded">Required</span>}
+                          <h3 className="text-sm font-semibold text-foreground tracking-tight">{doc.label}</h3>
+                          {doc.required && <span className="text-[10.5px] font-semibold text-rose-500 bg-rose-50 px-1 py-0.5 rounded">Required</span>}
                         </div>
                         {uploaded ? (
                           <div className="flex items-center gap-2">
-                            <span className={`flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[9px] font-black uppercase tracking-wider ${statusConfig[uploaded.status]?.color} border border-transparent`}>
+                            <span className={`flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[10.5px] font-semibold ${statusConfig[uploaded.status]?.color} border border-transparent`}>
                               <StatusIcon className="h-3 w-3" />
                               {statusConfig[uploaded.status]?.label}
                             </span>
                           </div>
                         ) : (
-                          <p className="text-[10px] text-muted-foreground font-bold opacity-60 uppercase tracking-widest leading-none">Not uploaded</p>
+                          <p className="text-[11px] text-muted-foreground font-bold opacity-60 leading-none">Not uploaded</p>
                         )}
                       </div>
                     </div>
@@ -831,7 +827,7 @@ const ProviderDocuments = () => {
                         <div className="p-2"><Loader2 className="h-5 w-5 animate-spin text-primary" /></div>
                       ) : !isVerified ? (
                         <motion.button whileTap={{ scale: 0.95 }} onClick={() => handleUploadClick(doc.id)}
-                          className={`flex items-center gap-1.5 rounded-xl px-4 py-2 text-[10px] font-black uppercase tracking-widest transition-all shadow-sm ${uploaded?.status === 'rejected' ? 'bg-rose-500 text-white hover:bg-rose-600' : 'bg-primary text-white hover:bg-emerald-700'}`}>
+                          className={`flex items-center gap-1.5 rounded-xl px-4 py-2 text-[11px] font-semibold transition-all shadow-sm ${uploaded?.status === 'rejected' ? 'bg-rose-500 text-white hover:bg-rose-600' : 'bg-primary text-white hover:bg-emerald-700'}`}>
                           <Upload className="h-3.5 w-3.5" /> {uploaded?.status === 'rejected' ? 'Re-upload' : 'Upload'}
                         </motion.button>
                       ) : (
@@ -854,20 +850,20 @@ const ProviderDocuments = () => {
         </div>
 
         {/* Info Card */}
-        <div className="rounded-3xl border border-amber-200 bg-amber-50/50 p-5 flex items-start gap-4">
+        <div className="rounded-2xl border border-amber-200 bg-amber-50/50 p-5 flex items-start gap-4">
           <div className="h-10 w-10 rounded-2xl bg-amber-100 flex items-center justify-center shrink-0">
             <AlertTriangle className="h-5 w-5 text-amber-600" />
           </div>
           <div className="text-left">
-            <p className="text-xs font-black text-amber-800 uppercase tracking-widest mb-1">Important Protection</p>
+            <p className="text-xs font-semibold text-amber-800 mb-1">Important Protection</p>
             <p className="text-[11px] text-amber-700 font-medium leading-relaxed">All data is encrypted. Required documents must be verified before payouts are enabled. Verification usually takes 24-48 business hours.</p>
           </div>
         </div>
 
         {/* Validation Errors Box */}
         {provider?.providerCategory === 'sewak' && getMissingValidationErrors().length > 0 && provider?.kycSubmitted && (
-          <div className="rounded-3xl border border-rose-200 bg-rose-50/50 p-5 flex flex-col gap-2 text-left">
-            <div className="flex items-center gap-2 text-rose-800 text-xs font-black uppercase tracking-wider">
+          <div className="rounded-2xl border border-rose-200 bg-rose-50/50 p-5 flex flex-col gap-2 text-left">
+            <div className="flex items-center gap-2 text-rose-800 text-xs font-semibold">
               <AlertTriangle className="h-4.5 w-4.5 text-rose-600" />
               <span>Missing/Rejected Requirements</span>
             </div>
@@ -886,15 +882,15 @@ const ProviderDocuments = () => {
               whileTap={{ scale: 0.98 }}
               onClick={handleSubmitKyc}
               disabled={!canSubmit}
-              className={`w-full h-16 rounded-[24px] font-black text-sm uppercase tracking-widest flex items-center justify-center gap-3 transition-all ${canSubmit
-                  ? 'bg-emerald-600 text-white shadow-xl shadow-emerald-500/20 hover:bg-emerald-700'
+              className={`w-full h-16 rounded-xl font-semibold text-sm flex items-center justify-center gap-3 transition-all ${canSubmit
+                  ? 'bg-blue-600 text-white shadow-sm hover:bg-blue-700'
                   : 'bg-muted text-muted-foreground opacity-50 cursor-not-allowed'
                 }`}
             >
               <CheckCircle2 className="h-5 w-5" />
               <span>Finish & Submit Identity</span>
             </motion.button>
-            <p className="text-[9px] text-center text-muted-foreground font-black uppercase tracking-[0.2em] mt-4 px-10 leading-relaxed">
+            <p className="text-[10.5px] text-center text-muted-foreground font-semibold mt-4 px-10 leading-relaxed">
               By submitting, you agree that the information provided is accurate and belongs to you.
             </p>
           </div>
@@ -910,8 +906,8 @@ const ProviderDocuments = () => {
             {/* Header Summary Row */}
             <div className="w-full flex justify-between items-center max-w-lg">
               <div className="text-left">
-                <h3 className="text-white text-lg font-black tracking-tight">Live Video Verification</h3>
-                <p className="text-slate-400 text-[10px] font-black uppercase tracking-widest mt-0.5">Attempt {attempts} of 5</p>
+                <h3 className="text-white text-lg font-semibold tracking-tight">Live Video Verification</h3>
+                <p className="text-slate-400 text-[11px] font-semibold mt-0.5">Attempt {attempts} of 5</p>
               </div>
               {recordingState !== 'recording' && recordingState !== 'uploading' && (
                 <button
@@ -926,11 +922,11 @@ const ProviderDocuments = () => {
             {/* Language Selector Selector */}
             {recordingState === 'ready' && (
               <div className="w-full max-w-lg flex gap-2 justify-start items-center border-b border-slate-900 pb-3">
-                <span className="text-[9px] font-black uppercase tracking-widest text-slate-500 mr-2">Script Language:</span>
+                <span className="text-[10.5px] font-semibold text-slate-500 mr-2">Script Language:</span>
                 <button
                   onClick={() => handleLangChange('en')}
-                  className={`px-3.5 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-wider transition-all border ${scriptLang === 'en'
-                      ? 'bg-primary text-white border-primary shadow-md shadow-emerald-950/20'
+                  className={`px-3.5 py-1.5 rounded-lg text-[11px] font-semibold transition-all border ${scriptLang === 'en'
+                      ? 'bg-primary text-white border-primary shadow-md shadow-blue-950/20'
                       : 'bg-slate-900 text-slate-400 border-slate-800 hover:text-white'
                     }`}
                 >
@@ -938,8 +934,8 @@ const ProviderDocuments = () => {
                 </button>
                 <button
                   onClick={() => handleLangChange('hi')}
-                  className={`px-3.5 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-wider transition-all border ${scriptLang === 'hi'
-                      ? 'bg-primary text-white border-primary shadow-md shadow-emerald-950/20'
+                  className={`px-3.5 py-1.5 rounded-lg text-[11px] font-semibold transition-all border ${scriptLang === 'hi'
+                      ? 'bg-primary text-white border-primary shadow-md shadow-blue-950/20'
                       : 'bg-slate-900 text-slate-400 border-slate-800 hover:text-white'
                     }`}
                 >
@@ -949,7 +945,7 @@ const ProviderDocuments = () => {
             )}
 
             {/* Camera/Preview Area */}
-            <div className="w-full max-w-lg aspect-[4/3] rounded-[32px] bg-slate-900 overflow-hidden relative border border-slate-800 shadow-2xl flex items-center justify-center">
+            <div className="w-full max-w-lg aspect-[4/3] rounded-2xl bg-slate-900 overflow-hidden relative border border-slate-800 shadow-2xl flex items-center justify-center">
               {recordingState === 'permissions' && (
                 <div className="text-center p-6 space-y-3">
                   <Loader2 className="h-10 w-10 animate-spin text-primary mx-auto" />
@@ -960,10 +956,10 @@ const ProviderDocuments = () => {
               {errorMsg && (
                 <div className="text-center p-6 space-y-3 text-rose-500">
                   <AlertTriangle className="h-10 w-10 mx-auto" />
-                  <p className="text-sm font-black leading-relaxed">{errorMsg}</p>
+                  <p className="text-sm font-semibold leading-relaxed">{errorMsg}</p>
                   <button
                     onClick={startRecordingFlow}
-                    className="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white font-bold rounded-xl text-xs uppercase shadow-sm"
+                    className="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white font-bold rounded-xl text-xs shadow-sm"
                   >
                     Try Again
                   </button>
@@ -992,7 +988,7 @@ const ProviderDocuments = () => {
 
               {/* Timer Overlay */}
               {recordingState === 'recording' && (
-                <div className="absolute top-4 right-4 bg-rose-600/90 text-white font-black text-xs px-3 py-1.5 rounded-full flex items-center gap-1.5 shadow-lg border border-rose-500/30 animate-pulse">
+                <div className="absolute top-4 right-4 bg-rose-600/90 text-white font-semibold text-xs px-3 py-1.5 rounded-full flex items-center gap-1.5 shadow-lg border border-rose-500/30 animate-pulse">
                   <span className="h-2 w-2 rounded-full bg-white animate-ping" />
                   <span>00:{recordingSeconds < 10 ? `0${recordingSeconds}` : recordingSeconds}</span>
                 </div>
@@ -1001,12 +997,12 @@ const ProviderDocuments = () => {
 
             {/* Script Area */}
             {generatedScript && (
-              <div className="w-full max-w-lg bg-slate-900 border border-slate-800 rounded-[28px] p-5 space-y-3 text-left">
-                <div className="flex justify-between items-center text-[10px] font-black uppercase text-slate-500 tracking-wider">
+              <div className="w-full max-w-lg bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3 text-left">
+                <div className="flex justify-between items-center text-[12.5px] text-slate-500">
                   <span>Verification Script (Read Out Loud)</span>
                   <span className="text-primary font-mono">Code: {generatedCode}</span>
                 </div>
-                <p className="text-slate-200 text-sm font-black leading-relaxed font-serif italic">
+                <p className="text-slate-200 text-sm font-semibold leading-relaxed font-serif">
                   "{generatedScript}"
                 </p>
               </div>
@@ -1017,7 +1013,7 @@ const ProviderDocuments = () => {
               {recordingState === 'ready' && (
                 <button
                   onClick={startRecording}
-                  className="w-full h-16 bg-rose-600 hover:bg-rose-700 text-white font-black text-sm uppercase tracking-widest rounded-2xl flex items-center justify-center gap-2 shadow-xl shadow-rose-600/20 active:scale-[0.99] transition-all"
+                  className="w-full h-16 bg-rose-600 hover:bg-rose-700 text-white font-semibold text-sm rounded-xl flex items-center justify-center gap-2 shadow-sm active:scale-[0.99] transition-all"
                 >
                   <span className="h-3 w-3 rounded-full bg-white mr-1 animate-pulse" />
                   Start Recording
@@ -1028,8 +1024,8 @@ const ProviderDocuments = () => {
                 <button
                   onClick={stopRecording}
                   disabled={recordingSeconds < 15}
-                  className={`w-full h-16 text-white font-black text-sm uppercase tracking-widest rounded-2xl flex items-center justify-center gap-2 transition-all ${recordingSeconds >= 15
-                      ? 'bg-slate-800 hover:bg-slate-700 shadow-xl shadow-slate-900/45 cursor-pointer'
+                  className={`w-full h-16 text-white font-semibold text-sm rounded-2xl flex items-center justify-center gap-2 transition-all ${recordingSeconds >= 15
+                      ? 'bg-slate-800 hover:bg-slate-700 shadow-sm cursor-pointer'
                       : 'bg-slate-900/50 text-slate-500 cursor-not-allowed border border-slate-800'
                     }`}
                 >
@@ -1048,13 +1044,13 @@ const ProviderDocuments = () => {
                 <div className="grid grid-cols-2 gap-3 w-full">
                   <button
                     onClick={retakeRecording}
-                    className="h-16 bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 font-black text-xs uppercase tracking-widest rounded-2xl transition-all"
+                    className="h-16 bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 font-semibold text-xs rounded-2xl transition-all"
                   >
                     Retake Recording
                   </button>
                   <button
                     onClick={uploadRecording}
-                    className="h-16 bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs uppercase tracking-widest rounded-2xl shadow-xl shadow-emerald-600/25 transition-all"
+                    className="h-16 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs rounded-2xl shadow-sm transition-all"
                   >
                     Upload Video
                   </button>
@@ -1065,8 +1061,8 @@ const ProviderDocuments = () => {
                 <div className="w-full bg-slate-900 border border-slate-800 p-5 rounded-2xl flex items-center gap-4 text-left">
                   <Loader2 className="h-6 w-6 animate-spin text-primary shrink-0" />
                   <div>
-                    <p className="text-xs font-black text-white uppercase tracking-wider">Uploading verification video...</p>
-                    <p className="text-[10px] text-slate-400 font-medium">Please do not close this window or refresh.</p>
+                    <p className="text-xs font-semibold text-white">Uploading verification video...</p>
+                    <p className="text-[11px] text-slate-400 font-medium">Please do not close this window or refresh.</p>
                   </div>
                 </div>
               )}
@@ -1080,11 +1076,11 @@ const ProviderDocuments = () => {
         {previewVideoModal && (
           <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
             <div className="absolute inset-0" onClick={() => setPreviewVideoModal(null)} />
-            <div className="relative w-full max-w-xl bg-white rounded-[2rem] shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200">
+            <div className="relative w-full max-w-xl bg-white rounded-2xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200">
               <div className="flex items-center justify-between px-6 py-5 border-b border-slate-100">
                 <div className="text-left">
-                  <h3 className="text-lg font-black text-slate-900">Live Verification Video</h3>
-                  <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-0.5">KYC Live Record</p>
+                  <h3 className="text-lg font-semibold text-slate-900">Live Verification Video</h3>
+                  <p className="text-[11px] font-bold text-slate-400 mt-0.5">KYC Live Record</p>
                 </div>
                 <button onClick={() => setPreviewVideoModal(null)} className="h-8 w-8 flex items-center justify-center rounded-xl bg-slate-100 text-slate-400 hover:bg-slate-200 transition-colors">
                   <XCircle className="h-5 w-5" />
@@ -1103,11 +1099,11 @@ const ProviderDocuments = () => {
         {previewDocModal && (
           <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
             <div className="absolute inset-0" onClick={() => setPreviewDocModal(null)} />
-            <div className="relative w-full max-w-xl bg-white rounded-[2rem] shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200">
+            <div className="relative w-full max-w-xl bg-white rounded-2xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200">
               <div className="flex items-center justify-between px-6 py-5 border-b border-slate-100">
                 <div className="text-left">
-                  <h3 className="text-lg font-black text-slate-900">Document Preview</h3>
-                  <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-0.5">Uploaded File</p>
+                  <h3 className="text-lg font-semibold text-slate-900">Document Preview</h3>
+                  <p className="text-[11px] font-bold text-slate-400 mt-0.5">Uploaded File</p>
                 </div>
                 <button onClick={() => setPreviewDocModal(null)} className="h-8 w-8 flex items-center justify-center rounded-xl bg-slate-100 text-slate-400 hover:bg-slate-200 transition-colors">
                   <XCircle className="h-5 w-5" />
@@ -1116,11 +1112,11 @@ const ProviderDocuments = () => {
               <div className="p-6 bg-slate-50 flex items-center justify-center rounded-b-[2rem] min-h-[300px]">
                 {previewDocModal === 'API_Verified' ? (
                   <div className="flex flex-col items-center justify-center space-y-4 text-slate-500">
-                    <div className="h-16 w-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center">
+                    <div className="h-16 w-16 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center">
                       <ShieldCheck className="h-8 w-8" />
                     </div>
                     <div className="text-center">
-                      <h4 className="font-black text-slate-800 text-sm">Automatically Verified</h4>
+                      <h4 className="font-semibold text-slate-800 text-sm">Automatically Verified</h4>
                       <p className="text-xs font-medium text-slate-500 max-w-xs mt-1">This document was verified instantly using your provided ID number. No physical file is available for preview.</p>
                     </div>
                   </div>

@@ -83,14 +83,14 @@ const ExpiryCountdown = ({ expiry }) => {
   }, [expiry]);
 
   if (timeLeft === 0)
-    return <span className="text-[9px] text-rose-500 font-bold">Expired</span>;
+    return <span className="text-[10.5px] text-rose-500 font-bold">Expired</span>;
   const h = Math.floor(timeLeft / 3600000);
   const m = Math.floor((timeLeft % 3600000) / 60000);
   const label = h > 0 ? `${h}h ${m}m left` : `${m}m left`;
   const urgent = timeLeft < 2 * 3600000;
   return (
     <span
-      className={`text-[9px] font-bold flex items-center gap-1 ${urgent ? "text-rose-500" : "text-slate-400"}`}
+      className={`text-[10.5px] font-bold flex items-center gap-1 ${urgent ? "text-rose-500" : "text-slate-400"}`}
     >
       <Clock className="h-2.5 w-2.5" />
       {label}
@@ -129,8 +129,8 @@ const MeetOtpBox = ({ leadId, onVerified }) => {
   };
 
   return (
-    <form onSubmit={verify} className="rounded-xl border border-violet-200 bg-violet-50/60 p-3 dark:border-violet-900/50 dark:bg-violet-950/20" data-meet-otp>
-      <p className="text-[10px] font-black uppercase tracking-widest text-violet-700 dark:text-violet-300">Met the customer?</p>
+    <form onSubmit={verify} className="rounded-xl border border-blue-200 bg-blue-50/60 p-3 dark:border-blue-900/50 dark:bg-blue-950/20" data-meet-otp>
+      <p className="text-[11px] font-semibold text-blue-700 dark:text-blue-300">Met the customer?</p>
       <p className="mt-0.5 text-[11px] font-medium text-slate-600 dark:text-slate-400">Ask them for the 4-digit OTP in their My Leads, and enter it here.</p>
       <div className="mt-2 flex gap-2">
         <input
@@ -141,9 +141,9 @@ const MeetOtpBox = ({ leadId, onVerified }) => {
           maxLength={4}
           placeholder="• • • •"
           aria-label="Customer OTP"
-          className="h-11 w-full min-w-0 rounded-xl border border-slate-200 bg-white px-3 text-center text-lg font-black tracking-[0.5em] text-slate-900 outline-none focus:border-violet-500 dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+          className="h-11 w-full min-w-0 rounded-xl border border-slate-200 bg-white px-3 text-center text-lg font-semibold text-slate-900 outline-none focus:border-blue-500 dark:border-slate-700 dark:bg-slate-900 dark:text-white"
         />
-        <button type="submit" disabled={busy || otp.length !== 4} className="h-11 shrink-0 rounded-xl bg-violet-600 px-4 text-[11px] font-black uppercase tracking-widest text-white disabled:opacity-50">
+        <button type="submit" disabled={busy || otp.length !== 4} className="h-11 shrink-0 rounded-xl bg-blue-600 px-4 text-[11px] font-semibold text-white disabled:opacity-50">
           {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : "Verify"}
         </button>
       </div>
@@ -163,27 +163,27 @@ const LeadCard = ({ lead, onUnlock, onDispute, onBook, onRefresh }) => {
       <div className="px-5 pt-5 pb-4 space-y-3">
         {/* Badges row */}
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-[9px] font-mono font-bold text-slate-400 bg-slate-50 dark:bg-slate-800 px-2 py-0.5 rounded border border-slate-100 dark:border-slate-700">
+          <span className="text-[10.5px] font-mono font-bold text-slate-400 bg-slate-50 dark:bg-slate-800 px-2 py-0.5 rounded border border-slate-100 dark:border-slate-700">
             #{lead._id?.substring(lead._id.length - 6).toUpperCase()}
           </span>
           <span
-            className={`text-[9px] font-black px-2 py-0.5 rounded border uppercase tracking-widest ${conf.color}`}
+            className={`text-[10.5px] font-semibold px-2 py-0.5 rounded border ${conf.color}`}
           >
             {conf.label}
           </span>
           {lead.distance && (
-            <span className="text-[9px] font-black text-violet-600 bg-violet-50 px-2 py-0.5 rounded border border-violet-100 uppercase tracking-widest flex items-center gap-1">
+            <span className="text-[10.5px] font-semibold text-blue-600 bg-blue-50 px-2 py-0.5 rounded border border-blue-100 flex items-center gap-1">
               <MapPin className="h-2.5 w-2.5" />
               {lead.distance}
             </span>
           )}
           {isUnlocked && (
-            <span className="text-[9px] font-black text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-100 uppercase tracking-widest flex items-center gap-1">
+            <span className="text-[10.5px] font-semibold text-blue-700 bg-blue-50 px-2 py-0.5 rounded border border-blue-100 flex items-center gap-1">
               <Unlock className="h-2.5 w-2.5" /> Unlocked
             </span>
           )}
           {lead.categoryId?.name && (
-            <span className="text-[9px] font-black text-slate-500 bg-slate-50 px-2 py-0.5 rounded border border-slate-100 uppercase tracking-widest">
+            <span className="text-[10.5px] font-semibold text-slate-500 bg-slate-50 px-2 py-0.5 rounded border border-slate-100">
               {lead.categoryId.name}
             </span>
           )}
@@ -191,7 +191,7 @@ const LeadCard = ({ lead, onUnlock, onDispute, onBook, onRefresh }) => {
 
         {/* Title and schedule */}
         <div>
-          <h3 className="text-base font-black text-slate-900 dark:text-white leading-tight">
+          <h3 className="text-base font-semibold text-slate-900 dark:text-white leading-tight">
             {lead.requirementTitle ||
               lead.requirementForm?.description?.slice(0, 80) ||
               lead.service ||
@@ -200,7 +200,7 @@ const LeadCard = ({ lead, onUnlock, onDispute, onBook, onRefresh }) => {
           <div className="flex flex-col gap-1 mt-2">
             <div className="flex flex-wrap gap-3 items-center">
               {(lead.preferredDate || lead.requirementForm?.preferredDate) && (
-                <p className="text-[10px] font-bold text-slate-400 flex items-center gap-1">
+                <p className="text-[11px] font-bold text-slate-400 flex items-center gap-1">
                   <Calendar className="h-3 w-3" />
                   Schedule:{" "}
                   {lead.preferredDate || lead.requirementForm?.preferredDate}
@@ -215,7 +215,7 @@ const LeadCard = ({ lead, onUnlock, onDispute, onBook, onRefresh }) => {
                 )}
             </div>
             {lead.createdAt && (
-              <p className="text-[9px] font-black text-violet-600 dark:text-violet-450 flex items-center gap-1 uppercase tracking-wider">
+              <p className="text-[10.5px] font-semibold text-blue-600 dark:text-blue-450 flex items-center gap-1">
                 <Clock className="h-3 w-3" />
                 Generated:{" "}
                 {new Date(lead.createdAt).toLocaleDateString("en-IN", {
@@ -236,7 +236,7 @@ const LeadCard = ({ lead, onUnlock, onDispute, onBook, onRefresh }) => {
 
         {/* Requirement preview */}
         <div className="bg-slate-50/70 dark:bg-slate-800/50 rounded-xl px-4 py-3 border border-slate-100 dark:border-slate-700/50">
-          <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1.5 flex items-center gap-1">
+          <p className="text-[10.5px] font-semibold text-slate-400 mb-1.5 flex items-center gap-1">
             <FileText className="h-3 w-3" /> Requirement
           </p>
           <p className="text-xs font-medium text-slate-600 dark:text-slate-300 line-clamp-3">
@@ -249,15 +249,15 @@ const LeadCard = ({ lead, onUnlock, onDispute, onBook, onRefresh }) => {
         {/* Dynamic answers preview (first 2) */}
         {lead.dynamicAnswersPreview?.length > 0 && (
           <div className="space-y-1.5">
-            <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest">
+            <p className="text-[10.5px] font-semibold text-slate-400">
               Key Details
             </p>
             {lead.dynamicAnswersPreview.map((a) => (
               <div key={a.fieldId} className="flex gap-2 items-start">
-                <span className="text-[9px] font-bold text-slate-400 w-20 shrink-0 truncate">
+                <span className="text-[10.5px] font-bold text-slate-400 w-20 shrink-0 truncate">
                   {a.label}:
                 </span>
-                <span className="text-[10px] font-medium text-slate-700 dark:text-slate-300 line-clamp-1 flex-1">
+                <span className="text-[11px] font-medium text-slate-700 dark:text-slate-300 line-clamp-1 flex-1">
                   {Array.isArray(a.value)
                     ? a.value.join(", ")
                     : String(a.value)}
@@ -269,7 +269,7 @@ const LeadCard = ({ lead, onUnlock, onDispute, onBook, onRefresh }) => {
 
         {/* Attachments badge */}
         {lead.attachments?.length > 0 && (
-          <p className="text-[9px] font-bold text-slate-400 flex items-center gap-1">
+          <p className="text-[10.5px] font-bold text-slate-400 flex items-center gap-1">
             📎 {lead.attachments.length} attachment
             {lead.attachments.length !== 1 ? "s" : ""}
           </p>
@@ -277,13 +277,13 @@ const LeadCard = ({ lead, onUnlock, onDispute, onBook, onRefresh }) => {
 
         {/* Unlocked customer details */}
         {isUnlocked && (
-          <div className="bg-emerald-50/60 dark:bg-emerald-900/10 border border-emerald-100 dark:border-emerald-900/30 rounded-xl px-4 py-3 space-y-3">
-            <p className="text-[9px] font-black text-emerald-700 dark:text-emerald-400 uppercase tracking-widest flex items-center gap-1">
+          <div className="bg-blue-50/60 dark:bg-blue-900/10 border border-blue-100 dark:border-blue-900/30 rounded-xl px-4 py-3 space-y-3">
+            <p className="text-[10.5px] font-semibold text-blue-700 dark:text-blue-400 flex items-center gap-1">
               <CheckCircle2 className="h-3 w-3" /> Customer Contact Revealed
             </p>
             <div className="grid grid-cols-1 gap-2">
               <div className="flex items-center gap-2">
-                <span className="text-[9px] font-black text-slate-400 w-12">
+                <span className="text-[10.5px] font-semibold text-slate-400 w-12">
                   Name
                 </span>
                 <span className="text-sm font-bold text-slate-800 dark:text-white">
@@ -291,12 +291,12 @@ const LeadCard = ({ lead, onUnlock, onDispute, onBook, onRefresh }) => {
                 </span>
               </div>
               <div className="flex items-center gap-2">
-                <span className="text-[9px] font-black text-slate-400 w-12">
+                <span className="text-[10.5px] font-semibold text-slate-400 w-12">
                   Phone
                 </span>
                 <a
                   href={`tel:${lead.customer?.mobile}`}
-                  className="text-sm font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5 hover:underline"
+                  className="text-sm font-bold text-blue-600 dark:text-blue-400 flex items-center gap-1.5 hover:underline"
                 >
                   <Phone className="h-3.5 w-3.5" />
                   {lead.customer?.mobile}
@@ -304,12 +304,12 @@ const LeadCard = ({ lead, onUnlock, onDispute, onBook, onRefresh }) => {
               </div>
               {lead.customer?.email && (
                 <div className="flex items-center gap-2">
-                  <span className="text-[9px] font-black text-slate-400 w-12">
+                  <span className="text-[10.5px] font-semibold text-slate-400 w-12">
                     Email
                   </span>
                   <a
                     href={`mailto:${lead.customer?.email}`}
-                    className="text-xs font-medium text-violet-600 flex items-center gap-1.5 hover:underline"
+                    className="text-xs font-medium text-blue-600 flex items-center gap-1.5 hover:underline"
                   >
                     <Mail className="h-3 w-3" />
                     {lead.customer?.email}
@@ -318,7 +318,7 @@ const LeadCard = ({ lead, onUnlock, onDispute, onBook, onRefresh }) => {
               )}
               {(lead.locationDetail?.city || lead.requirementForm?.address) && (
                 <div className="flex items-start gap-2 mt-1">
-                  <span className="text-[9px] font-black text-slate-400 w-12 mt-0.5">
+                  <span className="text-[10.5px] font-semibold text-slate-400 w-12 mt-0.5">
                     Address
                   </span>
                   <div className="flex-1">
@@ -352,7 +352,7 @@ const LeadCard = ({ lead, onUnlock, onDispute, onBook, onRefresh }) => {
                             : `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
                           window.open(url, "_blank");
                         }}
-                        className="inline-flex items-center gap-1.5 text-[9px] font-black text-emerald-700 bg-emerald-100 px-3 py-1.5 rounded-lg uppercase tracking-widest mt-1.5 hover:bg-emerald-200 transition-colors"
+                        className="inline-flex items-center gap-1.5 text-[10.5px] font-semibold text-blue-700 bg-blue-100 px-3 py-1.5 rounded-lg mt-1.5 hover:bg-blue-200 transition-colors"
                       >
                         <MapPin className="h-2.5 w-2.5" /> Open in Maps
                       </button>
@@ -369,7 +369,7 @@ const LeadCard = ({ lead, onUnlock, onDispute, onBook, onRefresh }) => {
       {isUnlocked && (!lead.disputeStatus || lead.disputeStatus === "none") && (
         <div className="px-5 pb-4">
           {lead.myMeetVerified ? (
-            <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-[11px] font-black uppercase tracking-widest text-emerald-700 dark:border-emerald-900/50 dark:bg-emerald-950/30 dark:text-emerald-400" data-meet-verified>
+            <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-[11px] font-semibold text-emerald-700 dark:border-emerald-900/50 dark:bg-emerald-950/30 dark:text-emerald-400" data-meet-verified>
               <CheckCircle2 className="h-4 w-4" /> Meeting confirmed with customer OTP
             </div>
           ) : (
@@ -383,23 +383,23 @@ const LeadCard = ({ lead, onUnlock, onDispute, onBook, onRefresh }) => {
       {isUnlocked && (!lead.disputeStatus || lead.disputeStatus === "none") && (
         <div className="px-5 pb-4" data-lead-booking>
           {lead.myBooking ? (
-            <div className="flex items-center justify-between gap-3 rounded-xl border border-emerald-200 dark:border-emerald-900/50 bg-emerald-50 dark:bg-emerald-950/30 p-3">
+            <div className="flex items-center justify-between gap-3 rounded-xl border border-blue-200 dark:border-blue-900/50 bg-blue-50 dark:bg-blue-950/30 p-3">
               <div className="min-w-0">
-                <p className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest text-emerald-700 dark:text-emerald-400">
+                <p className="flex items-center gap-1.5 text-[11px] font-semibold text-blue-700 dark:text-blue-400">
                   <CheckCircle2 className="h-3 w-3" /> Booking created
                 </p>
                 <p className="mt-0.5 text-xs font-bold text-slate-700 dark:text-slate-300">
                   {lead.myBooking.bookingDate} · {lead.myBooking.bookingTime} · ₹{lead.myBooking.totalAmount}
                 </p>
               </div>
-              <Link to="/provider/bookings" className="shrink-0 rounded-xl bg-emerald-600 px-3 py-2 text-[10px] font-black uppercase tracking-widest text-white hover:bg-emerald-700">
+              <Link to="/provider/bookings" className="shrink-0 rounded-xl bg-blue-600 px-3 py-2 text-[11px] font-semibold text-white hover:bg-blue-700">
                 View
               </Link>
             </div>
           ) : (
             <button
               onClick={() => onBook(lead)}
-              className="w-full flex items-center justify-center gap-2 rounded-xl bg-violet-600 hover:bg-violet-700 py-3 text-xs font-black uppercase tracking-widest text-white transition-all active:scale-95 shadow-lg shadow-violet-600/20"
+              className="w-full flex items-center justify-center gap-2 rounded-xl bg-blue-600 hover:bg-blue-700 py-3 text-[14.5px] font-semibold text-white transition-all active:scale-95 shadow-sm"
             >
               <Calendar className="h-4 w-4" /> Create Booking
             </button>
@@ -410,13 +410,13 @@ const LeadCard = ({ lead, onUnlock, onDispute, onBook, onRefresh }) => {
       {/* Bottom action strip */}
       <div className="px-5 pb-5 flex flex-row items-center justify-between gap-3 border-t border-slate-50 dark:border-slate-800 pt-4">
         <div>
-          <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest">
+          <p className="text-[10.5px] font-semibold text-slate-400">
             Unlock Fee
           </p>
-          <p className="text-xl font-black text-slate-900 dark:text-white">
+          <p className="text-xl font-semibold text-slate-900 dark:text-white">
             ₹{lead.leadPrice || 0}
           </p>
-          <p className="text-[9px] text-slate-400 font-medium mt-0.5">
+          <p className="text-[10.5px] text-slate-400 font-medium mt-0.5">
             {lead.unlockedProviders?.length || 0} / {lead.maxUnlockLimit}{" "}
             unlocked
           </p>
@@ -427,7 +427,7 @@ const LeadCard = ({ lead, onUnlock, onDispute, onBook, onRefresh }) => {
             ["available", "partially_unlocked"].includes(lead.status) && (
               <button
                 onClick={() => onUnlock(lead._id, lead.leadPrice)}
-                className="flex items-center gap-2 px-5 py-2.5 bg-emerald-500 hover:bg-emerald-600 text-white rounded-xl text-[10px] font-black uppercase tracking-widest transition-all active:scale-95 shadow-lg shadow-emerald-500/20"
+                className="flex items-center gap-2 px-5 py-2.5 bg-blue-500 hover:bg-blue-600 text-white rounded-xl text-[11px] font-semibold transition-all active:scale-95 shadow-sm"
               >
                 Unlock <ArrowRight className="h-3.5 w-3.5" />
               </button>
@@ -435,18 +435,18 @@ const LeadCard = ({ lead, onUnlock, onDispute, onBook, onRefresh }) => {
           {isUnlocked && lead.disputeStatus === "none" && (
             <button
               onClick={() => onDispute(lead._id)}
-              className="flex items-center gap-1.5 px-4 py-2.5 bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-600 rounded-xl text-[9px] font-black uppercase tracking-widest transition-all active:scale-95"
+              className="flex items-center gap-1.5 px-4 py-2.5 bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-600 rounded-xl text-[10.5px] font-semibold transition-all active:scale-95"
             >
               <AlertTriangle className="h-3 w-3" /> Dispute
             </button>
           )}
           {lead.disputeStatus && lead.disputeStatus !== "none" && (
-            <span className="text-[9px] font-black text-orange-600 bg-orange-50 border border-orange-200 px-3 py-2 rounded-xl uppercase tracking-widest">
+            <span className="text-[10.5px] font-semibold text-orange-600 bg-orange-50 border border-orange-200 px-3 py-2 rounded-xl">
               Dispute: {lead.disputeStatus}
             </span>
           )}
           {isUnlocked && lead.status === "fully_unlocked" && (
-            <span className="text-[9px] font-black text-slate-400 flex items-center gap-1">
+            <span className="text-[10.5px] font-semibold text-slate-400 flex items-center gap-1">
               <Lock className="h-3 w-3" /> Lead Closed
             </span>
           )}
@@ -739,54 +739,54 @@ const ProviderLeads = () => {
     <div className="min-h-[100dvh] bg-background pb-24 transition-colors duration-500">
       <ProviderTopNav />
 
-      <main className="container max-w-3xl px-4 py-6 space-y-5 animate-in fade-in duration-500">
+      <main className="mx-auto max-w-3xl px-4 pb-6 pt-3 md:pt-8 space-y-5 animate-in fade-in duration-500">
         <LeadReadinessBanner />
         {/* Header */}
         <div className="flex items-center justify-between">
           <div>
-            <p className="text-[10px] font-black uppercase tracking-[0.2em] text-violet-600 dark:text-violet-400 flex items-center gap-1.5">
+            <p className="text-[11px] font-semibold text-blue-600 dark:text-blue-400 flex items-center gap-1.5">
               <Sparkles className="h-3.5 w-3.5" /> Lead Marketplace
             </p>
-            <h1 className="text-2xl font-black tracking-tight text-slate-900 dark:text-white">
+            <h1 className="sr-only">
               Available Leads
             </h1>
           </div>
           <button
             onClick={() => fetchLeadsAndWallet(false)}
-            className="flex items-center gap-2 h-10 px-4 rounded-xl bg-white dark:bg-slate-900 border border-border shadow-sm hover:shadow-md text-[10px] font-black uppercase tracking-widest text-slate-600 dark:text-slate-300 transition-all active:scale-95"
+            className="flex items-center gap-2 h-10 px-4 rounded-xl bg-white dark:bg-slate-900 border border-border shadow-sm hover:shadow-md text-[11px] font-semibold text-slate-600 dark:text-slate-300 transition-all active:scale-95"
           >
             <RefreshCcw
-              className={`h-3.5 w-3.5 ${loading || tabLoading ? "animate-spin text-violet-600" : ""}`}
+              className={`h-3.5 w-3.5 ${loading || tabLoading ? "animate-spin text-blue-600" : ""}`}
             />{" "}
             Refresh
           </button>
         </div>
 
         {/* Wallet Balance */}
-        <div className="bg-white dark:bg-slate-900/50 border border-violet-100 dark:border-white/5 rounded-2xl p-5 flex items-center justify-between gap-4 shadow-sm">
+        <div className="bg-white dark:bg-slate-900/50 border border-blue-100 dark:border-white/5 rounded-2xl p-5 flex items-center justify-between gap-4 shadow-sm">
           <div className="flex items-center gap-4">
-            <div className="h-12 w-12 rounded-xl bg-violet-50 dark:bg-violet-900/20 border border-violet-100 flex items-center justify-center shrink-0">
-              <Wallet className="h-5 w-5 text-violet-600 dark:text-violet-400" />
+            <div className="h-12 w-12 rounded-xl bg-blue-50 dark:bg-blue-900/20 border border-blue-100 flex items-center justify-center shrink-0">
+              <Wallet className="h-5 w-5 text-blue-600 dark:text-blue-400" />
             </div>
             <div>
-              <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+              <p className="text-[11px] font-semibold text-slate-400">
                 Available Balance
               </p>
-              <p className="text-2xl font-black text-slate-900 dark:text-white tracking-tight">
+              <p className="text-2xl font-semibold text-slate-900 dark:text-white tracking-tight">
                 ₹{walletBalance.toFixed(2)}
               </p>
-              <p className="text-[10px] text-slate-400 font-medium mt-0.5">
+              <p className="text-[11px] text-slate-400 font-medium mt-0.5">
                 Minimum balance required to unlock leads
               </p>
             </div>
           </div>
-          <IndianRupee className="h-8 w-8 text-violet-100 dark:text-violet-900/40 shrink-0" />
+          <IndianRupee className="h-8 w-8 text-blue-100 dark:text-blue-900/40 shrink-0" />
         </div>
 
         {/* Privacy Notice */}
         <div className="p-3 bg-amber-50 border border-amber-100 rounded-xl flex items-center gap-3">
           <Shield className="h-4 w-4 text-amber-600 shrink-0" />
-          <p className="text-[10px] font-medium text-amber-800">
+          <p className="text-[11px] font-medium text-amber-800">
             Customer contact details are masked until you unlock a lead. The
             platform does not charge any commission.
           </p>
@@ -798,9 +798,9 @@ const ProviderLeads = () => {
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
-              className={`flex-1 py-2.5 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all ${
+              className={`flex-1 py-2.5 rounded-xl text-[11px] font-semibold transition-all ${
                 activeTab === tab.id
-                  ? "bg-violet-600 text-white shadow-md shadow-violet-500/20"
+                  ? "bg-blue-600 text-white shadow-md shadow-blue-500/20"
                   : "bg-white dark:bg-slate-900 border border-border text-slate-500 hover:text-slate-900"
               }`}
             >
@@ -830,7 +830,7 @@ const ProviderLeads = () => {
               <div className="h-14 w-14 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-100 dark:border-slate-700 flex items-center justify-center">
                 <Briefcase className="h-7 w-7 text-slate-300 dark:text-slate-600" />
               </div>
-              <h3 className="text-base font-black text-slate-800 dark:text-white">
+              <h3 className="text-base font-semibold text-slate-800 dark:text-white">
                 {activeTab === "available"
                   ? "No Leads Available"
                   : activeTab === "unlocked"
@@ -844,7 +844,7 @@ const ProviderLeads = () => {
               </p>
               <button
                 onClick={() => fetchLeadsAndWallet(false)}
-                className="flex items-center gap-2 h-9 px-4 rounded-xl bg-violet-50 text-violet-600 hover:bg-violet-100 transition-colors text-[10px] font-black uppercase tracking-widest"
+                className="flex items-center gap-2 h-9 px-4 rounded-xl bg-blue-50 text-blue-600 hover:bg-blue-100 transition-colors text-[11px] font-semibold"
               >
                 <RefreshCcw
                   className={`h-3.5 w-3.5 ${loading || tabLoading ? "animate-spin" : ""}`}
@@ -872,17 +872,17 @@ const ProviderLeads = () => {
             <button
               disabled={page <= 1}
               onClick={() => setPage((p) => p - 1)}
-              className="px-5 py-2.5 rounded-xl border border-border bg-white dark:bg-slate-900 text-[10px] font-black uppercase tracking-widest text-slate-600 disabled:opacity-30 hover:shadow-sm transition-all"
+              className="px-5 py-2.5 rounded-xl border border-border bg-white dark:bg-slate-900 text-[11px] font-semibold text-slate-600 disabled:opacity-30 hover:shadow-sm transition-all"
             >
               ← Prev
             </button>
-            <span className="flex items-center px-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">
+            <span className="flex items-center px-4 text-[11px] font-semibold text-slate-400">
               {page} / {totalPages}
             </span>
             <button
               disabled={page >= totalPages}
               onClick={() => setPage((p) => p + 1)}
-              className="px-5 py-2.5 rounded-xl border border-border bg-white dark:bg-slate-900 text-[10px] font-black uppercase tracking-widest text-slate-600 disabled:opacity-30 hover:shadow-sm transition-all"
+              className="px-5 py-2.5 rounded-xl border border-border bg-white dark:bg-slate-900 text-[11px] font-semibold text-slate-600 disabled:opacity-30 hover:shadow-sm transition-all"
             >
               Next →
             </button>
@@ -898,11 +898,11 @@ const ProviderLeads = () => {
             onClick={() => !unlocking && setUnlockModal(null)}
           />
           <div className="relative w-full max-w-sm bg-white dark:bg-slate-900 rounded-2xl p-6 shadow-2xl space-y-4 border border-border">
-            <h3 className="text-base font-black text-slate-900 dark:text-white flex items-center justify-between gap-2">
+            <h3 className="text-base font-semibold text-slate-900 dark:text-white flex items-center justify-between gap-2">
               <span className="flex items-center gap-2">
-                <Unlock className="h-5 w-5 text-emerald-500" /> Confirm Unlock
+                <Unlock className="h-5 w-5 text-blue-500" /> Confirm Unlock
               </span>
-              <span className="text-[10px] font-mono font-bold text-slate-400 bg-slate-50 dark:bg-slate-800 px-2.5 py-1 rounded-xl border border-slate-100 dark:border-slate-700 shadow-sm">
+              <span className="text-[11px] font-mono font-bold text-slate-400 bg-slate-50 dark:bg-slate-800 px-2.5 py-1 rounded-xl border border-slate-100 dark:border-slate-700 shadow-sm">
                 #{unlockModal.leadId?.slice(-6).toUpperCase()}
               </span>
             </h3>
@@ -926,7 +926,7 @@ const ProviderLeads = () => {
               <button
                 onClick={handleUnlock}
                 disabled={unlocking}
-                className="flex-1 py-3 bg-emerald-500 hover:bg-emerald-600 text-white rounded-xl text-sm font-black transition-all active:scale-95 flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/20"
+                className="flex-1 py-3 bg-blue-500 hover:bg-blue-600 text-white rounded-xl text-sm font-semibold transition-all active:scale-95 flex items-center justify-center gap-2 shadow-sm"
               >
                 {unlocking ? "Unlocking..." : "Confirm Unlock"}
               </button>
@@ -943,11 +943,11 @@ const ProviderLeads = () => {
             onClick={() => !bookModal.saving && setBookModal(null)}
           />
           <div className="relative w-full max-w-sm bg-white dark:bg-slate-900 rounded-2xl p-6 shadow-2xl space-y-4 border border-border">
-            <h3 className="text-base font-black text-slate-900 dark:text-white flex items-center justify-between gap-2">
+            <h3 className="text-base font-semibold text-slate-900 dark:text-white flex items-center justify-between gap-2">
               <span className="flex items-center gap-2">
-                <Calendar className="h-5 w-5 text-violet-500" /> Create Booking
+                <Calendar className="h-5 w-5 text-blue-500" /> Create Booking
               </span>
-              <span className="text-[10px] font-mono font-bold text-slate-400 bg-slate-50 dark:bg-slate-800 px-2.5 py-1 rounded-xl border border-slate-100 dark:border-slate-700 shadow-sm">
+              <span className="text-[11px] font-mono font-bold text-slate-400 bg-slate-50 dark:bg-slate-800 px-2.5 py-1 rounded-xl border border-slate-100 dark:border-slate-700 shadow-sm">
                 #{bookModal.lead._id?.slice(-6).toUpperCase()}
               </span>
             </h3>
@@ -955,29 +955,29 @@ const ProviderLeads = () => {
               Book <strong>{bookModal.lead.requirementTitle || "this request"}</strong> at the price and time you agreed with the customer.
             </p>
             <label className="block">
-              <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Agreed price (₹)</span>
+              <span className="text-[11px] font-semibold text-slate-400">Agreed price (₹)</span>
               <input
                 type="text" inputMode="numeric" value={bookModal.price}
                 onChange={(e) => setBookModal({ ...bookModal, price: e.target.value.replace(/[^\d]/g, "").slice(0, 6), error: "" })}
                 placeholder="e.g. 800"
-                className="mt-1 w-full rounded-xl border border-border bg-background px-3 py-2.5 text-sm font-bold outline-none focus:border-violet-500"
+                className="mt-1 w-full rounded-xl border border-border bg-background px-3 py-2.5 text-sm font-bold outline-none focus:border-blue-500"
               />
             </label>
             <div className="grid grid-cols-2 gap-2">
               <label className="block">
-                <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Date</span>
+                <span className="text-[11px] font-semibold text-slate-400">Date</span>
                 <input
                   type="date" value={bookModal.date} min={todayLocal()}
                   onChange={(e) => setBookModal({ ...bookModal, date: e.target.value, error: "" })}
-                  className="mt-1 w-full rounded-xl border border-border bg-background px-3 py-2.5 text-sm font-bold outline-none focus:border-violet-500"
+                  className="mt-1 w-full rounded-xl border border-border bg-background px-3 py-2.5 text-sm font-bold outline-none focus:border-blue-500"
                 />
               </label>
               <label className="block">
-                <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Time</span>
+                <span className="text-[11px] font-semibold text-slate-400">Time</span>
                 <select
                   value={bookModal.time}
                   onChange={(e) => setBookModal({ ...bookModal, time: e.target.value, error: "" })}
-                  className="mt-1 w-full rounded-xl border border-border bg-background px-3 py-2.5 text-sm font-bold outline-none focus:border-violet-500"
+                  className="mt-1 w-full rounded-xl border border-border bg-background px-3 py-2.5 text-sm font-bold outline-none focus:border-blue-500"
                 >
                   {BOOKING_TIMES.map((t) => <option key={t} value={t}>{t}</option>)}
                 </select>
@@ -998,7 +998,7 @@ const ProviderLeads = () => {
               <button
                 onClick={handleCreateBooking}
                 disabled={bookModal.saving}
-                className="flex-1 py-3 bg-violet-600 hover:bg-violet-700 text-white rounded-xl text-sm font-black transition-all active:scale-95 shadow-lg shadow-violet-600/20"
+                className="flex-1 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-sm font-semibold transition-all active:scale-95 shadow-sm"
               >
                 {bookModal.saving ? "Creating..." : "Create Booking"}
               </button>
@@ -1018,12 +1018,12 @@ const ProviderLeads = () => {
             }}
           />
           <div className="relative w-full max-w-md bg-white dark:bg-slate-900 rounded-2xl p-6 shadow-2xl space-y-4 border border-border">
-            <h3 className="text-base font-black text-slate-900 dark:text-white flex items-center justify-between gap-2">
+            <h3 className="text-base font-semibold text-slate-900 dark:text-white flex items-center justify-between gap-2">
               <span className="flex items-center gap-2">
                 <AlertTriangle className="h-5 w-5 text-rose-500" /> Raise Refund
                 Dispute
               </span>
-              <span className="text-[10px] font-mono font-bold text-slate-400 bg-slate-50 dark:bg-slate-800 px-2.5 py-1 rounded-xl border border-slate-100 dark:border-slate-700 shadow-sm">
+              <span className="text-[11px] font-mono font-bold text-slate-400 bg-slate-50 dark:bg-slate-800 px-2.5 py-1 rounded-xl border border-slate-100 dark:border-slate-700 shadow-sm">
                 #{disputingLeadId?.slice(-6).toUpperCase()}
               </span>
             </h3>
@@ -1070,7 +1070,7 @@ const ProviderLeads = () => {
                 <button
                   type="submit"
                   disabled={submittingDispute}
-                  className="flex-1 py-3 bg-rose-500 hover:bg-rose-600 text-white rounded-xl text-xs font-black uppercase tracking-widest transition-all active:scale-95 disabled:opacity-60"
+                  className="flex-1 py-3 bg-rose-500 hover:bg-rose-600 text-white rounded-xl text-[14.5px] font-semibold transition-all active:scale-95 disabled:opacity-60"
                 >
                   {submittingDispute ? "Submitting..." : "Submit Claim"}
                 </button>

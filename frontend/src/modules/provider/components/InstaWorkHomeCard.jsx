@@ -47,15 +47,15 @@ const InstaWorkHomeCard = () => {
       data-insta-work-card
       className="group flex items-center gap-3.5 rounded-2xl border border-amber-200/80 bg-gradient-to-r from-amber-50 to-orange-50 p-3.5 shadow-sm transition-all hover:shadow-md active:scale-[0.99] dark:border-amber-900/40 dark:from-amber-950/30 dark:to-orange-950/20"
     >
-      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-amber-500 text-white shadow-sm shadow-amber-500/30">
+      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-amber-500 text-white shadow-sm">
         <Zap className="h-5 w-5 fill-white" />
       </span>
       <span className="min-w-0 flex-1">
         <span className="flex items-center gap-2">
-          <span className="text-sm font-black text-slate-900 dark:text-white">Insta Work</span>
+          <span className="text-sm font-semibold text-slate-900 dark:text-white">Insta Work</span>
           {profile && (
             <span
-              className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[9px] font-black uppercase tracking-wider ${
+              className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10.5px] font-semibold ${
                 live
                   ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300"
                   : blocked

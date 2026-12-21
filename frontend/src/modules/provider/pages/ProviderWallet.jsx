@@ -45,9 +45,9 @@ const Amount = ({ value, className = "" }) => {
 const SectionTitle = ({ icon: Icon, count, children }) => (
   <div className="flex items-center gap-2">
     <Icon className="h-4 w-4 text-muted-foreground" />
-    <h2 className="text-sm font-black text-foreground">{children}</h2>
+    <h2 className="text-sm font-semibold text-foreground">{children}</h2>
     {count ? (
-      <span className="rounded-full bg-muted px-2 py-0.5 text-[10px] font-bold text-muted-foreground">{count}</span>
+      <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-bold text-muted-foreground">{count}</span>
     ) : null}
   </div>
 );
@@ -61,7 +61,7 @@ const Pager = ({ page, totalPages, onChange }) => (
     >
       <ChevronLeft className="h-3.5 w-3.5" /> Prev
     </button>
-    <span className="text-xs font-semibold text-muted-foreground">
+    <span className="text-[12.5px] text-muted-foreground">
       Page {page} of {totalPages}
     </span>
     <button
@@ -360,7 +360,7 @@ const ProviderWallet = () => {
           email: provider?.email,
           contact: provider?.mobile,
         },
-        theme: { color: "#059669" }, // Emerald color
+        theme: { color: "#2563eb" },
       };
 
       const paymentObject = new window.Razorpay(options);
@@ -463,7 +463,7 @@ const ProviderWallet = () => {
           email: provider?.email,
           contact: provider?.mobile,
         },
-        theme: { color: "#059669" }, // Emerald color
+        theme: { color: "#2563eb" },
       };
 
       const paymentObject = new window.Razorpay(options);
@@ -659,14 +659,14 @@ const ProviderWallet = () => {
       <ProviderTopNav />
       {loading ? (
         <div className="flex justify-center p-20">
-          <Loader2 className="h-10 w-10 animate-spin text-emerald-600" />
+          <Loader2 className="h-10 w-10 animate-spin text-blue-600" />
         </div>
       ) : (
-        <main className="container max-w-4xl px-4 pt-6 pb-28 md:py-8 space-y-6">
+        <main className="mx-auto max-w-4xl px-4 pb-28 md:pb-6 pt-3 md:pt-8 space-y-6">
           {/* Header */}
           <div className="flex items-start justify-between gap-3">
             <div>
-              <h1 className="text-2xl md:text-3xl font-black tracking-tight text-foreground">
+              <h1 className="sr-only">
                 Wallet
               </h1>
               <p className="text-xs md:text-sm text-muted-foreground mt-0.5">
@@ -684,21 +684,21 @@ const ProviderWallet = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {/* Earnings — what can be withdrawn */}
             <section
-              className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-600 to-teal-700 dark:from-emerald-800 dark:to-teal-900 p-4 md:p-5 text-white shadow-lg shadow-emerald-900/10 flex flex-col"
+              className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-700 dark:from-blue-800 dark:to-indigo-900 p-4 md:p-5 text-white shadow-sm flex flex-col"
               data-wallet-earnings
             >
               <div className="pointer-events-none absolute -right-10 -top-12 h-36 w-36 rounded-full bg-white/10" />
               <div className="relative flex-1 flex flex-col">
                 <div className="flex items-center justify-between gap-2">
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-emerald-50/90">
+                  <p className="text-[11px] font-bold text-blue-50/90">
                     Available to withdraw
                   </p>
                   <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-white/15">
                     <Wallet className="h-3.5 w-3.5" />
                   </span>
                 </div>
-                <Amount value={availableBalance > 0 ? availableBalance : 0} className="mt-1 text-3xl font-black tracking-tight" />
-                <p className="mt-0.5 text-[11px] text-emerald-50/80 truncate">
+                <Amount value={availableBalance > 0 ? availableBalance : 0} className="mt-1 text-3xl font-semibold tracking-tight" />
+                <p className="mt-0.5 text-[11px] text-blue-50/80 truncate">
                   {availableBalance > 0 ? "Earnings after commission" : "Earnings from completed jobs appear here"}
                   {" · "}
                   {provider?.bankDetails?.accountNumber
@@ -709,7 +709,7 @@ const ProviderWallet = () => {
                   <button
                     onClick={handleWithdraw}
                     disabled={availableBalance <= 0}
-                    className={`w-full inline-flex items-center justify-center gap-2 rounded-xl py-2.5 text-sm font-black transition-all ${availableBalance <= 0 ? "bg-white/20 text-white/60 cursor-not-allowed" : "bg-white text-emerald-800 shadow-md hover:bg-emerald-50 active:scale-[0.98]"}`}
+                    className={`w-full inline-flex items-center justify-center gap-2 rounded-xl py-2.5 text-sm font-semibold transition-all ${availableBalance <= 0 ? "bg-white/20 text-white/60 cursor-not-allowed" : "bg-white text-slate-900 hover:bg-blue-50 active:scale-[0.98]"}`}
                   >
                     <ArrowUpRight className="h-4 w-4" /> Withdraw
                   </button>
@@ -719,7 +719,7 @@ const ProviderWallet = () => {
 
             {/* Prepaid wallet — commission & leads, or dues owed */}
             <section
-              className={`rounded-3xl border p-4 md:p-5 shadow-sm flex flex-col ${balance < 0 ? "border-rose-200 bg-rose-50 dark:border-rose-900/60 dark:bg-rose-950/30" : "border-border bg-card"}`}
+              className={`rounded-2xl border p-4 md:p-5 shadow-sm flex flex-col ${balance < 0 ? "border-rose-200 bg-rose-50 dark:border-rose-900/60 dark:bg-rose-950/30" : "border-border bg-card"}`}
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
@@ -727,14 +727,14 @@ const ProviderWallet = () => {
                       when negative (as dues), so a recharge changed nothing on
                       screen and looked like it had failed. */}
                   <p
-                    className={`text-[11px] font-bold uppercase tracking-wider ${balance < 0 ? "text-rose-700 dark:text-rose-300" : "text-muted-foreground"}`}
+                    className={`text-[12.5px] ${balance < 0 ? "text-rose-700 dark:text-rose-300" : "text-muted-foreground"}`}
                     data-wallet-balance={balance}
                   >
                     {balance < 0 ? "Cash Commission Dues" : "Wallet Balance"}
                   </p>
                   <Amount
                     value={Math.abs(balance || 0)}
-                    className={`mt-1 block text-3xl font-black tracking-tight ${balance < 0 ? "text-rose-700 dark:text-rose-300" : "text-foreground"}`}
+                    className={`mt-1 block text-3xl font-semibold tracking-tight ${balance < 0 ? "text-rose-700 dark:text-rose-300" : "text-foreground"}`}
                   />
                 </div>
                 <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${balance < 0 ? "bg-rose-100 text-rose-600 dark:bg-rose-900/40 dark:text-rose-300" : "bg-emerald-50 text-emerald-600 dark:bg-emerald-900/30 dark:text-emerald-400"}`}>
@@ -750,7 +750,7 @@ const ProviderWallet = () => {
                 <button
                   onClick={balance < 0 ? handlePayAdmin : () => openRechargeModal()}
                   disabled={isProcessing}
-                  className={`w-full inline-flex items-center justify-center gap-2 rounded-xl py-2.5 text-sm font-black transition-all active:scale-[0.98] disabled:opacity-60 ${
+                  className={`w-full inline-flex items-center justify-center gap-2 rounded-xl py-2.5 text-sm font-semibold transition-all active:scale-[0.98] disabled:opacity-60 ${
                     balance < 0
                       ? "bg-rose-600 text-white shadow-md hover:bg-rose-700"
                       : "border border-border bg-background text-foreground hover:bg-muted"
@@ -773,7 +773,7 @@ const ProviderWallet = () => {
             <SectionTitle icon={Building2}>Payout account</SectionTitle>
             {provider?.bankDetails?.accountNumber ? (
               <div className="rounded-2xl border border-border bg-card p-4 flex items-center gap-4 shadow-sm">
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 dark:bg-emerald-900/30 dark:text-emerald-400">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400">
                   <Building2 className="h-5 w-5" />
                 </div>
                 <div className="min-w-0 flex-1">
@@ -785,7 +785,7 @@ const ProviderWallet = () => {
                       {provider.bankDetails.accountHolderName || "Primary account"}
                     </span>
                     {provider.bankDetails.verified && (
-                      <span className="shrink-0 rounded-md bg-emerald-50 px-1.5 py-0.5 text-[10px] font-bold text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300">
+                      <span className="shrink-0 rounded-md bg-blue-50 px-1.5 py-0.5 text-[11px] font-bold text-blue-700 dark:bg-blue-900/40 dark:text-blue-300">
                         Verified
                       </span>
                     )}
@@ -801,9 +801,9 @@ const ProviderWallet = () => {
             ) : (
               <button
                 onClick={() => openBankModal()}
-                className="w-full rounded-2xl border-2 border-dashed border-border bg-card/50 p-4 flex items-center gap-4 text-left hover:border-emerald-400 hover:bg-emerald-50/40 dark:hover:bg-emerald-950/20 transition-colors group"
+                className="w-full rounded-2xl border-2 border-dashed border-border bg-card/50 p-4 flex items-center gap-4 text-left hover:border-blue-400 hover:bg-blue-50/40 dark:hover:bg-blue-950/20 transition-colors group"
               >
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-muted text-muted-foreground group-hover:bg-emerald-100 group-hover:text-emerald-700 dark:group-hover:bg-emerald-900/40 dark:group-hover:text-emerald-300">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-muted text-muted-foreground group-hover:bg-blue-100 group-hover:text-blue-700 dark:group-hover:bg-blue-900/40 dark:group-hover:text-blue-300">
                   <Plus className="h-5 w-5" />
                 </div>
                 <div className="min-w-0 flex-1">
@@ -842,12 +842,12 @@ const ProviderWallet = () => {
                           <div className="min-w-0 flex-1">
                             <div className="flex items-start justify-between gap-2">
                               <p className="text-sm font-bold text-foreground">Withdrawal to bank</p>
-                              <p className="shrink-0 text-sm font-black text-foreground">
+                              <p className="shrink-0 text-sm font-semibold text-foreground">
                                 ₹{Number(req.amount || 0).toLocaleString("en-IN")}
                               </p>
                             </div>
                             <div className="mt-1 flex items-center gap-2">
-                              <span className={`rounded-md px-1.5 py-0.5 text-[10px] font-bold capitalize ${tone(req.status)}`}>
+                              <span className={`rounded-md px-1.5 py-0.5 text-[11px] font-bold capitalize ${tone(req.status)}`}>
                                 {req.status}
                               </span>
                               <span className="text-xs text-muted-foreground">
@@ -915,23 +915,23 @@ const ProviderWallet = () => {
                               <p className="text-sm font-bold text-foreground leading-snug line-clamp-2">
                                 {txn.title}
                               </p>
-                              <p className={`shrink-0 text-sm font-black ${failed ? "text-muted-foreground line-through" : credit ? "text-emerald-600 dark:text-emerald-400" : "text-rose-600 dark:text-rose-400"}`}>
+                              <p className={`shrink-0 text-sm font-semibold ${failed ? "text-muted-foreground line-through" : credit ? "text-emerald-600 dark:text-emerald-400" : "text-rose-600 dark:text-rose-400"}`}>
                                 {credit ? "+" : "−"}₹{formatRupees(txn.amount)}
                               </p>
                             </div>
                             <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
                               {pending && (
-                                <span className="rounded-md bg-amber-50 px-1.5 py-0.5 text-[10px] font-bold text-amber-700 dark:bg-amber-900/40 dark:text-amber-300">
+                                <span className="rounded-md bg-amber-50 px-1.5 py-0.5 text-[11px] font-bold text-amber-700 dark:bg-amber-900/40 dark:text-amber-300">
                                   Pending
                                 </span>
                               )}
                               {failed && (
-                                <span className="rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                                <span className="rounded-md bg-slate-100 px-1.5 py-0.5 text-[11px] font-bold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
                                   Not processed · returned to wallet
                                 </span>
                               )}
                               {tag && (
-                                <span className={`rounded-md px-1.5 py-0.5 text-[10px] font-bold ${tag.tone}`}>
+                                <span className={`rounded-md px-1.5 py-0.5 text-[11px] font-bold ${tag.tone}`}>
                                   {tag.label}
                                 </span>
                               )}
@@ -973,7 +973,7 @@ const ProviderWallet = () => {
           <motion.div
             initial={{ scale: 0.9, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
-            className="w-full max-w-md rounded-[40px] bg-card p-8 border border-border shadow-2xl relative"
+            className="w-full max-w-md rounded-2xl bg-card p-8 border border-border shadow-2xl relative"
           >
             <button
               onClick={() => closeBankModal()}
@@ -981,7 +981,7 @@ const ProviderWallet = () => {
             >
               <ArrowDownRight className="h-5 w-5 rotate-45" />
             </button>
-            <h2 className="text-2xl font-black tracking-tighter mb-1">
+            <h2 className="text-2xl font-semibold mb-1">
               Add Bank Account
             </h2>
             <p className="text-sm text-muted-foreground mb-8">
@@ -990,7 +990,7 @@ const ProviderWallet = () => {
 
             <form onSubmit={saveBank} className="space-y-4">
               <div className="space-y-1.5">
-                <label className="text-[10px] font-black uppercase text-muted-foreground ml-1">
+                <label className="text-[12.5px] text-muted-foreground ml-1">
                   Account Holder Name
                 </label>
                 <input
@@ -1000,12 +1000,12 @@ const ProviderWallet = () => {
                     const val = e.target.value.replace(/[^a-zA-Z\s]/g, "");
                     setBankData({ ...bankData, accountHolderName: val });
                   }}
-                  className="w-full h-14 px-5 rounded-2xl bg-muted border-transparent focus:border-emerald-500/50 focus:bg-background transition-all outline-none font-bold text-sm"
+                  className="w-full h-14 px-5 rounded-2xl bg-muted border-transparent focus:border-blue-500/50 focus:bg-background transition-all outline-none font-bold text-sm"
                   placeholder="John Doe"
                 />
               </div>
               <div className="space-y-1.5">
-                <label className="text-[10px] font-black uppercase text-muted-foreground ml-1">
+                <label className="text-[12.5px] text-muted-foreground ml-1">
                   Account Number
                 </label>
                 <input
@@ -1026,14 +1026,14 @@ const ProviderWallet = () => {
                   placeholder="e.g. 123456789012"
                 />
                 {bankErrors.accountNumber && (
-                  <p className="text-[10px] font-bold text-rose-500 ml-1">
+                  <p className="text-[11px] font-bold text-rose-500 ml-1">
                     {bankErrors.accountNumber}
                   </p>
                 )}
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-1.5">
-                  <label className="text-[10px] font-black uppercase text-muted-foreground ml-1">
+                  <label className="text-[12.5px] text-muted-foreground ml-1">
                     IFSC Code
                   </label>
                   <input
@@ -1056,13 +1056,13 @@ const ProviderWallet = () => {
                     placeholder="HDFC0001234"
                   />
                   {bankErrors.ifscCode && (
-                    <p className="text-[10px] font-bold text-rose-500 ml-1">
+                    <p className="text-[11px] font-bold text-rose-500 ml-1">
                       {bankErrors.ifscCode}
                     </p>
                   )}
                 </div>
                 <div className="space-y-1.5">
-                  <label className="text-[10px] font-black uppercase text-muted-foreground ml-1">
+                  <label className="text-[12.5px] text-muted-foreground ml-1">
                     Bank Name
                   </label>
                   <input
@@ -1072,14 +1072,14 @@ const ProviderWallet = () => {
                       const val = e.target.value.replace(/[^a-zA-Z\s]/g, "");
                       setBankData({ ...bankData, bankName: val });
                     }}
-                    className="w-full h-14 px-5 rounded-2xl bg-muted border-transparent focus:border-emerald-500/50 focus:bg-background transition-all outline-none font-bold text-sm"
+                    className="w-full h-14 px-5 rounded-2xl bg-muted border-transparent focus:border-blue-500/50 focus:bg-background transition-all outline-none font-bold text-sm"
                     placeholder="HDFC Bank"
                   />
                 </div>
               </div>
               <button
                 type="submit"
-                className="w-full h-16 mt-4 bg-emerald-600 text-white rounded-[24px] font-black uppercase text-xs tracking-widest shadow-xl shadow-emerald-600/20 hover:scale-[1.01] active:scale-95 transition-all"
+                className="w-full h-16 mt-4 bg-blue-600 text-white rounded-xl font-semibold text-[14.5px] shadow-sm hover:scale-[1.01] active:scale-95 transition-all"
               >
                 Save Bank Details
               </button>
@@ -1094,7 +1094,7 @@ const ProviderWallet = () => {
           <motion.div
             initial={{ scale: 0.9, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
-            className="w-full max-w-md rounded-[40px] bg-card p-8 border border-border shadow-2xl relative"
+            className="w-full max-w-md rounded-2xl bg-card p-8 border border-border shadow-2xl relative"
           >
             <button
               onClick={() => closeWithdrawModal()}
@@ -1102,7 +1102,7 @@ const ProviderWallet = () => {
             >
               <ArrowDownRight className="h-5 w-5 rotate-45" />
             </button>
-            <h2 className="text-2xl font-black tracking-tighter mb-1">
+            <h2 className="text-2xl font-semibold mb-1">
               Request Withdrawal
             </h2>
             <p className="text-sm text-muted-foreground mb-8">
@@ -1111,7 +1111,7 @@ const ProviderWallet = () => {
 
             <form onSubmit={submitWithdrawal} className="space-y-4">
               <div className="space-y-1.5">
-                <label className="text-[10px] font-black uppercase text-muted-foreground ml-1">
+                <label className="text-[12.5px] text-muted-foreground ml-1">
                   Amount (Max: ₹{formatRupees(availableBalance)})
                 </label>
                 <input
@@ -1133,7 +1133,7 @@ const ProviderWallet = () => {
                     if (e.key === "-" || e.key === "e" || e.key === "E")
                       e.preventDefault();
                   }}
-                  className="w-full h-14 px-5 rounded-2xl bg-muted border-transparent focus:border-emerald-500/50 focus:bg-background transition-all outline-none font-bold text-sm"
+                  className="w-full h-14 px-5 rounded-2xl bg-muted border-transparent focus:border-blue-500/50 focus:bg-background transition-all outline-none font-bold text-sm"
                   placeholder="500"
                 />
 
@@ -1159,7 +1159,7 @@ const ProviderWallet = () => {
                   <button
                     type="button"
                     onClick={() => { setWithdrawAmount(String(Math.floor(availableBalance * 100) / 100)); setWithdrawError(""); }}
-                    className="h-10 rounded-xl bg-emerald-50 dark:bg-emerald-900/20 text-emerald-600 hover:bg-emerald-100 font-bold text-xs transition-colors"
+                    className="h-10 rounded-xl bg-blue-50 dark:bg-blue-900/20 text-blue-600 hover:bg-blue-100 font-bold text-xs transition-colors"
                   >
                     All
                   </button>
@@ -1168,7 +1168,7 @@ const ProviderWallet = () => {
               <button
                 type="submit"
                 disabled={withdrawing}
-                className="w-full h-16 mt-4 bg-emerald-600 text-white rounded-[24px] font-black uppercase text-xs tracking-widest shadow-xl shadow-emerald-600/20 hover:scale-[1.01] active:scale-95 transition-all disabled:opacity-60 disabled:cursor-not-allowed"
+                className="w-full h-16 mt-4 bg-blue-600 text-white rounded-xl font-semibold text-[14.5px] shadow-sm hover:scale-[1.01] active:scale-95 transition-all disabled:opacity-60 disabled:cursor-not-allowed"
               >
                 {withdrawing ? "Submitting..." : "Submit Request"}
               </button>
@@ -1183,7 +1183,7 @@ const ProviderWallet = () => {
           <motion.div
             initial={{ scale: 0.9, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
-            className="w-full max-w-md rounded-[40px] bg-card p-8 border border-border shadow-2xl relative"
+            className="w-full max-w-md rounded-2xl bg-card p-8 border border-border shadow-2xl relative"
           >
             <button
               onClick={() => closeRechargeModal()}
@@ -1191,20 +1191,20 @@ const ProviderWallet = () => {
             >
               <ArrowDownRight className="h-5 w-5 rotate-45" />
             </button>
-            <h2 className="text-2xl font-black tracking-tighter mb-1">
+            <h2 className="text-2xl font-semibold mb-1">
               Recharge Wallet
             </h2>
             <p className="text-sm text-muted-foreground mb-2">
               Add money to your wallet to pay for commission dues or leads.
             </p>
-            <p className="text-xs font-bold text-muted-foreground mb-6">
+            <p className="text-[12.5px] text-muted-foreground mb-6">
               {balance < 0 ? "Cash commission dues: " : "Current wallet balance: "}
               <span className={balance < 0 ? "text-rose-600" : "text-foreground"}>₹{formatRupees(Math.abs(balance || 0))}</span>
             </p>
 
             <form onSubmit={handleRecharge} className="space-y-4">
               <div className="space-y-1.5">
-                <label className="text-[10px] font-black uppercase text-muted-foreground ml-1">
+                <label className="text-[12.5px] text-muted-foreground ml-1">
                   Amount (₹)
                 </label>
                 <input
@@ -1226,7 +1226,7 @@ const ProviderWallet = () => {
                     if (e.key === "-" || e.key === "e" || e.key === "E")
                       e.preventDefault();
                   }}
-                  className="w-full h-14 px-5 rounded-2xl bg-muted border-transparent focus:border-emerald-500/50 focus:bg-background transition-all outline-none font-bold text-sm"
+                  className="w-full h-14 px-5 rounded-2xl bg-muted border-transparent focus:border-blue-500/50 focus:bg-background transition-all outline-none font-bold text-sm"
                   placeholder="500"
                 />
 
@@ -1263,7 +1263,7 @@ const ProviderWallet = () => {
               <button
                 type="submit"
                 disabled={isProcessing}
-                className="w-full h-16 mt-4 bg-emerald-600 text-white rounded-[24px] font-black uppercase text-xs tracking-widest shadow-xl shadow-emerald-600/20 hover:scale-[1.01] active:scale-95 transition-all disabled:opacity-50"
+                className="w-full h-16 mt-4 bg-blue-600 text-white rounded-xl font-semibold text-[14.5px] shadow-sm hover:scale-[1.01] active:scale-95 transition-all disabled:opacity-50"
               >
                 {isProcessing ? "Processing..." : "Proceed to Pay"}
               </button>

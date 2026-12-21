@@ -70,25 +70,25 @@ const ProviderSettings = () => {
 
   if (loading) return (
     <div className="flex h-[100dvh] items-center justify-center">
-      <Loader2 className="h-10 w-10 animate-spin text-emerald-600" />
+      <Loader2 className="h-10 w-10 animate-spin text-blue-600" />
     </div>
   );
 
   return (
     <div className="min-h-[100dvh] bg-background pb-20 md:pb-8">
       <ProviderTopNav />
-      <main className="container max-w-2xl px-4 py-6 md:py-8 space-y-6">
+      <main className="mx-auto max-w-2xl px-4 pb-6 pt-3 md:pt-8 space-y-6">
         {/* Profile Header Card */}
-        <section className="rounded-[32px] bg-card border border-border p-6 shadow-sm flex items-center gap-4">
-          <div className="h-16 w-16 rounded-2xl bg-emerald-100 flex items-center justify-center border-2 border-white shadow-md overflow-hidden shrink-0">
+        <section className="rounded-2xl bg-card border border-border p-6 shadow-sm flex items-center gap-4">
+          <div className="h-16 w-16 rounded-2xl bg-blue-100 flex items-center justify-center border-2 border-white shadow-md overflow-hidden shrink-0">
             {provider?.profileImage ? (
               <img src={provider.profileImage} alt="Profile" className="h-full w-full object-cover" />
             ) : (
-              <span className="text-xl font-black text-emerald-700">{provider?.ownerName?.charAt(0)}</span>
+              <span className="text-xl font-semibold text-blue-700">{provider?.ownerName?.charAt(0)}</span>
             )}
           </div>
           <div className="text-left overflow-hidden">
-            <h2 className="text-lg font-black tracking-tighter text-foreground truncate">{provider?.ownerName}</h2>
+            <h2 className="text-lg font-semibold text-foreground truncate">{provider?.ownerName}</h2>
             <p className="text-xs text-muted-foreground font-bold flex items-center gap-1.5 truncate">
               {provider?.shopName} • <span className="text-emerald-600 flex items-center gap-0.5"><ShieldCheck className="h-3 w-3" /> Verified</span>
             </p>
@@ -105,8 +105,8 @@ const ProviderSettings = () => {
             <div className={`h-8 w-8 rounded-xl flex items-center justify-center mb-2 ${provider?.isOnline ? 'bg-emerald-600 text-white shadow-md shadow-emerald-600/20' : 'bg-muted text-muted-foreground'}`}>
               <Power className="h-4 w-4" />
             </div>
-            <p className="text-[9px] font-black uppercase tracking-wider text-muted-foreground truncate">Duty Status</p>
-            <h4 className={`text-xs sm:text-sm font-black mt-0.5 ${provider?.isOnline ? 'text-emerald-700 dark:text-emerald-400' : 'text-foreground'}`}>
+            <p className="text-[10.5px] font-semibold text-muted-foreground truncate">Duty Status</p>
+            <h4 className={`text-xs sm:text-sm font-semibold mt-0.5 ${provider?.isOnline ? 'text-emerald-700 dark:text-emerald-400' : 'text-foreground'}`}>
               {provider?.isOnline ? 'ONLINE' : 'OFFLINE'}
             </h4>
           </button>
@@ -119,8 +119,8 @@ const ProviderSettings = () => {
             <div className={`h-8 w-8 rounded-xl flex items-center justify-center mb-2 ${roundTheClock ? 'bg-amber-500 text-white shadow-md shadow-amber-500/20' : 'bg-muted text-muted-foreground'}`}>
               <Zap className="h-4 w-4" />
             </div>
-            <p className="text-[9px] font-black uppercase tracking-wider text-muted-foreground truncate">24/7 Service</p>
-            <h4 className={`text-xs sm:text-sm font-black mt-0.5 ${roundTheClock ? 'text-amber-700 dark:text-amber-400' : 'text-foreground'}`}>
+            <p className="text-[10.5px] font-semibold text-muted-foreground truncate">24/7 Service</p>
+            <h4 className={`text-xs sm:text-sm font-semibold mt-0.5 ${roundTheClock ? 'text-amber-700 dark:text-amber-400' : 'text-foreground'}`}>
               {roundTheClock ? 'ACTIVE' : 'INACTIVE'}
             </h4>
           </button>
@@ -133,8 +133,8 @@ const ProviderSettings = () => {
             <div className={`h-8 w-8 rounded-xl flex items-center justify-center mb-2 ${provider?.isHomeVisitAvailable ? 'bg-blue-600 text-white shadow-md shadow-blue-600/20' : 'bg-muted text-muted-foreground'}`}>
               <Home className="h-4 w-4" />
             </div>
-            <p className="text-[9px] font-black uppercase tracking-wider text-muted-foreground truncate">Home Visit</p>
-            <h4 className={`text-xs sm:text-sm font-black mt-0.5 ${provider?.isHomeVisitAvailable ? 'text-blue-700 dark:text-blue-400' : 'text-foreground'}`}>
+            <p className="text-[10.5px] font-semibold text-muted-foreground truncate">Home Visit</p>
+            <h4 className={`text-xs sm:text-sm font-semibold mt-0.5 ${provider?.isHomeVisitAvailable ? 'text-blue-700 dark:text-blue-400' : 'text-foreground'}`}>
               {provider?.isHomeVisitAvailable ? 'ACTIVE' : 'INACTIVE'}
             </h4>
           </button>
@@ -142,52 +142,52 @@ const ProviderSettings = () => {
 
         <div className="space-y-4 md:space-y-6">
           <div className="rounded-2xl border border-border bg-card shadow-sm overflow-hidden">
-            <h3 className="bg-muted/30 px-5 py-3 text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground border-b border-border text-left">Business Management</h3>
+            <h3 className="bg-muted/30 px-5 py-3 text-[11px] font-semibold text-muted-foreground border-b border-border text-left">Business Management</h3>
             <div className="divide-y divide-border">
               <Link to="/provider/profile" className="flex items-center justify-between p-5 hover:bg-muted/30 transition-colors group">
                 <div className="flex items-center gap-4">
                   <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 dark:bg-blue-900/30 text-blue-600"><User className="h-5 w-5" /></div>
                   <div className="text-left">
                     <h4 className="text-sm font-bold text-foreground">Profile & Account</h4>
-                    <p className="text-[10px] text-muted-foreground font-medium">Edit owner & shop information</p>
+                    <p className="text-[11px] text-muted-foreground font-medium">Edit owner & shop information</p>
                   </div>
                 </div>
-                <ChevronRight className="h-4 w-4 text-muted-foreground group-hover:text-emerald-600 transition" />
+                <ChevronRight className="h-4 w-4 text-muted-foreground group-hover:text-blue-600 transition" />
               </Link>
               <Link to="/provider/wallet" className="flex items-center justify-between p-5 hover:bg-muted/30 transition-colors group">
                 <div className="flex items-center gap-4">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-green-50 dark:bg-green-900/30 text-emerald-600"><Landmark className="h-5 w-5" /></div>
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 dark:bg-blue-900/30 text-blue-600"><Landmark className="h-5 w-5" /></div>
                   <div className="text-left">
                     <h4 className="text-sm font-bold text-foreground">Wallet & Payouts</h4>
-                    <p className="text-[10px] text-muted-foreground font-medium">Bank details & earnings history</p>
+                    <p className="text-[11px] text-muted-foreground font-medium">Bank details & earnings history</p>
                   </div>
                 </div>
-                <ChevronRight className="h-4 w-4 text-muted-foreground group-hover:text-emerald-600 transition" />
+                <ChevronRight className="h-4 w-4 text-muted-foreground group-hover:text-blue-600 transition" />
               </Link>
             </div>
           </div>
 
           <div className="rounded-2xl border border-border bg-card shadow-sm overflow-hidden">
-            <h3 className="bg-muted/30 px-5 py-3 text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground border-b border-border text-left">Preferences</h3>
+            <h3 className="bg-muted/30 px-5 py-3 text-[11px] font-semibold text-muted-foreground border-b border-border text-left">Preferences</h3>
             <div className="divide-y divide-border">
               <Link to="/provider/notifications" className="w-full flex items-center justify-between p-5 hover:bg-muted/30 transition-colors group">
                 <div className="flex items-center gap-4">
                   <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-50 dark:bg-amber-900/30 text-amber-600"><Bell className="h-5 w-5" /></div>
                   <div className="text-left">
                     <h4 className="text-sm font-bold text-foreground">Notifications</h4>
-                    <p className="text-[10px] text-muted-foreground font-medium">SMS & App notification alerts</p>
+                    <p className="text-[11px] text-muted-foreground font-medium">SMS & App notification alerts</p>
                   </div>
                 </div>
-                <ChevronRight className="h-4 w-4 text-muted-foreground group-hover:text-emerald-600 transition" />
+                <ChevronRight className="h-4 w-4 text-muted-foreground group-hover:text-blue-600 transition" />
               </Link>
             </div>
           </div>
 
           <div className="pt-2 space-y-3">
-            <button onClick={handleLogout} className="flex w-full items-center justify-center gap-2 rounded-2xl bg-rose-50 dark:bg-rose-900/20 py-4 text-sm font-black text-rose-600 shadow-sm border border-rose-100 dark:border-rose-900/40 hover:bg-rose-100 transition-all active:scale-95">
+            <button onClick={handleLogout} className="flex w-full items-center justify-center gap-2 rounded-2xl bg-rose-50 dark:bg-rose-900/20 py-4 text-sm font-semibold text-rose-600 shadow-sm border border-rose-100 dark:border-rose-900/40 hover:bg-rose-100 transition-all active:scale-95">
               <LogOut className="h-4 w-4" /> Sign Out Securely
             </button>
-            <button className="w-full text-[10px] font-black uppercase tracking-widest text-muted-foreground hover:text-rose-600 transition-colors">Request Account Deletion</button>
+            <button className="w-full text-[12.5px] text-muted-foreground hover:text-rose-600 transition-colors">Request Account Deletion</button>
           </div>
         </div>
       </main>

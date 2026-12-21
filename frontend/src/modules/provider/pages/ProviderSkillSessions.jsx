@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import {
-  ArrowLeft, GraduationCap, Loader2, CheckCircle2, Clock, Video,
+  GraduationCap, Loader2, CheckCircle2, Clock, Video,
   MapPin, Phone, User, CalendarDays, X, AlertCircle, ExternalLink
 } from "lucide-react";
 import ProviderTopNav from "@/modules/provider/components/ProviderTopNav";
@@ -155,22 +155,15 @@ const ProviderSkillSessions = () => {
 
       <div className="mx-auto max-w-2xl px-4 py-5 space-y-5">
         <div className="flex items-center gap-3">
-          <button
-            onClick={() => navigate(-1)}
-            className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-2.5 text-slate-500"
-            aria-label="Go back"
-          >
-            <ArrowLeft className="h-4 w-4" />
-          </button>
           <div>
-            <h1 className="text-xl font-black tracking-tight text-slate-900 dark:text-white">Skill Sessions</h1>
+            <h1 className="sr-only">Skill Sessions</h1>
             <p className="text-xs text-slate-500">Training required before these services go live</p>
           </div>
         </div>
 
         {loading ? (
           <div className="flex items-center justify-center py-24">
-            <Loader2 className="h-7 w-7 animate-spin text-emerald-500" />
+            <Loader2 className="h-7 w-7 animate-spin text-blue-500" />
           </div>
         ) : eligibility.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-slate-200 dark:border-slate-800 py-20 text-center">
@@ -184,14 +177,14 @@ const ProviderSkillSessions = () => {
             {pending.length > 0 && (
               <section className="space-y-3">
                 <div className="flex items-center justify-between gap-2">
-                  <h2 className="text-[11px] font-black uppercase tracking-wider text-slate-400">Action needed</h2>
+                  <h2 className="text-[11px] font-semibold text-slate-400">Action needed</h2>
                   {/* Multiple click: book several sessions at once. */}
                   {pending.length > 1 && (
                     <button
                       type="button"
                       onClick={() => (multiSelect ? exitMultiSelect() : setMultiSelect(true))}
                       data-skill-multi-toggle
-                      className="text-[11px] font-black uppercase tracking-wider text-emerald-600 hover:text-emerald-700"
+                      className="text-[11px] font-semibold text-blue-600 hover:text-blue-700"
                     >
                       {multiSelect ? "Cancel" : "Select multiple"}
                     </button>
@@ -215,7 +208,7 @@ const ProviderSkillSessions = () => {
                         <GraduationCap className="h-5 w-5 text-amber-600" />
                       </div>
                       <div className="min-w-0 flex-1">
-                        <p className="text-[10px] font-black uppercase tracking-wider text-amber-600">
+                        <p className="text-[11px] font-semibold text-amber-600">
                           Skill Session
                         </p>
                         <h3 className="mt-0.5 font-bold text-slate-900 dark:text-white">{row.serviceName}</h3>
@@ -231,8 +224,8 @@ const ProviderSkillSessions = () => {
                         onClick={(e) => { e.stopPropagation(); togglePick(row.serviceName); }}
                         className={`mt-4 w-full flex items-center justify-center gap-2 rounded-xl py-3 text-sm font-bold transition-colors ${
                           isPicked
-                            ? "bg-emerald-600 text-white hover:bg-emerald-700"
-                            : "border-2 border-emerald-600 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40"
+                            ? "bg-blue-600 text-white hover:bg-blue-700"
+                            : "border-2 border-blue-600 text-blue-700 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950/40"
                         }`}
                       >
                         {isPicked && <CheckCircle2 className="h-4 w-4" />}
@@ -241,7 +234,7 @@ const ProviderSkillSessions = () => {
                     ) : (
                     <button
                       onClick={() => openBooking(row)}
-                      className="mt-4 w-full rounded-xl bg-emerald-600 py-3 text-sm font-bold text-white hover:bg-emerald-700 transition-colors"
+                      className="mt-4 w-full rounded-xl bg-blue-600 py-3 text-sm font-bold text-white hover:bg-blue-700 transition-colors"
                     >
                       Book Session
                     </button>
@@ -255,7 +248,7 @@ const ProviderSkillSessions = () => {
                     onClick={openMultiBooking}
                     disabled={picked.length === 0}
                     data-skill-multi-book
-                    className="sticky bottom-24 w-full flex items-center justify-center gap-2 rounded-xl bg-emerald-600 py-3.5 text-sm font-bold text-white shadow-lg shadow-emerald-600/20 hover:bg-emerald-700 disabled:opacity-50 transition-colors"
+                    className="sticky bottom-24 w-full flex items-center justify-center gap-2 rounded-xl bg-blue-600 py-3.5 text-sm font-bold text-white shadow-sm hover:bg-blue-700 disabled:opacity-50 transition-colors"
                   >
                     <CalendarDays className="h-4 w-4" />
                     {picked.length > 1 ? `Book ${picked.length} Sessions` : picked.length === 1 ? "Book 1 Session" : "Select sessions to book"}
@@ -267,7 +260,7 @@ const ProviderSkillSessions = () => {
             {/* Booked */}
             {active.length > 0 && (
               <section className="space-y-3">
-                <h2 className="text-[11px] font-black uppercase tracking-wider text-slate-400">Upcoming</h2>
+                <h2 className="text-[11px] font-semibold text-slate-400">Upcoming</h2>
                 {active.map((row) => {
                   const s = sessionFor(row);
                   return (
@@ -298,7 +291,7 @@ const ProviderSkillSessions = () => {
             {/* Missed */}
             {missed.length > 0 && (
               <section className="space-y-3">
-                <h2 className="text-[11px] font-black uppercase tracking-wider text-slate-400">Missed</h2>
+                <h2 className="text-[11px] font-semibold text-slate-400">Missed</h2>
                 {missed.map((row) => (
                   <div
                     key={row.serviceName}
@@ -323,19 +316,19 @@ const ProviderSkillSessions = () => {
             {/* Completed */}
             {done.length > 0 && (
               <section className="space-y-3">
-                <h2 className="text-[11px] font-black uppercase tracking-wider text-slate-400">Completed</h2>
+                <h2 className="text-[11px] font-semibold text-slate-400">Completed</h2>
                 {done.map((row) => (
                   <div
                     key={row.serviceName}
-                    className="rounded-2xl border border-emerald-200 dark:border-emerald-900/50 bg-emerald-50/40 dark:bg-emerald-950/20 p-5"
+                    className="rounded-2xl border border-blue-200 dark:border-blue-900/50 bg-blue-50/40 dark:bg-blue-950/20 p-5"
                   >
                     <div className="flex items-start gap-3">
-                      <div className="rounded-xl bg-emerald-100 dark:bg-emerald-950/60 p-2.5">
+                      <div className="rounded-xl bg-blue-100 dark:bg-blue-950/60 p-2.5">
                         <CheckCircle2 className="h-5 w-5 text-emerald-600" />
                       </div>
                       <div className="min-w-0">
                         <h3 className="font-bold text-slate-900 dark:text-white">{row.serviceName}</h3>
-                        <p className="mt-0.5 text-xs font-bold text-emerald-700 dark:text-emerald-400">
+                        <p className="mt-0.5 text-xs font-bold text-blue-700 dark:text-blue-400">
                           Skill Session completed · Service ready for activation
                         </p>
                       </div>
@@ -365,21 +358,21 @@ const ProviderSkillSessions = () => {
               exit={{ y: 40, opacity: 0 }}
               onClick={(e) => e.stopPropagation()}
               onSubmit={confirmBooking}
-              className="w-full sm:max-w-md max-h-[90dvh] overflow-y-auto rounded-t-3xl sm:rounded-3xl bg-white dark:bg-slate-900 p-6 space-y-5"
+              className="w-full sm:max-w-md max-h-[90dvh] overflow-y-auto rounded-t-3xl sm:rounded-2xl bg-white dark:bg-slate-900 p-6 space-y-5"
             >
               <div className="flex items-start justify-between">
                 {sheetRows.length === 1 ? (
                 <div>
-                  <p className="text-[10px] font-black uppercase tracking-wider text-emerald-600">Skill Session</p>
-                  <h2 className="mt-0.5 text-lg font-black text-slate-900 dark:text-white">{sheetRows[0].serviceName}</h2>
+                  <p className="text-[11px] font-semibold text-blue-600">Skill Session</p>
+                  <h2 className="mt-0.5 text-lg font-semibold text-slate-900 dark:text-white">{sheetRows[0].serviceName}</h2>
                   <p className="mt-1 text-xs text-slate-500">
                     {sheetRows[0].mode === "online" ? "Online" : "In-person"} · about {sheetRows[0].durationMinutes} minutes
                   </p>
                 </div>
                 ) : (
                 <div className="min-w-0" data-skill-multi-sheet>
-                  <p className="text-[10px] font-black uppercase tracking-wider text-emerald-600">Skill Sessions</p>
-                  <h2 className="mt-0.5 text-lg font-black text-slate-900 dark:text-white">{sheetRows.length} sessions</h2>
+                  <p className="text-[11px] font-semibold text-blue-600">Skill Sessions</p>
+                  <h2 className="mt-0.5 text-lg font-semibold text-slate-900 dark:text-white">{sheetRows.length} sessions</h2>
                   <ul className="mt-1.5 space-y-1">
                     {sheetRows.map((r) => (
                       <li key={r.serviceName} className="text-xs text-slate-500">
@@ -396,7 +389,7 @@ const ProviderSkillSessions = () => {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-2">
+                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-2">
                   Preferred Date
                 </label>
                 <input
@@ -404,13 +397,13 @@ const ProviderSkillSessions = () => {
                   min={todayISO()}
                   value={form.preferredDate}
                   onChange={(e) => setForm({ ...form, preferredDate: e.target.value })}
-                  className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-3 text-sm font-bold outline-none focus:border-emerald-500"
+                  className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-3 text-sm font-bold outline-none focus:border-blue-500"
                   required
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-2">
+                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-2">
                   Preferred Time
                 </label>
                 <div className="grid grid-cols-3 gap-2">
@@ -423,14 +416,14 @@ const ProviderSkillSessions = () => {
                         onClick={() => setForm({ ...form, preferredTimeOfDay: b.id })}
                         className={`rounded-xl border-2 px-2 py-3 transition-colors ${
                           on
-                            ? "border-emerald-500 bg-emerald-50 dark:bg-emerald-950/40"
+                            ? "border-blue-500 bg-blue-50 dark:bg-blue-950/40"
                             : "border-slate-200 dark:border-slate-700 hover:border-slate-300"
                         }`}
                       >
-                        <span className={`block text-sm font-bold ${on ? "text-emerald-700 dark:text-emerald-400" : "text-slate-700 dark:text-slate-300"}`}>
+                        <span className={`block text-sm font-bold ${on ? "text-blue-700 dark:text-blue-400" : "text-slate-700 dark:text-slate-300"}`}>
                           {b.label}
                         </span>
-                        <span className="block text-[10px] text-slate-400 mt-0.5">{b.hint}</span>
+                        <span className="block text-[11px] text-slate-400 mt-0.5">{b.hint}</span>
                       </button>
                     );
                   })}
@@ -444,7 +437,7 @@ const ProviderSkillSessions = () => {
               <button
                 type="submit"
                 disabled={saving}
-                className="w-full flex items-center justify-center gap-2 rounded-xl bg-emerald-600 py-3.5 text-sm font-bold text-white hover:bg-emerald-700 disabled:opacity-50 transition-colors"
+                className="w-full flex items-center justify-center gap-2 rounded-xl bg-blue-600 py-3.5 text-sm font-bold text-white hover:bg-blue-700 disabled:opacity-50 transition-colors"
               >
                 {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />}
                 {sheetRows.length > 1 ? `Confirm ${sheetRows.length} Bookings` : "Confirm Booking"}
@@ -496,13 +489,13 @@ const SessionCard = ({ row, session, onCancel }) => {
   const online = session.mode === "online";
 
   return (
-    <div className="rounded-2xl border border-emerald-200 dark:border-emerald-900/50 bg-white dark:bg-slate-900 p-5 space-y-4">
+    <div className="rounded-2xl border border-blue-200 dark:border-blue-900/50 bg-white dark:bg-slate-900 p-5 space-y-4">
       <div className="flex items-start gap-3">
-        <div className="rounded-xl bg-emerald-50 dark:bg-emerald-950/40 p-2.5">
-          {online ? <Video className="h-5 w-5 text-emerald-600" /> : <MapPin className="h-5 w-5 text-emerald-600" />}
+        <div className="rounded-xl bg-blue-50 dark:bg-blue-950/40 p-2.5">
+          {online ? <Video className="h-5 w-5 text-blue-600" /> : <MapPin className="h-5 w-5 text-blue-600" />}
         </div>
         <div className="min-w-0 flex-1">
-          <p className="text-[10px] font-black uppercase tracking-wider text-emerald-600">
+          <p className="text-[11px] font-semibold text-blue-600">
             {online ? "Online Session" : "Offline Session"}
           </p>
           <h3 className="mt-0.5 font-bold text-slate-900 dark:text-white">{row.serviceName}</h3>
@@ -523,7 +516,7 @@ const SessionCard = ({ row, session, onCancel }) => {
             )}
             {session.centerId.contactNumber && (
               <Detail icon={Phone} label="Contact">
-                <a href={`tel:${session.centerId.contactNumber}`} className="text-emerald-600 font-bold">
+                <a href={`tel:${session.centerId.contactNumber}`} className="text-blue-600 font-bold">
                   {session.centerId.contactNumber}
                 </a>
               </Detail>
@@ -538,7 +531,7 @@ const SessionCard = ({ row, session, onCancel }) => {
             href={session.meetingLink}
             target="_blank"
             rel="noreferrer"
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 py-3 text-sm font-bold text-white hover:bg-emerald-700 transition-colors"
+            className="flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 py-3 text-sm font-bold text-white hover:bg-blue-700 transition-colors"
           >
             <ExternalLink className="h-4 w-4" /> Join Session
           </a>
@@ -566,7 +559,7 @@ const Detail = ({ icon: Icon, label, children }) => (
   <div className="flex items-start gap-2.5">
     <Icon className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-400" />
     <div className="min-w-0">
-      <p className="text-[10px] font-black uppercase tracking-wider text-slate-400">{label}</p>
+      <p className="text-[11px] font-semibold text-slate-400">{label}</p>
       <p className="text-sm font-semibold text-slate-700 dark:text-slate-300 break-words">{children}</p>
     </div>
   </div>

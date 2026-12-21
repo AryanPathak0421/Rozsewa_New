@@ -14,9 +14,9 @@ import WelfareFundCard from "@/modules/provider/components/WelfareFundCard";
 import SewakBanners from "@/modules/provider/components/SewakBanners";
 import ServiceVisual from "@/components/ServiceVisual";
 import {
-  Briefcase, CalendarCheck, FileText, Star, ShieldAlert, CreditCard, Tag, Settings, Headset,
-  Wallet, Clock, Lock, ShieldCheck, AlertCircle, CheckCircle, TrendingUp, Crown, Zap, Upload, XCircle,
-  Percent, ArrowRight, MapPin, Loader2, GraduationCap, Package
+  Briefcase, ShieldAlert, 
+  Clock, Lock, ShieldCheck, AlertCircle, CheckCircle, TrendingUp, Crown, Zap, Upload, XCircle,
+  ArrowRight, MapPin, Loader2, GraduationCap, Package
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
@@ -136,12 +136,6 @@ const ProviderDashboard = () => {
   };
 
   const { theme } = useTheme();
-  const [currentTime, setCurrentTime] = useState(new Date());
-
-  useEffect(() => {
-    const timer = setInterval(() => setCurrentTime(new Date()), 60000);
-    return () => clearInterval(timer);
-  }, []);
 
   // Close emergency menu when clicking outside
   useEffect(() => {
@@ -373,7 +367,7 @@ const ProviderDashboard = () => {
       statusText = isRequired ? "Required" : "Optional";
       if (!user?.kycSubmitted || user?.kycStatus === 'draft' || user?.kycStatus === 'rejected') {
         actionBtn = (
-          <Link to="/provider/documents" className="text-xs font-black text-emerald-600 hover:underline uppercase tracking-wider shrink-0">
+          <Link to="/provider/documents" className="text-xs font-semibold text-blue-600 hover:underline shrink-0">
             {docId === 'live_video' ? 'Record' : 'Upload'}
           </Link>
         );
@@ -384,7 +378,7 @@ const ProviderDashboard = () => {
       statusText = "Uploaded (Draft)";
       if (!user?.kycSubmitted || user?.kycStatus === 'draft' || user?.kycStatus === 'rejected') {
         actionBtn = (
-          <Link to="/provider/documents" className="text-xs font-black text-emerald-600 hover:underline uppercase tracking-wider shrink-0">
+          <Link to="/provider/documents" className="text-xs font-semibold text-blue-600 hover:underline shrink-0">
             Edit
           </Link>
         );
@@ -399,7 +393,7 @@ const ProviderDashboard = () => {
       statusText = "Rejected";
       if (!user?.kycSubmitted || user?.kycStatus === 'draft' || user?.kycStatus === 'rejected') {
         actionBtn = (
-          <Link to="/provider/documents" className="text-xs font-black text-rose-600 hover:underline uppercase tracking-wider shrink-0">
+          <Link to="/provider/documents" className="text-xs font-semibold text-rose-600 hover:underline shrink-0">
             {docId === 'live_video' ? 'Re-record' : 'Re-upload'}
           </Link>
         );
@@ -410,18 +404,18 @@ const ProviderDashboard = () => {
       <div key={docId} className="flex flex-col space-y-1.5 p-3 rounded-2xl bg-slate-50 dark:bg-slate-900/50 border border-slate-100 dark:border-slate-800">
         <div className="flex items-center justify-between gap-3 text-left">
           <div className="flex items-center gap-3">
-            <div className={`h-8 w-8 rounded-full flex items-center justify-center font-black ${iconCls}`}>
+            <div className={`h-8 w-8 rounded-full flex items-center justify-center font-semibold ${iconCls}`}>
               {icon}
             </div>
             <div>
-              <p className="text-xs font-black text-slate-800 dark:text-slate-200">{label}</p>
-              <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{statusText}</p>
+              <p className="text-xs font-semibold text-slate-800 dark:text-slate-200">{label}</p>
+              <p className="text-[11px] font-bold text-slate-400">{statusText}</p>
             </div>
           </div>
           {actionBtn}
         </div>
         {doc?.status === 'rejected' && doc.rejectionReason && (
-          <p className="text-[10px] font-bold text-rose-600 bg-rose-100/40 p-2 rounded-lg text-left leading-relaxed">
+          <p className="text-[11px] font-bold text-rose-600 bg-rose-100/40 p-2 rounded-lg text-left leading-relaxed">
             Reason: {doc.rejectionReason}
           </p>
         )}
@@ -435,8 +429,8 @@ const ProviderDashboard = () => {
 
     return (
       <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col items-center justify-center p-6 text-center">
-        <div className="max-w-md w-full bg-white dark:bg-slate-900 rounded-[40px] p-8 shadow-2xl shadow-slate-200 dark:shadow-none border border-slate-100 dark:border-slate-800">
-          <div className="h-20 w-20 bg-amber-50 dark:bg-amber-950/20 rounded-[28px] flex items-center justify-center mb-6 mx-auto border-2 border-amber-100/50 dark:border-amber-900/30">
+        <div className="max-w-md w-full bg-white dark:bg-slate-900 rounded-2xl p-8 shadow-sm border border-slate-100 dark:border-slate-800">
+          <div className="h-20 w-20 bg-amber-50 dark:bg-amber-950/20 rounded-2xl flex items-center justify-center mb-6 mx-auto border-2 border-amber-100/50 dark:border-amber-900/30">
             {kycStatus === 'submitted' || kycStatus === 'under_review' ? (
               <Clock className="h-10 w-10 text-amber-500 animate-pulse" />
             ) : kycStatus === 'rejected' ? (
@@ -446,7 +440,7 @@ const ProviderDashboard = () => {
             )}
           </div>
 
-          <h1 className="text-2xl font-black text-slate-900 dark:text-white tracking-tight mb-2 uppercase">
+          <h1 className="text-2xl font-semibold text-slate-900 dark:text-white tracking-tight mb-2">
             {kycStatus === 'submitted' ? "KYC Submitted" :
              kycStatus === 'under_review' ? "KYC Under Review" :
              kycStatus === 'partially_approved' ? "Partially Approved" :
@@ -465,7 +459,7 @@ const ProviderDashboard = () => {
               re-asked here. Live Video is still required as it's never captured
               during signup. */}
           <div className="space-y-2 mb-6">
-            <h3 className="text-[10px] font-black uppercase text-slate-400 dark:text-slate-500 tracking-wider text-left mb-1">Verification Checklist</h3>
+            <h3 className="text-[12.5px] text-slate-400 dark:text-slate-500 text-left mb-1">Verification Checklist</h3>
             {getChecklistItem("Live Video Verification", "live_video", true)}
             {/* Registration documents with their actual status (pending, approved
                 or rejected) — not asked for again, but no longer hidden. */}
@@ -484,7 +478,7 @@ const ProviderDashboard = () => {
           {(!user?.kycSubmitted || kycStatus === 'draft' || kycStatus === 'rejected') ? (
             <Link
               to="/provider/documents"
-              className="block w-full bg-emerald-600 hover:bg-emerald-700 text-white font-black h-14 rounded-2xl shadow-xl shadow-emerald-600/20 active:scale-[0.98] transition-all flex items-center justify-center gap-3 mb-2 text-sm uppercase tracking-wider animate-in fade-in"
+              className="block w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold h-14 rounded-xl shadow-sm active:scale-[0.98] transition-all flex items-center justify-center gap-3 mb-2 text-sm animate-in fade-in"
             >
               <Upload className="h-4.5 w-4.5" />
               <span>Go to Verification Vault</span>
@@ -492,14 +486,14 @@ const ProviderDashboard = () => {
           ) : (
             <button
               onClick={() => window.location.reload()}
-              className="w-full h-14 bg-slate-900 text-white hover:bg-slate-800 font-black rounded-2xl shadow-xl active:scale-[0.98] transition-all flex items-center justify-center gap-3 mb-2 text-sm uppercase tracking-wider"
+              className="w-full h-14 bg-slate-900 text-white hover:bg-slate-800 font-semibold rounded-2xl shadow-xl active:scale-[0.98] transition-all flex items-center justify-center gap-3 mb-2 text-sm"
             >
               <span>Refresh Status</span>
             </button>
           )}
 
-          <p className="text-[10px] font-bold text-muted-foreground mt-4">
-            Need help? <Link to="/provider/support" className="text-emerald-600 underline">Contact RozSewa Support</Link>
+          <p className="text-[12.5px] text-muted-foreground mt-4">
+            Need help? <Link to="/provider/support" className="text-blue-600 underline">Contact RozSewa Support</Link>
           </p>
         </div>
 
@@ -518,12 +512,12 @@ const ProviderDashboard = () => {
   if (needsServiceSelection) {
     return (
       <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col items-center justify-center p-6">
-        <div className="max-w-md w-full bg-white dark:bg-slate-900 rounded-[40px] p-8 shadow-2xl shadow-slate-200 dark:shadow-none border border-slate-100 dark:border-slate-800">
-          <div className="h-20 w-20 bg-emerald-50 dark:bg-emerald-950/20 rounded-[28px] flex items-center justify-center mb-6 mx-auto border-2 border-emerald-100/50 dark:border-emerald-900/30">
-            <Briefcase className="h-10 w-10 text-emerald-600" />
+        <div className="max-w-md w-full bg-white dark:bg-slate-900 rounded-2xl p-8 shadow-sm border border-slate-100 dark:border-slate-800">
+          <div className="h-20 w-20 bg-blue-50 dark:bg-blue-950/20 rounded-2xl flex items-center justify-center mb-6 mx-auto border-2 border-blue-100/50 dark:border-blue-900/30">
+            <Briefcase className="h-10 w-10 text-blue-600" />
           </div>
 
-          <h1 className="text-2xl font-black text-slate-900 dark:text-white tracking-tight mb-2 text-center uppercase">
+          <h1 className="text-2xl font-semibold text-slate-900 dark:text-white tracking-tight mb-2 text-center">
             Choose Your Services
           </h1>
           <p className="text-slate-500 dark:text-slate-400 text-xs font-medium leading-relaxed mb-6 text-center">
@@ -531,9 +525,9 @@ const ProviderDashboard = () => {
           </p>
 
           {loadingCatalog ? (
-            <div className="flex justify-center py-10"><Loader2 className="h-8 w-8 animate-spin text-emerald-500" /></div>
+            <div className="flex justify-center py-10"><Loader2 className="h-8 w-8 animate-spin text-blue-500" /></div>
           ) : catalogServices.length === 0 ? (
-            <p className="text-center text-xs text-slate-400 italic py-10">No services configured for your category yet. Please contact support.</p>
+            <p className="text-center text-xs text-slate-400 py-10">No services configured for your category yet. Please contact support.</p>
           ) : (
             <div className="space-y-2 max-h-[360px] overflow-y-auto pr-1 mb-6">
               {catalogServices.map(s => (
@@ -542,8 +536,8 @@ const ProviderDashboard = () => {
                   type="button"
                   onClick={() => toggleServiceSelection(s.name)}
                   className={`flex w-full items-center justify-between gap-3 rounded-2xl border-2 p-3.5 text-left transition-colors ${selectedServices.includes(s.name)
-                    ? 'border-emerald-500 bg-emerald-50/60 dark:bg-emerald-950/30'
-                    : 'border-slate-100 dark:border-slate-800 hover:border-emerald-200'}`}
+                    ? 'border-blue-500 bg-blue-50/60 dark:bg-blue-950/30'
+                    : 'border-slate-100 dark:border-slate-800 hover:border-blue-200'}`}
                 >
                   {/* The service's photo from admin's catalog (an icon when it has none). */}
                   <span className="relative h-11 w-11 shrink-0 overflow-hidden rounded-xl bg-slate-100 dark:bg-slate-800" data-service-photo>
@@ -553,11 +547,11 @@ const ProviderDashboard = () => {
                     <span className="flex flex-wrap items-center gap-2">
                       <span className="text-sm font-bold text-slate-800 dark:text-slate-200">{s.name}</span>
                       {s.skillSessionRequired && s.skillSessionActive !== false && (
-                        <span className="text-[9px] font-black text-amber-700 bg-amber-500/10 px-2 py-0.5 rounded-full uppercase">Skill Session</span>
+                        <span className="text-[10.5px] font-semibold text-amber-700 bg-amber-500/10 px-2 py-0.5 rounded-full">Skill Session</span>
                       )}
                     </span>
                   </span>
-                  <span className={`h-5 w-5 shrink-0 rounded-full border-2 flex items-center justify-center ${selectedServices.includes(s.name) ? 'border-emerald-600 bg-emerald-600' : 'border-slate-300 dark:border-slate-600'}`}>
+                  <span className={`h-5 w-5 shrink-0 rounded-full border-2 flex items-center justify-center ${selectedServices.includes(s.name) ? 'border-blue-600 bg-blue-600' : 'border-slate-300 dark:border-slate-600'}`}>
                     {selectedServices.includes(s.name) && <CheckCircle className="h-3.5 w-3.5 text-white" />}
                   </span>
                 </button>
@@ -568,7 +562,7 @@ const ProviderDashboard = () => {
           <button
             onClick={submitServiceSelection}
             disabled={savingServices || selectedServices.length === 0}
-            className="w-full h-14 bg-emerald-600 hover:bg-emerald-700 text-white font-black rounded-2xl shadow-xl shadow-emerald-600/20 active:scale-[0.98] transition-all flex items-center justify-center gap-3 text-sm uppercase tracking-wider disabled:opacity-50"
+            className="w-full h-14 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-xl shadow-sm active:scale-[0.98] transition-all flex items-center justify-center gap-3 text-sm disabled:opacity-50"
           >
             {savingServices ? <Loader2 className="h-4.5 w-4.5 animate-spin" /> : <span>Save & Continue</span>}
           </button>
@@ -592,13 +586,13 @@ const ProviderDashboard = () => {
     return (
       <div className="min-h-[100dvh] bg-background">
         <ProviderTopNav />
-        <main className="container max-w-lg px-6 py-12 flex flex-col items-center justify-center text-center space-y-8">
-          <motion.div initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className={`h-24 w-24 rounded-[40px] flex items-center justify-center rotate-12 ${onHoldForItems ? 'bg-amber-100' : 'bg-sky-100'}`}>
+        <main className="mx-auto max-w-lg px-6 py-12 flex flex-col items-center justify-center text-center space-y-8">
+          <motion.div initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className={`h-24 w-24 rounded-2xl flex items-center justify-center rotate-12 ${onHoldForItems ? 'bg-amber-100' : 'bg-sky-100'}`}>
             <GraduationCap className={`h-12 w-12 -rotate-12 ${onHoldForItems ? 'text-amber-600' : 'text-sky-600'}`} />
           </motion.div>
 
           <div className="space-y-3">
-            <h1 className="text-3xl font-black tracking-tighter">
+            <h1 className="text-3xl font-semibold">
               {onHoldForItems ? "Training On Hold" : "Almost There"}
             </h1>
             <p className="text-sm font-medium text-muted-foreground px-4">
@@ -608,12 +602,12 @@ const ProviderDashboard = () => {
             </p>
           </div>
 
-          <div className="w-full bg-card border-2 border-dashed border-border p-6 rounded-3xl space-y-4">
-            <div className="flex justify-between items-center text-[10px] font-black uppercase opacity-60">
+          <div className="w-full bg-card border-2 border-dashed border-border p-6 rounded-2xl space-y-4">
+            <div className="flex justify-between items-center text-[11px] font-semibold opacity-60">
               <span>Local Expert ID</span>
-              <span className="text-emerald-600">Secure Protocol</span>
+              <span className="text-blue-600">Secure Protocol</span>
             </div>
-            <p className="text-3xl font-black font-mono tracking-widest text-foreground">{user?.vendorCode}</p>
+            <p className="text-3xl font-semibold font-mono text-foreground">{user?.vendorCode}</p>
             <div className="pt-4 border-t border-border flex items-center justify-center gap-2 text-xs font-bold text-sky-700">
               <ShieldCheck className="h-4 w-4" /> KYC Verified
             </div>
@@ -622,7 +616,7 @@ const ProviderDashboard = () => {
           <div className="grid grid-cols-1 gap-3 w-full">
             <div className="bg-muted p-4 rounded-2xl flex items-center gap-4 text-left">
               <div className="h-10 w-10 bg-background rounded-xl flex items-center justify-center shrink-0"><CheckCircle className="h-5 w-5 text-emerald-600" /></div>
-              <div><p className="text-xs font-black">Admin Approval</p><p className="text-[10px] text-muted-foreground">KYC Verified</p></div>
+              <div><p className="text-xs font-semibold">Admin Approval</p><p className="text-[11px] text-muted-foreground">KYC Verified</p></div>
             </div>
             {trainingStatusLoading && (
               <div className="bg-muted p-4 rounded-2xl flex items-center gap-4 text-left animate-pulse">
@@ -636,18 +630,18 @@ const ProviderDashboard = () => {
             {!trainingStatusLoading && trainingStatus?.pendingSkillSessions?.length > 0 && (
               <div className="bg-muted p-4 rounded-2xl flex items-center gap-4 text-left">
                 <div className="h-10 w-10 bg-background rounded-xl flex items-center justify-center shrink-0"><Lock className="h-5 w-5 text-amber-600" /></div>
-                <div><p className="text-xs font-black">Skill Session</p><p className="text-[10px] text-muted-foreground">Pending for: {trainingStatus.pendingSkillSessions.join(", ")}</p></div>
+                <div><p className="text-xs font-semibold">Skill Session</p><p className="text-[11px] text-muted-foreground">Pending for: {trainingStatus.pendingSkillSessions.join(", ")}</p></div>
               </div>
             )}
             {!trainingStatusLoading && trainingStatus?.missingItems?.length > 0 && (
               <div className="bg-muted p-4 rounded-2xl flex items-center gap-4 text-left">
                 <div className="h-10 w-10 bg-background rounded-xl flex items-center justify-center shrink-0"><Lock className="h-5 w-5 text-amber-600" /></div>
                 <div>
-                  <p className="text-xs font-black">Starter Kit</p>
-                  <p className="text-[10px] text-muted-foreground">Missing: {trainingStatus.missingItems.map(i => i.itemName).join(", ")}</p>
+                  <p className="text-xs font-semibold">Starter Kit</p>
+                  <p className="text-[11px] text-muted-foreground">Missing: {trainingStatus.missingItems.map(i => i.itemName).join(", ")}</p>
                   {/* Ordered already: say so, rather than invite a second purchase. */}
                   {latestKitOrder && (
-                    <p className="text-[10px] font-bold text-amber-700" data-kit-ordered={latestKitOrder.status}>
+                    <p className="text-[11px] font-bold text-amber-700" data-kit-ordered={latestKitOrder.status}>
                       Your order: {{ pending: "placed — waiting for confirmation", confirmed: "confirmed", dispatched: "on the way to you", delivered: "delivered — bring it to your training centre" }[latestKitOrder.status] || latestKitOrder.status}
                     </p>
                   )}
@@ -664,8 +658,8 @@ const ProviderDashboard = () => {
                     : <Package className="h-5 w-5 text-amber-600" />}
                 </div>
                 <div>
-                  <p className="text-xs font-black">Starter Kit</p>
-                  <p className="text-[10px] text-muted-foreground">
+                  <p className="text-xs font-semibold">Starter Kit</p>
+                  <p className="text-[11px] text-muted-foreground">
                     {!latestKitOrder ? "Not ordered yet — buy your starter kit to start training"
                       : latestKitOrder.status === 'pending' ? "Order placed — waiting for confirmation"
                       : latestKitOrder.status === 'confirmed' ? "Order confirmed"
@@ -678,32 +672,32 @@ const ProviderDashboard = () => {
             {!trainingStatusLoading && trainingStatus?.topicsTotal > 0 && (
               <div className="bg-muted p-4 rounded-2xl flex items-center gap-4 text-left">
                 <div className="h-10 w-10 bg-background rounded-xl flex items-center justify-center shrink-0"><GraduationCap className="h-5 w-5 text-sky-600" /></div>
-                <div><p className="text-xs font-black">Basic Training</p><p className="text-[10px] text-muted-foreground">{trainingStatus.topicsCovered}/{trainingStatus.topicsTotal} topics covered</p></div>
+                <div><p className="text-xs font-semibold">Basic Training</p><p className="text-[11px] text-muted-foreground">{trainingStatus.topicsCovered}/{trainingStatus.topicsTotal} topics covered</p></div>
               </div>
             )}
           </div>
 
           <div className="grid grid-cols-1 gap-3 w-full">
             {trainingStatus?.pendingSkillSessions?.length > 0 && (
-              <Link to="/provider/skill-sessions" className="w-full py-4 bg-sky-600 hover:bg-sky-700 text-white rounded-2xl font-black uppercase text-xs tracking-widest shadow-xl transition-colors">
+              <Link to="/provider/skill-sessions" className="w-full py-4 bg-sky-600 hover:bg-sky-700 text-white rounded-xl font-semibold text-[14.5px] shadow-xl transition-colors">
                 Book Skill Session
               </Link>
             )}
             {trainingStatus?.missingItems?.length > 0 && !latestKitOrder ? (
-              <Link to="/provider/kit-store" data-kit-cta className="w-full py-4 bg-amber-600 hover:bg-amber-700 text-white rounded-2xl font-black uppercase text-xs tracking-widest shadow-xl transition-colors">
+              <Link to="/provider/kit-store" data-kit-cta className="w-full py-4 bg-amber-600 hover:bg-amber-700 text-white rounded-xl font-semibold text-[14.5px] shadow-xl transition-colors">
                 Order Missing Items
               </Link>
             ) : (
               <Link to="/provider/kit-store" data-kit-cta
-                className={`w-full py-4 rounded-2xl font-black uppercase text-xs tracking-widest shadow-xl transition-colors ${latestKitOrder ? 'bg-card border border-border text-foreground hover:bg-muted' : 'bg-amber-600 hover:bg-amber-700 text-white'}`}>
+                className={`w-full py-4 rounded-xl font-semibold text-[14.5px] shadow-xl transition-colors ${latestKitOrder ? 'bg-card border border-border text-foreground hover:bg-muted' : 'bg-amber-600 hover:bg-amber-700 text-white'}`}>
                 {latestKitOrder ? "View Kit Order" : "Buy Starter Kit"}
               </Link>
             )}
-            <button onClick={() => window.location.reload()} className="w-full py-4 bg-emerald-600 text-white rounded-2xl font-black uppercase text-xs tracking-widest shadow-xl">Refresh Status</button>
+            <button onClick={() => window.location.reload()} className="w-full py-4 bg-blue-600 text-white rounded-xl font-semibold text-[14.5px] shadow-xl">Refresh Status</button>
           </div>
 
-          <p className="text-[10px] font-bold text-muted-foreground mt-2">
-            Need help? <Link to="/provider/support" className="text-emerald-600 underline">Contact RozSewa Support</Link>
+          <p className="text-[12.5px] text-muted-foreground mt-2">
+            Need help? <Link to="/provider/support" className="text-blue-600 underline">Contact RozSewa Support</Link>
           </p>
 
           {/* Not live yet doesn't mean no wallet/no access — Welfare Fund
@@ -721,15 +715,15 @@ const ProviderDashboard = () => {
     return (
       <div className="min-h-[100dvh] bg-background">
         <ProviderTopNav />
-        <main className="container max-w-lg px-6 py-12 flex flex-col items-center justify-center text-center space-y-8">
-          <motion.div initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className={`h-24 w-24 rounded-[40px] flex items-center justify-center rotate-12 ${user?.status === 'rejected' ? 'bg-rose-100' : 'bg-amber-100'}`}>
+        <main className="mx-auto max-w-lg px-6 py-12 flex flex-col items-center justify-center text-center space-y-8">
+          <motion.div initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className={`h-24 w-24 rounded-2xl flex items-center justify-center rotate-12 ${user?.status === 'rejected' ? 'bg-rose-100' : 'bg-amber-100'}`}>
             {user?.status === 'suspended' ? <AlertCircle className="h-12 w-12 text-red-600 -rotate-12" /> : 
              user?.status === 'rejected' ? <XCircle className="h-12 w-12 text-rose-600 -rotate-12" /> :
              <Clock className="h-12 w-12 text-amber-600 -rotate-12 animate-pulse" />}
           </motion.div>
 
           <div className="space-y-3">
-            <h1 className="text-3xl font-black tracking-tighter">
+            <h1 className="text-3xl font-semibold">
               {user?.status === 'suspended' ? "Account Suspended" : 
                user?.status === 'rejected' ? "KYC Rejected" :
                "Approval Pending"}
@@ -745,12 +739,12 @@ const ProviderDashboard = () => {
 
           {user?.status !== 'suspended' && <DocumentStatusCard showVerified />}
 
-          <div className="w-full bg-card border-2 border-dashed border-border p-6 rounded-3xl space-y-4">
-            <div className="flex justify-between items-center text-[10px] font-black uppercase opacity-60">
+          <div className="w-full bg-card border-2 border-dashed border-border p-6 rounded-2xl space-y-4">
+            <div className="flex justify-between items-center text-[11px] font-semibold opacity-60">
               <span>Local Expert ID</span>
-              <span className="text-emerald-600">Secure Protocol</span>
+              <span className="text-blue-600">Secure Protocol</span>
             </div>
-            <p className="text-3xl font-black font-mono tracking-widest text-foreground">{user?.vendorCode}</p>
+            <p className="text-3xl font-semibold font-mono text-foreground">{user?.vendorCode}</p>
             <div className={`pt-4 border-t border-border flex items-center justify-center gap-2 text-xs font-bold ${user?.status === 'rejected' ? 'text-rose-700' : 'text-amber-700'}`}>
               <ShieldCheck className="h-4 w-4" /> {user?.status === 'rejected' ? 'Verification Failed' : user?.status === 'suspended' ? 'No new work while suspended' : 'Final Verification In-Progress'}
             </div>
@@ -759,23 +753,23 @@ const ProviderDashboard = () => {
           <div className="grid grid-cols-1 gap-3 w-full">
             <div className="bg-muted p-4 rounded-2xl flex items-center gap-4 text-left">
               <div className="h-10 w-10 bg-background rounded-xl flex items-center justify-center shrink-0"><CheckCircle className="h-5 w-5 text-emerald-600" /></div>
-              <div><p className="text-xs font-black">Registration & Payment</p><p className="text-[10px] text-muted-foreground">Successful</p></div>
+              <div><p className="text-xs font-semibold">Registration & Payment</p><p className="text-[11px] text-muted-foreground">Successful</p></div>
             </div>
             <div className={`bg-muted p-4 rounded-2xl flex items-center gap-4 text-left ${user?.status === 'rejected' ? '' : 'opacity-60'}`}>
               <div className="h-10 w-10 bg-background rounded-xl flex items-center justify-center shrink-0">
                 {user?.status === 'rejected' ? <XCircle className="h-5 w-5 text-rose-600" /> : <Lock className="h-5 w-5 text-amber-600" />}
               </div>
               <div>
-                <p className="text-xs font-black">Admin Approval</p>
-                <p className="text-[10px] text-muted-foreground">{user?.status === 'rejected' ? 'Action Required' : user?.status === 'suspended' ? 'Suspended by admin' : 'In Queue (24-48 Hours)'}</p>
+                <p className="text-xs font-semibold">Admin Approval</p>
+                <p className="text-[11px] text-muted-foreground">{user?.status === 'rejected' ? 'Action Required' : user?.status === 'suspended' ? 'Suspended by admin' : 'In Queue (24-48 Hours)'}</p>
               </div>
             </div>
           </div>
 
           {user?.status === 'suspended' && (
             <div className="grid w-full grid-cols-2 gap-3">
-              <Link to="/provider/bookings" className="rounded-2xl border-2 border-border bg-card py-3 text-xs font-black">Finish my bookings</Link>
-              <Link to="/provider/insta-work" className="rounded-2xl border-2 border-border bg-card py-3 text-xs font-black">Finish Insta Work</Link>
+              <Link to="/provider/bookings" className="rounded-2xl border-2 border-border bg-card py-3 text-xs font-semibold">Finish my bookings</Link>
+              <Link to="/provider/insta-work" className="rounded-2xl border-2 border-border bg-card py-3 text-xs font-semibold">Finish Insta Work</Link>
             </div>
           )}
 
@@ -790,14 +784,14 @@ const ProviderDashboard = () => {
                   toast({ title: 'Failed to re-apply', variant: 'destructive' });
                 }
               }} 
-              className="w-full py-4 bg-rose-600 hover:bg-rose-700 text-white rounded-2xl font-black uppercase text-xs tracking-widest shadow-xl transition-colors"
+              className="w-full py-4 bg-rose-600 hover:bg-rose-700 text-white rounded-xl font-semibold text-[14.5px] shadow-xl transition-colors"
             >
               Re-apply for Verification
             </button>
           ) : (
-            <button onClick={() => window.location.reload()} className="w-full py-4 bg-emerald-600 text-white rounded-2xl font-black uppercase text-xs tracking-widest shadow-xl">Refresh Status</button>
+            <button onClick={() => window.location.reload()} className="w-full py-4 bg-blue-600 text-white rounded-xl font-semibold text-[14.5px] shadow-xl">Refresh Status</button>
           )}
-          <p className="text-[10px] font-bold text-muted-foreground">Need help? <Link to="/provider/support" className="text-emerald-600 underline">Contact RozSewa Support</Link></p>
+          <p className="text-[12.5px] text-muted-foreground">Need help? <Link to="/provider/support" className="text-blue-600 underline">Contact RozSewa Support</Link></p>
 
           {user?.status !== 'suspended' && (
             <div className="w-full">
@@ -812,7 +806,7 @@ const ProviderDashboard = () => {
   return (
     <div className="min-h-[100dvh] bg-background pb-20 md:pb-8 relative transition-colors duration-500">
       <ProviderTopNav />
-      <main className="container max-w-6xl px-4 py-6 md:py-10 space-y-8 md:space-y-12 animate-in fade-in duration-700">
+      <main className="mx-auto max-w-6xl px-4 pb-6 pt-3 md:pt-8 space-y-7 md:space-y-10">
 
         {/* Pending, under-review or rejected documents (hidden once all are verified) */}
         <DocumentStatusCard />
@@ -820,48 +814,40 @@ const ProviderDashboard = () => {
         {/* A Sewak sees RozSewa's own banners only — never partners' promotions. */}
         {user?.providerCategory === 'sewak' && <SewakBanners />}
 
-        {/* Superior Welcome Bar */}
-        <section className="flex flex-col lg:flex-row justify-between items-start lg:items-end gap-5">
-          <div className="space-y-1.5 w-full lg:w-auto">
-            <div className="flex sm:hidden items-center gap-1.5 text-[10px] font-bold text-muted-foreground bg-slate-50 dark:bg-slate-900/50 px-3 py-1.5 rounded-lg border border-border/50 w-fit mb-2 shadow-sm">
-              <Clock className="h-3 w-3 text-emerald-600 dark:text-emerald-400" />
-              <span>{currentTime.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })} • {currentTime.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })}</span>
-            </div>
-            <h1 className="text-2xl md:text-3xl font-black tracking-tight text-slate-900 dark:text-white">
-              Welcome back, {user?.shopName || "Local Expert"} 👋
-            </h1>
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="text-[10px] md:text-xs font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-[0.2em]">
-                RozSewa Verified Professional
+        {/* The name and greeting are in the header now (ProviderTopNav) */}
+        <section className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex flex-wrap items-center gap-2 text-[13px]">
+            <span className="inline-flex items-center gap-1.5 font-medium text-emerald-700 dark:text-emerald-400">
+              <ShieldCheck className="h-4 w-4" /> RozSewa verified professional
+            </span>
+            {isSubscribed && (
+              <span className="rounded-md bg-slate-100 px-1.5 py-0.5 text-[11.5px] font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                Valid till {user?.subscriptionExpiry ? new Date(user.subscriptionExpiry).toLocaleDateString("en-IN", { day: 'numeric', month: 'short', year: 'numeric' }) : 'Lifetime'}
               </span>
-              {isSubscribed && (
-                <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-900/30 text-[9px] font-black text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800 uppercase tracking-widest">
-                  Valid till: {user?.subscriptionExpiry ? new Date(user.subscriptionExpiry).toLocaleDateString("en-IN", { day: 'numeric', month: 'short', year: 'numeric' }) : 'Lifetime'}
-                </span>
-              )}
-            </div>
+            )}
           </div>
 
-          <div className="relative z-30 grid grid-cols-3 gap-1.5 lg:flex bg-card/80 dark:bg-slate-900/50 backdrop-blur-xl border border-border rounded-2xl p-1.5 shadow-sm w-full lg:w-auto shrink-0">
+          <div className="relative z-30 grid w-full shrink-0 grid-cols-3 gap-2 lg:flex lg:w-auto">
             <button onClick={toggleOnline}
-              className={`min-w-0 lg:flex-none flex h-11 items-center justify-center gap-1.5 sm:gap-2 px-2 sm:px-5 rounded-xl font-black text-[10px] uppercase tracking-wider whitespace-nowrap transition-all ${isOnline ? "bg-emerald-500 text-white shadow-sm shadow-emerald-500/30" : "bg-muted text-muted-foreground border border-border"
+              className={`min-w-0 lg:flex-none flex h-11 items-center justify-center gap-1.5 sm:gap-2 px-2 sm:px-5 rounded-xl font-medium text-[13px] whitespace-nowrap transition-all ${isOnline ? "bg-emerald-600 text-white shadow-sm" : "bg-muted text-muted-foreground border border-border"
                 }`}>
-              <div className={`h-1.5 w-1.5 rounded-full ${isOnline ? "bg-white animate-pulse" : "bg-emerald-200"}`} />
+              <div className={`h-1.5 w-1.5 rounded-full ${isOnline ? "bg-white animate-pulse" : "bg-slate-400"}`} />
               {isOnline ? "Online" : "Offline"}
             </button>
 
             <button onClick={syncLocation} disabled={isSyncingLocation}
-              className={`min-w-0 lg:flex-none flex h-11 items-center justify-center gap-1.5 sm:gap-2 px-2 sm:px-5 rounded-xl font-black text-[10px] uppercase tracking-wider whitespace-nowrap transition-all duration-500 bg-blue-50 dark:bg-slate-800 text-blue-600 dark:text-blue-400 border border-blue-100 dark:border-slate-700 hover:bg-blue-50 dark:hover:bg-blue-900/20 disabled:opacity-50`}>
+              className={`min-w-0 lg:flex-none flex h-11 items-center justify-center gap-1.5 sm:gap-2 px-2 sm:px-5 rounded-xl font-medium text-[13px] whitespace-nowrap transition-all duration-500 bg-white dark:bg-slate-900 text-slate-900 dark:text-white border border-slate-200 dark:border-slate-700 hover:bg-blue-50 dark:hover:bg-blue-900/20 disabled:opacity-50`}>
               {isSyncingLocation ? <Loader2 className="h-4 w-4 animate-spin" /> : <MapPin className="h-4 w-4" />}
               {isSyncingLocation ? "Syncing..." : "Sync GPS"}
             </button>
 
             <div className="relative min-w-0 lg:flex-none" ref={emergencyMenuRef}>
               <button
+                aria-pressed={isEmergencyActive}
                 onClick={() => isEmergencyActive ? setShowEmergencyMenu(!showEmergencyMenu) : toggleEmergency()}
-                className={`w-full flex h-11 items-center justify-center gap-1.5 sm:gap-2 px-2 sm:px-5 rounded-xl font-black text-[10px] uppercase tracking-wider whitespace-nowrap transition-all duration-500 relative overflow-hidden isolate ${
+                className={`w-full flex h-11 items-center justify-center gap-1.5 sm:gap-2 px-2 sm:px-5 rounded-xl font-medium text-[13px] whitespace-nowrap transition-all duration-500 relative overflow-hidden isolate ${
                   isEmergencyActive
-                    ? "bg-rose-500 text-white shadow-sm shadow-rose-500/30"
+                    ? "bg-rose-500 text-white shadow-sm"
                     : "bg-rose-50 dark:bg-slate-800 text-rose-600 dark:text-rose-400 border border-rose-100 dark:border-slate-700 hover:bg-rose-100"
                 }`}>
                 {isEmergencyActive && (
@@ -873,7 +859,7 @@ const ProviderDashboard = () => {
                   />
                 )}
                 <ShieldAlert className={`h-4 w-4 relative z-10 ${isEmergencyActive ? "animate-bounce" : ""}`} />
-                <span className="relative z-10">{isEmergencyActive ? "Emergency ON" : "Emergency"}</span>
+                <span className="relative z-10">Emergency</span>
               </button>
 
               <AnimatePresence>
@@ -882,10 +868,10 @@ const ProviderDashboard = () => {
                     initial={{ opacity: 0, y: -10 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -10 }}
-                    className="absolute top-full mt-2 right-0 w-64 bg-white dark:bg-slate-900 rounded-[2rem] shadow-[0_20px_50px_rgba(0,0,0,0.15)] border border-slate-100 dark:border-slate-800 p-2 z-40"
+                    className="absolute top-full mt-2 right-0 w-64 bg-white dark:bg-slate-900 rounded-2xl shadow-[0_20px_50px_rgba(0,0,0,0.15)] border border-slate-100 dark:border-slate-800 p-2 z-40"
                   >
                     <div className="p-4 border-b border-slate-50 dark:border-slate-800">
-                      <p className="text-[10px] font-black uppercase tracking-widest text-emerald-600">Emergency Protocol</p>
+                      <p className="text-[11px] font-semibold text-blue-600">Emergency Protocol</p>
                     </div>
                     <div className="p-1 gap-2 flex flex-col">
                       {/* Turn OFF emergency */}
@@ -897,8 +883,8 @@ const ProviderDashboard = () => {
                           <ShieldAlert className="h-5 w-5 text-rose-500" />
                         </div>
                         <div className="flex-1">
-                          <p className="text-sm font-black">Turn Off Emergency</p>
-                          <p className="text-[10px] font-bold opacity-60 uppercase tracking-tighter">Disable Emergency Mode</p>
+                          <p className="text-sm font-semibold">Turn Off Emergency</p>
+                          <p className="text-[11px] font-bold opacity-60">Disable Emergency Mode</p>
                         </div>
                       </button>
 
@@ -911,8 +897,8 @@ const ProviderDashboard = () => {
                           <AlertCircle className="h-5 w-5" />
                         </div>
                         <div className="flex-1">
-                          <p className="text-sm font-black">SOS Alert Support</p>
-                          <p className="text-[10px] font-bold opacity-60 uppercase tracking-tighter">Immediate Response</p>
+                          <p className="text-sm font-semibold">SOS Alert Support</p>
+                          <p className="text-[11px] font-bold opacity-60">Immediate Response</p>
                         </div>
                       </button>
                     </div>
@@ -924,7 +910,7 @@ const ProviderDashboard = () => {
         </section>
 
         {/* Insta Work: the way in used to be a small icon in the top bar only. */}
-        <section className="-mt-2 md:-mt-6">
+        <section className="!mt-4">
           <InstaWorkHomeCard />
         </section>
 
@@ -954,7 +940,7 @@ const ProviderDashboard = () => {
         {/* Registration Status / Elite Banner */}
         {!isSubscribed && (
           <section className="animate-in fade-in slide-in-from-bottom-4 duration-700">
-              <div className="relative isolate overflow-hidden rounded-[1.5rem] bg-gradient-to-br from-emerald-600 via-teal-700 to-emerald-900 p-4 md:p-6 text-white shadow-2xl shadow-emerald-500/20 border border-white/10 group text-left">
+              <div className="relative isolate overflow-hidden rounded-2xl bg-gradient-to-br from-blue-600 via-blue-700 to-indigo-900 p-4 md:p-6 text-white shadow-sm border border-white/10 group text-left">
                 <div className="absolute top-0 right-0 -mr-20 -mt-20 h-64 w-64 rounded-full bg-white/10 blur-3xl"></div>
 
                 <div className="relative z-10 flex flex-col gap-4 md:flex-row md:items-center md:justify-between md:gap-6">
@@ -965,12 +951,12 @@ const ProviderDashboard = () => {
                     <div className="space-y-0.5">
                       <div className="inline-flex items-center gap-1.5 px-2 py-0.5 bg-amber-400/20 rounded-full border border-amber-400/30">
                         <Zap className="h-2.5 w-2.5 text-amber-400 fill-amber-400" />
-                        <span className="text-[8px] font-black uppercase tracking-widest text-amber-200">Registration Hub</span>
+                        <span className="text-[10.5px] font-semibold text-amber-200">Registration Hub</span>
                       </div>
-                      <h2 className="text-base md:text-2xl font-black tracking-tighter leading-tight">
+                      <h2 className="text-base md:text-2xl font-semibold leading-tight">
                         Reduce Commission to <span className="text-amber-400">{plans[0]?.offeredCommissionRate || 5}% Yearly</span>
                       </h2>
-                      <p className="text-[10px] md:text-xs font-bold text-emerald-100/70 italic hidden sm:block uppercase tracking-widest">
+                      <p className="text-[11px] md:text-xs font-bold text-blue-100/70 hidden sm:block">
                         Keep more earnings on every booking.
                       </p>
                     </div>
@@ -978,13 +964,13 @@ const ProviderDashboard = () => {
 
                   <div className="flex items-center justify-between md:flex-col md:items-end gap-3 border-t border-white/10 pt-3 md:border-none md:pt-0">
                     <div className="text-left md:text-right">
-                      <p className="text-[8px] font-black text-emerald-300 uppercase tracking-widest leading-none">Starting At</p>
-                      <p className="text-xl md:text-3xl font-black tracking-tighter mt-0.5">₹{plans[0]?.price || 999}<span className="text-xs opacity-60">/yr</span></p>
+                      <p className="text-[10.5px] font-semibold text-blue-300 leading-none">Starting At</p>
+                      <p className="text-xl md:text-3xl font-semibold mt-0.5">₹{plans[0]?.price || 999}<span className="text-xs opacity-60">/yr</span></p>
                     </div>
                     <button
                       onClick={handleUpgrade}
                       disabled={isLoading}
-                      className="px-6 py-2.5 md:px-8 md:py-3 bg-white text-emerald-900 rounded-xl font-black uppercase text-[10px] tracking-widest hover:scale-105 active:scale-95 transition-all shadow-xl shadow-black/20"
+                      className="px-6 py-2.5 md:px-8 md:py-3 bg-white text-slate-900 rounded-xl font-semibold text-[11px] hover:scale-105 active:scale-95 transition-all shadow-xl shadow-black/20"
                     >
                       {isLoading ? "Wait..." : "Upgrade Now"}
                     </button>
@@ -995,20 +981,20 @@ const ProviderDashboard = () => {
         )}
 
         {/* Performance Graph Section */}
-        <section className="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-[32px] p-6 shadow-xl shadow-slate-100/50 dark:shadow-none overflow-hidden animate-in slide-in-from-bottom-5 duration-700 delay-200">
+        <section className="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-2xl p-6 shadow-sm overflow-hidden animate-in slide-in-from-bottom-5 duration-700 delay-200">
           <div className="flex items-center justify-between mb-8">
             <div className="flex items-center gap-3">
-              <div className="h-10 w-10 rounded-xl bg-emerald-50 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+              <div className="h-10 w-10 rounded-xl bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 flex items-center justify-center">
                 <TrendingUp className="h-5 w-5" />
               </div>
               <div>
-                <h3 className="font-black text-slate-900 dark:text-white leading-none">Weekly Performance</h3>
-                <p className="text-[10px] font-black uppercase tracking-widest text-emerald-600 mt-1">Live Revenue Growth</p>
+                <h3 className="font-semibold text-slate-900 dark:text-white leading-none">Weekly Performance</h3>
+                <p className="mt-1 text-[12.5px] text-slate-500 dark:text-slate-400">Your earnings, day by day</p>
               </div>
             </div>
             <div className="flex items-center gap-2">
-              <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-              <p className="text-[10px] font-black uppercase text-slate-400">Synced</p>
+              <span className="h-2 w-2 rounded-full bg-blue-500 animate-pulse" />
+              <p className="text-[11px] font-semibold text-slate-400">Synced</p>
             </div>
           </div>
 
@@ -1017,8 +1003,8 @@ const ProviderDashboard = () => {
               <AreaChart data={dynamicChartData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
                 <defs>
                   <linearGradient id="colorAmount" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#10b981" stopOpacity={0.2} />
-                    <stop offset="95%" stopColor="#10b981" stopOpacity={0} />
+                    <stop offset="5%" stopColor="#2563eb" stopOpacity={0.2} />
+                    <stop offset="95%" stopColor="#2563eb" stopOpacity={0} />
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
@@ -1026,22 +1012,22 @@ const ProviderDashboard = () => {
                   dataKey="day"
                   axisLine={false}
                   tickLine={false}
-                  tick={{ fontSize: 10, fontWeight: 900, fill: tickColor }}
+                  tick={{ fontSize: 11, fontWeight: 500, fill: tickColor }}
                   dy={10}
                 />
                 <YAxis
                   axisLine={false}
                   tickLine={false}
-                  tick={{ fontSize: 10, fontWeight: 900, fill: tickColor }}
+                  tick={{ fontSize: 11, fontWeight: 500, fill: tickColor }}
                 />
                 <Tooltip
-                  contentStyle={{ borderRadius: '16px', border: 'none', boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)', fontWeight: 900, fontSize: '12px', backgroundColor: theme === 'dark' ? '#1e293b' : '#ffffff', color: theme === 'dark' ? '#f8fafc' : '#0f172a' }}
+                  contentStyle={{ borderRadius: '16px', border: 'none', boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)', fontWeight: 500, fontSize: '12px', backgroundColor: theme === 'dark' ? '#1e293b' : '#ffffff', color: theme === 'dark' ? '#f8fafc' : '#0f172a' }}
                 />
                 <Area
                   type="monotone"
                   dataKey="amount"
-                  stroke="#10b981"
-                  strokeWidth={4}
+                  stroke="#2563eb"
+                  strokeWidth={2.5}
                   fillOpacity={1}
                   fill="url(#colorAmount)"
                 />
@@ -1055,7 +1041,7 @@ const ProviderDashboard = () => {
           <section>
             <Link
               to={trainingStatus.missingItems?.length > 0 ? "/provider/kit-store" : "/provider"}
-              className={`block rounded-[2rem] border p-6 transition-all ${
+              className={`block rounded-2xl border p-6 transition-all ${
                 trainingStatus.status === "on_hold_item_missing"
                   ? "border-amber-200 dark:border-amber-900/50 bg-amber-50/70 dark:bg-amber-950/20"
                   : "border-sky-200 dark:border-sky-900/50 bg-sky-50/70 dark:bg-sky-950/20"
@@ -1070,10 +1056,10 @@ const ProviderDashboard = () => {
                   <GraduationCap className={`h-6 w-6 ${trainingStatus.status === "on_hold_item_missing" ? "text-amber-600" : "text-sky-600"}`} />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className={`text-[10px] font-black uppercase tracking-[0.2em] ${trainingStatus.status === "on_hold_item_missing" ? "text-amber-600" : "text-sky-600"}`}>
+                  <p className={`text-[11px] font-semibold ${trainingStatus.status === "on_hold_item_missing" ? "text-amber-600" : "text-sky-600"}`}>
                     {trainingStatus.status === "on_hold_item_missing" ? "Training On Hold" : "Profile Not Live Yet"}
                   </p>
-                  <h3 className="mt-1 text-sm font-black text-slate-900 dark:text-white">
+                  <h3 className="mt-1 text-sm font-semibold text-slate-900 dark:text-white">
                     {trainingStatus.status === "awaiting_kyc"
                       ? "Complete your KYC first"
                       : trainingStatus.status === "on_hold_item_missing"
@@ -1091,12 +1077,12 @@ const ProviderDashboard = () => {
                     </p>
                   )}
                   {trainingStatus.topicsTotal > 0 && (
-                    <p className="mt-2 text-[11px] font-bold text-slate-500 tabular-nums">
+                    <p className="mt-2 text-[12.5px] text-slate-500 tabular-nums">
                       Training progress: {trainingStatus.topicsCovered}/{trainingStatus.topicsTotal} topics
                     </p>
                   )}
                   {trainingStatus.missingItems?.length > 0 && (
-                    <span className="mt-3 inline-block rounded-xl bg-amber-600 px-4 py-2 text-[10px] font-black uppercase tracking-widest text-white">
+                    <span className="mt-3 inline-block rounded-xl bg-amber-600 px-4 py-2 text-[11px] font-semibold text-white">
                       Order Missing Items
                     </span>
                   )}
@@ -1107,15 +1093,10 @@ const ProviderDashboard = () => {
         )}
 
         {/* Action Grid */}
-        <section className="space-y-6">
-          <div className="flex items-center justify-between px-2">
-            <div className="space-y-1">
-              <h2 className="text-lg md:text-xl font-black tracking-tight text-slate-900 dark:text-white italic">Business Infrastructure</h2>
-              <div className="h-1 w-12 bg-emerald-500 rounded-full" />
-            </div>
-          </div>
+        <section className="space-y-4">
+          <h2 className="text-[20px] font-semibold tracking-tight text-slate-900 dark:text-white">Manage your business</h2>
 
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 md:gap-6">
+          <div className="grid grid-cols-3 items-start gap-x-3 gap-y-5 sm:grid-cols-4 lg:grid-cols-6">
             {(menuItems.length > 0 ? menuItems : defaultMenu).filter(item => {
               if (item.title === "Registration") return user?.providerCategory !== 'sewak';
               // Promotional (paid) banners are for partners; a Sewak sees RozSewa's own.
@@ -1126,43 +1107,18 @@ const ProviderDashboard = () => {
               if (item.title === "Starter Kits") return user?.providerCategory === 'sewak';
               return true;
             }).map((item, idx) => {
-              const getMiniIconByTitle = (title) => {
-                switch (title) {
-                  case "Timing": return Clock;
-                  case "Wallet": return Wallet;
-                  case "Leads": return Briefcase;
-                  case "Reviews": return Star;
-                  case "Registration": return ShieldCheck;
-                  case "Skill Sessions": return GraduationCap;
-                  case "Starter Kits": return Package;
-                  case "Docs": return FileText;
-                  case "Support": return Headset;
-                  case "Settings": return Settings;
-                  default: return Settings;
-                }
-              };
-              const MiniIcon = getMiniIconByTitle(item.title);
               return (
-                <Link key={idx} to={item.path} className="group">
-                  <motion.div
-                    whileHover={{ y: -6, scale: 1.02 }}
-                    whileTap={{ scale: 0.97 }}
-                    className={`relative flex flex-col p-6 rounded-[2rem] border ${item.borderColor} ${item.bgColor} shadow-[0_8px_30px_rgb(0,0,0,0.02)] transition-all h-full overflow-hidden text-center`}
-                  >
-                    <div className="h-16 w-16 self-center mb-4 transition-all group-hover:scale-110 flex items-center justify-center">
+                <Link key={idx} to={item.path} className="group block">
+                  <motion.div whileTap={{ scale: 0.96 }} className="text-center">
+                    <div className={`flex aspect-square w-full items-center justify-center overflow-hidden rounded-2xl p-5 ${item.bgColor}`}>
                       <img
                         src={item.iconPath}
-                        alt={item.title}
-                        className={`max-h-full max-w-full object-contain mix-blend-multiply dark:mix-blend-normal ${item.title === "Support" ? "scale-125" : ""}`}
+                        alt=""
+                        className={`max-h-full max-w-full object-contain mix-blend-multiply transition-transform duration-300 group-hover:scale-105 dark:mix-blend-normal ${item.title === "Support" ? "scale-125" : ""}`}
                       />
                     </div>
-                    <div>
-                      <div className="flex items-center justify-center gap-1.5 mb-0.5">
-                        <h3 className="font-black text-slate-900 dark:text-white text-sm tracking-tight">{item.title}</h3>
-                        <MiniIcon className="h-3 w-3 text-slate-400 group-hover:text-slate-600 transition-colors" />
-                      </div>
-                      <p className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-tighter">{item.desc}</p>
-                    </div>
+                    <h3 className="mt-2 text-[13px] font-medium leading-tight text-slate-900 dark:text-white">{item.title}</h3>
+                    <p className="mt-0.5 text-[11.5px] leading-tight text-slate-500 dark:text-slate-400">{item.desc}</p>
                   </motion.div>
                 </Link>
               );
@@ -1171,11 +1127,8 @@ const ProviderDashboard = () => {
         </section>
 
         {/* Vendor Welfare */}
-        <section className="space-y-4 pt-4">
-          <div className="flex items-center gap-2 px-2">
-            <ShieldCheck className="h-5 w-5 text-emerald-500" />
-            <h2 className="text-lg md:text-xl font-black tracking-tight text-slate-900 dark:text-white italic">Vendor Welfare</h2>
-          </div>
+        <section className="space-y-4">
+          <h2 className="text-[20px] font-semibold tracking-tight text-slate-900 dark:text-white">Vendor welfare</h2>
           <WelfareFundCard />
         </section>
 

@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import {
-  ArrowLeft, Package, Layers, Loader2, X, IndianRupee, ShoppingCart,
+  Package, Layers, Loader2, X, IndianRupee, ShoppingCart,
   Truck, CheckCircle2, Clock, XCircle, Wallet, Lock, Minus, Plus, AlertCircle
 } from "lucide-react";
 import ProviderTopNav from "@/modules/provider/components/ProviderTopNav";
@@ -144,7 +144,7 @@ const SewakKitStore = () => {
         name: "RozSewa Starter Kit",
         description: checkout.entity.name,
         prefill: { name: user?.ownerName || user?.name, contact: user?.mobile, email: user?.email },
-        theme: { color: "#059669" },
+        theme: { color: "#2563eb" },
         handler: async (response) => {
           try {
             await API.post("/payment/verify-kit-order", response);
@@ -176,11 +176,8 @@ const SewakKitStore = () => {
 
       <div className="mx-auto max-w-2xl px-4 py-5 space-y-5">
         <div className="flex items-center gap-3">
-          <button onClick={() => navigate(-1)} className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-2.5 text-slate-500" aria-label="Go back">
-            <ArrowLeft className="h-4 w-4" />
-          </button>
           <div>
-            <h1 className="text-xl font-black tracking-tight text-slate-900 dark:text-white">Starter Kits</h1>
+            <h1 className="sr-only">Starter Kits</h1>
             <p className="text-xs text-slate-500">Kits and combo packs for your category</p>
           </div>
         </div>
@@ -192,14 +189,14 @@ const SewakKitStore = () => {
             { id: "dues", label: "Dues" },
           ].map((t) => (
             <button key={t.id} onClick={() => setTab(t.id)}
-              className={`flex-1 rounded-xl py-2.5 text-xs font-bold uppercase tracking-wider transition-colors ${tab === t.id ? "bg-emerald-600 text-white" : "bg-white dark:bg-slate-900 text-slate-500 border border-slate-200 dark:border-slate-800"}`}>
+              className={`flex-1 rounded-xl py-2.5 text-xs font-bold transition-colors ${tab === t.id ? "bg-blue-600 text-white" : "bg-white dark:bg-slate-900 text-slate-500 border border-slate-200 dark:border-slate-800"}`}>
               {t.label}
             </button>
           ))}
         </div>
 
         {loading ? (
-          <div className="flex items-center justify-center py-24"><Loader2 className="h-7 w-7 animate-spin text-emerald-500" /></div>
+          <div className="flex items-center justify-center py-24"><Loader2 className="h-7 w-7 animate-spin text-blue-500" /></div>
         ) : tab === "store" ? (
           <StoreTab catalog={catalog} onBuy={openCheckout} blocking={blocking} />
         ) : tab === "orders" ? (
@@ -217,44 +214,44 @@ const SewakKitStore = () => {
             onClick={() => setCheckout(null)}>
             <motion.div initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 40, opacity: 0 }}
               onClick={(e) => e.stopPropagation()}
-              className="w-full sm:max-w-md max-h-[92vh] overflow-y-auto rounded-t-3xl sm:rounded-3xl bg-white dark:bg-slate-900 p-6 space-y-5">
+              className="w-full sm:max-w-md max-h-[92vh] overflow-y-auto rounded-t-3xl sm:rounded-2xl bg-white dark:bg-slate-900 p-6 space-y-5">
               <div className="flex items-start justify-between">
                 <div>
-                  <p className="text-[10px] font-black uppercase tracking-wider text-emerald-600">
+                  <p className="text-[11px] font-semibold text-blue-600">
                     {checkout.type === "combo" ? "Combo Pack" : "Starter Kit"}
                   </p>
-                  <h2 className="mt-0.5 text-lg font-black text-slate-900 dark:text-white">{checkout.entity.name}</h2>
+                  <h2 className="mt-0.5 text-lg font-semibold text-slate-900 dark:text-white">{checkout.entity.name}</h2>
                 </div>
                 <button onClick={() => setCheckout(null)} className="text-slate-400 hover:text-slate-600"><X className="h-5 w-5" /></button>
               </div>
 
               <div className="rounded-xl bg-slate-50 dark:bg-slate-800/50 p-4 space-y-1.5">
-                <p className="text-[10px] font-black uppercase tracking-wider text-slate-400">Included</p>
+                <p className="text-[11px] font-semibold text-slate-400">Included</p>
                 {checkout.type === "combo"
                   ? (checkout.entity.items || []).map((i) => (
                     <div key={String(i.itemId)} className="flex justify-between text-sm">
                       <span className="font-semibold text-slate-700 dark:text-slate-300">{i.name}</span>
-                      <span className="font-black tabular-nums text-slate-500">×{i.kitQuantity * qty}</span>
+                      <span className="font-semibold tabular-nums text-slate-500">×{i.kitQuantity * qty}</span>
                     </div>
                   ))
                   : (
                     <div className="flex justify-between text-sm">
                       <span className="font-semibold text-slate-700 dark:text-slate-300">{checkout.entity.name}</span>
-                      <span className="font-black tabular-nums text-slate-500">×{checkout.entity.kitQuantity * qty}</span>
+                      <span className="font-semibold tabular-nums text-slate-500">×{checkout.entity.kitQuantity * qty}</span>
                     </div>
                   )}
               </div>
 
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider">Quantity</span>
+                <span className="text-xs font-bold text-slate-700 dark:text-slate-300">Quantity</span>
                 <div className="flex items-center gap-3">
                   <button onClick={() => setQty((q) => Math.max(1, q - 1))}
-                    className="rounded-lg border border-slate-200 dark:border-slate-700 p-2 text-slate-500 hover:border-emerald-500" aria-label="Decrease">
+                    className="rounded-lg border border-slate-200 dark:border-slate-700 p-2 text-slate-500 hover:border-blue-500" aria-label="Decrease">
                     <Minus className="h-3.5 w-3.5" />
                   </button>
-                  <span className="w-8 text-center text-lg font-black tabular-nums text-slate-900 dark:text-white">{qty}</span>
+                  <span className="w-8 text-center text-lg font-semibold tabular-nums text-slate-900 dark:text-white">{qty}</span>
                   <button onClick={() => setQty((q) => q + 1)}
-                    className="rounded-lg border border-slate-200 dark:border-slate-700 p-2 text-slate-500 hover:border-emerald-500" aria-label="Increase">
+                    className="rounded-lg border border-slate-200 dark:border-slate-700 p-2 text-slate-500 hover:border-blue-500" aria-label="Increase">
                     <Plus className="h-3.5 w-3.5" />
                   </button>
                 </div>
@@ -262,12 +259,12 @@ const SewakKitStore = () => {
 
               {allowsFull && allowsPart && (
                 <div>
-                  <p className="mb-2 text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider">Payment</p>
+                  <p className="mb-2 text-xs font-bold text-slate-700 dark:text-slate-300">Payment</p>
                   <div className="grid grid-cols-2 gap-2">
                     {[{ id: "full", label: "Full Payment" }, { id: "part", label: "Part Payment" }].map((m) => (
                       <button key={m.id} onClick={() => setPaymentMode(m.id)}
                         className={`rounded-xl border-2 py-3 text-sm font-bold transition-colors ${paymentMode === m.id
-                          ? "border-emerald-500 bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400"
+                          ? "border-blue-500 bg-blue-50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-400"
                           : "border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300"}`}>
                         {m.label}
                       </button>
@@ -288,7 +285,7 @@ const SewakKitStore = () => {
 
               <div className="rounded-xl border border-slate-200 dark:border-slate-700 divide-y divide-slate-100 dark:divide-slate-800">
                 {quoting || !quote ? (
-                  <div className="flex items-center justify-center py-6"><Loader2 className="h-5 w-5 animate-spin text-emerald-500" /></div>
+                  <div className="flex items-center justify-center py-6"><Loader2 className="h-5 w-5 animate-spin text-blue-500" /></div>
                 ) : (
                   <>
                     <Row label="Total" value={`₹${quote.totalAmount}`} />
@@ -309,7 +306,7 @@ const SewakKitStore = () => {
               </div>
 
               <button onClick={placeOrder} disabled={placing || quoting || !quote}
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 py-3.5 text-sm font-bold text-white hover:bg-emerald-700 disabled:opacity-50">
+                className="flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 py-3.5 text-sm font-bold text-white hover:bg-blue-700 disabled:opacity-50">
                 {placing ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShoppingCart className="h-4 w-4" />}
                 {quote ? `Pay ₹${quote.payNow}` : "Loading..."}
               </button>
@@ -325,8 +322,8 @@ const SewakKitStore = () => {
 
 const Row = ({ label, value, strong }) => (
   <div className="flex items-center justify-between p-3">
-    <span className="text-xs font-bold uppercase tracking-wider text-slate-500">{label}</span>
-    <span className={`tabular-nums ${strong ? "text-lg font-black text-emerald-600" : "text-sm font-bold text-slate-700 dark:text-slate-300"}`}>{value}</span>
+    <span className="text-[12.5px] text-slate-500">{label}</span>
+    <span className={`tabular-nums ${strong ? "text-lg font-semibold text-blue-600" : "text-sm font-bold text-slate-700 dark:text-slate-300"}`}>{value}</span>
   </div>
 );
 
@@ -359,12 +356,12 @@ const StoreTab = ({ catalog, onBuy, blocking }) => {
 
       {catalog.combos.length > 0 && (
         <section className="space-y-3">
-          <h2 className="text-[11px] font-black uppercase tracking-wider text-slate-400">Combo Packs</h2>
+          <h2 className="text-[11px] font-semibold text-slate-400">Combo Packs</h2>
           {catalog.combos.map((c) => (
             <motion.div key={c._id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
-              className="rounded-2xl border border-emerald-200 dark:border-emerald-900/50 bg-white dark:bg-slate-900 p-5 space-y-3">
+              className="rounded-2xl border border-blue-200 dark:border-blue-900/50 bg-white dark:bg-slate-900 p-5 space-y-3">
               <div className="flex items-start gap-3">
-                <div className="rounded-xl bg-emerald-50 dark:bg-emerald-950/40 p-2.5"><Layers className="h-5 w-5 text-emerald-600" /></div>
+                <div className="rounded-xl bg-blue-50 dark:bg-blue-950/40 p-2.5"><Layers className="h-5 w-5 text-blue-600" /></div>
                 <div className="min-w-0 flex-1">
                   <h3 className="font-bold text-slate-900 dark:text-white">{c.name}</h3>
                   {c.description && <p className="mt-0.5 text-xs text-slate-500">{c.description}</p>}
@@ -374,16 +371,16 @@ const StoreTab = ({ catalog, onBuy, blocking }) => {
                 {(c.items || []).map((i) => (
                   <div key={String(i.itemId)} className="flex justify-between text-xs">
                     <span className="font-semibold text-slate-700 dark:text-slate-300">{i.name}</span>
-                    <span className="font-black tabular-nums text-slate-500">×{i.kitQuantity}</span>
+                    <span className="font-semibold tabular-nums text-slate-500">×{i.kitQuantity}</span>
                   </div>
                 ))}
               </div>
               <div className="flex items-center justify-between">
-                <span className="flex items-center text-xl font-black text-emerald-600 tabular-nums">
+                <span className="flex items-center text-xl font-semibold text-blue-600 tabular-nums">
                   <IndianRupee className="h-4 w-4" />{c.comboPrice}
                 </span>
                 <button onClick={() => onBuy("combo", c)}
-                  className="rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-emerald-700">Buy Pack</button>
+                  className="rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-blue-700">Buy Pack</button>
               </div>
             </motion.div>
           ))}
@@ -392,7 +389,7 @@ const StoreTab = ({ catalog, onBuy, blocking }) => {
 
       {catalog.items.length > 0 && (
         <section className="space-y-3">
-          <h2 className="text-[11px] font-black uppercase tracking-wider text-slate-400">Individual Kits</h2>
+          <h2 className="text-[11px] font-semibold text-slate-400">Individual Kits</h2>
           {catalog.items.map((i) => (
             <motion.div key={i._id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
               className={`rounded-2xl border bg-white dark:bg-slate-900 p-4 ${blockingNames.has(i.name) ? "border-amber-400 dark:border-amber-700 ring-2 ring-amber-200 dark:ring-amber-900/50" : "border-slate-200 dark:border-slate-800"}`}>
@@ -401,19 +398,19 @@ const StoreTab = ({ catalog, onBuy, blocking }) => {
                   <div className="flex flex-wrap items-center gap-2">
                     <h3 className="font-bold text-slate-900 dark:text-white">{i.name}</h3>
                     {i.isMandatory && (
-                      <span className="rounded-full bg-violet-50 dark:bg-violet-950/40 px-2 py-0.5 text-[9px] font-black uppercase tracking-wider text-violet-700 dark:text-violet-400">Mandatory</span>
+                      <span className="rounded-full bg-violet-50 dark:bg-violet-950/40 px-2 py-0.5 text-[10.5px] font-semibold text-violet-700 dark:text-violet-400">Mandatory</span>
                     )}
                     {blockingNames.has(i.name) && (
-                      <span className="rounded-full bg-amber-100 dark:bg-amber-950/60 px-2 py-0.5 text-[9px] font-black uppercase tracking-wider text-amber-700 dark:text-amber-400">Needed for training</span>
+                      <span className="rounded-full bg-amber-100 dark:bg-amber-950/60 px-2 py-0.5 text-[10.5px] font-semibold text-amber-700 dark:text-amber-400">Needed for training</span>
                     )}
                   </div>
                   <p className="mt-0.5 text-xs text-slate-500">Quantity ×{i.kitQuantity} per kit</p>
-                  <p className="mt-1 flex items-center text-base font-black text-emerald-600 tabular-nums">
+                  <p className="mt-1 flex items-center text-base font-semibold text-blue-600 tabular-nums">
                     <IndianRupee className="h-3.5 w-3.5" />{i.price}
                   </p>
                 </div>
                 <button onClick={() => onBuy("single", i)}
-                  className="shrink-0 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-emerald-700">Buy</button>
+                  className="shrink-0 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-blue-700">Buy</button>
               </div>
             </motion.div>
           ))}
@@ -444,7 +441,7 @@ const OrdersTab = ({ orders }) => {
             <div className="flex items-start gap-3">
               <div className={`rounded-xl p-2.5 ${meta.cls}`}><Icon className="h-5 w-5" /></div>
               <div className="min-w-0 flex-1">
-                <p className={`text-[10px] font-black uppercase tracking-wider ${meta.cls.split(" ")[0]}`}>{meta.label}</p>
+                <p className={`text-[11px] font-semibold ${meta.cls.split(" ")[0]}`}>{meta.label}</p>
                 <h3 className="mt-0.5 font-bold text-slate-900 dark:text-white">
                   {o.orderType === "combo" ? o.comboName : o.lines?.[0]?.itemName} × {o.orderQuantity}
                 </h3>
@@ -456,15 +453,15 @@ const OrdersTab = ({ orders }) => {
               {(o.lines || []).map((l, i) => (
                 <div key={i} className="flex justify-between text-xs">
                   <span className="font-semibold text-slate-700 dark:text-slate-300">{l.itemName}</span>
-                  <span className="font-black tabular-nums text-slate-500">×{l.kitQuantity * o.orderQuantity}</span>
+                  <span className="font-semibold tabular-nums text-slate-500">×{l.kitQuantity * o.orderQuantity}</span>
                 </div>
               ))}
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 dark:border-slate-800 pt-3">
-              <span className="text-sm font-black tabular-nums text-slate-700 dark:text-slate-300">₹{o.totalAmount}</span>
+              <span className="text-sm font-semibold tabular-nums text-slate-700 dark:text-slate-300">₹{o.totalAmount}</span>
               {o.paymentMode === "part" && (
-                <span className="text-[11px] font-semibold text-slate-500">Paid ₹{o.downPaymentAmount} · Due ₹{o.remainingAmount}</span>
+                <span className="text-[12.5px] text-slate-500">Paid ₹{o.downPaymentAmount} · Due ₹{o.remainingAmount}</span>
               )}
             </div>
 
@@ -488,18 +485,18 @@ const DuesTab = ({ dues }) => {
     <div className="space-y-4">
       <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
         <div className="flex items-center gap-3">
-          <div className="rounded-xl bg-emerald-50 dark:bg-emerald-950/40 p-2.5"><Wallet className="h-5 w-5 text-emerald-600" /></div>
+          <div className="rounded-xl bg-blue-50 dark:bg-blue-950/40 p-2.5"><Wallet className="h-5 w-5 text-blue-600" /></div>
           <div>
-            <p className="text-[10px] font-black uppercase tracking-wider text-slate-400">Wallet Balance</p>
-            <p className={`text-2xl font-black tabular-nums ${dues.walletBalance < 0 ? "text-red-600" : "text-slate-900 dark:text-white"}`}>
+            <p className="text-[11px] font-semibold text-slate-400">Wallet Balance</p>
+            <p className={`text-2xl font-semibold tabular-nums ${dues.walletBalance < 0 ? "text-red-600" : "text-slate-900 dark:text-white"}`}>
               ₹{dues.walletBalance}
             </p>
           </div>
         </div>
         {dues.totalOutstanding > 0 && (
           <div className="mt-3 flex items-center justify-between border-t border-slate-100 dark:border-slate-800 pt-3">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-500">Outstanding Dues</span>
-            <span className="text-lg font-black tabular-nums text-amber-600">₹{dues.totalOutstanding}</span>
+            <span className="text-[12.5px] text-slate-500">Outstanding Dues</span>
+            <span className="text-lg font-semibold tabular-nums text-amber-600">₹{dues.totalOutstanding}</span>
           </div>
         )}
       </div>
@@ -530,19 +527,19 @@ const DuesTab = ({ dues }) => {
                   </h3>
                   <p className="mt-0.5 text-xs capitalize text-slate-500">{d.frequency} · ₹{d.instalmentAmount} per instalment</p>
                 </div>
-                <span className={`rounded-full px-2 py-0.5 text-[9px] font-black uppercase tracking-wider ${d.status === "active" ? "bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-400" : d.status === "cleared" ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400" : "bg-slate-100 text-slate-500 dark:bg-slate-800"}`}>
+                <span className={`rounded-full px-2 py-0.5 text-[10.5px] font-semibold ${d.status === "active" ? "bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-400" : d.status === "cleared" ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400" : "bg-slate-100 text-slate-500 dark:bg-slate-800"}`}>
                   {d.status}
                 </span>
               </div>
 
               <div className="h-2 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
-                <div className="h-full rounded-full bg-emerald-500 transition-all"
+                <div className="h-full rounded-full bg-blue-500 transition-all"
                   style={{ width: `${Math.min(100, (d.paidSoFar / (d.totalDue || 1)) * 100)}%` }} />
               </div>
 
               <div className="flex items-center justify-between text-xs">
                 <span className="font-semibold text-emerald-600 tabular-nums">₹{d.paidSoFar} paid</span>
-                <span className="font-black text-slate-700 dark:text-slate-300 tabular-nums">₹{d.balance} left</span>
+                <span className="font-semibold text-slate-700 dark:text-slate-300 tabular-nums">₹{d.balance} left</span>
               </div>
 
               {d.status === "active" && d.nextDeductionDate && (

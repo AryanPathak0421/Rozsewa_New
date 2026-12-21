@@ -85,14 +85,14 @@ const LiveTrackingView = ({ destination, onClose }) => {
         }
     }, [isLoaded, currentPos, destination]);
 
-    if (!isLoaded) return <div className="h-[400px] flex items-center justify-center bg-muted rounded-3xl"><Loader2 className="animate-spin" /></div>;
+    if (!isLoaded) return <div className="h-[400px] flex items-center justify-center bg-muted rounded-2xl"><Loader2 className="animate-spin" /></div>;
 
     return (
         <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 backdrop-blur-md p-4">
             <motion.div
                 initial={{ scale: 0.9, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
-                className="relative w-full max-w-2xl bg-card rounded-[32px] overflow-hidden border border-border shadow-2xl"
+                className="relative w-full max-w-2xl bg-card rounded-2xl overflow-hidden border border-border shadow-2xl"
             >
                 <div className="p-4 flex items-center justify-between border-b bg-card">
                     <div className="flex items-center gap-3">
@@ -100,8 +100,8 @@ const LiveTrackingView = ({ destination, onClose }) => {
                             <Navigation className="h-5 w-5" />
                         </div>
                         <div>
-                            <h3 className="font-black text-foreground">Live Route Tracking</h3>
-                            <p className="text-[10px] font-black uppercase tracking-widest text-emerald-600">On the Way to Customer</p>
+                            <h3 className="font-semibold text-foreground">Live Route Tracking</h3>
+                            <p className="text-[11px] font-semibold text-blue-600">On the Way to Customer</p>
                         </div>
                     </div>
                     <button onClick={onClose} className="h-10 w-10 rounded-xl bg-muted flex items-center justify-center hover:bg-rose-50 hover:text-rose-600 transition-colors">
@@ -165,7 +165,7 @@ const LiveTrackingView = ({ destination, onClose }) => {
                                     alert("Destination coordinates are not available for this booking.");
                                 }
                             }}
-                            className="flex-1 bg-white text-slate-900 border border-slate-200 py-3 rounded-2xl text-xs font-black shadow-lg flex items-center justify-center gap-2"
+                            className="flex-1 bg-white text-slate-900 border border-slate-200 py-3 rounded-2xl text-xs font-semibold shadow-lg flex items-center justify-center gap-2"
                         >
                             <ExternalLink className="h-4 w-4" /> Open External Maps
                         </button>
@@ -174,13 +174,13 @@ const LiveTrackingView = ({ destination, onClose }) => {
 
                 <div className="p-6 bg-slate-50 dark:bg-slate-900/50 flex justify-between items-center">
                     <div className="space-y-1">
-                        <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Est. Distance</p>
-                        <p className="text-sm font-black text-slate-900 dark:text-white">{directions?.routes[0]?.legs[0]?.distance?.text || '-- km'}</p>
+                        <p className="text-[11px] font-semibold text-slate-400">Est. Distance</p>
+                        <p className="text-sm font-semibold text-slate-900 dark:text-white">{directions?.routes[0]?.legs[0]?.distance?.text || '-- km'}</p>
                     </div>
                     <div className="h-8 w-[1px] bg-slate-200 dark:bg-slate-800" />
                     <div className="space-y-1 text-right">
-                        <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Arrival In</p>
-                        <p className="text-sm font-black text-emerald-600">{directions?.routes[0]?.legs[0]?.duration?.text || '-- mins'}</p>
+                        <p className="text-[11px] font-semibold text-slate-400">Arrival In</p>
+                        <p className="text-sm font-semibold text-blue-600">{directions?.routes[0]?.legs[0]?.duration?.text || '-- mins'}</p>
                     </div>
                 </div>
             </motion.div>

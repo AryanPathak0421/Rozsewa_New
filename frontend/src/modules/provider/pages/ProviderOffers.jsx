@@ -47,15 +47,15 @@ const ProviderOffers = () => {
   return (
     <div className="min-h-[100dvh] bg-background pb-20 md:pb-8">
       <ProviderTopNav />
-      <main className="container max-w-5xl px-4 py-6 md:py-8 space-y-6">
+      <main className="mx-auto max-w-5xl px-4 pb-6 pt-3 md:pt-8 space-y-6">
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
           <div>
-            <h1 className="text-xl md:text-2xl font-black tracking-tight text-foreground">Offers & Deals</h1>
+            <h1 className="sr-only">Offers & Deals</h1>
             <p className="text-xs md:text-sm text-muted-foreground mt-1">Create attractive discounts. (Requires admin approval)</p>
           </div>
           <button 
             onClick={() => setIsModalOpen(true)}
-            className="flex w-full md:w-auto items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white shadow-lg shadow-emerald-500/20 hover:bg-emerald-700 transition"
+            className="flex w-full md:w-auto items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-blue-700 transition"
           >
             <Plus className="h-4 w-4" /> Create Offer
           </button>
@@ -64,14 +64,14 @@ const ProviderOffers = () => {
         {/* Stats Row */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
           <div className="rounded-2xl border border-border bg-card p-4 md:p-5 shadow-sm">
-            <Tag className="h-5 w-5 md:h-6 md:w-6 text-emerald-600 mb-2 md:mb-3" />
-            <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-0.5">Active</p>
-            <p className="text-xl md:text-3xl font-black text-foreground">1</p>
+            <Tag className="h-5 w-5 md:h-6 md:w-6 text-blue-600 mb-2 md:mb-3" />
+            <p className="text-[12.5px] text-muted-foreground mb-0.5">Active</p>
+            <p className="text-xl md:text-3xl font-semibold text-foreground">1</p>
           </div>
           <div className="rounded-2xl border border-border bg-card p-4 md:p-5 shadow-sm">
             <Clock className="h-5 w-5 md:h-6 md:w-6 text-amber-500 mb-2 md:mb-3" />
-            <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-0.5">Pending</p>
-            <p className="text-xl md:text-3xl font-black text-foreground">1</p>
+            <p className="text-[12.5px] text-muted-foreground mb-0.5">Pending</p>
+            <p className="text-xl md:text-3xl font-semibold text-foreground">1</p>
           </div>
         </div>
 
@@ -84,7 +84,7 @@ const ProviderOffers = () => {
               <input 
                 type="text" 
                 placeholder="Search offers..." 
-                className="w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-border bg-background focus:outline-none focus:border-emerald-500"
+                className="w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-border bg-background focus:outline-none focus:border-blue-500"
               />
             </div>
           </div>
@@ -107,12 +107,12 @@ const ProviderOffers = () => {
                             <span className="flex items-center gap-1"><Tag className="h-3 w-3" /> {offer.type}</span>
                             <span className="flex items-center gap-1"><Clock className="h-3 w-3" /> Exp: {new Date(offer.expiry).toLocaleDateString()}</span>
                           </div>
-                          {offer.reason && <p className="text-[10px] text-amber-600 mt-2 font-bold bg-amber-50 inline-block px-2 py-0.5 rounded border border-amber-100">{offer.reason}</p>}
+                          {offer.reason && <p className="text-[11px] text-amber-600 mt-2 font-bold bg-amber-50 inline-block px-2 py-0.5 rounded border border-amber-100">{offer.reason}</p>}
                         </div>
                       </div>
                       <div className="flex md:flex-col items-center md:items-end justify-between w-full md:w-auto mt-2 md:mt-0">
-                        <span className="font-black text-lg text-foreground bg-muted md:bg-transparent px-3 py-1 rounded-lg md:px-0 md:py-0">{offer.value}</span>
-                        <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider md:mt-1 ${offer.status === 'Approved' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700 border border-amber-200'}`}>
+                        <span className="font-semibold text-lg text-foreground bg-muted md:bg-transparent px-3 py-1 rounded-lg md:px-0 md:py-0">{offer.value}</span>
+                        <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold md:mt-1 ${offer.status === 'Approved' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700 border border-amber-200'}`}>
                           {offer.status === 'Approved' ? <CheckCircle className="h-3 w-3" /> : <Clock className="h-3 w-3" />} {offer.status}
                         </span>
                       </div>
@@ -127,34 +127,34 @@ const ProviderOffers = () => {
       {/* Create Offer Modal */}
       {isModalOpen && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-          <div className="w-full max-w-md rounded-[40px] bg-card p-8 border border-border shadow-2xl relative">
-            <h2 className="text-2xl font-black tracking-tighter mb-1">Create Offer</h2>
+          <div className="w-full max-w-md rounded-2xl bg-card p-8 border border-border shadow-2xl relative">
+            <h2 className="text-2xl font-semibold mb-1">Create Offer</h2>
             <p className="text-sm text-muted-foreground mb-6">Create a discount. Admin will review it.</p>
 
             <form onSubmit={handleCreateOffer} className="space-y-4">
               <div className="space-y-1.5">
-                <label className="text-[10px] font-black uppercase text-muted-foreground ml-1">Title</label>
-                <input required value={newOffer.title} onChange={e => setNewOffer({...newOffer, title: e.target.value})} className="w-full h-12 px-4 rounded-xl bg-muted border-transparent focus:border-emerald-500/50 focus:bg-background transition-all outline-none font-bold text-sm" placeholder="e.g. Summer AC Discount" />
+                <label className="text-[12.5px] text-muted-foreground ml-1">Title</label>
+                <input required value={newOffer.title} onChange={e => setNewOffer({...newOffer, title: e.target.value})} className="w-full h-12 px-4 rounded-xl bg-muted border-transparent focus:border-blue-500/50 focus:bg-background transition-all outline-none font-bold text-sm" placeholder="e.g. Summer AC Discount" />
               </div>
               <div className="space-y-1.5">
-                <label className="text-[10px] font-black uppercase text-muted-foreground ml-1">Type</label>
-                <select value={newOffer.type} onChange={e => setNewOffer({...newOffer, type: e.target.value})} className="w-full h-12 px-4 rounded-xl bg-muted border-transparent focus:border-emerald-500/50 focus:bg-background transition-all outline-none font-bold text-sm">
+                <label className="text-[12.5px] text-muted-foreground ml-1">Type</label>
+                <select value={newOffer.type} onChange={e => setNewOffer({...newOffer, type: e.target.value})} className="w-full h-12 px-4 rounded-xl bg-muted border-transparent focus:border-blue-500/50 focus:bg-background transition-all outline-none font-bold text-sm">
                   <option value="Flat Discount">Flat Discount</option>
                   <option value="Percentage">Percentage Off</option>
                   <option value="Combo Offer">Combo Offer</option>
                 </select>
               </div>
               <div className="space-y-1.5">
-                <label className="text-[10px] font-black uppercase text-muted-foreground ml-1">Value</label>
-                <input required value={newOffer.value} onChange={e => setNewOffer({...newOffer, value: e.target.value})} className="w-full h-12 px-4 rounded-xl bg-muted border-transparent focus:border-emerald-500/50 focus:bg-background transition-all outline-none font-bold text-sm" placeholder="e.g. ₹200 Off or 10%" />
+                <label className="text-[12.5px] text-muted-foreground ml-1">Value</label>
+                <input required value={newOffer.value} onChange={e => setNewOffer({...newOffer, value: e.target.value})} className="w-full h-12 px-4 rounded-xl bg-muted border-transparent focus:border-blue-500/50 focus:bg-background transition-all outline-none font-bold text-sm" placeholder="e.g. ₹200 Off or 10%" />
               </div>
               <div className="space-y-1.5">
-                <label className="text-[10px] font-black uppercase text-muted-foreground ml-1">Expiry Date</label>
-                <input required type="date" value={newOffer.expiry} onChange={e => setNewOffer({...newOffer, expiry: e.target.value})} className="w-full h-12 px-4 rounded-xl bg-muted border-transparent focus:border-emerald-500/50 focus:bg-background transition-all outline-none font-bold text-sm" />
+                <label className="text-[12.5px] text-muted-foreground ml-1">Expiry Date</label>
+                <input required type="date" value={newOffer.expiry} onChange={e => setNewOffer({...newOffer, expiry: e.target.value})} className="w-full h-12 px-4 rounded-xl bg-muted border-transparent focus:border-blue-500/50 focus:bg-background transition-all outline-none font-bold text-sm" />
               </div>
               <div className="flex gap-3 mt-6">
                 <button type="button" onClick={() => setIsModalOpen(false)} className="flex-1 py-3 text-xs font-bold text-muted-foreground">Cancel</button>
-                <button type="submit" className="flex-1 py-3 rounded-xl bg-emerald-600 text-xs font-black text-white shadow-lg hover:bg-emerald-700 transition-all">Submit</button>
+                <button type="submit" className="flex-1 py-3 rounded-xl bg-blue-600 text-[14.5px] font-semibold text-white shadow-lg hover:bg-blue-700 transition-all">Submit</button>
               </div>
             </form>
           </div>

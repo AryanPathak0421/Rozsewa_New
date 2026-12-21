@@ -26,7 +26,7 @@ check('no page scrolls sideways: html, body and #root clip horizontal overflow',
 check('the Emergency pulse and the plan banner glow are clipped by their own box on iPhone too', () => {
     const dash = fe('modules', 'provider', 'pages', 'ProviderDashboard.jsx');
     assert.ok(/whitespace-nowrap transition-all duration-500 relative overflow-hidden isolate \$\{\s*isEmergencyActive/.test(dash));
-    assert.ok(/<div className="relative isolate overflow-hidden rounded-\[1\.5rem\] bg-gradient-to-br from-emerald-600/.test(dash));
+    assert.ok(/<div className="relative isolate overflow-hidden rounded-2xl bg-gradient-to-br from-blue-600/.test(dash));
 });
 
 console.log(`\n${passed} mobile side-scroll checks passed.`);

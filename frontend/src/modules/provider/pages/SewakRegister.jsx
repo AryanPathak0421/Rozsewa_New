@@ -546,17 +546,17 @@ const SewakRegister = () => {
   ];
 
   return (
-    <div className="flex min-h-[100dvh] flex-col items-center bg-[#f0f9f6] relative overflow-y-auto overflow-x-hidden px-4 py-8 md:py-12">
+    <div className="flex min-h-[100dvh] flex-col items-center bg-gradient-to-b from-blue-50 via-white to-white relative overflow-y-auto overflow-x-hidden px-4 py-8 md:py-12">
       {/* Decorative Accents */}
-      <div className="absolute top-0 right-0 w-[50%] h-[50%] bg-emerald-100/30 rounded-full blur-[120px] pointer-events-none" />
-      <div className="absolute bottom-0 left-0 w-[50%] h-[50%] bg-teal-100/30 rounded-full blur-[120px] pointer-events-none" />
+      <div className="absolute top-0 right-0 w-[50%] h-[50%] bg-blue-100/30 rounded-full blur-[120px] pointer-events-none" />
+      <div className="absolute bottom-0 left-0 w-[50%] h-[50%] bg-blue-100/30 rounded-full blur-[120px] pointer-events-none" />
 
       <div className="w-full max-w-xl space-y-6 my-8 md:my-auto">
         <div className="text-center space-y-4">
           <motion.div
             initial={{ scale: 0.9, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
-            className="mx-auto flex h-20 w-40 items-center justify-center rounded-[24px] bg-white p-3 shadow-xl shadow-emerald-500/5 border border-slate-50"
+            className="mx-auto flex h-20 w-40 items-center justify-center rounded-2xl bg-white p-3 shadow-sm border border-slate-50"
           >
             <img
               src={logoImg}
@@ -568,7 +568,7 @@ const SewakRegister = () => {
           <div className="space-y-1">
             <h2 className="text-3xl font-bold tracking-tight text-slate-900">{stepTitles[step - 1]}</h2>
             <div className="flex items-center justify-center gap-2">
-              <span className="text-[10px] font-bold text-emerald-600 uppercase tracking-widest bg-emerald-50 px-2 py-0.5 rounded-full">
+              <span className="text-[11px] font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full">
                 {step < 7 ? `Step ${step} of 6` : 'Completed'}
               </span>
             </div>
@@ -579,7 +579,7 @@ const SewakRegister = () => {
             <motion.div
               initial={{ width: 0 }}
               animate={{ width: `${(step / 7) * 100}%` }}
-              className="h-full bg-emerald-500 rounded-full"
+              className="h-full bg-blue-500 rounded-full"
             />
           </div>
         </div>
@@ -588,7 +588,7 @@ const SewakRegister = () => {
           layout
           initial={{ y: 20, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
-          className="relative rounded-[2rem] border border-slate-100 bg-white p-6 md:p-8 shadow-[0_32px_64px_-16px_rgba(0,0,0,0.05)] overflow-hidden"
+          className="relative rounded-2xl border border-slate-100 bg-white p-6 md:p-8 shadow-[0_32px_64px_-16px_rgba(0,0,0,0.05)] overflow-hidden"
         >
           <AnimatePresence mode="wait">
             {step === 1 && (
@@ -606,9 +606,9 @@ const SewakRegister = () => {
 
                 <form onSubmit={handleSendOtp} className="space-y-6">
                   <div className="space-y-3">
-                    <label className="text-xs font-bold text-slate-700 ml-1 uppercase tracking-wider">Mobile Number</label>
+                    <label className="text-[13px] font-medium text-slate-700">Mobile Number</label>
                     <div className="relative group">
-                      <div className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-emerald-500 transition-colors">
+                      <div className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-blue-500 transition-colors">
                         <Smartphone className="h-5 w-5" />
                       </div>
                       <input
@@ -617,7 +617,7 @@ const SewakRegister = () => {
                         value={formData.mobile}
                         onChange={e => setFormData({ ...formData, mobile: sanitizePhone(e.target.value) })}
                         maxLength="10"
-                        className="w-full rounded-lg border border-slate-200 bg-slate-50/50 py-2.5 pl-10 pr-4 font-semibold text-base tracking-widest text-slate-900 focus:bg-white focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/5 transition-all outline-none placeholder:text-slate-300"
+                        className="w-full rounded-lg border border-slate-200 bg-slate-50/50 py-2.5 pl-10 pr-4 font-semibold text-base text-slate-900 focus:bg-white focus:border-blue-500 focus:ring-4 focus:ring-blue-500/5 transition-all outline-none placeholder:text-slate-300"
                         placeholder="00000 00000"
                       />
                     </div>
@@ -626,7 +626,7 @@ const SewakRegister = () => {
                   <button
                     type="submit"
                     disabled={isLoading || otpSent}
-                    className="w-full group mt-4 h-12 rounded-lg bg-slate-900 text-white font-bold transition-all hover:bg-slate-800 active:scale-[0.98] disabled:opacity-50 flex items-center justify-center gap-3 overflow-hidden relative"
+                    className="w-full group mt-4 h-12 rounded-lg bg-blue-600 text-white font-bold transition-all hover:bg-blue-700 active:scale-[0.98] disabled:opacity-50 flex items-center justify-center gap-3 overflow-hidden relative"
                   >
                     <AnimatePresence mode="wait">
                       {(isLoading && !otpSent) ? (
@@ -651,7 +651,7 @@ const SewakRegister = () => {
                     className="space-y-6 pt-8 border-t border-slate-100"
                   >
                     <div className="space-y-3">
-                      <label className="text-xs font-bold text-slate-700 text-center block uppercase tracking-wider">Authentication Code</label>
+                      <label className="text-xs font-bold text-slate-700 text-center block">Authentication Code</label>
                       <input
                         type="password"
                         inputMode="numeric"
@@ -661,26 +661,26 @@ const SewakRegister = () => {
                         value={formData.otp}
                         onChange={e => setFormData({ ...formData, otp: e.target.value.replace(/\D/g, '') })}
                         maxLength="6"
-                        className="w-full text-center tracking-[0.4em] rounded-lg border border-emerald-500 bg-white py-2.5 text-xl font-bold text-slate-900 focus:ring-4 focus:ring-emerald-500/5 outline-none transition-all placeholder:text-slate-200"
+                        className="w-full text-center rounded-lg border border-blue-500 bg-white py-2.5 text-xl font-bold text-slate-900 focus:ring-4 focus:ring-blue-500/5 outline-none transition-all placeholder:text-slate-200"
                         placeholder="••••••"
                       />
                       <div className="flex justify-between items-center px-1">
-                        <span className="text-[10px] font-bold text-slate-500">Didn't receive the code?</span>
+                        <span className="text-[12.5px] text-slate-500">Didn't receive the code?</span>
                         {otpTimer > 0 ? (
-                          <span className="text-[10px] font-bold text-slate-400">Resend in {otpTimer}s</span>
+                          <span className="text-[11px] font-bold text-slate-400">Resend in {otpTimer}s</span>
                         ) : (
                           <button
                             type="button"
                             onClick={handleSendOtp}
                             disabled={isLoading}
-                            className="text-[10px] font-bold text-emerald-600 hover:text-emerald-700 hover:underline transition-colors disabled:opacity-50"
+                            className="text-[11px] font-bold text-blue-600 hover:text-blue-700 hover:underline transition-colors disabled:opacity-50"
                           >
                             Resend Code
                           </button>
                         )}
                       </div>
                     </div>
-                    <button type="submit" disabled={isLoading} className="w-full h-12 rounded-lg border-2 border-emerald-500 text-emerald-600 font-bold hover:bg-emerald-50 transition-all active:scale-[0.98] disabled:opacity-50 flex items-center justify-center gap-2">
+                    <button type="submit" disabled={isLoading} className="w-full h-12 rounded-lg border border-blue-600 text-blue-600 font-semibold hover:bg-blue-50 transition-all active:scale-[0.98] disabled:opacity-50 flex items-center justify-center gap-2">
                       {(isLoading && otpSent) ? <Loader2 className="h-5 w-5 animate-spin" /> : <Lock className="h-5 w-5" />}
                       {(isLoading && otpSent) ? "Verifying..." : "Verify Security Code"}
                     </button>
@@ -711,14 +711,14 @@ const SewakRegister = () => {
                         setFormData({ ...formData, businessType: m.id });
                         setStep(3);
                       }}
-                      className="flex items-center gap-4 p-4 rounded-2xl border border-slate-100 bg-slate-50/30 hover:bg-white hover:border-emerald-500 hover:shadow-xl hover:shadow-emerald-500/5 transition-all text-left group"
+                      className="flex items-center gap-4 p-4 rounded-2xl border border-slate-100 bg-slate-50/30 hover:bg-white hover:border-blue-500 hover:shadow-md hover:shadow-blue-500/5 transition-all text-left group"
                     >
-                      <div className="h-12 w-12 bg-white border border-slate-100 rounded-xl flex items-center justify-center text-slate-400 group-hover:text-emerald-600 group-hover:bg-emerald-50 group-hover:border-emerald-100 transition-all shadow-sm">
+                      <div className="h-12 w-12 bg-white border border-slate-100 rounded-xl flex items-center justify-center text-slate-400 group-hover:text-blue-600 group-hover:bg-blue-50 group-hover:border-blue-100 transition-all shadow-sm">
                         <m.icon className="h-6 w-6" />
                       </div>
                       <div className="flex-1">
                         <p className="text-sm font-bold text-slate-800 tracking-tight">{m.label}</p>
-                        <p className="text-[11px] font-medium text-slate-500 group-hover:text-emerald-700/70 transition-colors uppercase tracking-wide mt-0.5">{m.description}</p>
+                        <p className="text-[12.5px] text-slate-500 group-hover:text-blue-700/70 transition-colors mt-0.5">{m.description}</p>
                       </div>
                     </button>
                   ))}
@@ -731,7 +731,7 @@ const SewakRegister = () => {
                     setOtpSent(false);
                     setFormData({ ...formData, otp: "" });
                   }}
-                  className="w-full py-4 text-xs font-bold text-slate-400 hover:text-slate-600 uppercase tracking-[0.2em] transition-colors"
+                  className="w-full py-4 text-xs font-bold text-slate-400 hover:text-slate-600 transition-colors"
                 >
                   Back to Identification
                 </button>
@@ -747,19 +747,19 @@ const SewakRegister = () => {
                 className="space-y-6"
               >
                 <div className="flex items-center gap-3">
-                  <button type="button" onClick={() => setStep(2)} className="p-3 bg-slate-50 border border-slate-100 rounded-lg hover:bg-white hover:border-emerald-500 transition-all text-slate-500">
+                  <button type="button" onClick={() => setStep(2)} className="p-3 bg-slate-50 border border-slate-100 rounded-lg hover:bg-white hover:border-blue-500 transition-all text-slate-500">
                     <ArrowLeft className="h-4 w-4" />
                   </button>
                   <div className="space-y-0.5">
                     <h3 className="text-lg font-semibold text-slate-800 tracking-tight">Select Industry</h3>
-                    <p className="text-[11px] font-bold text-emerald-600 uppercase tracking-widest">Target Market</p>
+                    <p className="text-[11px] font-bold text-blue-600">Target Market</p>
                   </div>
                 </div>
 
                 <div className="grid grid-cols-2 md:grid-cols-3 gap-3 max-h-[480px] overflow-y-auto pr-2 custom-scrollbar pb-4">
                   {fetchingCats ? (
                     <div className="col-span-full py-20 flex flex-col items-center justify-center space-y-3">
-                      <Loader2 className="h-8 w-8 animate-spin text-emerald-500 opacity-20" />
+                      <Loader2 className="h-8 w-8 animate-spin text-blue-500 opacity-20" />
                       <p className="text-xs font-bold text-slate-400 animate-pulse">Synchronizing Markets...</p>
                     </div>
                   ) : categories.map(c => (
@@ -771,14 +771,14 @@ const SewakRegister = () => {
                           setStep(4);
                         }
                       }}
-                      className={`flex flex-col items-center p-4 rounded-2xl border transition-all group relative overflow-hidden h-full ${c.isComingSoon ? 'border-slate-100 bg-slate-50 cursor-not-allowed opacity-60 grayscale' : 'border-slate-100 bg-slate-50/50 hover:bg-white hover:border-emerald-500 hover:shadow-xl hover:shadow-emerald-500/5'}`}
+                      className={`flex flex-col items-center p-4 rounded-2xl border transition-all group relative overflow-hidden h-full ${c.isComingSoon ? 'border-slate-100 bg-slate-50 cursor-not-allowed opacity-60 grayscale' : 'border-slate-100 bg-slate-50/50 hover:bg-white hover:border-blue-500 hover:shadow-md hover:shadow-blue-500/5'}`}
                     >
                       {c.isComingSoon && (
-                        <div className="absolute top-2 right-2 bg-red-100 text-red-600 text-[8px] font-black uppercase px-2 py-0.5 rounded-full z-10">
+                        <div className="absolute top-2 right-2 bg-red-100 text-red-600 text-[10.5px] font-semibold px-2 py-0.5 rounded-full z-10">
                           Soon
                         </div>
                       )}
-                      <div className={`h-12 w-12 bg-white border border-slate-100 rounded-xl flex items-center justify-center mb-3 text-emerald-600 shadow-sm relative overflow-hidden transition-transform ${!c.isComingSoon ? 'group-hover:scale-110' : ''}`}>
+                      <div className={`h-12 w-12 bg-white border border-slate-100 rounded-xl flex items-center justify-center mb-3 text-blue-600 shadow-sm relative overflow-hidden transition-transform ${!c.isComingSoon ? 'group-hover:scale-110' : ''}`}>
                         {c.image ? (
                           <img src={c.image} alt={c.name} className="h-full w-full object-cover" />
                         ) : (
@@ -787,9 +787,9 @@ const SewakRegister = () => {
                             return <Icon className="h-6 w-6" />;
                           })()
                         )}
-                        {!c.isComingSoon && <div className="absolute inset-0 bg-emerald-500/0 group-hover:bg-emerald-500/5 transition-colors" />}
+                        {!c.isComingSoon && <div className="absolute inset-0 bg-blue-500/0 group-hover:bg-blue-500/5 transition-colors" />}
                       </div>
-                      <span className={`text-[10px] font-bold uppercase text-center leading-tight tracking-tight px-1 line-clamp-2 ${c.isComingSoon ? 'text-slate-400' : 'text-slate-600 group-hover:text-slate-900'}`}>{c.name}</span>
+                      <span className={`text-[11px] font-bold text-center leading-tight tracking-tight px-1 line-clamp-2 ${c.isComingSoon ? 'text-slate-400' : 'text-slate-600 group-hover:text-slate-900'}`}>{c.name}</span>
                     </button>
                   ))}
                 </div>
@@ -842,35 +842,35 @@ const SewakRegister = () => {
                 <div className="space-y-4">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                     <div className="space-y-1.5">
-                      <label className="text-[9px] font-bold text-slate-400 uppercase tracking-[0.15em] ml-1">Owner Full Name</label>
-                      <input required value={formData.ownerName} onChange={e => setFormData({ ...formData, ownerName: sanitizeNameOnChange(e.target.value) })} className="w-full rounded-lg border border-slate-200 bg-slate-50/50 p-2.5 font-semibold text-sm text-slate-900 focus:bg-white focus:border-emerald-500 transition-all outline-none placeholder:text-slate-300" placeholder="e.g. John Doe" />
+                      <label className="text-[10.5px] font-bold text-slate-400 ml-1">Owner Full Name</label>
+                      <input required value={formData.ownerName} onChange={e => setFormData({ ...formData, ownerName: sanitizeNameOnChange(e.target.value) })} className="w-full rounded-lg border border-slate-200 bg-slate-50/50 p-2.5 font-semibold text-sm text-slate-900 focus:bg-white focus:border-blue-500 transition-all outline-none placeholder:text-slate-300" placeholder="e.g. John Doe" />
                     </div>
                     <div className="space-y-1.5">
                       <div className="flex items-center justify-between ml-1">
-                        <label className="text-[9px] font-bold text-slate-400 uppercase tracking-[0.15em]">Email Address</label>
+                        <label className="text-[10.5px] font-bold text-slate-400">Email Address</label>
                         {formData.email && !verificationStatus.email && validateEmail(formData.email) && (
-                          <button type="button" onClick={handleSendEmailOtp} disabled={verifying.email || showEmailOtpField} className="text-[10px] font-black text-emerald-700 bg-emerald-50 px-2 py-1 rounded-md uppercase hover:bg-emerald-100 transition-colors flex items-center gap-1 shadow-sm disabled:opacity-50">
+                          <button type="button" onClick={handleSendEmailOtp} disabled={verifying.email || showEmailOtpField} className="text-[11px] font-semibold text-blue-700 bg-blue-50 px-2 py-1 rounded-md hover:bg-blue-100 transition-colors flex items-center gap-1 shadow-sm disabled:opacity-50">
                             {verifying.email ? <Loader2 className="h-3 w-3 animate-spin" /> : "Verify Email"}
                           </button>
                         )}
-                        {verificationStatus.email && <span className="text-[9px] font-bold text-emerald-500 flex items-center gap-1"><CheckCircle className="h-3 w-3" /> Verified</span>}
+                        {verificationStatus.email && <span className="text-[10.5px] font-bold text-emerald-500 flex items-center gap-1"><CheckCircle className="h-3 w-3" /> Verified</span>}
                       </div>
-                      <input type="email" disabled={verificationStatus.email || showEmailOtpField} value={formData.email} onChange={e => setFormData({ ...formData, email: sanitizeEmail(e.target.value) })} className="w-full rounded-lg border border-slate-200 bg-slate-50/50 p-2.5 font-semibold text-sm text-slate-900 focus:bg-white focus:border-emerald-500 transition-all outline-none placeholder:text-slate-300 disabled:opacity-70" placeholder="e.g. name@example.com (Optional)" />
+                      <input type="email" disabled={verificationStatus.email || showEmailOtpField} value={formData.email} onChange={e => setFormData({ ...formData, email: sanitizeEmail(e.target.value) })} className="w-full rounded-lg border border-slate-200 bg-slate-50/50 p-2.5 font-semibold text-sm text-slate-900 focus:bg-white focus:border-blue-500 transition-all outline-none placeholder:text-slate-300 disabled:opacity-70" placeholder="e.g. name@example.com (Optional)" />
 
                       {showEmailOtpField && !verificationStatus.email && (
                         <div className="space-y-2 mt-2">
                           <div className="flex items-center justify-between">
-                            <span className="text-[10px] font-bold text-slate-500">OTP sent to email.</span>
+                            <span className="text-[12.5px] text-slate-500">OTP sent to email.</span>
                             <button type="button" onClick={() => {
                               setShowEmailOtpField(false);
                               setEmailOtp("");
-                            }} className="text-[10px] font-bold text-emerald-600 hover:text-emerald-700 hover:underline transition-colors">
+                            }} className="text-[11px] font-bold text-blue-600 hover:text-blue-700 hover:underline transition-colors">
                               Edit Email
                             </button>
                           </div>
                           <div className="flex items-center gap-2">
-                            <input type="text" maxLength="6" value={emailOtp} onChange={e => setEmailOtp(e.target.value.replace(/\D/g, ''))} className="w-full rounded-lg border border-slate-200 bg-emerald-50/30 p-2.5 font-bold text-sm text-center tracking-widest text-emerald-900 focus:bg-white focus:border-emerald-500 transition-all outline-none" placeholder="OTP" />
-                            <button type="button" onClick={handleVerifyEmailOtp} disabled={verifying.email || emailOtp.length < 6} className="px-4 py-2.5 bg-emerald-600 text-white rounded-lg text-sm font-bold shadow-md hover:bg-emerald-700 transition-colors disabled:opacity-50">
+                            <input type="text" maxLength="6" value={emailOtp} onChange={e => setEmailOtp(e.target.value.replace(/\D/g, ''))} className="w-full rounded-lg border border-slate-200 bg-blue-50/30 p-2.5 font-bold text-sm text-center text-blue-900 focus:bg-white focus:border-blue-500 transition-all outline-none" placeholder="OTP" />
+                            <button type="button" onClick={handleVerifyEmailOtp} disabled={verifying.email || emailOtp.length < 6} className="px-4 py-2.5 bg-blue-600 text-white rounded-lg text-sm font-bold shadow-md hover:bg-blue-700 transition-colors disabled:opacity-50">
                               Submit
                             </button>
                           </div>
@@ -881,32 +881,32 @@ const SewakRegister = () => {
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                     <div className="space-y-1.5">
                       <div className="flex items-center justify-between ml-1">
-                        <label className="text-[9px] font-bold text-slate-400 uppercase tracking-[0.15em]">Aadhaar</label>
+                        <label className="text-[10.5px] font-bold text-slate-400">Aadhaar</label>
                         {!verificationStatus.aadhaar && (
-                          <button type="button" onClick={handleInitiateOKYC} disabled={verifying.aadhaar || formData.kycAadhaar.length !== 12 || aadhaarSessionId !== ""} className="text-[10px] font-black text-emerald-700 bg-emerald-50 px-2 py-1 rounded-md uppercase hover:bg-emerald-100 transition-colors flex items-center gap-1 shadow-sm disabled:opacity-50">
+                          <button type="button" onClick={handleInitiateOKYC} disabled={verifying.aadhaar || formData.kycAadhaar.length !== 12 || aadhaarSessionId !== ""} className="text-[11px] font-semibold text-blue-700 bg-blue-50 px-2 py-1 rounded-md hover:bg-blue-100 transition-colors flex items-center gap-1 shadow-sm disabled:opacity-50">
                             {verifying.aadhaar ? <Loader2 className="h-3 w-3 animate-spin" /> : "Send Aadhaar OTP"}
                           </button>
                         )}
-                        {verificationStatus.aadhaar && <span className="text-[9px] font-bold text-emerald-500 flex items-center gap-1"><CheckCircle className="h-3 w-3" /> Verified</span>}
+                        {verificationStatus.aadhaar && <span className="text-[10.5px] font-bold text-emerald-500 flex items-center gap-1"><CheckCircle className="h-3 w-3" /> Verified</span>}
                       </div>
                       <input maxLength="12" disabled={verificationStatus.aadhaar || !!aadhaarSessionId} value={formData.kycAadhaar} onChange={e => {
                         setFormData({ ...formData, kycAadhaar: e.target.value.replace(/\D/g, '') });
-                      }} className="w-full rounded-lg border border-slate-200 bg-slate-50/50 p-2.5 font-semibold text-sm text-slate-900 focus:bg-white focus:border-emerald-500 transition-all outline-none placeholder:text-slate-300 disabled:opacity-70" placeholder="12-Digit Aadhaar No" />
+                      }} className="w-full rounded-lg border border-slate-200 bg-slate-50/50 p-2.5 font-semibold text-sm text-slate-900 focus:bg-white focus:border-blue-500 transition-all outline-none placeholder:text-slate-300 disabled:opacity-70" placeholder="12-Digit Aadhaar No" />
 
                       {aadhaarSessionId && !verificationStatus.aadhaar && (
                         <div className="space-y-2 mt-2">
                           <div className="flex items-center justify-between">
-                            <span className="text-[10px] font-bold text-slate-500">Aadhaar locked for verification.</span>
+                            <span className="text-[12.5px] text-slate-500">Aadhaar locked for verification.</span>
                             <button type="button" onClick={() => {
                               setAadhaarSessionId("");
                               setAadhaarOtp("");
-                            }} className="text-[10px] font-bold text-emerald-600 hover:text-emerald-700 hover:underline transition-colors">
+                            }} className="text-[11px] font-bold text-blue-600 hover:text-blue-700 hover:underline transition-colors">
                               Edit Aadhaar Number
                             </button>
                           </div>
                           <div className="flex items-center gap-2">
-                            <input type="text" maxLength="6" value={aadhaarOtp} onChange={e => setAadhaarOtp(e.target.value.replace(/\D/g, ''))} className="w-full rounded-lg border border-slate-200 bg-emerald-50/30 p-2.5 font-bold text-sm text-center tracking-widest text-emerald-900 focus:bg-white focus:border-emerald-500 transition-all outline-none" placeholder="OTP" />
-                            <button type="button" onClick={handleVerifyOKYC} disabled={verifying.aadhaar || aadhaarOtp.length < 6} className="px-4 py-2.5 bg-emerald-600 text-white rounded-lg text-sm font-bold shadow-md hover:bg-emerald-700 transition-colors disabled:opacity-50">
+                            <input type="text" maxLength="6" value={aadhaarOtp} onChange={e => setAadhaarOtp(e.target.value.replace(/\D/g, ''))} className="w-full rounded-lg border border-slate-200 bg-blue-50/30 p-2.5 font-bold text-sm text-center text-blue-900 focus:bg-white focus:border-blue-500 transition-all outline-none" placeholder="OTP" />
+                            <button type="button" onClick={handleVerifyOKYC} disabled={verifying.aadhaar || aadhaarOtp.length < 6} className="px-4 py-2.5 bg-blue-600 text-white rounded-lg text-sm font-bold shadow-md hover:bg-blue-700 transition-colors disabled:opacity-50">
                               Submit
                             </button>
                           </div>
@@ -915,24 +915,24 @@ const SewakRegister = () => {
                     </div>
                     <div className="space-y-1.5">
                       <div className="flex items-center justify-between ml-1">
-                        <label className="text-[9px] font-bold text-slate-400 uppercase tracking-[0.15em]">PAN Number</label>
+                        <label className="text-[10.5px] font-bold text-slate-400">PAN Number</label>
                         {!verificationStatus.pan && (
-                          <button type="button" onClick={handleVerifyPAN} disabled={verifying.pan || !/^[A-Z]{5}[0-9]{4}[A-Z]{1}$/.test(formData.kycPanNumber)} className="text-[10px] font-black text-emerald-700 bg-emerald-50 px-2 py-1 rounded-md uppercase hover:bg-emerald-100 transition-colors flex items-center gap-1 shadow-sm disabled:opacity-50">
+                          <button type="button" onClick={handleVerifyPAN} disabled={verifying.pan || !/^[A-Z]{5}[0-9]{4}[A-Z]{1}$/.test(formData.kycPanNumber)} className="text-[11px] font-semibold text-blue-700 bg-blue-50 px-2 py-1 rounded-md hover:bg-blue-100 transition-colors flex items-center gap-1 shadow-sm disabled:opacity-50">
                             {verifying.pan ? <Loader2 className="h-3 w-3 animate-spin" /> : "Verify PAN"}
                           </button>
                         )}
-                        {verificationStatus.pan && <span className="text-[9px] font-bold text-emerald-500 flex items-center gap-1"><CheckCircle className="h-3 w-3" /> Verified</span>}
+                        {verificationStatus.pan && <span className="text-[10.5px] font-bold text-emerald-500 flex items-center gap-1"><CheckCircle className="h-3 w-3" /> Verified</span>}
                       </div>
-                      <input maxLength="10" disabled={verificationStatus.pan} value={formData.kycPanNumber} onChange={e => setFormData({ ...formData, kycPanNumber: e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '') })} className="w-full rounded-lg border border-slate-200 bg-slate-50/50 p-2.5 font-semibold text-sm text-slate-900 focus:bg-white focus:border-emerald-500 transition-all outline-none uppercase placeholder:text-slate-300 disabled:opacity-70" placeholder="PAN Number" />
+                      <input maxLength="10" disabled={verificationStatus.pan} value={formData.kycPanNumber} onChange={e => setFormData({ ...formData, kycPanNumber: e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '') })} className="w-full rounded-lg border border-slate-200 bg-slate-50/50 p-2.5 font-semibold text-sm text-slate-900 focus:bg-white focus:border-blue-500 transition-all outline-none uppercase placeholder:text-slate-300 disabled:opacity-70" placeholder="PAN Number" />
                     </div>
                   </div>
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
-                    <label className="flex items-center gap-3 p-3 rounded-xl border border-slate-200 bg-slate-50/50 cursor-pointer hover:border-emerald-500 transition-colors">
-                      <input type="checkbox" checked={formData.is24x7 || false} onChange={e => setFormData({ ...formData, is24x7: e.target.checked })} className="h-4 w-4 rounded text-emerald-600 focus:ring-emerald-500" />
+                    <label className="flex items-center gap-3 p-3 rounded-xl border border-slate-200 bg-slate-50/50 cursor-pointer hover:border-blue-500 transition-colors">
+                      <input type="checkbox" checked={formData.is24x7 || false} onChange={e => setFormData({ ...formData, is24x7: e.target.checked })} className="h-4 w-4 rounded text-blue-600 focus:ring-blue-500" />
                       <div className="flex flex-col">
                         <span className="text-xs font-bold text-slate-800">24/7 Services</span>
-                        <span className="text-[9px] font-medium text-slate-500">I am available round the clock</span>
+                        <span className="text-[10.5px] font-medium text-slate-500">I am available round the clock</span>
                       </div>
                     </label>
                   </div>
@@ -945,11 +945,11 @@ const SewakRegister = () => {
                           type="checkbox"
                           checked={!!formData.instaWork}
                           onChange={e => setFormData({ ...formData, instaWork: e.target.checked, instaServices: e.target.checked ? (formData.instaServices || []) : [] })}
-                          className="h-4 w-4 rounded text-emerald-600 focus:ring-emerald-500"
+                          className="h-4 w-4 rounded text-blue-600 focus:ring-blue-500"
                         />
                         <div className="flex flex-col">
                           <span className="text-xs font-bold text-slate-800">Insta Work</span>
-                          <span className="text-[9px] font-medium text-slate-500">Get instant jobs near you at RozSewa's fixed rate</span>
+                          <span className="text-[10.5px] font-medium text-slate-500">Get instant jobs near you at RozSewa's fixed rate</span>
                         </div>
                       </label>
                       {formData.instaWork && (
@@ -961,13 +961,13 @@ const SewakRegister = () => {
                                 key={sv._id}
                                 type="button"
                                 onClick={() => toggleInstaService(sv._id)}
-                                className={`flex items-center justify-between gap-2 rounded-lg border p-2.5 text-left transition-colors ${on ? "border-emerald-500 bg-emerald-50" : "border-slate-200 bg-white hover:border-emerald-300"}`}
+                                className={`flex items-center justify-between gap-2 rounded-lg border p-2.5 text-left transition-colors ${on ? "border-blue-500 bg-blue-50" : "border-slate-200 bg-white hover:border-blue-300"}`}
                               >
                                 <span className="min-w-0">
                                   <span className="block truncate text-xs font-bold text-slate-800">{sv.name}</span>
-                                  <span className="block text-[10px] font-semibold text-emerald-700">₹{sv.sewakRate}{sv.unitLabel ? ` / ${sv.unitLabel}` : ""}</span>
+                                  <span className="block text-[11px] font-semibold text-emerald-700">₹{sv.sewakRate}{sv.unitLabel ? ` / ${sv.unitLabel}` : ""}</span>
                                 </span>
-                                <span className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border ${on ? "border-emerald-600 bg-emerald-600 text-white" : "border-slate-300"}`}>
+                                <span className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border ${on ? "border-blue-600 bg-blue-600 text-white" : "border-slate-300"}`}>
                                   {on && <CheckCircle className="h-3 w-3" />}
                                 </span>
                               </button>
@@ -980,10 +980,10 @@ const SewakRegister = () => {
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div className="space-y-1.5 group">
-                      <label className="text-[9px] font-bold text-slate-400 uppercase tracking-[0.15em] ml-1">Create Password</label>
+                      <label className="text-[10.5px] font-bold text-slate-400 ml-1">Create Password</label>
                       <div className="relative">
-                        <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-300 group-focus-within:text-emerald-500 transition-colors" />
-                        <input type={showPassword ? "text" : "password"} required maxLength="24" value={formData.password} onChange={e => setFormData({ ...formData, password: e.target.value })} className="w-full rounded-lg border border-slate-200 bg-slate-50/50 py-2.5 pl-10 pr-10 font-bold text-sm text-slate-900 focus:bg-white focus:border-emerald-500 transition-all outline-none placeholder:text-slate-300" placeholder="Password" />
+                        <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-300 group-focus-within:text-blue-500 transition-colors" />
+                        <input type={showPassword ? "text" : "password"} required maxLength="24" value={formData.password} onChange={e => setFormData({ ...formData, password: e.target.value })} className="w-full rounded-lg border border-slate-200 bg-slate-50/50 py-2.5 pl-10 pr-10 font-bold text-sm text-slate-900 focus:bg-white focus:border-blue-500 transition-all outline-none placeholder:text-slate-300" placeholder="Password" />
                         <button
                           type="button"
                           onClick={(e) => {
@@ -991,7 +991,7 @@ const SewakRegister = () => {
                             e.stopPropagation();
                             setShowPassword((prev) => !prev);
                           }}
-                          className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-emerald-600 focus:outline-none z-10 p-2 cursor-pointer"
+                          className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-blue-600 focus:outline-none z-10 p-2 cursor-pointer"
                         >
                           {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                         </button>
@@ -999,10 +999,10 @@ const SewakRegister = () => {
                     </div>
 
                     <div className="space-y-1.5 group">
-                      <label className="text-[9px] font-bold text-slate-400 uppercase tracking-[0.15em] ml-1">Confirm Password</label>
+                      <label className="text-[10.5px] font-bold text-slate-400 ml-1">Confirm Password</label>
                       <div className="relative">
-                        <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-300 group-focus-within:text-emerald-500 transition-colors" />
-                        <input type={showConfirmPassword ? "text" : "password"} required maxLength="24" value={formData.confirmPassword} onChange={e => setFormData({ ...formData, confirmPassword: e.target.value })} className="w-full rounded-lg border border-slate-200 bg-slate-50/50 py-2.5 pl-10 pr-10 font-bold text-sm text-slate-900 focus:bg-white focus:border-emerald-500 transition-all outline-none placeholder:text-slate-300" placeholder="Confirm Password" />
+                        <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-300 group-focus-within:text-blue-500 transition-colors" />
+                        <input type={showConfirmPassword ? "text" : "password"} required maxLength="24" value={formData.confirmPassword} onChange={e => setFormData({ ...formData, confirmPassword: e.target.value })} className="w-full rounded-lg border border-slate-200 bg-slate-50/50 py-2.5 pl-10 pr-10 font-bold text-sm text-slate-900 focus:bg-white focus:border-blue-500 transition-all outline-none placeholder:text-slate-300" placeholder="Confirm Password" />
                         <button
                           type="button"
                           onClick={(e) => {
@@ -1010,7 +1010,7 @@ const SewakRegister = () => {
                             e.stopPropagation();
                             setShowConfirmPassword((prev) => !prev);
                           }}
-                          className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-emerald-600 focus:outline-none z-10 p-2 cursor-pointer"
+                          className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-blue-600 focus:outline-none z-10 p-2 cursor-pointer"
                         >
                           {showConfirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                         </button>
@@ -1019,24 +1019,24 @@ const SewakRegister = () => {
                   </div>
 
                   <div className="pt-2 space-y-4">
-                    <label className="text-[10px] font-bold text-slate-400 uppercase tracking-[0.15em] ml-1">Document Evidence</label>
+                    <label className="text-[13px] font-medium text-slate-700">Document Evidence</label>
                     <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
                       {['kycAadhaarPhoto', 'kycAadhaarBackPhoto', 'kycPanPhoto'].map(type => (
-                        <label key={type} className={`relative group flex flex-col items-center justify-center h-24 rounded-lg border-2 border-dashed transition-all cursor-pointer overflow-hidden ${formData[type] ? 'border-emerald-500 bg-emerald-50' : 'border-slate-200 hover:bg-slate-50 hover:border-emerald-200'}`}>
+                        <label key={type} className={`relative group flex flex-col items-center justify-center h-24 rounded-lg border-2 border-dashed transition-all cursor-pointer overflow-hidden ${formData[type] ? 'border-blue-500 bg-blue-50' : 'border-slate-200 hover:bg-slate-50 hover:border-blue-200'}`}>
                           <input type="file" accept="image/*" className="hidden" onChange={e => handleFileUpload(e, type)} />
                           {formData[type] ? (
                             <img src={formData[type]} className="h-full w-full object-cover" />
                           ) : (
                             <div className="flex flex-col items-center space-y-2 text-center p-2">
-                              {uploadingDoc === type ? <Loader2 className="h-6 w-6 animate-spin text-emerald-500" /> : <Upload className="h-6 w-6 text-slate-300 group-hover:text-emerald-500 transition-colors" />}
-                              <span className="text-[8px] font-bold uppercase text-slate-400 group-hover:text-emerald-600 transition-colors">
+                              {uploadingDoc === type ? <Loader2 className="h-6 w-6 animate-spin text-blue-500" /> : <Upload className="h-6 w-6 text-slate-300 group-hover:text-blue-500 transition-colors" />}
+                              <span className="text-[10.5px] font-bold text-slate-400 group-hover:text-blue-600 transition-colors">
                                 {type === 'kycAadhaarPhoto' ? 'Aadh-Front' : type === 'kycAadhaarBackPhoto' ? 'Aadh-Back' : 'PAN Card'}
                               </span>
                             </div>
                           )}
                           {formData[type] && uploadingDoc !== type && (
                             <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center gap-2">
-                              <span className="text-[10px] text-white font-bold">Change Image</span>
+                              <span className="text-[11px] text-white font-bold">Change Image</span>
                               <button
                                 type="button"
                                 onClick={(e) => {
@@ -1044,7 +1044,7 @@ const SewakRegister = () => {
                                   e.stopPropagation();
                                   setFormData(prev => ({ ...prev, [type]: '' }));
                                 }}
-                                className="px-3 py-1.5 bg-rose-500 hover:bg-rose-600 text-white text-[10px] font-bold rounded-md z-10 shadow-sm transition-colors"
+                                className="px-3 py-1.5 bg-rose-500 hover:bg-rose-600 text-white text-[11px] font-bold rounded-md z-10 shadow-sm transition-colors"
                               >
                                 Remove
                               </button>
@@ -1057,8 +1057,8 @@ const SewakRegister = () => {
 
                   <div className="pt-4 border-t border-slate-100 space-y-4">
                     <div className="flex items-center justify-between px-1">
-                      <label className="text-[10px] font-bold text-slate-400 uppercase tracking-[0.15em]">Business Address</label>
-                      <button type="button" disabled={isFetchingLocation} onClick={fetchLocation} className="text-[10px] font-bold text-emerald-600 uppercase hover:underline flex items-center gap-1 disabled:opacity-50 disabled:hover:no-underline cursor-pointer">
+                      <label className="text-[11px] font-bold text-slate-400">Business Address</label>
+                      <button type="button" disabled={isFetchingLocation} onClick={fetchLocation} className="text-[11px] font-bold text-blue-600 hover:underline flex items-center gap-1 disabled:opacity-50 disabled:hover:no-underline cursor-pointer">
                         {isFetchingLocation ? <Loader2 className="h-3 w-3 animate-spin" /> : <MapPin className="h-3 w-3" />}
                         {isFetchingLocation ? "Locating..." : "Auto-Locate"}
                       </button>
@@ -1083,7 +1083,7 @@ const SewakRegister = () => {
                       />
                     </div>
                     <div>
-                      <label className="mb-1 block px-1 text-[10px] font-bold uppercase tracking-[0.15em] text-slate-400">PIN Code</label>
+                      <label className="mb-1 block px-1 text-[11px] font-bold text-slate-400">PIN Code</label>
                       <input
                         type="text"
                         inputMode="numeric"
@@ -1093,24 +1093,24 @@ const SewakRegister = () => {
                         placeholder="6-digit PIN code"
                         value={formData.pincode || ""}
                         onChange={e => { const v = e.target.value.replace(/\D/g, "").slice(0, 6); setFormData(prev => ({ ...prev, pincode: v })); }}
-                        className="w-full rounded-lg border border-slate-200 bg-slate-50/50 p-2.5 font-semibold text-xs tracking-widest text-slate-900 placeholder:text-slate-300 placeholder:tracking-normal outline-none focus:bg-white focus:border-emerald-500"
+                        className="w-full rounded-lg border border-slate-200 bg-slate-50/50 p-2.5 font-semibold text-xs text-slate-900 placeholder:text-slate-300 placeholder:tracking-normal outline-none focus:bg-white focus:border-blue-500"
                       />
                     </div>
                     <textarea
                       required
                       value={formData.address}
                       onChange={e => setFormData(prev => ({ ...prev, address: e.target.value }))}
-                      className="w-full rounded-lg border border-slate-200 bg-slate-50/50 p-2.5 font-semibold text-xs text-slate-900 min-h-[80px] outline-none focus:bg-white focus:border-emerald-500 transition-all placeholder:text-slate-300"
+                      className="w-full rounded-lg border border-slate-200 bg-slate-50/50 p-2.5 font-semibold text-xs text-slate-900 min-h-[80px] outline-none focus:bg-white focus:border-blue-500 transition-all placeholder:text-slate-300"
                       placeholder="Full physical address..."
                     />
                   </div>
                 </div>
 
                 <div className="space-y-4">
-                  <button type="submit" disabled={!!uploadingDoc} className="w-full h-12 rounded-lg bg-slate-900 text-white font-bold transition-all hover:bg-slate-800 active:scale-[0.98] disabled:opacity-50 shadow-xl shadow-slate-900/10 uppercase tracking-widest text-xs">
+                  <button type="submit" disabled={!!uploadingDoc} className="w-full h-12 rounded-lg bg-blue-600 text-white font-bold transition-all hover:bg-blue-700 active:scale-[0.98] disabled:opacity-50 shadow-sm text-xs">
                     {uploadingDoc ? 'Securing Media...' : 'Finalize Profile'}
                   </button>
-                  <button type="button" onClick={() => setStep(3)} className="w-full text-xs font-bold text-slate-400 uppercase tracking-widest hover:text-slate-600 transition-colors">Previous Step</button>
+                  <button type="button" onClick={() => setStep(3)} className="w-full text-xs font-bold text-slate-400 hover:text-slate-600 transition-colors">Previous Step</button>
                 </div>
               </motion.form>
             )}
@@ -1127,7 +1127,7 @@ const SewakRegister = () => {
                   <motion.div
                     initial={{ rotate: 10 }}
                     animate={{ rotate: 0 }}
-                    className={`w-full h-full rounded-2xl border-4 border-dashed flex items-center justify-center bg-slate-50 overflow-hidden relative shadow-inner ${formData.profileImage ? 'border-emerald-500 bg-white' : 'border-slate-200'}`}
+                    className={`w-full h-full rounded-2xl border-4 border-dashed flex items-center justify-center bg-slate-50 overflow-hidden relative shadow-inner ${formData.profileImage ? 'border-blue-500 bg-white' : 'border-slate-200'}`}
                   >
                     {isCameraOpen ? (
                       <video ref={videoRef} autoPlay playsInline muted className="w-full h-full object-cover -scale-x-100" />
@@ -1136,7 +1136,7 @@ const SewakRegister = () => {
                     ) : (
                       <div className="flex flex-col items-center space-y-3">
                         <User className="h-16 w-16 text-slate-200" />
-                        <span className="text-[10px] font-bold text-slate-400 uppercase">Selfie</span>
+                        <span className="text-[11px] font-bold text-slate-400">Selfie</span>
                       </div>
                     )}
                   </motion.div>
@@ -1148,7 +1148,7 @@ const SewakRegister = () => {
                     disabled={uploadingDoc === 'profileImage' || (isCameraOpen && !cameraReady)}
                     className="absolute -bottom-4 -right-4 h-14 w-14 bg-slate-950 rounded-xl flex items-center justify-center text-white cursor-pointer shadow-2xl border-4 border-white transition-all hover:scale-110 active:scale-90 active:rotate-12 group"
                   >
-                    {uploadingDoc === 'profileImage' ? <Loader2 className="h-6 w-6 animate-spin" /> : isCameraOpen ? <CheckCircle className="h-6 w-6 text-emerald-400" /> : <Camera className="h-6 w-6 group-hover:text-emerald-400 transition-colors" />}
+                    {uploadingDoc === 'profileImage' ? <Loader2 className="h-6 w-6 animate-spin" /> : isCameraOpen ? <CheckCircle className="h-6 w-6 text-emerald-400" /> : <Camera className="h-6 w-6 group-hover:text-blue-400 transition-colors" />}
                   </button>
 
                   {/* Fallback File Input (Hidden) */}
@@ -1175,11 +1175,11 @@ const SewakRegister = () => {
                   <button
                     onClick={() => setStep(6)}
                     disabled={!formData.profileImage}
-                    className="w-full h-12 rounded-lg bg-slate-900 text-white font-bold transition-all hover:bg-slate-800 active:scale-[0.98] disabled:opacity-50 shadow-xl shadow-slate-900/10 uppercase tracking-widest text-xs"
+                    className="w-full h-12 rounded-lg bg-blue-600 text-white font-bold transition-all hover:bg-blue-700 active:scale-[0.98] disabled:opacity-50 shadow-sm text-xs"
                   >
                     Save & Continue
                   </button>
-                  <button onClick={() => setStep(4)} className="text-xs font-bold text-slate-400 uppercase tracking-widest hover:text-slate-600 transition-colors">Information Review</button>
+                  <button onClick={() => setStep(4)} className="text-xs font-bold text-slate-400 hover:text-slate-600 transition-colors">Information Review</button>
                 </div>
               </motion.div>
             )}
@@ -1194,48 +1194,48 @@ const SewakRegister = () => {
               >
                 <div className="space-y-2">
                   <h3 className="text-lg font-semibold text-slate-800 tracking-tight">Standard Settlement Bank</h3>
-                  <p className="text-[11px] font-bold text-emerald-600 uppercase tracking-widest">Payout Details</p>
+                  <p className="text-[11px] font-bold text-blue-600">Payout Details</p>
                 </div>
 
                 <form onSubmit={handleBankSubmit} className="space-y-5">
                   <div className="space-y-1.5">
-                    <label className="text-[9px] font-bold text-slate-400 uppercase tracking-[0.15em] ml-1">Account Holder Name</label>
-                    <input required disabled={verificationStatus.bank} value={formData.bankDetails.accountHolderName} onChange={e => setFormData({ ...formData, bankDetails: { ...formData.bankDetails, accountHolderName: sanitizeNameOnChange(e.target.value) } })} className="w-full rounded-lg border border-slate-200 bg-slate-50/50 p-2.5 font-semibold text-sm text-slate-900 focus:bg-white focus:border-emerald-500 transition-all outline-none disabled:opacity-70" placeholder="As per bank records" />
+                    <label className="text-[10.5px] font-bold text-slate-400 ml-1">Account Holder Name</label>
+                    <input required disabled={verificationStatus.bank} value={formData.bankDetails.accountHolderName} onChange={e => setFormData({ ...formData, bankDetails: { ...formData.bankDetails, accountHolderName: sanitizeNameOnChange(e.target.value) } })} className="w-full rounded-lg border border-slate-200 bg-slate-50/50 p-2.5 font-semibold text-sm text-slate-900 focus:bg-white focus:border-blue-500 transition-all outline-none disabled:opacity-70" placeholder="As per bank records" />
                   </div>
 
                   <div className="space-y-1.5">
-                    <label className="text-[9px] font-bold text-slate-400 uppercase tracking-[0.15em] ml-1">Account Number</label>
-                    <input required disabled={verificationStatus.bank} minLength="11" maxLength="17" value={formData.bankDetails.accountNumber} onChange={e => setFormData({ ...formData, bankDetails: { ...formData.bankDetails, accountNumber: e.target.value.replace(/\D/g, '') } })} className="w-full rounded-lg border border-slate-200 bg-slate-50/50 p-2.5 font-semibold text-sm text-slate-900 focus:bg-white focus:border-emerald-500 transition-all outline-none disabled:opacity-70" placeholder="Bank Account Number" />
+                    <label className="text-[10.5px] font-bold text-slate-400 ml-1">Account Number</label>
+                    <input required disabled={verificationStatus.bank} minLength="11" maxLength="17" value={formData.bankDetails.accountNumber} onChange={e => setFormData({ ...formData, bankDetails: { ...formData.bankDetails, accountNumber: e.target.value.replace(/\D/g, '') } })} className="w-full rounded-lg border border-slate-200 bg-slate-50/50 p-2.5 font-semibold text-sm text-slate-900 focus:bg-white focus:border-blue-500 transition-all outline-none disabled:opacity-70" placeholder="Bank Account Number" />
                   </div>
 
                   <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-1.5">
-                      <label className="text-[9px] font-bold text-slate-400 uppercase tracking-[0.15em] ml-1">IFSC Code</label>
-                      <input required disabled={verificationStatus.bank} maxLength="11" value={formData.bankDetails.ifscCode} onChange={e => setFormData({ ...formData, bankDetails: { ...formData.bankDetails, ifscCode: e.target.value.toUpperCase() } })} className="w-full rounded-lg border border-slate-200 bg-slate-50/50 p-2.5 font-semibold text-sm text-slate-900 focus:bg-white focus:border-emerald-500 transition-all outline-none uppercase disabled:opacity-70" placeholder="IFSC" />
+                      <label className="text-[10.5px] font-bold text-slate-400 ml-1">IFSC Code</label>
+                      <input required disabled={verificationStatus.bank} maxLength="11" value={formData.bankDetails.ifscCode} onChange={e => setFormData({ ...formData, bankDetails: { ...formData.bankDetails, ifscCode: e.target.value.toUpperCase() } })} className="w-full rounded-lg border border-slate-200 bg-slate-50/50 p-2.5 font-semibold text-sm text-slate-900 focus:bg-white focus:border-blue-500 transition-all outline-none uppercase disabled:opacity-70" placeholder="IFSC" />
                     </div>
                     <div className="space-y-1.5">
-                      <label className="text-[9px] font-bold text-slate-400 uppercase tracking-[0.15em] ml-1">Bank Name</label>
-                      <input required disabled={verificationStatus.bank} value={formData.bankDetails.bankName} onChange={e => setFormData({ ...formData, bankDetails: { ...formData.bankDetails, bankName: e.target.value.replace(/[^a-zA-Z\s]/g, '') } })} className="w-full rounded-lg border border-slate-200 bg-slate-50/50 p-2.5 font-semibold text-sm text-slate-900 focus:bg-white focus:border-emerald-500 transition-all outline-none disabled:opacity-70" placeholder="Bank Name" />
+                      <label className="text-[10.5px] font-bold text-slate-400 ml-1">Bank Name</label>
+                      <input required disabled={verificationStatus.bank} value={formData.bankDetails.bankName} onChange={e => setFormData({ ...formData, bankDetails: { ...formData.bankDetails, bankName: e.target.value.replace(/[^a-zA-Z\s]/g, '') } })} className="w-full rounded-lg border border-slate-200 bg-slate-50/50 p-2.5 font-semibold text-sm text-slate-900 focus:bg-white focus:border-blue-500 transition-all outline-none disabled:opacity-70" placeholder="Bank Name" />
                     </div>
                   </div>
 
                   <div className="pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
                     <div className="flex items-center gap-3">
-                      <div className="h-10 w-10 flex-shrink-0 bg-emerald-50 rounded-full flex items-center justify-center text-emerald-600">
+                      <div className="h-10 w-10 flex-shrink-0 bg-blue-50 rounded-full flex items-center justify-center text-blue-600">
                         <ShieldCheck className="h-5 w-5" />
                       </div>
-                      <p className="text-[10px] font-medium text-slate-500 leading-relaxed uppercase tracking-widest max-w-[200px]">Double check your details. Settlements will be sent to this account weekly.</p>
+                      <p className="text-[12.5px] text-slate-500 leading-relaxed max-w-[200px]">Double check your details. Settlements will be sent to this account weekly.</p>
                     </div>
 
                     {!verificationStatus.bank && (
-                      <button type="button" onClick={handleVerifyBank} disabled={verifying.bank} className="flex-shrink-0 bg-emerald-100 text-emerald-700 px-4 py-2 rounded-lg text-[10px] font-bold uppercase tracking-wider hover:bg-emerald-200 transition-colors flex items-center gap-2">
+                      <button type="button" onClick={handleVerifyBank} disabled={verifying.bank} className="flex-shrink-0 bg-blue-100 text-blue-700 px-4 py-2 rounded-lg text-[11px] font-bold hover:bg-blue-200 transition-colors flex items-center gap-2">
                         {verifying.bank ? <Loader2 className="h-4 w-4 animate-spin" /> : "Verify Account"}
                       </button>
                     )}
                     {verificationStatus.bank && (
-                      <div className="flex-shrink-0 flex items-center gap-1.5 text-emerald-600 bg-emerald-50 px-3 py-1.5 rounded-full border border-emerald-200">
+                      <div className="flex-shrink-0 flex items-center gap-1.5 text-blue-600 bg-blue-50 px-3 py-1.5 rounded-full border border-blue-200">
                         <CheckCircle className="h-4 w-4" />
-                        <span className="text-[10px] font-bold uppercase tracking-wider">Verified</span>
+                        <span className="text-[11px] font-bold">Verified</span>
                       </div>
                     )}
                   </div>
@@ -1243,7 +1243,7 @@ const SewakRegister = () => {
                   <button
                     type="submit"
                     disabled={isLoading}
-                    className="w-full h-14 rounded-xl bg-slate-900 text-white font-black uppercase tracking-widest text-xs transition-all hover:bg-slate-800 active:scale-[0.98] flex items-center justify-center gap-3"
+                    className="w-full h-14 rounded-xl bg-blue-600 text-white font-semibold text-xs transition-all hover:bg-blue-700 active:scale-[0.98] flex items-center justify-center gap-3"
                   >
                     {isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <>Complete Registration <ArrowRight className="h-4 w-4" /></>}
                   </button>
@@ -1252,11 +1252,11 @@ const SewakRegister = () => {
                       type="button"
                       onClick={handleSkipBank}
                       disabled={isLoading}
-                      className="text-[10px] font-black uppercase tracking-widest text-slate-400 hover:text-slate-600 transition-colors disabled:opacity-50"
+                      className="text-[11px] font-semibold text-slate-400 hover:text-slate-600 transition-colors disabled:opacity-50"
                     >
                       Skip for now
                     </button>
-                    <button type="button" onClick={() => setStep(5)} className="text-[10px] font-black uppercase tracking-widest text-slate-300 hover:text-slate-500 transition-colors">Previous</button>
+                    <button type="button" onClick={() => setStep(5)} className="text-[12.5px] text-slate-300 hover:text-slate-500 transition-colors">Previous</button>
                   </div>
                 </form>
               </motion.div>
@@ -1270,7 +1270,7 @@ const SewakRegister = () => {
                 className="space-y-8 py-6 text-center"
               >
                 <div className="flex flex-col items-center space-y-4">
-                  <div className="h-24 w-24 bg-emerald-50 rounded-[2.5rem] flex items-center justify-center shadow-lg shadow-emerald-100 border border-emerald-100">
+                  <div className="h-24 w-24 bg-blue-50 rounded-2xl flex items-center justify-center shadow-sm border border-blue-100">
                     <motion.div
                       initial={{ scale: 0 }}
                       animate={{ scale: 1 }}
@@ -1281,15 +1281,15 @@ const SewakRegister = () => {
                   </div>
                   <div className="space-y-1">
                     <h3 className="text-2xl font-bold text-slate-900 tracking-tight">Application Sent</h3>
-                    <p className="text-xs font-bold text-emerald-600 uppercase tracking-widest">Verification in progress</p>
+                    <p className="text-xs font-bold text-emerald-600">Verification in progress</p>
                   </div>
                 </div>
 
-                <div className="bg-slate-900 rounded-[2rem] p-8 text-white relative overflow-hidden text-left shadow-2xl">
-                  <div className="absolute -top-10 -right-10 h-24 w-24 bg-emerald-500 rounded-full blur-[60px] opacity-20"></div>
-                  <p className="text-[10px] font-bold text-emerald-400 uppercase tracking-widest mb-2 opacity-60">Sewak Identity Code</p>
-                  <p className="text-4xl font-black font-mono tracking-widest text-emerald-400">{generatedCode}</p>
-                  <p className="text-[9px] text-slate-400 italic mt-4">Save this code for your initial login and support inquiries.</p>
+                <div className="bg-slate-900 rounded-2xl p-8 text-white relative overflow-hidden text-left shadow-2xl">
+                  <div className="absolute -top-10 -right-10 h-24 w-24 bg-blue-500 rounded-full blur-[60px] opacity-20"></div>
+                  <p className="text-[11px] font-bold text-blue-400 mb-2 opacity-60">Sewak Identity Code</p>
+                  <p className="text-4xl font-semibold font-mono text-blue-400">{generatedCode}</p>
+                  <p className="text-[10.5px] text-slate-400 mt-4">Save this code for your initial login and support inquiries.</p>
                 </div>
 
                 <div className="space-y-4">
@@ -1297,7 +1297,7 @@ const SewakRegister = () => {
                     Enter Sewak Dashboard
                     <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                   </Link>
-                  <p className="text-[10px] text-slate-400 leading-relaxed max-w-[280px] mx-auto uppercase font-bold tracking-wider">Our team will verify your credentials within 24 hours.</p>
+                  <p className="text-[11px] text-slate-400 leading-relaxed max-w-[280px] mx-auto font-bold">Our team will verify your credentials within 24 hours.</p>
                 </div>
               </motion.div>
             )}
@@ -1307,15 +1307,15 @@ const SewakRegister = () => {
         <div className="mt-6 text-center space-y-2">
           <p className="text-[11px] font-bold text-slate-400">
             Need help with registration?{" "}
-            <Link to="/provider/support" className="text-emerald-600 font-black hover:underline transition-all">
+            <Link to="/provider/support" className="text-blue-600 font-semibold hover:underline transition-all">
               Contact Support
             </Link>
           </p>
-          <p className="text-[10px] font-bold text-slate-400">
+          <p className="text-[11px] font-bold text-slate-400">
             By registering, you agree to our{" "}
-            <Link to="/provider/profile/terms" target="_blank" className="text-slate-600 hover:text-emerald-600 hover:underline transition-colors">Terms & Conditions</Link>
+            <Link to="/provider/profile/terms" target="_blank" className="text-slate-600 hover:text-blue-600 hover:underline transition-colors">Terms & Conditions</Link>
             {" "}and{" "}
-            <Link to="/provider/profile/privacy" target="_blank" className="text-slate-600 hover:text-emerald-600 hover:underline transition-colors">Privacy Policy</Link>
+            <Link to="/provider/profile/privacy" target="_blank" className="text-slate-600 hover:text-blue-600 hover:underline transition-colors">Privacy Policy</Link>
           </p>
         </div>
       </div>
@@ -1323,7 +1323,7 @@ const SewakRegister = () => {
       <style dangerouslySetInnerHTML={{
         __html: `
         .custom-scrollbar::-webkit-scrollbar { width: 4px; }
-        .custom-scrollbar::-webkit-scrollbar-thumb { background: #10b981; border-radius: 10px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #2563eb; border-radius: 10px; }
       `}} />
     </div >
   );

@@ -37,10 +37,10 @@ const DigilockerCallback = () => {
   return (
     <div className="min-h-screen flex flex-col items-center justify-center bg-slate-50">
       <div className="bg-white p-8 rounded-2xl shadow-xl flex flex-col items-center gap-4 text-center">
-        <Loader2 className="h-10 w-10 text-emerald-500 animate-spin" />
+        <Loader2 className="h-10 w-10 text-blue-500 animate-spin" />
         <h2 className="text-xl font-bold text-slate-800">Verifying DigiLocker</h2>
         <p className="text-sm text-slate-500">Please wait while we process your Aadhaar verification...</p>
-        <p className="text-[10px] text-slate-400 mt-2">This window will close automatically.</p>
+        <p className="text-[11px] text-slate-400 mt-2">This window will close automatically.</p>
       </div>
     </div>
   );

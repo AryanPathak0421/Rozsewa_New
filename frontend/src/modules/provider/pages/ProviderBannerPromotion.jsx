@@ -299,7 +299,7 @@ const ProviderBannerPromotion = () => {
           email: user?.email,
           contact: user?.mobile,
         },
-        theme: { color: "#10b981" },
+        theme: { color: "#2563eb" },
       };
 
       const paymentObject = new window.Razorpay(options);
@@ -361,8 +361,8 @@ const ProviderBannerPromotion = () => {
   const renderBanner = (banner) => (
     <div key={banner._id} className="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800">
       <div className="flex justify-between items-start mb-2">
-        <span className="font-black text-sm">{banner.planType} Plan</span>
-        <span className={`text-[10px] font-bold px-2 py-1 rounded-md uppercase tracking-wider ${statusClass(banner.status)}`}>
+        <span className="font-semibold text-sm">{banner.planType} Plan</span>
+        <span className={`text-[11px] font-bold px-2 py-1 rounded-md ${statusClass(banner.status)}`}>
           {banner.status}
         </span>
       </div>
@@ -378,16 +378,16 @@ const ProviderBannerPromotion = () => {
       )}
       <div className="grid grid-cols-3 gap-2 border-t border-slate-100 dark:border-slate-800 pt-3 mt-3">
         <div className="text-center">
-          <p className="text-[10px] uppercase text-slate-400 font-bold">Views</p>
-          <p className="font-black text-sm">{banner.analytics?.views || 0}</p>
+          <p className="text-[11px] text-slate-400 font-bold">Views</p>
+          <p className="font-semibold text-sm">{banner.analytics?.views || 0}</p>
         </div>
         <div className="text-center">
-          <p className="text-[10px] uppercase text-slate-400 font-bold">Clicks</p>
-          <p className="font-black text-sm">{banner.analytics?.clicks || 0}</p>
+          <p className="text-[11px] text-slate-400 font-bold">Clicks</p>
+          <p className="font-semibold text-sm">{banner.analytics?.clicks || 0}</p>
         </div>
         <div className="text-center">
-          <p className="text-[10px] uppercase text-slate-400 font-bold">Orders</p>
-          <p className="font-black text-sm">{banner.analytics?.orders || 0}</p>
+          <p className="text-[11px] text-slate-400 font-bold">Orders</p>
+          <p className="font-semibold text-sm">{banner.analytics?.orders || 0}</p>
         </div>
       </div>
       {PAST.includes(banner.status) && (
@@ -402,12 +402,12 @@ const ProviderBannerPromotion = () => {
   // on their dashboard and cannot buy one (the server refuses it too).
   if (user?.providerCategory === 'sewak') {
     return (
-      <div className="min-h-screen bg-slate-50 dark:bg-slate-950 pb-24" data-sewak-no-promotions>
+      <div className="min-h-screen bg-background pb-24" data-sewak-no-promotions>
         <ProviderTopNav title="Banner Promotions" onBack={() => navigate('/provider')} />
-        <main className="container max-w-lg px-4 py-12 text-center space-y-3">
-          <h1 className="text-lg font-black text-slate-900 dark:text-white">Banner promotions are for partners</h1>
+        <main className="mx-auto max-w-lg px-4 py-12 text-center space-y-3">
+          <h1 className="text-lg font-semibold text-slate-900 dark:text-white">Banner promotions are for partners</h1>
           <p className="text-sm font-medium text-slate-500 dark:text-slate-400">As a Sewak you see RozSewa's banners on your dashboard. Promotional banners aren't available for Sewak accounts.</p>
-          <button onClick={() => navigate('/provider')} className="mt-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-xs font-black uppercase tracking-widest text-white">Back to Dashboard</button>
+          <button onClick={() => navigate('/provider')} className="mt-2 rounded-xl bg-blue-600 px-5 py-2.5 text-xs font-semibold text-white">Back to Dashboard</button>
         </main>
         <ProviderBottomNav />
       </div>
@@ -415,14 +415,14 @@ const ProviderBannerPromotion = () => {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 pb-24">
+    <div className="min-h-screen bg-background pb-24">
       <ProviderTopNav title="Banner Promotions" onBack={() => showForm ? setShowForm(false) : navigate('/provider')} />
       
       <div className="p-4 max-w-md mx-auto">
         {!showForm ? (
           <div className="space-y-6">
-            <div className="bg-gradient-to-r from-blue-600 to-indigo-600 rounded-3xl p-6 text-white shadow-lg">
-              <h2 className="text-xl font-black mb-2">Boost Your Business! 🚀</h2>
+            <div className="bg-gradient-to-r from-blue-600 to-indigo-600 rounded-2xl p-6 text-white shadow-lg">
+              <h2 className="text-xl font-semibold mb-2">Boost Your Business! 🚀</h2>
               <p className="text-sm opacity-90 mb-4">Get featured at the top of search results and home page to increase your orders.</p>
               <button onClick={() => setShowForm(true)} className="bg-white text-blue-600 font-bold px-6 py-2.5 rounded-full text-sm w-full">
                 Promote Now
@@ -430,7 +430,7 @@ const ProviderBannerPromotion = () => {
             </div>
 
             <div>
-              <h3 className="font-black text-slate-800 dark:text-slate-200 mb-3 uppercase tracking-widest text-xs">My Promotions</h3>
+              <h3 className="font-semibold text-slate-800 dark:text-slate-200 mb-3 text-xs">My Promotions</h3>
               {currentBanners.length === 0 ? (
                 <div className="bg-white dark:bg-slate-900 rounded-2xl p-6 text-center border border-slate-200 dark:border-slate-800">
                   <Target className="h-10 w-10 text-slate-300 mx-auto mb-3" />
@@ -443,7 +443,7 @@ const ProviderBannerPromotion = () => {
 
             {pastBanners.length > 0 && (
               <div>
-                <h3 className="font-black text-slate-800 dark:text-slate-200 mb-3 uppercase tracking-widest text-xs">Past Promotions</h3>
+                <h3 className="font-semibold text-slate-800 dark:text-slate-200 mb-3 text-xs">Past Promotions</h3>
                 <div className="space-y-3">{pastBanners.map(renderBanner)}</div>
               </div>
             )}
@@ -451,7 +451,7 @@ const ProviderBannerPromotion = () => {
         ) : (
           <form onSubmit={handleSubmit} className="space-y-6">
             <div>
-              <label className="block text-[10px] font-black uppercase tracking-widest text-slate-500 mb-3">Select Plan</label>
+              <label className="block text-[12.5px] text-slate-500 mb-3">Select Plan</label>
               <div className="space-y-3">
                 {plans.map(plan => (
                   <label key={plan.id} className={`flex items-center p-4 border-2 rounded-2xl cursor-pointer transition-all ${planType === plan.id ? 'border-blue-500 bg-blue-50/50 dark:bg-blue-900/20 shadow-md' : 'border-slate-100 bg-white hover:border-slate-200 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-slate-700'}`}>
@@ -460,12 +460,12 @@ const ProviderBannerPromotion = () => {
                       {getIcon(plan.id)}
                     </div>
                     <div className="flex-1">
-                      <p className="font-black text-sm text-slate-900 dark:text-white">{plan.title}</p>
-                      <p className="text-[10px] font-medium text-slate-500 dark:text-slate-400">{plan.desc}</p>
+                      <p className="font-semibold text-sm text-slate-900 dark:text-white">{plan.title}</p>
+                      <p className="text-[12.5px] text-slate-500 dark:text-slate-400">{plan.desc}</p>
                     </div>
                     <div className="text-right">
-                      <p className="font-black text-blue-600 dark:text-blue-400">₹{plan.prices?.[durationDays]?.basePrice ?? plan.price}</p>
-                      <p className="text-[9px] text-slate-400 uppercase">/{durationDays} Days + GST</p>
+                      <p className="font-semibold text-blue-600 dark:text-blue-400">₹{plan.prices?.[durationDays]?.basePrice ?? plan.price}</p>
+                      <p className="text-[10.5px] text-slate-400">/{durationDays} Days + GST</p>
                     </div>
                   </label>
                 ))}
@@ -474,7 +474,7 @@ const ProviderBannerPromotion = () => {
 
             {planType !== 'Premium Top' && (
               <div className="space-y-4">
-                <label className="block text-[10px] font-black uppercase tracking-widest text-slate-500 mb-2">Target Location Details</label>
+                <label className="block text-[12.5px] text-slate-500 mb-2">Target Location Details</label>
                 <div className="grid grid-cols-1 gap-4">
                   {planType === 'State' && (
                   <div className="relative">
@@ -531,21 +531,21 @@ const ProviderBannerPromotion = () => {
             )}
 
             <div>
-              <label className="block text-[10px] font-black uppercase tracking-widest text-slate-500 mb-3">Duration</label>
+              <label className="block text-[12.5px] text-slate-500 mb-3">Duration</label>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                 {availableDurations.map(days => (
-                  <div key={days} className={`py-3 rounded-xl border-2 font-black text-sm text-center flex flex-col items-center justify-center gap-1 cursor-pointer transition-all ${durationDays === days ? 'border-blue-500 bg-blue-50 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400 shadow-sm' : 'border-slate-200 bg-white text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400 hover:border-slate-300 dark:hover:border-slate-700'}`} onClick={() => setDurationDays(days)}>
+                  <div key={days} className={`py-3 rounded-xl border-2 font-semibold text-sm text-center flex flex-col items-center justify-center gap-1 cursor-pointer transition-all ${durationDays === days ? 'border-blue-500 bg-blue-50 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400 shadow-sm' : 'border-slate-200 bg-white text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400 hover:border-slate-300 dark:hover:border-slate-700'}`} onClick={() => setDurationDays(days)}>
                     <span className="flex items-center gap-2">
                       {durationDays === days && <CheckCircle2 className="w-4 h-4" />} {days} Days
                     </span>
-                    {availableDurations.length === 1 && <span className="text-[10px] text-blue-500 font-bold uppercase">(Fixed Duration)</span>}
+                    {availableDurations.length === 1 && <span className="text-[11px] text-blue-500 font-bold">(Fixed Duration)</span>}
                   </div>
                 ))}
               </div>
             </div>
 
             <div>
-              <label className="block text-[10px] font-black uppercase tracking-widest text-slate-500 mb-3">Banner Design / Requirement</label>
+              <label className="block text-[12.5px] text-slate-500 mb-3">Banner Design / Requirement</label>
               
               <div className="space-y-4">
                 <div className="border-2 border-dashed border-slate-300 rounded-2xl p-6 text-center bg-slate-50 relative">
@@ -559,12 +559,12 @@ const ProviderBannerPromotion = () => {
                      <>
                        <Upload className="mx-auto h-8 w-8 text-slate-400 mb-2" />
                        <p className="text-xs font-bold text-slate-600">Upload Banner Image (Optional)</p>
-                       <p className="text-[10px] text-slate-500 mt-1">Recommended size: 1200x600px</p>
+                       <p className="text-[11px] text-slate-500 mt-1">Recommended size: 1200x600px</p>
                      </>
                    )}
                 </div>
 
-                <div className="text-center text-xs font-black text-slate-400">OR</div>
+                <div className="text-center text-xs font-semibold text-slate-400">OR</div>
 
                 <div>
                   <textarea rows={4} value={designDescription} onChange={e => setDesignDescription(e.target.value)} placeholder="If you don't have an image, describe what you want on the banner (e.g. Special 50% discount on AC repair...)" className="w-full border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white rounded-2xl p-4 text-xs font-medium focus:border-blue-500 outline-none" />
@@ -581,11 +581,11 @@ const ProviderBannerPromotion = () => {
                 <span>GST (18%)</span>
                 <span>₹{quote()?.gstAmount ?? 0}</span>
               </div>
-              <div className="border-t border-slate-700 my-2 pt-2 flex justify-between font-black text-lg">
+              <div className="border-t border-slate-700 my-2 pt-2 flex justify-between font-semibold text-lg">
                 <span>Total Payable</span>
                 <span className="text-emerald-400">₹{totalDue()}</span>
               </div>
-              <button type="submit" disabled={loading || !isFormValid()} className="w-full bg-emerald-500 text-white font-black py-4 rounded-xl mt-4 flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed">
+              <button type="submit" disabled={loading || !isFormValid()} className="w-full bg-blue-500 text-white font-semibold py-4 rounded-xl mt-4 flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed">
                 {loading ? <Loader2 className="animate-spin h-5 w-5" /> : 'Pay & Submit Request'}
               </button>
               
@@ -593,7 +593,7 @@ const ProviderBannerPromotion = () => {
                 type="button" 
                 onClick={handleWalletSubmit} 
                 disabled={loading || !isFormValid() || walletBalance < totalDue()} 
-                className={`w-full text-white font-black py-4 rounded-xl mt-2 flex items-center justify-center gap-2 transition-all ${walletBalance >= totalDue() ? 'bg-blue-600 hover:bg-blue-700' : 'bg-slate-400 cursor-not-allowed opacity-80'}`}
+                className={`w-full text-white font-semibold py-4 rounded-xl mt-2 flex items-center justify-center gap-2 transition-all ${walletBalance >= totalDue() ? 'bg-blue-600 hover:bg-blue-700' : 'bg-slate-400 cursor-not-allowed opacity-80'}`}
               >
                 {loading ? <Loader2 className="animate-spin h-5 w-5" /> : (
                   walletBalance >= totalDue() 

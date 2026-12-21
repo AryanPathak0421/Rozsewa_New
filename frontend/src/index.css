@@ -99,15 +99,26 @@
   }
 }
 
+/* Partner / Sewak pages: the same white (and slate-950) page as the customer
+   app, so cards are told apart by their border. */
 .provider-panel {
-  --background: 146 35% 93%;
-  --foreground: 150 30% 8%;
+  --background: 0 0% 100%;
+  --foreground: 222 47% 11%;
+  --muted: 210 40% 97%;
+  --muted-foreground: 215 16% 47%;
+  --border: 214 32% 91%;
+  --input: 214 32% 91%;
 }
 
 .dark.provider-panel,
 .dark .provider-panel {
-  --background: 146 30% 8%;
-  --foreground: 146 10% 95%;
+  --background: 229 84% 5%;
+  --foreground: 210 40% 98%;
+  --card: 222 47% 11%;
+  --muted: 217 33% 15%;
+  --muted-foreground: 215 20% 65%;
+  --border: 217 33% 17%;
+  --input: 217 33% 17%;
 }
 
 @layer base {

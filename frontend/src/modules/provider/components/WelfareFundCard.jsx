@@ -76,21 +76,21 @@ const WelfareFundCard = () => {
   };
 
   return (
-    <div className="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-[2rem] p-6 shadow-[0_8px_30px_rgb(0,0,0,0.02)] space-y-4">
+    <div className="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-2xl p-6 shadow-[0_8px_30px_rgb(0,0,0,0.02)] space-y-4">
       <div className="flex items-center justify-between">
         <div className="flex flex-col">
-          <span className="flex items-center gap-1.5 text-sm font-black text-slate-900 dark:text-white">
-            <ShieldCheck className="h-4 w-4 text-emerald-500" />
+          <span className="flex items-center gap-1.5 text-sm font-semibold text-slate-900 dark:text-white">
+            <ShieldCheck className="h-4 w-4 text-blue-500" />
             RozSewa Welfare Fund
           </span>
-          <p className="text-[10px] font-bold text-slate-500 dark:text-slate-400 mt-1 max-w-[240px] leading-tight">
+          <p className="text-[12.5px] text-slate-500 dark:text-slate-400 mt-1 max-w-[240px] leading-tight">
             Aapka chhota yogdaan, kisi ke liye badi seva. Anna Seva aur Jeev Seva ke liye 100% voluntary contribution.
           </p>
         </div>
         {!open && (
           <button
             onClick={() => setOpen(true)}
-            className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 transition-colors whitespace-nowrap"
+            className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold hover:bg-blue-700 transition-colors whitespace-nowrap"
           >
             <HeartHandshake className="h-3.5 w-3.5" />
             Donate Now
@@ -107,7 +107,7 @@ const WelfareFundCard = () => {
                 onClick={() => { setIsCustom(false); setSelectedAmount(amt); }}
                 className={`px-4 py-2 rounded-xl text-xs font-bold border transition-colors ${
                   !isCustom && selectedAmount === amt
-                    ? "bg-emerald-600 text-white border-emerald-600"
+                    ? "bg-blue-600 text-white border-blue-600"
                     : "bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700"
                 }`}
               >
@@ -118,7 +118,7 @@ const WelfareFundCard = () => {
               onClick={() => setIsCustom(true)}
               className={`px-4 py-2 rounded-xl text-xs font-bold border transition-colors ${
                 isCustom
-                  ? "bg-emerald-600 text-white border-emerald-600"
+                  ? "bg-blue-600 text-white border-blue-600"
                   : "bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700"
               }`}
             >
@@ -134,7 +134,7 @@ const WelfareFundCard = () => {
               value={customAmount}
               onChange={(e) => setCustomAmount(e.target.value)}
               placeholder="Enter amount (₹)"
-              className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-4 py-2.5 text-sm font-bold focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+              className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-4 py-2.5 text-sm font-bold focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
             />
           )}
 
@@ -150,7 +150,7 @@ const WelfareFundCard = () => {
             <button
               onClick={handleContributeDirect}
               disabled={isSubmitting || isPayingDirect}
-              className="py-2.5 rounded-xl text-[11px] font-bold bg-emerald-600 text-white hover:bg-emerald-700 disabled:opacity-60 flex items-center justify-center gap-1.5"
+              className="py-2.5 rounded-xl text-[11px] font-bold bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-60 flex items-center justify-center gap-1.5"
               data-welfare-razorpay
             >
               {isPayingDirect ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <CreditCard className="h-3.5 w-3.5" />}
@@ -159,11 +159,11 @@ const WelfareFundCard = () => {
           </div>
           <button
             onClick={() => { setOpen(false); setIsCustom(false); setCustomAmount(""); }}
-            className="w-full py-2 rounded-xl text-[10px] font-bold text-slate-500 hover:bg-slate-50 dark:hover:bg-slate-800"
+            className="w-full py-2 rounded-xl text-[11px] font-bold text-slate-500 hover:bg-slate-50 dark:hover:bg-slate-800"
           >
             Cancel
           </button>
-          <p className="text-[9px] text-slate-400 font-medium text-center">
+          <p className="text-[10.5px] text-slate-400 font-medium text-center">
             ₹{amount || 0} · Wallet: ₹{user?.walletBalance ?? 0}
           </p>
         </div>

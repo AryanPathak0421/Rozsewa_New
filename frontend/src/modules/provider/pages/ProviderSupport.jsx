@@ -173,73 +173,73 @@ const ProviderSupport = () => {
   return (
     <div className="min-h-[100dvh] bg-background pb-20 md:pb-8">
       <ProviderTopNav />
-      <main className="container max-w-4xl px-4 py-6 md:py-8 space-y-6 md:space-y-8 mx-auto">
+      <main className="mx-auto max-w-4xl px-4 pb-6 pt-3 md:pt-8 space-y-6 md:space-y-8">
         <div className="flex justify-between items-center">
           <div className="text-left space-y-1">
-            <h1 className="text-xl md:text-3xl font-black tracking-tight text-foreground uppercase">RozSewa Support</h1>
-            <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Help Center & Service Desk</p>
+            <h1 className="sr-only">RozSewa Support</h1>
+            <p className="text-[12.5px] text-muted-foreground">Help Center & Service Desk</p>
           </div>
-          <button onClick={() => setIsRaisingTicket(true)} className="h-12 w-12 rounded-2xl bg-emerald-600 text-white flex items-center justify-center shadow-lg shadow-emerald-500/20 active:scale-95 transition-all">
+          <button onClick={() => setIsRaisingTicket(true)} className="h-12 w-12 rounded-2xl bg-blue-600 text-white flex items-center justify-center shadow-sm active:scale-95 transition-all">
             <Plus className="h-6 w-6" />
           </button>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <button onClick={() => openStart("chat")} className="flex items-center p-6 border border-border bg-card rounded-[24px] shadow-sm hover:shadow-md hover:border-emerald-200 transition-all text-left group">
-            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-emerald-50 dark:bg-emerald-900/20 text-emerald-600 mr-4 group-hover:scale-110 transition-all">
+          <button onClick={() => openStart("chat")} className="flex items-center p-6 border border-border bg-card rounded-2xl shadow-sm hover:shadow-md hover:border-blue-200 transition-all text-left group">
+            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-blue-50 dark:bg-blue-900/20 text-blue-600 mr-4 group-hover:scale-110 transition-all">
               <MessageSquare className="h-7 w-7" />
             </div>
             <div className="flex-1">
-              <h3 className="text-sm font-black text-foreground uppercase tracking-tight">Live Chat</h3>
-              <p className="text-[10px] text-muted-foreground font-medium mt-1">Connect with an executive instantly</p>
+              <h3 className="text-sm font-semibold text-foreground tracking-tight">Live Chat</h3>
+              <p className="text-[11px] text-muted-foreground font-medium mt-1">Connect with an executive instantly</p>
             </div>
           </button>
 
-          <button onClick={() => openStart("call")} className="flex items-center p-6 border border-border bg-card rounded-[24px] shadow-sm hover:shadow-md hover:border-blue-200 transition-all text-left group">
+          <button onClick={() => openStart("call")} className="flex items-center p-6 border border-border bg-card rounded-2xl shadow-sm hover:shadow-md hover:border-blue-200 transition-all text-left group">
             <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-blue-50 dark:bg-blue-900/20 text-blue-600 mr-4 group-hover:scale-110 transition-all">
               <PhoneCall className="h-7 w-7" />
             </div>
             <div className="flex-1">
-              <h3 className="text-sm font-black text-foreground uppercase tracking-tight">Request a Call</h3>
-              <p className="text-[10px] text-muted-foreground font-medium mt-1">Direct support callback</p>
+              <h3 className="text-sm font-semibold text-foreground tracking-tight">Request a Call</h3>
+              <p className="text-[11px] text-muted-foreground font-medium mt-1">Direct support callback</p>
             </div>
           </button>
         </div>
 
         {/* Dynamic Ticket History */}
-        <section className="rounded-[32px] border border-border bg-card shadow-sm overflow-hidden text-left">
+        <section className="rounded-2xl border border-border bg-card shadow-sm overflow-hidden text-left">
           <div className="bg-muted/30 px-6 py-4 border-b border-border flex items-center justify-between">
-            <h3 className="font-black text-[10px] uppercase tracking-widest flex items-center gap-2"><LifeBuoy className="h-4 w-4 text-emerald-600" /> Ticket History</h3>
-            <span className="text-[9px] font-black uppercase tracking-tighter bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full">
+            <h3 className="font-semibold text-[11px] flex items-center gap-2"><LifeBuoy className="h-4 w-4 text-blue-600" /> Ticket History</h3>
+            <span className="text-[10.5px] font-semibold bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full">
               {getAuthProviderToken() ? `${activeCount} Active` : 'Login Required'}
             </span>
           </div>
           <div className="divide-y divide-border">
             {!getAuthProviderToken() ? (
               <div className="p-10 text-center space-y-4">
-                <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-3xl bg-slate-50 dark:bg-slate-800">
-                  <LifeBuoy className="h-8 w-8 text-emerald-600 animate-pulse" />
+                <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-slate-50 dark:bg-slate-800">
+                  <LifeBuoy className="h-8 w-8 text-blue-600 animate-pulse" />
                 </div>
                 <div>
-                  <p className="text-sm font-bold text-foreground uppercase tracking-tight">Access Ticket History</p>
+                  <p className="text-sm font-bold text-foreground tracking-tight">Access Ticket History</p>
                   <p className="text-[11px] text-muted-foreground mt-1 max-w-xs mx-auto">Please login to view your raised tickets, active resolutions, and chat history with support specialists.</p>
                 </div>
                 <div className="flex justify-center gap-3 pt-2">
-                  <Link to="/provider/login" className="px-5 py-2.5 rounded-xl bg-emerald-600 text-white font-black text-xs uppercase shadow-md shadow-emerald-600/10 hover:bg-emerald-700 transition-all">
+                  <Link to="/provider/login" className="px-5 py-2.5 rounded-xl bg-blue-600 text-white font-semibold text-xs shadow-md shadow-blue-600/10 hover:bg-blue-700 transition-all">
                     Login
                   </Link>
-                  <Link to="/provider/register" className="px-5 py-2.5 rounded-xl border border-border bg-card text-foreground font-black text-xs uppercase hover:bg-muted transition-all">
+                  <Link to="/provider/register" className="px-5 py-2.5 rounded-xl border border-border bg-card text-foreground font-semibold text-xs hover:bg-muted transition-all">
                     Register
                   </Link>
                 </div>
               </div>
             ) : tickets.length === 0 ? (
               <div className="p-12 text-center">
-                <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-3xl bg-gray-50 mb-4">
+                <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-gray-50 mb-4">
                   <FileQuestion className="h-8 w-8 text-gray-300" />
                 </div>
-                <p className="text-xs font-black text-foreground uppercase tracking-tight">No issues found</p>
-                <p className="text-[10px] text-muted-foreground font-medium mt-1">Everything seems perfect! If you need help, raise a ticket.</p>
+                <p className="text-xs font-semibold text-foreground tracking-tight">No issues found</p>
+                <p className="text-[11px] text-muted-foreground font-medium mt-1">Everything seems perfect! If you need help, raise a ticket.</p>
               </div>
             ) : (
               <>
@@ -251,24 +251,24 @@ const ProviderSupport = () => {
                       </div>
                       <div className="min-w-0">
                         <h4 className="text-xs font-bold text-foreground truncate">{ticket.subject}</h4>
-                        <p className="text-[10px] text-muted-foreground font-medium flex flex-wrap items-center gap-x-2">
+                        <p className="text-[11px] text-muted-foreground font-medium flex flex-wrap items-center gap-x-2">
                           {ticketNumber(ticket)} • {(ticket.category || "other").toUpperCase()} • {new Date(ticket.createdAt).toLocaleDateString()}
                           {(ticket.messages || []).length > 0 && <span className="inline-flex items-center gap-1"><MessageSquare className="h-3 w-3" />{ticket.messages.length}</span>}
                         </p>
                         {lastSpeaker(ticket) === "admin" && (
-                          <span className="mt-1 mr-1 inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-[9px] font-black uppercase text-emerald-700">
+                          <span className="mt-1 mr-1 inline-flex items-center gap-1 rounded-full bg-blue-100 px-2 py-0.5 text-[10.5px] font-semibold text-blue-700">
                             <MessageSquare className="h-3 w-3" /> Support replied
                           </span>
                         )}
                         {ticket.callRequest?.status && (
-                          <span className={`mt-1 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[9px] font-black uppercase ${CALL_STATUS[ticket.callRequest.status]?.tone}`}>
+                          <span className={`mt-1 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10.5px] font-semibold ${CALL_STATUS[ticket.callRequest.status]?.tone}`}>
                             <PhoneCall className="h-3 w-3" /> Call {CALL_STATUS[ticket.callRequest.status]?.label}
                           </span>
                         )}
                       </div>
                     </div>
                     <div className="flex items-center gap-1.5 shrink-0">
-                      <div className={`text-[9px] font-black uppercase px-2 py-1 rounded-lg ${ticket.status === 'resolved' || ticket.status === 'closed' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}`}>
+                      <div className={`text-[10.5px] font-semibold px-2 py-1 rounded-lg ${ticket.status === 'resolved' || ticket.status === 'closed' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}`}>
                         {ticket.status}
                       </div>
                       <ChevronRight className="h-4 w-4 text-muted-foreground" />
@@ -281,17 +281,17 @@ const ProviderSupport = () => {
                     <button 
                       onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
                       disabled={currentPage === 1}
-                      className="px-4 py-2 text-xs font-bold rounded-xl bg-muted text-muted-foreground hover:bg-emerald-50 hover:text-emerald-600 disabled:opacity-50 disabled:hover:bg-muted disabled:hover:text-muted-foreground transition-colors"
+                      className="px-4 py-2 text-xs font-bold rounded-xl bg-muted text-muted-foreground hover:bg-blue-50 hover:text-blue-600 disabled:opacity-50 disabled:hover:bg-muted disabled:hover:text-muted-foreground transition-colors"
                     >
                       Prev
                     </button>
-                    <span className="text-[10px] font-black uppercase text-muted-foreground tracking-widest">
+                    <span className="text-[12.5px] text-muted-foreground">
                       {currentPage} / {Math.ceil(tickets.length / ticketsPerPage)}
                     </span>
                     <button 
                       onClick={() => setCurrentPage(prev => Math.min(prev + 1, Math.ceil(tickets.length / ticketsPerPage)))}
                       disabled={currentPage === Math.ceil(tickets.length / ticketsPerPage)}
-                      className="px-4 py-2 text-xs font-bold rounded-xl bg-muted text-muted-foreground hover:bg-emerald-50 hover:text-emerald-600 disabled:opacity-50 disabled:hover:bg-muted disabled:hover:text-muted-foreground transition-colors"
+                      className="px-4 py-2 text-xs font-bold rounded-xl bg-muted text-muted-foreground hover:bg-blue-50 hover:text-blue-600 disabled:opacity-50 disabled:hover:bg-muted disabled:hover:text-muted-foreground transition-colors"
                     >
                       Next
                     </button>
@@ -304,15 +304,15 @@ const ProviderSupport = () => {
 
         {/* Training Articles */}
         <section>
-          <h3 className="text-[10px] font-black tracking-[0.3em] uppercase text-muted-foreground mb-4 text-left">Resources</h3>
+          <h3 className="text-[12.5px] text-muted-foreground mb-4 text-left">Resources</h3>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             {guides.length === 0 ? (
               <div onClick={() => toast({ title: 'Resources', description: 'Training materials and guides will be available soon.', duration: 3000 })} className="col-span-1 sm:col-span-3 p-6 text-center text-sm text-gray-500 border border-dashed rounded-2xl cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors">No Guides Available.</div>
             ) : guides.map((art) => (
-              <div key={art._id} onClick={() => setSelectedGuide(art)} className="flex flex-col rounded-[24px] border border-border bg-card p-5 hover:border-emerald-500/30 transition-all cursor-pointer group shadow-sm text-left">
-                <span className="text-[8px] font-black uppercase text-emerald-600 mb-2 tracking-widest">{art.category}</span>
+              <div key={art._id} onClick={() => setSelectedGuide(art)} className="flex flex-col rounded-2xl border border-border bg-card p-5 hover:border-blue-500/30 transition-all cursor-pointer group shadow-sm text-left">
+                <span className="text-[10.5px] font-semibold text-blue-600 mb-2">{art.category}</span>
                 <h4 className="text-xs font-bold leading-tight mb-4 text-foreground flex-1">{art.title}</h4>
-                <div className="flex items-center text-[9px] font-black uppercase text-muted-foreground group-hover:text-emerald-600 transition-colors">
+                <div className="flex items-center text-[10.5px] font-semibold text-muted-foreground group-hover:text-blue-600 transition-colors">
                   {art.readTime} <ChevronRight className="h-3 w-3 ml-1" />
                 </div>
               </div>
@@ -330,12 +330,12 @@ const ProviderSupport = () => {
               animate={{ y: 0, opacity: 1 }}
               exit={{ y: 100, opacity: 0 }}
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-lg rounded-t-[32px] sm:rounded-[32px] bg-card p-5 sm:p-6 border border-border shadow-2xl max-h-[92vh] overflow-y-auto"
+              className="w-full max-w-lg rounded-t-3xl sm:rounded-2xl bg-card p-5 sm:p-6 border border-border shadow-2xl max-h-[92vh] overflow-y-auto"
             >
               <div className="flex items-start justify-between gap-3 mb-4 text-left">
                 <div className="min-w-0">
-                  <p className="text-[10px] font-black uppercase tracking-widest text-emerald-600">Ticket {ticketNumber(openTicket)} · {openTicket.status}</p>
-                  <h3 className="text-base font-black text-foreground truncate">{openTicket.subject}</h3>
+                  <p className="text-[11px] font-semibold text-blue-600">Ticket {ticketNumber(openTicket)} · {openTicket.status}</p>
+                  <h3 className="text-base font-semibold text-foreground truncate">{openTicket.subject}</h3>
                 </div>
                 <button onClick={() => { setOpenTicket(null); fetchTickets(); }} className="h-9 w-9 shrink-0 flex items-center justify-center rounded-full bg-muted"><X className="h-4 w-4" /></button>
               </div>
@@ -356,12 +356,12 @@ const ProviderSupport = () => {
               animate={{ y: 0, opacity: 1 }}
               exit={{ y: 100, opacity: 0 }}
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-lg rounded-t-[32px] sm:rounded-[32px] bg-card p-6 border border-border shadow-2xl text-left space-y-4"
+              className="w-full max-w-lg rounded-t-3xl sm:rounded-2xl bg-card p-6 border border-border shadow-2xl text-left space-y-4"
             >
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <h3 className="text-lg font-black text-foreground flex items-center gap-2">
-                    {startMode === "chat" ? <MessageSquare className="h-5 w-5 text-emerald-600" /> : <PhoneCall className="h-5 w-5 text-blue-600" />}
+                  <h3 className="text-lg font-semibold text-foreground flex items-center gap-2">
+                    {startMode === "chat" ? <MessageSquare className="h-5 w-5 text-blue-600" /> : <PhoneCall className="h-5 w-5 text-blue-600" />}
                     {startMode === "chat" ? "Live Chat with Support" : "Request a Call"}
                   </h3>
                   <p className="text-[11px] text-muted-foreground mt-0.5">
@@ -372,22 +372,22 @@ const ProviderSupport = () => {
               </div>
               {startMode === "call" && (
                 <div>
-                  <label className="block text-[10px] font-black uppercase tracking-widest text-muted-foreground mb-1.5">When should we call?</label>
+                  <label className="block text-[12.5px] text-muted-foreground mb-1.5">When should we call?</label>
                   <select value={startTime} onChange={(e) => setStartTime(e.target.value)} className="w-full rounded-2xl border border-border bg-background p-3.5 text-sm font-bold">
                     {CALL_TIMES.map(t => <option key={t} value={t}>{t}</option>)}
                   </select>
                 </div>
               )}
               <div>
-                <label className="block text-[10px] font-black uppercase tracking-widest text-muted-foreground mb-1.5">
+                <label className="block text-[12.5px] text-muted-foreground mb-1.5">
                   {startMode === "chat" ? "Your question *" : "What is it about? (optional)"}
                 </label>
                 <textarea value={startText} onChange={(e) => setStartText(e.target.value)} rows={3} maxLength={startMode === "chat" ? 2000 : 500}
                   placeholder={startMode === "chat" ? "e.g. My payout hasn't arrived" : "e.g. Help with my documents"}
-                  className="w-full rounded-2xl border border-border bg-background p-3.5 text-sm focus:border-emerald-500 focus:outline-none" />
+                  className="w-full rounded-2xl border border-border bg-background p-3.5 text-sm focus:border-blue-500 focus:outline-none" />
               </div>
               <button type="submit" disabled={submitting}
-                className={`w-full flex items-center justify-center gap-2 rounded-2xl py-3.5 text-xs font-black uppercase tracking-widest text-white disabled:opacity-60 ${startMode === "chat" ? "bg-emerald-600 hover:bg-emerald-700" : "bg-blue-600 hover:bg-blue-700"}`}>
+                className={`w-full flex items-center justify-center gap-2 rounded-xl py-3.5 text-[14.5px] font-semibold text-white disabled:opacity-60 ${startMode === "chat" ? "bg-blue-600 hover:bg-blue-700" : "bg-blue-600 hover:bg-blue-700"}`}>
                 {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : startMode === "chat" ? <Send className="h-4 w-4" /> : <PhoneCall className="h-4 w-4" />}
                 {startMode === "chat" ? "Start Chat" : "Request Call"}
               </button>
@@ -401,10 +401,10 @@ const ProviderSupport = () => {
               initial={{ y: 100, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
               exit={{ y: 100, opacity: 0 }}
-              className="w-full max-w-lg rounded-[40px] bg-card p-8 border border-border shadow-2xl relative overflow-y-auto max-h-[90vh]"
+              className="w-full max-w-lg rounded-2xl bg-card p-8 border border-border shadow-2xl relative overflow-y-auto max-h-[90vh]"
             >
               <button onClick={() => setIsRaisingTicket(false)} className="absolute top-6 right-6 h-10 w-10 flex items-center justify-center rounded-full bg-muted transition-all active:scale-95"><X className="h-5 w-5" /></button>
-              <h2 className="text-2xl font-black tracking-tighter mb-1 text-left uppercase">Support Ticket</h2>
+              <h2 className="text-2xl font-semibold mb-1 text-left">Support Ticket</h2>
               <p className="text-xs text-muted-foreground mb-8 text-left font-medium">Explain your issue and we'll resolve it ASAP.</p>
 
               <form onSubmit={handleCreateTicket} className="space-y-4 text-left">
@@ -412,32 +412,32 @@ const ProviderSupport = () => {
                   <>
                     <div className="grid grid-cols-2 gap-4">
                       <div className="space-y-1.5">
-                        <label className="text-[10px] font-black uppercase text-muted-foreground ml-1">You Are A</label>
+                        <label className="text-[12.5px] text-muted-foreground ml-1">You Are A</label>
                         <select
                           required
                           value={newTicket.role}
                           onChange={(e) => setNewTicket({ ...newTicket, role: e.target.value })}
-                          className="w-full h-14 px-5 rounded-2xl bg-muted border-transparent focus:border-emerald-500/50 outline-none font-bold text-xs appearance-none"
+                          className="w-full h-14 px-5 rounded-2xl bg-muted border-transparent focus:border-blue-500/50 outline-none font-bold text-xs appearance-none"
                         >
                           <option value="provider">Local Expert (Provider)</option>
                           <option value="sewak">Sewak</option>
                         </select>
                       </div>
                       <div className="space-y-1.5">
-                        <label className="text-[10px] font-black uppercase text-muted-foreground ml-1">Full Name / Shop Name</label>
+                        <label className="text-[12.5px] text-muted-foreground ml-1">Full Name / Shop Name</label>
                         <input
                           required
                           value={newTicket.name}
                           onChange={(e) => setNewTicket({ ...newTicket, name: e.target.value })}
                           placeholder="Enter your name"
-                          className="w-full h-14 px-5 rounded-2xl bg-muted border-transparent focus:border-emerald-500/50 outline-none font-bold text-xs"
+                          className="w-full h-14 px-5 rounded-2xl bg-muted border-transparent focus:border-blue-500/50 outline-none font-bold text-xs"
                         />
                       </div>
                     </div>
 
                     <div className="grid grid-cols-2 gap-4">
                       <div className="space-y-1.5">
-                        <label className="text-[10px] font-black uppercase text-muted-foreground ml-1">Mobile Number</label>
+                        <label className="text-[12.5px] text-muted-foreground ml-1">Mobile Number</label>
                         <input
                           required
                           type="tel"
@@ -445,17 +445,17 @@ const ProviderSupport = () => {
                           value={newTicket.mobile}
                           onChange={(e) => setNewTicket({ ...newTicket, mobile: e.target.value.replace(/\D/g, '').slice(0, 10) })}
                           placeholder="10-digit number"
-                          className="w-full h-14 px-5 rounded-2xl bg-muted border-transparent focus:border-emerald-500/50 outline-none font-bold text-xs"
+                          className="w-full h-14 px-5 rounded-2xl bg-muted border-transparent focus:border-blue-500/50 outline-none font-bold text-xs"
                         />
                       </div>
                       <div className="space-y-1.5">
-                        <label className="text-[10px] font-black uppercase text-muted-foreground ml-1">Email Address</label>
+                        <label className="text-[12.5px] text-muted-foreground ml-1">Email Address</label>
                         <input
                           type="email"
                           value={newTicket.email}
                           onChange={(e) => setNewTicket({ ...newTicket, email: e.target.value })}
                           placeholder="name@example.com (optional)"
-                          className="w-full h-14 px-5 rounded-2xl bg-muted border-transparent focus:border-emerald-500/50 outline-none font-bold text-xs"
+                          className="w-full h-14 px-5 rounded-2xl bg-muted border-transparent focus:border-blue-500/50 outline-none font-bold text-xs"
                         />
                       </div>
                     </div>
@@ -464,11 +464,11 @@ const ProviderSupport = () => {
 
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-1.5">
-                    <label className="text-[10px] font-black uppercase text-muted-foreground ml-1 mb-2">Category</label>
+                    <label className="text-[12.5px] text-muted-foreground ml-1 mb-2">Category</label>
                     <select
                       value={newTicket.category}
                       onChange={(e) => setNewTicket({ ...newTicket, category: e.target.value })}
-                      className="w-full h-14 px-5 rounded-2xl bg-muted border-transparent focus:border-emerald-500/50 outline-none font-bold text-xs appearance-none"
+                      className="w-full h-14 px-5 rounded-2xl bg-muted border-transparent focus:border-blue-500/50 outline-none font-bold text-xs appearance-none"
                     >
                       <option value="payment">Payment Issue</option>
                       <option value="booking">Booking Help</option>
@@ -477,11 +477,11 @@ const ProviderSupport = () => {
                     </select>
                   </div>
                   <div className="space-y-1.5">
-                    <label className="text-[10px] font-black uppercase text-muted-foreground ml-1">Priority</label>
+                    <label className="text-[12.5px] text-muted-foreground ml-1">Priority</label>
                     <select
                       value={newTicket.priority}
                       onChange={(e) => setNewTicket({ ...newTicket, priority: e.target.value })}
-                      className="w-full h-14 px-5 rounded-2xl bg-muted border-transparent focus:border-emerald-500/50 outline-none font-bold text-xs appearance-none"
+                      className="w-full h-14 px-5 rounded-2xl bg-muted border-transparent focus:border-blue-500/50 outline-none font-bold text-xs appearance-none"
                     >
                       <option value="low">Low</option>
                       <option value="medium">Medium</option>
@@ -491,32 +491,32 @@ const ProviderSupport = () => {
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="text-[10px] font-black uppercase text-muted-foreground ml-1">Subject</label>
+                  <label className="text-[12.5px] text-muted-foreground ml-1">Subject</label>
                   <input
                     required
                     value={newTicket.subject}
                     onChange={(e) => setNewTicket({ ...newTicket, subject: e.target.value })}
                     placeholder="Brief summary of the issue"
-                    className="w-full h-14 px-5 rounded-2xl bg-muted border-transparent focus:border-emerald-500/50 outline-none font-bold text-xs"
+                    className="w-full h-14 px-5 rounded-2xl bg-muted border-transparent focus:border-blue-500/50 outline-none font-bold text-xs"
                   />
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="text-[10px] font-black uppercase text-muted-foreground ml-1">Description</label>
+                  <label className="text-[12.5px] text-muted-foreground ml-1">Description</label>
                   <textarea
                     required
                     rows={4}
                     value={newTicket.description}
                     onChange={(e) => setNewTicket({ ...newTicket, description: e.target.value })}
                     placeholder="Tell us exactly what went wrong..."
-                    className="w-full p-5 rounded-2xl bg-muted border-transparent focus:border-emerald-500/50 outline-none font-bold text-xs resize-none"
+                    className="w-full p-5 rounded-2xl bg-muted border-transparent focus:border-blue-500/50 outline-none font-bold text-xs resize-none"
                   />
                 </div>
 
                 <button
                   disabled={submitting}
                   type="submit"
-                  className="w-full h-16 mt-4 bg-emerald-600 text-white rounded-[24px] font-black uppercase text-xs tracking-widest shadow-xl shadow-emerald-500/20 hover:scale-[1.01] active:scale-95 transition-all flex items-center justify-center gap-2"
+                  className="w-full h-16 mt-4 bg-blue-600 text-white rounded-xl font-semibold text-[14.5px] shadow-sm hover:scale-[1.01] active:scale-95 transition-all flex items-center justify-center gap-2"
                 >
                   {submitting ? <Loader2 className="h-5 w-5 animate-spin" /> : <><Send className="h-4 w-4" /> Submit Ticket</>}
                 </button>
@@ -539,20 +539,20 @@ const ProviderSupport = () => {
               animate={{ y: 0 }}
               exit={{ y: "100%" }}
               transition={{ type: "spring", bounce: 0, duration: 0.4 }}
-              className="flex w-full h-[90dvh] sm:h-[80vh] sm:max-w-2xl flex-col overflow-hidden rounded-[32px] bg-white dark:bg-slate-900 shadow-2xl"
+              className="flex w-full h-[90dvh] sm:h-[80vh] sm:max-w-2xl flex-col overflow-hidden rounded-2xl bg-white dark:bg-slate-900 shadow-2xl"
               onClick={(e) => e.stopPropagation()}
             >
               <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900 px-6 py-5 sticky top-0 z-10">
                 <div>
-                  <h3 className="text-lg font-black text-slate-900 dark:text-white pr-4 leading-tight">{selectedGuide.title}</h3>
-                  <p className="text-[10px] font-black text-emerald-600 uppercase tracking-widest mt-1">{selectedGuide.category} • {selectedGuide.readTime}</p>
+                  <h3 className="text-lg font-semibold text-slate-900 dark:text-white pr-4 leading-tight">{selectedGuide.title}</h3>
+                  <p className="text-[11px] font-semibold text-blue-600 mt-1">{selectedGuide.category} • {selectedGuide.readTime}</p>
                 </div>
                 <button onClick={() => setSelectedGuide(null)} className="rounded-full p-2 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-500 transition-colors self-start shrink-0">
                   <X className="h-5 w-5" />
                 </button>
               </div>
               <div className="flex-1 overflow-y-auto p-6 md:p-8 space-y-4 bg-slate-50 dark:bg-slate-900/50">
-                <div className="prose prose-sm md:prose-base dark:prose-invert max-w-none prose-headings:font-black prose-emerald">
+                <div className="prose prose-sm md:prose-base dark:prose-invert max-w-none prose-headings:font-semibold prose-emerald">
                   {/* Render newlines as paragraphs for simple markdown support */}
                   {selectedGuide.content.split('\n').map((paragraph, idx) => (
                     <p key={idx} className="mb-4 text-slate-700 dark:text-slate-300 font-medium leading-relaxed">{paragraph}</p>

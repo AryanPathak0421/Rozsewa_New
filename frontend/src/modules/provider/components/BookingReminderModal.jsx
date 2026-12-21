@@ -69,7 +69,7 @@ const BookingReminderModal = ({ data, onDismiss }) => {
                     initial={{ scale: 0.9, y: 20 }}
                     animate={{ scale: 1, y: 0 }}
                     exit={{ scale: 0.9, y: 20 }}
-                    className="w-full max-w-sm overflow-hidden rounded-[2rem] bg-background shadow-2xl border-2 border-amber-500/20"
+                    className="w-full max-w-sm overflow-hidden rounded-2xl bg-background shadow-2xl border-2 border-amber-500/20"
                 >
                     <div className="relative p-6 pt-10">
                         {/* Background glowing orb */}
@@ -86,8 +86,8 @@ const BookingReminderModal = ({ data, onDismiss }) => {
                             </div>
 
                             <div className="space-y-1">
-                                <h2 className="text-2xl font-black tracking-tight uppercase text-amber-600">Upcoming Booking!</h2>
-                                <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest flex items-center justify-center gap-2">
+                                <h2 className="text-2xl font-semibold tracking-tight text-amber-600">Upcoming Booking!</h2>
+                                <p className="text-[12.5px] text-muted-foreground flex items-center justify-center gap-2">
                                     {minutesLeft === null ? `At ${booking.bookingTime || ''}` : minutesLeft <= 1 ? 'Starts now' : `In ${minutesLeft} minutes`}
                                 </p>
                             </div>
@@ -102,22 +102,22 @@ const BookingReminderModal = ({ data, onDismiss }) => {
                                 </button>
                             )}
 
-                            <div className="w-full bg-muted/50 rounded-3xl p-5 space-y-4 text-left border border-border">
+                            <div className="w-full bg-muted/50 rounded-2xl p-5 space-y-4 text-left border border-border">
                                 <div>
-                                    <p className="text-[10px] font-black text-muted-foreground uppercase tracking-wider">Service</p>
-                                    <p className="font-black text-lg text-foreground truncate">{booking.serviceName || "Service"}</p>
+                                    <p className="text-[12.5px] text-muted-foreground">Service</p>
+                                    <p className="font-semibold text-lg text-foreground truncate">{booking.serviceName || "Service"}</p>
                                 </div>
 
                                 <div className="flex items-center justify-between pt-2 border-t border-border">
                                     <div>
-                                        <p className="text-[10px] font-black text-muted-foreground uppercase tracking-wider">Time</p>
-                                        <div className="flex items-center text-sm font-black text-amber-600">
+                                        <p className="text-[12.5px] text-muted-foreground">Time</p>
+                                        <div className="flex items-center text-sm font-semibold text-amber-600">
                                             <Clock className="h-4 w-4 mr-1" />
                                             {booking.bookingTime || "N/A"}
                                         </div>
                                     </div>
                                     <div className="text-right">
-                                        <p className="text-[10px] font-black text-muted-foreground uppercase tracking-wider">Location</p>
+                                        <p className="text-[12.5px] text-muted-foreground">Location</p>
                                         <p className="font-bold text-xs text-foreground truncate max-w-[120px]">
                                             {booking.address || "N/A"}
                                         </p>
@@ -128,11 +128,11 @@ const BookingReminderModal = ({ data, onDismiss }) => {
                             <div className="w-full space-y-2">
                                 <button
                                     onClick={handleAcknowledge}
-                                    className="h-16 w-full rounded-2xl bg-amber-600 text-white shadow-lg shadow-amber-500/20 hover:shadow-amber-500/40 hover:scale-[1.02] active:scale-95 flex items-center justify-center gap-2 transition-all font-black uppercase text-xs tracking-widest"
+                                    className="h-16 w-full rounded-xl bg-amber-600 text-white shadow-sm hover:shadow-amber-500/40 hover:scale-[1.02] active:scale-95 flex items-center justify-center gap-2 transition-all font-semibold text-[14.5px]"
                                 >
                                     <Check className="h-5 w-5" /> Acknowledge
                                 </button>
-                                <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest text-center">
+                                <p className="text-[12.5px] text-muted-foreground text-center">
                                     Auto-closing in {timer}s
                                 </p>
                             </div>

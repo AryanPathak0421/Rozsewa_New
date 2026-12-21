@@ -58,31 +58,45 @@ const ProviderBottomNav = () => {
     ] : [])
   ];
 
+  // Only Home before approval: a bar with one button helps nobody.
+  if (navItems.length < 2) return null;
+
   return (
-    <div className={`fixed bottom-0 left-0 right-0 z-50 border-t border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 dark:bg-[#212121] dark:border-[#212121] shadow-[0_-4px_10px_rgba(0,0,0,0.05)] md:hidden transition-all duration-300 ${isKeyboardOpen ? 'translate-y-32 opacity-0 pointer-events-none' : 'translate-y-0 opacity-100'}`}>
-      <div className="flex h-16 items-center justify-around px-2">
-        {navItems.map((item) => {
-          const isActive = location.pathname.startsWith(item.path) && 
-                           (item.path !== "/provider" || location.pathname === "/provider" || location.pathname === "/provider/");
-          return (
-            <Link key={item.path} to={item.path} className="flex flex-col items-center gap-1 p-2">
-              <motion.div
-                whileTap={{ scale: 0.9 }}
-                animate={{
-                  color: isActive ? "#059669" : "var(--muted-foreground)",
-                  y: isActive ? -2 : 0
-                }}
-              >
-                <item.icon className={`h-6 w-6 ${isActive ? 'fill-emerald-100/50' : ''}`} />
-              </motion.div>
-              <span className={`text-[10px] font-semibold ${isActive ? "text-emerald-600 dark:text-emerald-400" : "text-muted-foreground"}`}>
-                {item.label}
-              </span>
-            </Link>
-          );
-        })}
-      </div>
-    </div>
+    <>
+      {/* Room at the end of the page, so its last button clears the bar
+          (same as the customer app's BottomNav). */}
+      <div aria-hidden="true" className="md:hidden" style={{ height: "calc(24px + env(safe-area-inset-bottom))" }} />
+      <nav
+        aria-label="Main"
+        className={`fixed bottom-6 left-4 right-4 z-40 md:hidden transition-all duration-300 ${isKeyboardOpen ? 'translate-y-32 opacity-0 pointer-events-none' : 'translate-y-0 opacity-100'}`}
+        style={{ marginBottom: "env(safe-area-inset-bottom)" }}
+      >
+        <div className="mx-auto flex max-w-md items-center justify-between rounded-[22px] border border-slate-200/70 bg-white/90 p-1.5 shadow-[0_10px_30px_rgba(15,23,42,0.12)] backdrop-blur-xl dark:border-slate-700/60 dark:bg-slate-900/90 dark:shadow-[0_10px_30px_rgba(0,0,0,0.5)]">
+          {navItems.map((item) => {
+            const isActive = location.pathname.startsWith(item.path) && 
+                             (item.path !== "/provider" || location.pathname === "/provider" || location.pathname === "/provider/");
+            return (
+              <Link key={item.path} to={item.path} aria-current={isActive ? "page" : undefined}
+                className="relative flex h-[52px] flex-1 flex-col items-center justify-center gap-1 rounded-2xl">
+                {isActive && (
+                  <motion.span
+                    layoutId="provider-bottomnav-pill"
+                    className="absolute inset-0 rounded-2xl bg-blue-50 dark:bg-blue-500/15"
+                    transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                  />
+                )}
+                <motion.span whileTap={{ scale: 0.9 }} className={`relative ${isActive ? "text-blue-600 dark:text-blue-400" : "text-slate-500 dark:text-slate-400"}`}>
+                  <item.icon className="h-[22px] w-[22px]" strokeWidth={isActive ? 2.3 : 1.8} />
+                </motion.span>
+                <span className={`relative text-[11px] leading-none ${isActive ? "font-semibold text-blue-600 dark:text-blue-400" : "font-medium text-slate-500 dark:text-slate-400"}`}>
+                  {item.label}
+                </span>
+              </Link>
+            );
+          })}
+        </div>
+      </nav>
+    </>
   );
 };
 

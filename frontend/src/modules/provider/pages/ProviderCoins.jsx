@@ -13,9 +13,9 @@ import CoinWalletPanel from "@/components/CoinWalletPanel";
 const ProviderCoins = () => (
   <div className="min-h-screen bg-background pb-24 md:pb-8">
     <ProviderTopNav />
-    <main className="container max-w-3xl space-y-6 px-4 py-6">
+    <main className="mx-auto max-w-3xl space-y-6 px-4 pb-6 pt-3 md:pt-8">
       <div>
-        <h1 className="text-2xl font-black tracking-tighter text-foreground">
+        <h1 className="sr-only">
           RozSewa Coins
         </h1>
         <p className="mt-1 text-sm font-medium text-muted-foreground">

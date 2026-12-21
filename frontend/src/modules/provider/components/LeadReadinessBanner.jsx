@@ -46,7 +46,7 @@ const LeadReadinessBanner = () => {
 
   return (
     <section className="rounded-2xl border border-amber-300 bg-amber-50 p-4 dark:border-amber-900/50 dark:bg-amber-950/20" data-lead-readiness>
-      <p className="flex items-center gap-2 text-sm font-black text-amber-800 dark:text-amber-300">
+      <p className="flex items-center gap-2 text-sm font-semibold text-amber-800 dark:text-amber-300">
         <AlertTriangle className="h-4 w-4" /> You may not be getting new leads
       </p>
       <ul className="mt-2 space-y-1.5">

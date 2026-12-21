@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { ArrowLeft, Clock, Save, ToggleLeft, ToggleRight, Calendar } from "lucide-react";
+import { Clock, Save, ToggleLeft, ToggleRight, Calendar } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import ProviderTopNav from "@/modules/provider/components/ProviderTopNav";
 import ProviderBottomNav from "@/modules/provider/components/ProviderBottomNav";
@@ -153,14 +153,10 @@ const ProviderAvailability = () => {
   return (
     <div className="min-h-screen bg-background pb-20 md:pb-0">
       <ProviderTopNav />
-      <main className="container max-w-2xl px-4 py-6 space-y-6">
+      <main className="mx-auto max-w-2xl px-4 pb-6 pt-3 md:pt-8 space-y-6">
         <div className="flex items-center gap-3">
-          <motion.button whileTap={{ scale: 0.9 }} onClick={() => navigate('/provider')}
-            className="flex h-10 w-10 items-center justify-center rounded-full border border-border hover:bg-muted shrink-0">
-            <ArrowLeft className="h-5 w-5" />
-          </motion.button>
           <div>
-            <h1 className="text-xl font-bold text-foreground">Availability</h1>
+            <h1 className="sr-only">Availability</h1>
             <p className="text-xs text-muted-foreground">Set your working hours</p>
           </div>
         </div>
@@ -176,7 +172,7 @@ const ProviderAvailability = () => {
             <div className="flex items-center justify-between gap-2">
               <div>
                 <span className="text-sm font-bold text-foreground">24/7 Emergency</span>
-                <p className="text-[10px] font-medium text-muted-foreground mt-0.5">I am available round the clock for emergencies</p>
+                <p className="text-[12.5px] text-muted-foreground mt-0.5">I am available round the clock for emergencies</p>
               </div>
               <button 
                 onClick={toggle24x7}
@@ -211,7 +207,7 @@ const ProviderAvailability = () => {
                   style={{ WebkitTapHighlightColor: "transparent" }}
                 >
                   {schedule[day].enabled ? (
-                    <ToggleRight className="h-10 w-10 sm:h-12 sm:w-12 text-emerald-500 drop-shadow-sm" />
+                    <ToggleRight className="h-10 w-10 sm:h-12 sm:w-12 text-blue-500 drop-shadow-sm" />
                   ) : (
                     <ToggleLeft className="h-10 w-10 sm:h-12 sm:w-12 text-muted-foreground/40" />
                   )}
@@ -243,7 +239,7 @@ const ProviderAvailability = () => {
           whileTap={{ scale: 0.97 }} 
           onClick={handleSave}
           disabled={saving}
-          className={`flex w-full items-center justify-center gap-2 rounded-2xl bg-primary py-4 mb-12 text-sm font-extrabold text-primary-foreground shadow-xl shadow-primary/20 ${saving ? 'opacity-70 cursor-not-allowed' : ''}`}
+          className={`flex w-full items-center justify-center gap-2 rounded-2xl bg-primary py-4 mb-12 text-sm font-semibold text-primary-foreground shadow-xl shadow-primary/20 ${saving ? 'opacity-70 cursor-not-allowed' : ''}`}
         >
           {saving ? (
              <div className="h-5 w-5 animate-spin rounded-full border-2 border-white border-t-transparent" />

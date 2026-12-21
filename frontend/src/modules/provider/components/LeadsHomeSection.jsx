@@ -137,16 +137,16 @@ const LeadsHomeSection = () => {
   return (
     <section data-leads-home className="space-y-3 text-left">
       <div className="flex items-center justify-between gap-3 px-1">
-        <h2 className="flex items-center gap-2 text-sm font-extrabold text-foreground">
-          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-violet-100 text-violet-600 dark:bg-violet-950/40 dark:text-violet-300">
+        <h2 className="flex items-center gap-2 text-sm font-semibold text-foreground">
+          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-100 text-blue-600 dark:bg-blue-950/40 dark:text-blue-300">
             <Briefcase className="h-4 w-4" />
           </span>
           New leads near you
           {total > 0 && (
-            <span className="rounded-full bg-violet-600 px-2 py-0.5 text-[10px] font-black text-white">{total}</span>
+            <span className="rounded-full bg-blue-600 px-2 py-0.5 text-[11px] font-semibold text-white">{total}</span>
           )}
         </h2>
-        <Link to="/provider/leads" className="flex items-center gap-0.5 text-xs font-extrabold text-primary">
+        <Link to="/provider/leads" className="flex items-center gap-0.5 text-xs font-semibold text-primary">
           View all <ChevronRight className="h-4 w-4" />
         </Link>
       </div>
@@ -168,20 +168,20 @@ const LeadsHomeSection = () => {
               <div
                 key={lead._id}
                 data-lead-card={lead._id}
-                className="overflow-hidden rounded-2xl border border-violet-200/70 bg-card shadow-sm transition-shadow hover:shadow-md dark:border-violet-900/40"
+                className="overflow-hidden rounded-2xl border border-blue-200/70 bg-card shadow-sm transition-shadow hover:shadow-md dark:border-blue-900/40"
               >
                 <Link to="/provider/leads" className="group block p-4">
                   <div className="mb-1.5 flex items-center justify-between gap-2">
-                    <span className="truncate text-[10px] font-black uppercase tracking-wider text-violet-600 dark:text-violet-300">
+                    <span className="truncate text-[11px] font-semibold text-blue-600 dark:text-blue-300">
                       {lead.categoryId?.name || "Lead"}
                     </span>
                     {lead.expiresIn != null && (
-                      <span className="flex shrink-0 items-center gap-1 text-[10px] font-bold text-muted-foreground">
+                      <span className="flex shrink-0 items-center gap-1 text-[12.5px] text-muted-foreground">
                         <Clock className="h-3 w-3" /> {timeLeft(lead.expiresIn)}
                       </span>
                     )}
                   </div>
-                  <h3 className="line-clamp-2 text-base font-black leading-snug text-foreground">
+                  <h3 className="line-clamp-2 text-base font-semibold leading-snug text-foreground">
                     {lead.requirementTitle || "New request"}
                   </h3>
                   <p className="mt-1.5 flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
@@ -191,8 +191,8 @@ const LeadsHomeSection = () => {
                       {lead.distance && lead.locationDetail?.city ? ` · ${lead.distance}` : ""}
                     </span>
                   </p>
-                  <p className="mt-3 text-xs font-bold text-muted-foreground">
-                    Unlock fee <span className="font-black text-foreground">{fee > 0 ? `₹${fee}` : "Free"}</span>
+                  <p className="mt-3 text-[12.5px] text-muted-foreground">
+                    Unlock fee <span className="font-semibold text-foreground">{fee > 0 ? `₹${fee}` : "Free"}</span>
                     {fee === 0 && <span className="ml-1 font-medium">(uses 1 free service)</span>}
                   </p>
                 </Link>
@@ -209,7 +209,7 @@ const LeadsHomeSection = () => {
                         type="button"
                         disabled={working}
                         onClick={() => setAsking(null)}
-                        className="h-10 rounded-xl border border-border bg-background px-3.5 text-xs font-black text-foreground disabled:opacity-50"
+                        className="h-10 rounded-xl border border-border bg-background px-3.5 text-xs font-semibold text-foreground disabled:opacity-50"
                       >
                         No
                       </button>
@@ -218,7 +218,7 @@ const LeadsHomeSection = () => {
                         disabled={working}
                         data-lead-confirm={ask}
                         onClick={() => answer(lead, ask)}
-                        className={`flex h-10 items-center justify-center gap-1.5 rounded-xl px-3.5 text-xs font-black text-white disabled:opacity-60 ${ask === "accept" ? "bg-emerald-600" : "bg-rose-600"}`}
+                        className={`flex h-10 items-center justify-center gap-1.5 rounded-xl px-3.5 text-xs font-semibold text-white disabled:opacity-60 ${ask === "accept" ? "bg-emerald-600" : "bg-rose-600"}`}
                       >
                         {working && <Loader2 className="h-4 w-4 animate-spin" />} Yes
                       </button>
@@ -230,7 +230,7 @@ const LeadsHomeSection = () => {
                         data-lead-reject
                         disabled={working}
                         onClick={() => setAsking({ id: lead._id, kind: "reject" })}
-                        className="flex h-11 items-center justify-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 text-xs font-black uppercase tracking-wider text-rose-700 transition-colors hover:bg-rose-100 disabled:opacity-50 dark:border-rose-900/40 dark:bg-rose-950/30 dark:text-rose-300"
+                        className="flex h-11 items-center justify-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 text-xs font-semibold text-rose-700 transition-colors hover:bg-rose-100 disabled:opacity-50 dark:border-rose-900/40 dark:bg-rose-950/30 dark:text-rose-300"
                       >
                         <X className="h-4 w-4" /> Reject
                       </button>
@@ -239,7 +239,7 @@ const LeadsHomeSection = () => {
                         data-lead-accept
                         disabled={working}
                         onClick={() => setAsking({ id: lead._id, kind: "accept" })}
-                        className="flex h-11 items-center justify-center gap-1.5 rounded-xl bg-emerald-600 text-xs font-black uppercase tracking-wider text-white shadow-sm shadow-emerald-600/25 transition-colors hover:bg-emerald-700 disabled:opacity-60"
+                        className="flex h-11 items-center justify-center gap-1.5 rounded-xl bg-blue-600 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-blue-700 disabled:opacity-60"
                       >
                         <Check className="h-4 w-4" /> Accept
                       </button>

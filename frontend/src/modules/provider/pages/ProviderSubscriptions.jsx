@@ -197,7 +197,7 @@ const ProviderSubscriptions = () => {
             });
           }
         },
-        theme: { color: "#059669" },
+        theme: { color: "#2563eb" },
         modal: {
           ondismiss: () => releaseCoinHold("Checkout was closed"),
         },
@@ -240,7 +240,7 @@ const ProviderSubscriptions = () => {
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
-        <Loader2 className="h-10 w-10 animate-spin text-emerald-600" />
+        <Loader2 className="h-10 w-10 animate-spin text-blue-600" />
       </div>
     );
   }
@@ -248,26 +248,26 @@ const ProviderSubscriptions = () => {
   return (
     <div className="min-h-[100dvh] bg-background pb-20 md:pb-8">
       <ProviderTopNav />
-      <main className="container max-w-5xl px-4 py-6 md:py-8 space-y-6 md:space-y-8 text-left">
+      <main className="mx-auto max-w-5xl px-4 pb-6 pt-3 md:pt-8 space-y-6 md:space-y-8 text-left">
         {/* Header */}
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
           <div>
-            <h1 className="text-xl md:text-2xl font-black tracking-tight text-foreground uppercase">
+            <h1 className="sr-only">
               Subscription Hub
             </h1>
-            <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mt-1">
+            <p className="text-[12.5px] text-muted-foreground mt-1">
               Upgrade your tier, lower commission rates, and audit purchase
               logs.
             </p>
           </div>
           {wallet && (
-            <div className="bg-emerald-50 dark:bg-emerald-950/20 border border-emerald-100 dark:border-emerald-900/40 rounded-2xl px-4 py-2 flex items-center gap-3">
-              <CreditCard className="h-5 w-5 text-emerald-600" />
+            <div className="bg-blue-50 dark:bg-blue-950/20 border border-blue-100 dark:border-blue-900/40 rounded-2xl px-4 py-2 flex items-center gap-3">
+              <CreditCard className="h-5 w-5 text-blue-600" />
               <div>
-                <span className="text-[8px] font-black text-slate-400 block uppercase">
+                <span className="text-[10.5px] font-semibold text-slate-400 block">
                   Wallet Available Balance
                 </span>
-                <span className="text-sm font-black text-emerald-600">
+                <span className="text-sm font-semibold text-blue-600">
                   ₹{wallet.availableBalance.toLocaleString()}
                 </span>
               </div>
@@ -285,7 +285,7 @@ const ProviderSubscriptions = () => {
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
-              className={`pb-3 text-xs font-bold border-b-2 transition-all flex items-center gap-2 ${activeTab === tab.id ? "border-emerald-600 text-emerald-700 dark:text-emerald-400" : "border-transparent text-slate-400 hover:text-slate-600"}`}
+              className={`pb-3 text-xs font-bold border-b-2 transition-all flex items-center gap-2 ${activeTab === tab.id ? "border-blue-600 text-blue-700 dark:text-blue-400" : "border-transparent text-slate-400 hover:text-slate-600"}`}
             >
               <tab.icon className="h-4 w-4" />
               {tab.label}
@@ -311,38 +311,38 @@ const ProviderSubscriptions = () => {
                   return (
                     <div
                       key={plan._id}
-                      className={`relative flex flex-col justify-between rounded-[2rem] border bg-card p-6 md:p-8 transition-all hover:shadow-xl ${
+                      className={`relative flex flex-col justify-between rounded-2xl border bg-card p-6 md:p-8 transition-all hover:shadow-md ${
                         isCurrent
-                          ? "border-emerald-500 ring-2 ring-emerald-500/10 shadow-emerald-500/5 shadow-2xl"
+                          ? "border-blue-500 ring-2 ring-blue-500/10 shadow-blue-500/5 shadow-2xl"
                           : "border-border"
                       }`}
                     >
                       {plan.featuredBadge && (
-                        <div className="absolute top-0 right-6 -translate-y-1/2 rounded-full bg-emerald-600 text-white px-3 py-1 text-[8px] font-black uppercase tracking-wider shadow">
+                        <div className="absolute top-0 right-6 -translate-y-1/2 rounded-full bg-blue-600 text-white px-3 py-1 text-[10.5px] font-semibold shadow">
                           Popular
                         </div>
                       )}
 
                       <div className="space-y-4">
                         <div>
-                          <h3 className="text-lg font-black text-foreground uppercase tracking-tight">
+                          <h3 className="text-lg font-semibold text-foreground tracking-tight">
                             {plan.name}
                           </h3>
-                          <p className="text-[10px] text-muted-foreground mt-1 leading-relaxed">
+                          <p className="text-[11px] text-muted-foreground mt-1 leading-relaxed">
                             {plan.description}
                           </p>
                         </div>
 
                         <div className="py-4 border-y border-border/60 space-y-1">
                           <div className="flex items-baseline gap-1">
-                            <span className="text-3xl font-black text-foreground">
+                            <span className="text-3xl font-semibold text-foreground">
                               ₹{plan.price}
                             </span>
                             <span className="text-xs text-muted-foreground font-bold">
                               /{plan.duration} Days
                             </span>
                           </div>
-                          <div className="text-xs font-black text-emerald-600">
+                          <div className="text-xs font-semibold text-blue-600">
                             Commission drops to{" "}
                             {plan.commissionRate || plan.offeredCommissionRate}%
                           </div>
@@ -350,7 +350,7 @@ const ProviderSubscriptions = () => {
 
                         {plan.features && plan.features.length > 0 && (
                           <div className="space-y-2.5">
-                            <span className="text-[9px] font-black uppercase tracking-wider text-muted-foreground/80 block">
+                            <span className="text-[10.5px] font-semibold text-muted-foreground/80 block">
                               Included Privileges:
                             </span>
                             <ul className="space-y-2">
@@ -359,7 +359,7 @@ const ProviderSubscriptions = () => {
                                   key={idx}
                                   className="flex items-start gap-2 text-[11px] font-semibold text-slate-600 dark:text-slate-400"
                                 >
-                                  <Check className="h-3.5 w-3.5 text-emerald-600 shrink-0 mt-0.5" />
+                                  <Check className="h-3.5 w-3.5 text-blue-600 shrink-0 mt-0.5" />
                                   <span>{feat}</span>
                                 </li>
                               ))}
@@ -370,7 +370,7 @@ const ProviderSubscriptions = () => {
 
                       <div className="mt-8">
                         {isCurrent ? (
-                          <div className="w-full bg-emerald-50 dark:bg-emerald-950/20 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800 rounded-xl py-3 text-center text-xs font-black uppercase tracking-widest flex items-center justify-center gap-1">
+                          <div className="w-full bg-blue-50 dark:bg-blue-950/20 text-blue-700 dark:text-blue-400 border border-blue-200 dark:border-blue-800 rounded-xl py-3 text-center text-xs font-semibold flex items-center justify-center gap-1">
                             <ShieldCheck className="h-4 w-4" /> Active Plan
                           </div>
                         ) : (
@@ -378,7 +378,7 @@ const ProviderSubscriptions = () => {
                             type="button"
                             onClick={() => handlePurchaseClick(plan)}
                             disabled={purchasing}
-                            className="w-full h-12 flex items-center justify-center gap-1.5 rounded-xl bg-emerald-600 text-white font-black text-xs uppercase tracking-widest shadow-lg shadow-emerald-500/20 hover:bg-emerald-700 transition-all active:scale-95 disabled:opacity-50"
+                            className="w-full h-12 flex items-center justify-center gap-1.5 rounded-xl bg-blue-600 text-white font-semibold text-[14.5px] shadow-sm hover:bg-blue-700 transition-all active:scale-95 disabled:opacity-50"
                           >
                             {purchasing ? (
                               <Loader2 className="h-4 w-4 animate-spin" />
@@ -402,16 +402,16 @@ const ProviderSubscriptions = () => {
         {activeTab === "active" && (
           <div className="max-w-xl mx-auto space-y-6 animate-in fade-in duration-300">
             {activePlan ? (
-              <div className="rounded-[2.5rem] border border-border bg-card p-6 md:p-8 space-y-6 shadow-xl">
+              <div className="rounded-2xl border border-border bg-card p-6 md:p-8 space-y-6 shadow-xl">
                 <div className="flex items-center gap-4 border-b border-border/60 pb-6">
-                  <div className="h-16 w-16 rounded-2xl bg-emerald-505/10 text-emerald-600 flex items-center justify-center border border-emerald-500/20 shadow-inner">
-                    <Crown className="h-8 w-8 fill-emerald-505/20" />
+                  <div className="h-16 w-16 rounded-2xl bg-blue-505/10 text-blue-600 flex items-center justify-center border border-blue-500/20 shadow-inner">
+                    <Crown className="h-8 w-8 fill-blue-505/20" />
                   </div>
                   <div>
-                    <span className="text-[9px] font-black px-2 py-0.5 bg-emerald-100 text-emerald-700 rounded-full uppercase tracking-widest">
+                    <span className="text-[10.5px] font-semibold px-2 py-0.5 bg-blue-100 text-blue-700 rounded-full">
                       Active Plan
                     </span>
-                    <h3 className="text-xl font-black text-slate-800 dark:text-slate-100 mt-1 uppercase tracking-tight">
+                    <h3 className="text-xl font-semibold text-slate-800 dark:text-slate-100 mt-1 tracking-tight">
                       {activePlan.planName} Member
                     </h3>
                   </div>
@@ -419,23 +419,23 @@ const ProviderSubscriptions = () => {
 
                 <div className="grid grid-cols-2 gap-4 bg-slate-50 dark:bg-slate-900/40 p-4 rounded-2xl border border-slate-100 dark:border-slate-800/40">
                   <div>
-                    <span className="text-[8px] font-bold text-slate-400 uppercase tracking-widest block">
+                    <span className="text-[10.5px] font-bold text-slate-400 block">
                       Commission Rate
                     </span>
-                    <span className="text-lg font-black text-emerald-600">
+                    <span className="text-lg font-semibold text-blue-600">
                       {activePlan.rate}%
                     </span>
                   </div>
                   <div>
-                    <span className="text-[8px] font-bold text-slate-400 uppercase tracking-widest block">
+                    <span className="text-[10.5px] font-bold text-slate-400 block">
                       Days Remaining
                     </span>
-                    <span className="text-lg font-black text-slate-800 dark:text-slate-100">
+                    <span className="text-lg font-semibold text-slate-800 dark:text-slate-100">
                       {activePlan.daysRemaining} Days
                     </span>
                   </div>
                   <div className="col-span-2 pt-2 border-t border-slate-200/50">
-                    <span className="text-[8px] font-bold text-slate-400 uppercase tracking-widest block">
+                    <span className="text-[10.5px] font-bold text-slate-400 block">
                       Expiration Date
                     </span>
                     <span className="text-xs font-bold text-slate-700 dark:text-slate-300">
@@ -450,7 +450,7 @@ const ProviderSubscriptions = () => {
 
                 {activePlan.benefits && activePlan.benefits.length > 0 && (
                   <div className="space-y-3">
-                    <span className="text-[9px] font-black uppercase text-slate-400 tracking-wider">
+                    <span className="text-[10.5px] font-semibold text-slate-400">
                       Active Privileges
                     </span>
                     <ul className="space-y-2">
@@ -459,7 +459,7 @@ const ProviderSubscriptions = () => {
                           key={idx}
                           className="flex items-center gap-2 text-xs font-semibold text-slate-600 dark:text-slate-400"
                         >
-                          <Check className="h-4 w-4 text-emerald-600 shrink-0" />
+                          <Check className="h-4 w-4 text-blue-600 shrink-0" />
                           <span>{benefit}</span>
                         </li>
                       ))}
@@ -471,7 +471,7 @@ const ProviderSubscriptions = () => {
                   type="button"
                   onClick={handleRenew}
                   disabled={purchasing}
-                  className="w-full h-14 flex items-center justify-center gap-2 rounded-2xl bg-emerald-600 text-white font-black text-xs uppercase tracking-widest shadow-xl shadow-emerald-500/20 hover:bg-emerald-700 transition-all active:scale-95 disabled:opacity-50"
+                  className="w-full h-14 flex items-center justify-center gap-2 rounded-xl bg-blue-600 text-white font-semibold text-[14.5px] shadow-sm hover:bg-blue-700 transition-all active:scale-95 disabled:opacity-50"
                 >
                   {purchasing ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
@@ -484,12 +484,12 @@ const ProviderSubscriptions = () => {
                 </button>
               </div>
             ) : (
-              <div className="rounded-[2.5rem] border border-dashed border-border bg-card p-10 text-center space-y-4">
+              <div className="rounded-2xl border border-dashed border-border bg-card p-10 text-center space-y-4">
                 <div className="h-16 w-16 bg-slate-50 dark:bg-slate-900 rounded-2xl flex items-center justify-center border border-border shadow-sm mx-auto">
                   <Crown className="h-8 w-8 text-slate-300" />
                 </div>
                 <div>
-                  <h3 className="text-lg font-black text-slate-700 dark:text-slate-300 uppercase tracking-tight">
+                  <h3 className="text-lg font-semibold text-slate-700 dark:text-slate-300 tracking-tight">
                     No Active Subscription
                   </h3>
                   <p className="text-xs text-muted-foreground mt-1 max-w-xs mx-auto leading-relaxed">
@@ -500,7 +500,7 @@ const ProviderSubscriptions = () => {
                 </div>
                 <button
                   onClick={() => setActiveTab("compare")}
-                  className="bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs uppercase tracking-widest px-6 h-12 rounded-xl transition shadow shadow-emerald-600/10"
+                  className="bg-blue-600 hover:bg-blue-700 text-white font-semibold text-[14.5px] px-6 h-12 rounded-xl transition shadow shadow-blue-600/10"
                 >
                   View Available Plans
                 </button>
@@ -512,26 +512,26 @@ const ProviderSubscriptions = () => {
         {/* Tab 3: Purchase History */}
         {activeTab === "history" && (
           <div className="rounded-2xl border border-border bg-card p-6 shadow-sm overflow-hidden animate-in fade-in duration-300">
-            <h3 className="text-sm font-black text-slate-800 dark:text-slate-100 uppercase tracking-wider mb-4">
+            <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-100 mb-4">
               Subscription Billing History
             </h3>
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs whitespace-nowrap">
                 <thead className="bg-slate-50 dark:bg-slate-900/60 border-b border-border">
                   <tr>
-                    <th className="px-4 py-3 text-[9px] font-black uppercase text-slate-400">
+                    <th className="px-4 py-3 text-[10.5px] font-semibold text-slate-400">
                       Plan
                     </th>
-                    <th className="px-4 py-3 text-[9px] font-black uppercase text-slate-400">
+                    <th className="px-4 py-3 text-[10.5px] font-semibold text-slate-400">
                       Price
                     </th>
-                    <th className="px-4 py-3 text-[9px] font-black uppercase text-slate-400">
+                    <th className="px-4 py-3 text-[10.5px] font-semibold text-slate-400">
                       Start Date
                     </th>
-                    <th className="px-4 py-3 text-[9px] font-black uppercase text-slate-400">
+                    <th className="px-4 py-3 text-[10.5px] font-semibold text-slate-400">
                       End Date
                     </th>
-                    <th className="px-4 py-3 text-[9px] font-black uppercase text-slate-400">
+                    <th className="px-4 py-3 text-[10.5px] font-semibold text-slate-400">
                       Status
                     </th>
                   </tr>
@@ -549,7 +549,7 @@ const ProviderSubscriptions = () => {
                   ) : (
                     history.map((item, idx) => (
                       <tr key={idx} className="hover:bg-slate-50/50 transition">
-                        <td className="px-4 py-3.5 font-black text-slate-800 dark:text-slate-200">
+                        <td className="px-4 py-3.5 font-semibold text-slate-800 dark:text-slate-200">
                           {item.subscription?.name || "Premium Plan"}
                         </td>
                         <td className="px-4 py-3.5 font-bold text-slate-950 dark:text-white">
@@ -563,7 +563,7 @@ const ProviderSubscriptions = () => {
                         </td>
                         <td className="px-4 py-3.5">
                           <span
-                            className={`inline-flex px-2 py-0.5 rounded-full text-[9px] font-black uppercase border ${
+                            className={`inline-flex px-2 py-0.5 rounded-full text-[10.5px] font-semibold border ${
                               item.status === "active"
                                 ? "bg-emerald-50 text-emerald-700 border-emerald-200"
                                 : item.status === "cancelled"
@@ -592,7 +592,7 @@ const ProviderSubscriptions = () => {
           onClick={() => setPaymentModalPlan(null)}
         >
           <div
-            className="w-full max-w-md rounded-[40px] bg-card p-8 border border-border shadow-2xl relative animate-in zoom-in-95 duration-200"
+            className="w-full max-w-md rounded-2xl bg-card p-8 border border-border shadow-2xl relative animate-in zoom-in-95 duration-200"
             onClick={(e) => e.stopPropagation()}
           >
             <button
@@ -601,7 +601,7 @@ const ProviderSubscriptions = () => {
             >
               <X className="h-5 w-5" />
             </button>
-            <h2 className="text-2xl font-black tracking-tighter mb-1 uppercase">
+            <h2 className="text-2xl font-semibold mb-1">
               Choose Payment Method
             </h2>
             <p className="text-sm text-muted-foreground mb-4">
@@ -622,10 +622,10 @@ const ProviderSubscriptions = () => {
               />
               {coinRedemption && (
                 <div className="mt-3 flex items-center justify-between rounded-xl bg-muted/60 px-4 py-3">
-                  <span className="text-xs font-black uppercase tracking-wider text-muted-foreground">
+                  <span className="text-[12.5px] text-muted-foreground">
                     Payable online
                   </span>
-                  <span className="text-lg font-black text-emerald-600 dark:text-emerald-400">
+                  <span className="text-lg font-semibold text-blue-600 dark:text-blue-400">
                     ₹{Math.max(0, paymentModalPlan.price - coinRedemption.discount)}
                   </span>
                 </div>
@@ -640,14 +640,14 @@ const ProviderSubscriptions = () => {
                 className="w-full flex items-center justify-between p-4 rounded-2xl border-2 border-emerald-500 bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-400 transition-all hover:bg-emerald-100 dark:hover:bg-emerald-900/40 active:scale-95 disabled:opacity-50"
               >
                 <div className="flex items-center gap-4">
-                  <div className="h-12 w-12 rounded-xl bg-emerald-200 dark:bg-emerald-800 flex items-center justify-center">
-                    <Wallet className="h-6 w-6 text-emerald-700 dark:text-emerald-300" />
+                  <div className="h-12 w-12 rounded-xl bg-blue-200 dark:bg-blue-800 flex items-center justify-center">
+                    <Wallet className="h-6 w-6 text-blue-700 dark:text-blue-300" />
                   </div>
                   <div className="text-left">
-                    <div className="font-black uppercase text-sm">
+                    <div className="font-semibold text-sm">
                       Pay via Wallet
                     </div>
-                    <div className="text-[10px] font-bold opacity-80 uppercase tracking-widest">
+                    <div className="text-[11px] font-bold opacity-80">
                       Available: ₹{wallet?.availableBalance || 0}
                     </div>
                   </div>
@@ -661,7 +661,7 @@ const ProviderSubscriptions = () => {
 
               <div className="flex items-center gap-4 py-2">
                 <div className="flex-1 h-px bg-border"></div>
-                <div className="text-[10px] font-black uppercase text-muted-foreground tracking-widest">
+                <div className="text-[12.5px] text-muted-foreground">
                   OR
                 </div>
                 <div className="flex-1 h-px bg-border"></div>
@@ -678,10 +678,10 @@ const ProviderSubscriptions = () => {
                     <LinkIcon className="h-6 w-6 text-slate-700 dark:text-slate-300" />
                   </div>
                   <div className="text-left">
-                    <div className="font-black uppercase text-sm">
+                    <div className="font-semibold text-sm">
                       Pay Online
                     </div>
-                    <div className="text-[10px] font-bold opacity-80 uppercase tracking-widest">
+                    <div className="text-[11px] font-bold opacity-80">
                       UPI, Cards, Netbanking
                     </div>
                   </div>

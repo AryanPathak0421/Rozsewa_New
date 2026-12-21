@@ -114,15 +114,15 @@ const ProviderNotifications = () => {
   return (
     <div className="min-h-[100dvh] bg-background pb-20 md:pb-8">
       <ProviderTopNav />
-      <main className="container max-w-4xl px-0 sm:px-4 py-4 md:py-8">
+      <main className="mx-auto max-w-4xl px-0 sm:px-4 md:pb-6 pt-3 md:pt-8">
         <div className="px-4 sm:px-0 mb-4 md:mb-6 flex flex-col sm:flex-row sm:justify-between sm:items-end items-start gap-4 sm:gap-0">
           <div>
-            <h1 className="text-xl md:text-2xl font-black tracking-tight text-foreground">Notifications</h1>
+            <h1 className="sr-only">Notifications</h1>
             <p className="text-xs md:text-sm text-muted-foreground mt-1">Stay updated with your business activities.</p>
           </div>
           <div className="flex flex-wrap items-center gap-4">
             {hasUnread && (
-              <button onClick={markAllRead} className="text-xs font-bold text-emerald-600 hover:text-emerald-700">
+              <button onClick={markAllRead} className="text-xs font-bold text-blue-600 hover:text-blue-700">
                 Mark all read
               </button>
             )}
@@ -136,7 +136,7 @@ const ProviderNotifications = () => {
 
         {loading ? (
           <div className="flex justify-center p-16">
-            <Loader2 className="h-8 w-8 animate-spin text-emerald-600" />
+            <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
           </div>
         ) : notifications.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-20 text-center">
@@ -148,7 +148,7 @@ const ProviderNotifications = () => {
             {notifications.map(n => (
               <div key={n._id || n.id} 
                 onClick={() => handleNotificationClick(n)}
-                className={`group p-4 md:p-6 flex gap-4 hover:bg-muted/20 transition-colors cursor-pointer ${!n.isRead ? 'bg-emerald-50/30 dark:bg-emerald-900/10' : ''}`}
+                className={`group p-4 md:p-6 flex gap-4 hover:bg-muted/20 transition-colors cursor-pointer ${!n.isRead ? 'bg-blue-50/30 dark:bg-blue-900/10' : ''}`}
               >
                 <div className={`mt-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${n.type === 'success' ? 'bg-emerald-50' : n.type === 'warning' ? 'bg-amber-50' : 'bg-blue-50'}`}>
                   {getIcon(n.type)}
@@ -159,7 +159,7 @@ const ProviderNotifications = () => {
                       {n.title}
                       {!n.isRead && <span className="h-1.5 w-1.5 rounded-full bg-rose-500 inline-block shrink-0"></span>}
                     </h3>
-                    <span className="text-[10px] whitespace-nowrap text-muted-foreground font-semibold ml-2">{formatTime(n.createdAt)}</span>
+                    <span className="text-[11px] whitespace-nowrap text-muted-foreground font-semibold ml-2">{formatTime(n.createdAt)}</span>
                   </div>
                   <p className="text-xs md:text-sm text-muted-foreground leading-relaxed">{n.desc || n.message}</p>
                 </div>

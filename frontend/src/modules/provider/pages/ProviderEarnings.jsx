@@ -54,10 +54,10 @@ const ProviderEarnings = () => {
   return (
     <div className="min-h-screen bg-background pb-24 md:pb-6">
       <ProviderTopNav />
-      <main className="container max-w-6xl px-4 py-8 space-y-6">
+      <main className="mx-auto max-w-6xl px-4 pb-6 pt-3 md:pt-8 space-y-6">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-2xl font-black tracking-tight text-foreground">Wallet & Earnings</h1>
+            <h1 className="sr-only">Wallet & Earnings</h1>
             <p className="text-sm text-muted-foreground">Track your revenue and withdraw funds.</p>
           </div>
           <button 
@@ -87,16 +87,16 @@ const ProviderEarnings = () => {
                   <div>
                     <h4 className="text-sm font-bold text-foreground truncate">{t.title}</h4>
                     <p className="text-xs text-muted-foreground mt-0.5">{new Date(t.createdAt).toLocaleDateString()}</p>
-                    <p className="text-[10px] text-muted-foreground font-mono mt-1">Ref: {t._id?.slice(-6).toUpperCase()}</p>
+                    <p className="text-[11px] text-muted-foreground font-mono mt-1">Ref: {t._id?.slice(-6).toUpperCase()}</p>
                   </div>
                   <div className="text-right">
                     {/* A debit is money the worker owes, not money they made.
                         Painting every row green showed commission charges as
                         earnings. */}
-                    <p className={`text-base font-black ${t.type === 'debit' ? 'text-rose-600' : 'text-emerald-600'}`}>
+                    <p className={`text-base font-semibold ${t.type === 'debit' ? 'text-rose-600' : 'text-emerald-600'}`}>
                       {t.type === 'debit' ? '−' : '+'} ₹{t.amount || 0}
                     </p>
-                    <span className="mt-1 inline-flex items-center gap-1 rounded bg-emerald-50 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-emerald-700 border border-emerald-100">
+                    <span className="mt-1 inline-flex items-center gap-1 rounded bg-blue-50 px-1.5 py-0.5 text-[10.5px] font-bold text-blue-700 border border-blue-100">
                       <Check className="h-2.5 w-2.5" /> Settled
                     </span>
                   </div>

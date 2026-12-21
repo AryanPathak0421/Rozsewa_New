@@ -740,7 +740,7 @@ const ProviderRegister = () => {
         order_id: order.id,
         handler: handleSignupComplete,
         prefill: { contact: formData.mobile },
-        theme: { color: "#059669" },
+        theme: { color: "#2563eb" },
         modal: { ondismiss: () => setIsLoading(false) }
       };
       const rzp = new window.Razorpay(options);
@@ -757,17 +757,17 @@ const ProviderRegister = () => {
   ];
 
   return (
-    <div className="flex min-h-[100dvh] flex-col items-center bg-[#f0f9f6] relative overflow-y-auto overflow-x-hidden px-4 py-8 md:py-12">
+    <div className="flex min-h-[100dvh] flex-col items-center bg-gradient-to-b from-blue-50 via-white to-white relative overflow-y-auto overflow-x-hidden px-4 py-8 md:py-12">
       {/* Decorative Accents */}
-      <div className="absolute top-0 right-0 w-[50%] h-[50%] bg-emerald-100/30 rounded-full blur-[120px] pointer-events-none" />
-      <div className="absolute bottom-0 left-0 w-[50%] h-[50%] bg-teal-100/30 rounded-full blur-[120px] pointer-events-none" />
+      <div className="absolute top-0 right-0 w-[50%] h-[50%] bg-blue-100/30 rounded-full blur-[120px] pointer-events-none" />
+      <div className="absolute bottom-0 left-0 w-[50%] h-[50%] bg-blue-100/30 rounded-full blur-[120px] pointer-events-none" />
 
       <div className="w-full max-w-xl space-y-6 my-8 md:my-auto">
         <div className="text-center space-y-4">
           <motion.div
             initial={{ scale: 0.9, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
-            className="mx-auto flex h-20 w-40 items-center justify-center rounded-[24px] bg-white p-3 shadow-xl shadow-emerald-500/5 border border-slate-50"
+            className="mx-auto flex h-20 w-40 items-center justify-center rounded-2xl bg-white p-3 shadow-sm border border-slate-50"
           >
             <img
               src={logoImg}
@@ -779,7 +779,7 @@ const ProviderRegister = () => {
           <div className="space-y-1">
             <h2 className="text-3xl font-bold tracking-tight text-slate-900">{stepTitles[step - 1]}</h2>
             <div className="flex items-center justify-center gap-2">
-              <span className="text-[10px] font-bold text-emerald-600 uppercase tracking-widest bg-emerald-50 px-2 py-0.5 rounded-full">
+              <span className="text-[11px] font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full">
                 {step < 10 ? `Step ${step} of 9` : 'Completed'}
               </span>
             </div>
@@ -790,7 +790,7 @@ const ProviderRegister = () => {
             <motion.div
               initial={{ width: 0 }}
               animate={{ width: `${(step / 10) * 100}%` }}
-              className="h-full bg-emerald-500 rounded-full"
+              className="h-full bg-blue-500 rounded-full"
             />
           </div>
         </div>
@@ -799,7 +799,7 @@ const ProviderRegister = () => {
           layout
           initial={{ y: 20, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
-          className="relative rounded-[2rem] border border-slate-100 bg-white p-6 md:p-8 shadow-[0_32px_64px_-16px_rgba(0,0,0,0.05)] overflow-hidden"
+          className="relative rounded-2xl border border-slate-100 bg-white p-6 md:p-8 shadow-[0_32px_64px_-16px_rgba(0,0,0,0.05)] overflow-hidden"
         >
           <AnimatePresence mode="wait">
             {step === 1 && (
@@ -817,9 +817,9 @@ const ProviderRegister = () => {
 
                 <form onSubmit={handleSendOtp} className="space-y-6">
                   <div className="space-y-3">
-                    <label className="text-xs font-bold text-slate-700 ml-1 uppercase tracking-wider">Mobile Number</label>
+                    <label className="text-[13px] font-medium text-slate-700">Mobile Number</label>
                     <div className="relative group">
-                      <div className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-emerald-500 transition-colors">
+                      <div className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-blue-500 transition-colors">
                         <Smartphone className="h-5 w-5" />
                       </div>
                       <input
@@ -828,7 +828,7 @@ const ProviderRegister = () => {
                         value={formData.mobile}
                         onChange={e => setFormData({ ...formData, mobile: sanitizePhone(e.target.value) })}
                         maxLength="10"
-                        className="w-full rounded-lg border border-slate-200 bg-slate-50/50 py-2.5 pl-10 pr-4 font-semibold text-base tracking-widest text-slate-900 focus:bg-white focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/5 transition-all outline-none placeholder:text-slate-300"
+                        className="w-full rounded-lg border border-slate-200 bg-slate-50/50 py-2.5 pl-10 pr-4 font-semibold text-base text-slate-900 focus:bg-white focus:border-blue-500 focus:ring-4 focus:ring-blue-500/5 transition-all outline-none placeholder:text-slate-300"
                         placeholder="00000 00000"
                       />
                     </div>
@@ -837,7 +837,7 @@ const ProviderRegister = () => {
                   <button
                     type="submit"
                     disabled={isLoading || otpSent}
-                    className="w-full group mt-4 h-12 rounded-lg bg-slate-900 text-white font-bold transition-all hover:bg-slate-800 active:scale-[0.98] disabled:opacity-50 flex items-center justify-center gap-3 overflow-hidden relative"
+                    className="w-full group mt-4 h-12 rounded-lg bg-blue-600 text-white font-bold transition-all hover:bg-blue-700 active:scale-[0.98] disabled:opacity-50 flex items-center justify-center gap-3 overflow-hidden relative"
                   >
                     <AnimatePresence mode="wait">
                       {(isLoading && !otpSent) ? (
@@ -862,7 +862,7 @@ const ProviderRegister = () => {
                     className="space-y-6 pt-8 border-t border-slate-100"
                   >
                     <div className="space-y-3">
-                      <label className="text-xs font-bold text-slate-700 text-center block uppercase tracking-wider">Authentication Code</label>
+                      <label className="text-xs font-bold text-slate-700 text-center block">Authentication Code</label>
                       <input
                         type="password"
                         inputMode="numeric"
@@ -872,26 +872,26 @@ const ProviderRegister = () => {
                         value={formData.otp}
                         onChange={e => setFormData({ ...formData, otp: e.target.value.replace(/\D/g, '') })}
                         maxLength="6"
-                        className="w-full text-center tracking-[0.4em] rounded-lg border border-emerald-500 bg-white py-2.5 text-xl font-bold text-slate-900 focus:ring-4 focus:ring-emerald-500/5 outline-none transition-all placeholder:text-slate-200"
+                        className="w-full text-center rounded-lg border border-blue-500 bg-white py-2.5 text-xl font-bold text-slate-900 focus:ring-4 focus:ring-blue-500/5 outline-none transition-all placeholder:text-slate-200"
                         placeholder="••••••"
                       />
                       <div className="flex justify-between items-center px-1">
-                        <span className="text-[10px] font-bold text-slate-500">Didn't receive the code?</span>
+                        <span className="text-[12.5px] text-slate-500">Didn't receive the code?</span>
                         {otpTimer > 0 ? (
-                          <span className="text-[10px] font-bold text-slate-400">Resend in {otpTimer}s</span>
+                          <span className="text-[11px] font-bold text-slate-400">Resend in {otpTimer}s</span>
                         ) : (
                           <button
                             type="button"
                             onClick={handleSendOtp}
                             disabled={isLoading}
-                            className="text-[10px] font-bold text-emerald-600 hover:text-emerald-700 hover:underline transition-colors disabled:opacity-50"
+                            className="text-[11px] font-bold text-blue-600 hover:text-blue-700 hover:underline transition-colors disabled:opacity-50"
                           >
                             Resend Code
                           </button>
                         )}
                       </div>
                     </div>
-                    <button type="submit" disabled={isLoading} className="w-full h-12 rounded-lg border-2 border-emerald-500 text-emerald-600 font-bold hover:bg-emerald-50 transition-all active:scale-[0.98] disabled:opacity-50 flex items-center justify-center gap-2">
+                    <button type="submit" disabled={isLoading} className="w-full h-12 rounded-lg border border-blue-600 text-blue-600 font-semibold hover:bg-blue-50 transition-all active:scale-[0.98] disabled:opacity-50 flex items-center justify-center gap-2">
                       {(isLoading && otpSent) ? <Loader2 className="h-5 w-5 animate-spin" /> : <Lock className="h-5 w-5" />}
                       {(isLoading && otpSent) ? "Verifying..." : "Verify Security Code"}
                     </button>
@@ -924,20 +924,20 @@ const ProviderRegister = () => {
                         aria-pressed={active}
                         onClick={() => chooseAccountType(t.id)}
                         className={`flex flex-col items-start gap-3 p-4 rounded-2xl border-2 text-left transition-all ${active
-                          ? "border-emerald-500 bg-emerald-50/60 shadow-sm"
+                          ? "border-blue-600 bg-blue-50/60"
                           : "border-slate-100 bg-slate-50/40 hover:border-emerald-200 hover:bg-white"}`}
                       >
                         <div className="flex w-full items-center justify-between">
-                          <span className={`h-10 w-10 rounded-xl flex items-center justify-center transition-all ${active ? "bg-emerald-600 text-white shadow-lg shadow-emerald-600/20" : "bg-white text-slate-400 border border-slate-100"}`}>
+                          <span className={`h-10 w-10 rounded-xl flex items-center justify-center transition-all ${active ? "bg-blue-600 text-white" : "bg-white text-slate-400 border border-slate-100"}`}>
                             <Icon className="h-5 w-5" />
                           </span>
-                          <span className={`h-5 w-5 rounded-full border-2 flex items-center justify-center transition-all ${active ? "border-emerald-500 bg-emerald-500 text-white" : "border-slate-200"}`}>
+                          <span className={`h-5 w-5 rounded-full border-2 flex items-center justify-center transition-all ${active ? "border-blue-600 bg-blue-600 text-white" : "border-slate-200"}`}>
                             {active && <CheckCircle className="h-3 w-3" />}
                           </span>
                         </div>
                         <div>
-                          <p className={`text-sm font-bold tracking-tight ${active ? "text-emerald-900" : "text-slate-800"}`}>{t.label}</p>
-                          <p className="text-[11px] font-medium leading-snug text-slate-500 mt-0.5">{t.description}</p>
+                          <p className={`text-sm font-bold tracking-tight ${active ? "text-blue-900" : "text-slate-800"}`}>{t.label}</p>
+                          <p className="text-[12.5px] leading-snug text-slate-500 mt-0.5">{t.description}</p>
                         </div>
                       </button>
                     );
@@ -946,7 +946,7 @@ const ProviderRegister = () => {
 
                 {formData.type ? (
                   <div className="space-y-3">
-                    <p className="text-[11px] font-bold uppercase tracking-widest text-emerald-600">
+                    <p className="text-[11px] font-bold text-blue-600">
                       {isBusiness ? "What does your business do?" : "What do you do?"}
                     </p>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -959,17 +959,17 @@ const ProviderRegister = () => {
                             key={m.id}
                             onClick={() => chooseModel(m.id)}
                             className={`flex items-center gap-4 p-4 rounded-2xl border transition-all text-left group ${picked
-                              ? "border-emerald-500 bg-emerald-50/50"
-                              : "border-slate-100 bg-slate-50/30 hover:bg-white hover:border-emerald-500 hover:shadow-xl hover:shadow-emerald-500/5"}`}
+                              ? "border-blue-500 bg-blue-50/50"
+                              : "border-slate-100 bg-slate-50/30 hover:bg-white hover:border-blue-500 hover:shadow-md hover:shadow-blue-500/5"}`}
                           >
-                            <div className={`h-12 w-12 shrink-0 border rounded-xl flex items-center justify-center transition-all shadow-sm ${picked ? "bg-emerald-600 text-white border-emerald-600" : "bg-white border-slate-100 text-slate-400 group-hover:text-emerald-600 group-hover:bg-emerald-50 group-hover:border-emerald-100"}`}>
+                            <div className={`h-12 w-12 shrink-0 border rounded-xl flex items-center justify-center transition-all shadow-sm ${picked ? "bg-blue-600 text-white border-blue-600" : "bg-white border-slate-100 text-slate-400 group-hover:text-blue-600 group-hover:bg-blue-50 group-hover:border-blue-100"}`}>
                               <Icon className="h-6 w-6" />
                             </div>
                             <div className="flex-1 min-w-0">
                               <p className="text-sm font-bold text-slate-800 tracking-tight">{m.label}</p>
-                              <p className="text-[11px] font-medium text-slate-500 mt-0.5 leading-snug">{m.description}</p>
+                              <p className="text-[12.5px] text-slate-500 mt-0.5 leading-snug">{m.description}</p>
                             </div>
-                            <ChevronRight className={`h-4 w-4 shrink-0 transition-colors ${picked ? "text-emerald-500" : "text-slate-300 group-hover:text-emerald-500"}`} />
+                            <ChevronRight className={`h-4 w-4 shrink-0 transition-colors ${picked ? "text-blue-500" : "text-slate-300 group-hover:text-blue-500"}`} />
                           </button>
                         );
                       })}
@@ -988,7 +988,7 @@ const ProviderRegister = () => {
                     setOtpSent(false);
                     setFormData({ ...formData, otp: "" });
                   }}
-                  className="w-full py-4 text-xs font-bold text-slate-400 hover:text-slate-600 uppercase tracking-[0.2em] transition-colors"
+                  className="w-full py-4 text-xs font-bold text-slate-400 hover:text-slate-600 transition-colors"
                 >
                   Back to Identification
                 </button>
@@ -1004,12 +1004,12 @@ const ProviderRegister = () => {
                 className="space-y-6"
               >
                 <div className="flex items-center gap-3">
-                  <button type="button" onClick={() => setStep(2)} className="p-3 bg-slate-50 border border-slate-100 rounded-lg hover:bg-white hover:border-emerald-500 transition-all text-slate-500">
+                  <button type="button" onClick={() => setStep(2)} className="p-3 bg-slate-50 border border-slate-100 rounded-lg hover:bg-white hover:border-blue-500 transition-all text-slate-500">
                     <ArrowLeft className="h-4 w-4" />
                   </button>
                   <div className="space-y-0.5">
                     <h3 className="text-lg font-semibold text-slate-800 tracking-tight">Select Industry</h3>
-                    <p className="text-[11px] font-bold text-emerald-600 uppercase tracking-widest">
+                    <p className="text-[11px] font-bold text-blue-600">
                       {isBusiness ? "Business" : "Individual"}{currentModel ? ` · ${currentModel.label}` : ""}
                     </p>
                   </div>
@@ -1018,14 +1018,14 @@ const ProviderRegister = () => {
                 <div className="grid grid-cols-2 md:grid-cols-3 gap-3 max-h-[480px] overflow-y-auto pr-2 custom-scrollbar pb-4">
                   {fetchingCats ? (
                     <div className="col-span-full py-20 flex flex-col items-center justify-center space-y-3">
-                      <Loader2 className="h-8 w-8 animate-spin text-emerald-500 opacity-20" />
+                      <Loader2 className="h-8 w-8 animate-spin text-blue-500 opacity-20" />
                       <p className="text-xs font-bold text-slate-400 animate-pulse">Synchronizing Markets...</p>
                     </div>
                   ) : visibleCategories.length === 0 ? (
                     <div className="col-span-full py-14 flex flex-col items-center justify-center text-center space-y-3">
                       <Layers className="h-8 w-8 text-slate-200" />
                       <p className="text-sm font-medium text-slate-500">No categories are open for {currentModel?.label || "this option"} yet.</p>
-                      <button type="button" onClick={() => setStep(2)} className="text-xs font-bold text-emerald-600 hover:underline">Choose another option</button>
+                      <button type="button" onClick={() => setStep(2)} className="text-xs font-bold text-blue-600 hover:underline">Choose another option</button>
                     </div>
                   ) : visibleCategories.map(c => (
                     <button
@@ -1036,14 +1036,14 @@ const ProviderRegister = () => {
                           setStep(4); 
                         }
                       }}
-                      className={`flex flex-col items-center p-4 rounded-2xl border transition-all group relative overflow-hidden h-full ${c.isComingSoon ? 'border-slate-100 bg-slate-50 cursor-not-allowed opacity-60 grayscale' : 'border-slate-100 bg-slate-50/50 hover:bg-white hover:border-emerald-500 hover:shadow-xl hover:shadow-emerald-500/5'}`}
+                      className={`flex flex-col items-center p-4 rounded-2xl border transition-all group relative overflow-hidden h-full ${c.isComingSoon ? 'border-slate-100 bg-slate-50 cursor-not-allowed opacity-60 grayscale' : 'border-slate-100 bg-slate-50/50 hover:bg-white hover:border-blue-500 hover:shadow-md hover:shadow-blue-500/5'}`}
                     >
                       {c.isComingSoon && (
-                        <div className="absolute top-2 right-2 bg-red-100 text-red-600 text-[8px] font-black uppercase px-2 py-0.5 rounded-full z-10">
+                        <div className="absolute top-2 right-2 bg-red-100 text-red-600 text-[10.5px] font-semibold px-2 py-0.5 rounded-full z-10">
                           Soon
                         </div>
                       )}
-                      <div className={`h-12 w-12 bg-white border border-slate-100 rounded-xl flex items-center justify-center mb-3 text-emerald-600 shadow-sm relative overflow-hidden transition-transform ${!c.isComingSoon ? 'group-hover:scale-110' : ''}`}>
+                      <div className={`h-12 w-12 bg-white border border-slate-100 rounded-xl flex items-center justify-center mb-3 text-blue-600 shadow-sm relative overflow-hidden transition-transform ${!c.isComingSoon ? 'group-hover:scale-110' : ''}`}>
                         {c.image ? (
                           <img src={c.image} alt={c.name} className="h-full w-full object-cover" />
                         ) : (
@@ -1052,9 +1052,9 @@ const ProviderRegister = () => {
                             return <Icon className="h-6 w-6" />;
                           })()
                         )}
-                        {!c.isComingSoon && <div className="absolute inset-0 bg-emerald-500/0 group-hover:bg-emerald-500/5 transition-colors" />}
+                        {!c.isComingSoon && <div className="absolute inset-0 bg-blue-500/0 group-hover:bg-blue-500/5 transition-colors" />}
                       </div>
-                      <span className={`text-[10px] font-bold uppercase text-center leading-tight tracking-tight px-1 line-clamp-2 ${c.isComingSoon ? 'text-slate-400' : 'text-slate-600 group-hover:text-slate-900'}`}>{c.name}</span>
+                      <span className={`text-[11px] font-bold text-center leading-tight tracking-tight px-1 line-clamp-2 ${c.isComingSoon ? 'text-slate-400' : 'text-slate-600 group-hover:text-slate-900'}`}>{c.name}</span>
                     </button>
                   ))}
                 </div>
@@ -1070,12 +1070,12 @@ const ProviderRegister = () => {
                 className="space-y-6"
               >
                 <div className="flex items-center gap-3">
-                  <button onClick={() => setStep(3)} className="p-3 bg-slate-50 border border-slate-100 rounded-lg hover:bg-white hover:border-emerald-500 transition-all text-slate-500">
+                  <button onClick={() => setStep(3)} className="p-3 bg-slate-50 border border-slate-100 rounded-lg hover:bg-white hover:border-blue-500 transition-all text-slate-500">
                     <ArrowLeft className="h-4 w-4" />
                   </button>
                   <div className="space-y-0.5">
                     <h3 className="text-lg font-semibold text-slate-800 tracking-tight">Add Services</h3>
-                    <p className="text-[11px] font-bold text-emerald-600 uppercase tracking-widest">{currentCategory?.name}</p>
+                    <p className="text-[11px] font-bold text-blue-600">{currentCategory?.name}</p>
                   </div>
                 </div>
 
@@ -1085,22 +1085,22 @@ const ProviderRegister = () => {
                       key={s.name}
                       onClick={() => toggleSubService(s.name)}
                       className={`flex items-center justify-between p-4 rounded-2xl border-2 transition-all group ${formData.subServices.includes(s.name)
-                        ? 'border-emerald-500 bg-emerald-50/50 shadow-inner'
-                        : 'border-slate-100 bg-slate-50/30 hover:border-emerald-200 hover:bg-white'
+                        ? 'border-blue-500 bg-blue-50/50 shadow-inner'
+                        : 'border-slate-100 bg-slate-50/30 hover:border-blue-200 hover:bg-white'
                         }`}
                     >
                       <div className="flex flex-col items-start space-y-1">
-                        <span className={`text-[13px] font-bold tracking-tight ${formData.subServices.includes(s.name) ? 'text-emerald-900' : 'text-slate-800'}`}>
+                        <span className={`text-[13px] font-bold tracking-tight ${formData.subServices.includes(s.name) ? 'text-blue-900' : 'text-slate-800'}`}>
                           {s.name}
                         </span>
                         <div className="flex items-center gap-2">
-                          <span className="text-[10px] font-bold text-emerald-600 bg-emerald-500/10 px-2 py-0.5 rounded-full">
+                          <span className="text-[11px] font-bold text-blue-600 bg-blue-500/10 px-2 py-0.5 rounded-full">
                             Starting ₹{s.basePrice}
                           </span>
                         </div>
                       </div>
                       <div className={`h-8 w-8 rounded-xl flex items-center justify-center transition-all shadow-sm ${formData.subServices.includes(s.name)
-                        ? 'bg-emerald-600 text-white scale-110'
+                        ? 'bg-blue-600 text-white scale-110'
                         : 'bg-white text-slate-300'
                         }`}>
                         {formData.subServices.includes(s.name) ? <CheckCircle className="h-5 w-5" /> : <div className="h-1.5 w-1.5 rounded-full bg-slate-200" />}
@@ -1112,7 +1112,7 @@ const ProviderRegister = () => {
                       <div className="p-4 bg-slate-50 border border-slate-100 rounded-2xl inline-block">
                         <Star className="h-8 w-8 text-slate-200" />
                       </div>
-                      <p className="text-sm font-medium text-slate-400 italic">No services listed for this category yet.</p>
+                      <p className="text-sm font-medium text-slate-400">No services listed for this category yet.</p>
                     </div>
                   )}
                 </div>
@@ -1121,12 +1121,12 @@ const ProviderRegister = () => {
                   <button
                     onClick={() => setStep(5)}
                     disabled={formData.subServices.length === 0}
-                    className="w-full h-12 rounded-lg bg-slate-900 text-white font-bold transition-all hover:bg-slate-800 active:scale-[0.98] disabled:opacity-20 flex items-center justify-center gap-3 shadow-xl shadow-slate-900/10"
+                    className="w-full h-12 rounded-lg bg-blue-600 text-white font-bold transition-all hover:bg-blue-700 active:scale-[0.98] disabled:opacity-20 flex items-center justify-center gap-3 shadow-sm"
                   >
                     Continue to Profile
                     <ArrowRight className="h-4 w-4" />
                   </button>
-                  <p className="text-center text-[10px] font-medium text-slate-400 mt-4 uppercase tracking-[0.2em]">Select at least one expertise</p>
+                  <p className="text-center text-[11px] font-medium text-slate-400 mt-4">Select at least one expertise</p>
                 </div>
               </motion.div>
             )}
@@ -1181,35 +1181,35 @@ const ProviderRegister = () => {
                 <div className="space-y-4">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                     <div className="space-y-1.5">
-                      <label className="text-[9px] font-bold text-slate-400 uppercase tracking-[0.15em] ml-1">{isBusiness ? "Owner Full Name" : "Your Full Name"}</label>
-                      <input required value={formData.ownerName} onChange={e => setFormData({ ...formData, ownerName: sanitizeNameOnChange(e.target.value) })} className="w-full rounded-lg border border-slate-200 bg-slate-50/50 p-2.5 font-semibold text-sm text-slate-900 focus:bg-white focus:border-emerald-500 transition-all outline-none placeholder:text-slate-300" placeholder="e.g. John Doe" />
+                      <label className="text-[10.5px] font-bold text-slate-400 ml-1">{isBusiness ? "Owner Full Name" : "Your Full Name"}</label>
+                      <input required value={formData.ownerName} onChange={e => setFormData({ ...formData, ownerName: sanitizeNameOnChange(e.target.value) })} className="w-full rounded-lg border border-slate-200 bg-slate-50/50 p-2.5 font-semibold text-sm text-slate-900 focus:bg-white focus:border-blue-500 transition-all outline-none placeholder:text-slate-300" placeholder="e.g. John Doe" />
                     </div>
                     <div className="space-y-1.5">
                       <div className="flex items-center justify-between ml-1">
-                        <label className="text-[9px] font-bold text-slate-400 uppercase tracking-[0.15em]">Email Address</label>
+                        <label className="text-[10.5px] font-bold text-slate-400">Email Address</label>
                         {formData.email && !verificationStatus.email && validateEmail(formData.email) && (
-                          <button type="button" onClick={handleSendEmailOtp} disabled={verifying.email || showEmailOtpField} className="text-[10px] font-black text-emerald-700 bg-emerald-50 px-2 py-1 rounded-md uppercase hover:bg-emerald-100 transition-colors flex items-center gap-1 shadow-sm disabled:opacity-50">
+                          <button type="button" onClick={handleSendEmailOtp} disabled={verifying.email || showEmailOtpField} className="text-[11px] font-semibold text-blue-700 bg-blue-50 px-2 py-1 rounded-md hover:bg-blue-100 transition-colors flex items-center gap-1 shadow-sm disabled:opacity-50">
                             {verifying.email ? <Loader2 className="h-3 w-3 animate-spin" /> : "Verify Email"}
                           </button>
                         )}
-                        {verificationStatus.email && <span className="text-[9px] font-bold text-emerald-500 flex items-center gap-1"><CheckCircle className="h-3 w-3" /> Verified</span>}
+                        {verificationStatus.email && <span className="text-[10.5px] font-bold text-emerald-500 flex items-center gap-1"><CheckCircle className="h-3 w-3" /> Verified</span>}
                       </div>
-                      <input type="email" disabled={verificationStatus.email || showEmailOtpField} value={formData.email} onChange={e => setFormData({ ...formData, email: sanitizeEmail(e.target.value) })} className="w-full rounded-lg border border-slate-200 bg-slate-50/50 p-2.5 font-semibold text-sm text-slate-900 focus:bg-white focus:border-emerald-500 transition-all outline-none placeholder:text-slate-300 disabled:opacity-70" placeholder="e.g. name@example.com (Optional)" />
+                      <input type="email" disabled={verificationStatus.email || showEmailOtpField} value={formData.email} onChange={e => setFormData({ ...formData, email: sanitizeEmail(e.target.value) })} className="w-full rounded-lg border border-slate-200 bg-slate-50/50 p-2.5 font-semibold text-sm text-slate-900 focus:bg-white focus:border-blue-500 transition-all outline-none placeholder:text-slate-300 disabled:opacity-70" placeholder="e.g. name@example.com (Optional)" />
                       
                       {showEmailOtpField && !verificationStatus.email && (
                         <div className="space-y-2 mt-2">
                           <div className="flex items-center justify-between">
-                            <span className="text-[10px] font-bold text-slate-500">OTP sent to email.</span>
+                            <span className="text-[12.5px] text-slate-500">OTP sent to email.</span>
                             <button type="button" onClick={() => {
                               setShowEmailOtpField(false);
                               setEmailOtp("");
-                            }} className="text-[10px] font-bold text-emerald-600 hover:text-emerald-700 hover:underline transition-colors">
+                            }} className="text-[11px] font-bold text-blue-600 hover:text-blue-700 hover:underline transition-colors">
                               Edit Email
                             </button>
                           </div>
                           <div className="flex items-center gap-2">
-                            <input type="text" maxLength="6" value={emailOtp} onChange={e => setEmailOtp(e.target.value.replace(/\D/g, ''))} className="w-full rounded-lg border border-slate-200 bg-emerald-50/30 p-2.5 font-bold text-sm text-center tracking-widest text-emerald-900 focus:bg-white focus:border-emerald-500 transition-all outline-none" placeholder="OTP" />
-                            <button type="button" onClick={handleVerifyEmailOtp} disabled={verifying.email || emailOtp.length < 6} className="px-4 py-2.5 bg-emerald-600 text-white rounded-lg text-sm font-bold shadow-md hover:bg-emerald-700 transition-colors disabled:opacity-50">
+                            <input type="text" maxLength="6" value={emailOtp} onChange={e => setEmailOtp(e.target.value.replace(/\D/g, ''))} className="w-full rounded-lg border border-slate-200 bg-blue-50/30 p-2.5 font-bold text-sm text-center text-blue-900 focus:bg-white focus:border-blue-500 transition-all outline-none" placeholder="OTP" />
+                            <button type="button" onClick={handleVerifyEmailOtp} disabled={verifying.email || emailOtp.length < 6} className="px-4 py-2.5 bg-blue-600 text-white rounded-lg text-sm font-bold shadow-md hover:bg-blue-700 transition-colors disabled:opacity-50">
                               Submit
                             </button>
                           </div>
@@ -1218,40 +1218,40 @@ const ProviderRegister = () => {
                     </div>
                     {isBusiness && (
                     <div className="space-y-1.5 md:col-span-2">
-                      <label className="text-[9px] font-bold text-slate-400 uppercase tracking-[0.15em] ml-1">Business Name</label>
-                      <input required value={formData.shopName} onChange={e => setFormData({ ...formData, shopName: e.target.value.replace(/[^a-zA-Z0-9 ]/g, '') })} className="w-full rounded-lg border border-slate-200 bg-slate-50/50 p-2.5 font-semibold text-sm text-slate-900 focus:bg-white focus:border-emerald-500 transition-all outline-none placeholder:text-slate-300" placeholder="e.g. Sharma Experts" />
+                      <label className="text-[10.5px] font-bold text-slate-400 ml-1">Business Name</label>
+                      <input required value={formData.shopName} onChange={e => setFormData({ ...formData, shopName: e.target.value.replace(/[^a-zA-Z0-9 ]/g, '') })} className="w-full rounded-lg border border-slate-200 bg-slate-50/50 p-2.5 font-semibold text-sm text-slate-900 focus:bg-white focus:border-blue-500 transition-all outline-none placeholder:text-slate-300" placeholder="e.g. Sharma Experts" />
                     </div>
                     )}
                   </div>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                     <div className="space-y-1.5">
                       <div className="flex items-center justify-between ml-1">
-                        <label className="text-[9px] font-bold text-slate-400 uppercase tracking-[0.15em]">Aadhaar</label>
+                        <label className="text-[10.5px] font-bold text-slate-400">Aadhaar</label>
                         {!verificationStatus.aadhaar && (
-                          <button type="button" onClick={handleInitiateOKYC} disabled={verifying.aadhaar || formData.kycAadhaar.length !== 12 || aadhaarSessionId !== ""} className="text-[10px] font-black text-emerald-700 bg-emerald-50 px-2 py-1 rounded-md uppercase hover:bg-emerald-100 transition-colors flex items-center gap-1 shadow-sm disabled:opacity-50">
+                          <button type="button" onClick={handleInitiateOKYC} disabled={verifying.aadhaar || formData.kycAadhaar.length !== 12 || aadhaarSessionId !== ""} className="text-[11px] font-semibold text-blue-700 bg-blue-50 px-2 py-1 rounded-md hover:bg-blue-100 transition-colors flex items-center gap-1 shadow-sm disabled:opacity-50">
                             {verifying.aadhaar ? <Loader2 className="h-3 w-3 animate-spin" /> : "Send Aadhaar OTP"}
                           </button>
                         )}
-                        {verificationStatus.aadhaar && <span className="text-[9px] font-bold text-emerald-500 flex items-center gap-1"><CheckCircle className="h-3 w-3" /> Verified</span>}
+                        {verificationStatus.aadhaar && <span className="text-[10.5px] font-bold text-emerald-500 flex items-center gap-1"><CheckCircle className="h-3 w-3" /> Verified</span>}
                       </div>
                       <input maxLength="12" disabled={verificationStatus.aadhaar || !!aadhaarSessionId} value={formData.kycAadhaar} onChange={e => {
                         setFormData({ ...formData, kycAadhaar: e.target.value.replace(/\D/g, '') });
-                      }} className="w-full rounded-lg border border-slate-200 bg-slate-50/50 p-2.5 font-semibold text-sm text-slate-900 focus:bg-white focus:border-emerald-500 transition-all outline-none placeholder:text-slate-300 disabled:opacity-70" placeholder="12-Digit Aadhaar No" />
+                      }} className="w-full rounded-lg border border-slate-200 bg-slate-50/50 p-2.5 font-semibold text-sm text-slate-900 focus:bg-white focus:border-blue-500 transition-all outline-none placeholder:text-slate-300 disabled:opacity-70" placeholder="12-Digit Aadhaar No" />
                       
                       {aadhaarSessionId && !verificationStatus.aadhaar && (
                         <div className="space-y-2 mt-2">
                           <div className="flex items-center justify-between">
-                            <span className="text-[10px] font-bold text-slate-500">Aadhaar locked for verification.</span>
+                            <span className="text-[12.5px] text-slate-500">Aadhaar locked for verification.</span>
                             <button type="button" onClick={() => {
                               setAadhaarSessionId("");
                               setAadhaarOtp("");
-                            }} className="text-[10px] font-bold text-emerald-600 hover:text-emerald-700 hover:underline transition-colors">
+                            }} className="text-[11px] font-bold text-blue-600 hover:text-blue-700 hover:underline transition-colors">
                               Edit Aadhaar Number
                             </button>
                           </div>
                           <div className="flex items-center gap-2">
-                            <input type="text" maxLength="6" value={aadhaarOtp} onChange={e => setAadhaarOtp(e.target.value.replace(/\D/g, ''))} className="w-full rounded-lg border border-slate-200 bg-emerald-50/30 p-2.5 font-bold text-sm text-center tracking-widest text-emerald-900 focus:bg-white focus:border-emerald-500 transition-all outline-none" placeholder="OTP" />
-                            <button type="button" onClick={handleVerifyOKYC} disabled={verifying.aadhaar || aadhaarOtp.length < 6} className="px-4 py-2.5 bg-emerald-600 text-white rounded-lg text-sm font-bold shadow-md hover:bg-emerald-700 transition-colors disabled:opacity-50">
+                            <input type="text" maxLength="6" value={aadhaarOtp} onChange={e => setAadhaarOtp(e.target.value.replace(/\D/g, ''))} className="w-full rounded-lg border border-slate-200 bg-blue-50/30 p-2.5 font-bold text-sm text-center text-blue-900 focus:bg-white focus:border-blue-500 transition-all outline-none" placeholder="OTP" />
+                            <button type="button" onClick={handleVerifyOKYC} disabled={verifying.aadhaar || aadhaarOtp.length < 6} className="px-4 py-2.5 bg-blue-600 text-white rounded-lg text-sm font-bold shadow-md hover:bg-blue-700 transition-colors disabled:opacity-50">
                               Submit
                             </button>
                           </div>
@@ -1260,15 +1260,15 @@ const ProviderRegister = () => {
                     </div>
                     <div className="space-y-1.5">
                       <div className="flex items-center justify-between ml-1">
-                        <label className="text-[9px] font-bold text-slate-400 uppercase tracking-[0.15em]">PAN Number</label>
+                        <label className="text-[10.5px] font-bold text-slate-400">PAN Number</label>
                         {!verificationStatus.pan && (
-                          <button type="button" onClick={handleVerifyPAN} disabled={verifying.pan || !/^[A-Z]{5}[0-9]{4}[A-Z]{1}$/.test(formData.kycPanNumber)} className="text-[10px] font-black text-emerald-700 bg-emerald-50 px-2 py-1 rounded-md uppercase hover:bg-emerald-100 transition-colors flex items-center gap-1 shadow-sm disabled:opacity-50">
+                          <button type="button" onClick={handleVerifyPAN} disabled={verifying.pan || !/^[A-Z]{5}[0-9]{4}[A-Z]{1}$/.test(formData.kycPanNumber)} className="text-[11px] font-semibold text-blue-700 bg-blue-50 px-2 py-1 rounded-md hover:bg-blue-100 transition-colors flex items-center gap-1 shadow-sm disabled:opacity-50">
                             {verifying.pan ? <Loader2 className="h-3 w-3 animate-spin" /> : "Verify PAN"}
                           </button>
                         )}
-                        {verificationStatus.pan && <span className="text-[9px] font-bold text-emerald-500 flex items-center gap-1"><CheckCircle className="h-3 w-3" /> Verified</span>}
+                        {verificationStatus.pan && <span className="text-[10.5px] font-bold text-emerald-500 flex items-center gap-1"><CheckCircle className="h-3 w-3" /> Verified</span>}
                       </div>
-                      <input maxLength="10" disabled={verificationStatus.pan} value={formData.kycPanNumber} onChange={e => setFormData({ ...formData, kycPanNumber: e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '') })} className="w-full rounded-lg border border-slate-200 bg-slate-50/50 p-2.5 font-semibold text-sm text-slate-900 focus:bg-white focus:border-emerald-500 transition-all outline-none uppercase placeholder:text-slate-300 disabled:opacity-70" placeholder="PAN Number" />
+                      <input maxLength="10" disabled={verificationStatus.pan} value={formData.kycPanNumber} onChange={e => setFormData({ ...formData, kycPanNumber: e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '') })} className="w-full rounded-lg border border-slate-200 bg-slate-50/50 p-2.5 font-semibold text-sm text-slate-900 focus:bg-white focus:border-blue-500 transition-all outline-none uppercase placeholder:text-slate-300 disabled:opacity-70" placeholder="PAN Number" />
                     </div>
                   </div>
 
@@ -1276,62 +1276,62 @@ const ProviderRegister = () => {
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                     <div className="space-y-1.5">
                       <div className="flex items-center justify-between ml-1">
-                        <label className="text-[9px] font-bold text-slate-400 uppercase tracking-[0.15em]">GST Number (Opt)</label>
+                        <label className="text-[10.5px] font-bold text-slate-400">GST Number (Opt)</label>
                         {!verificationStatus.gst && formData.gst.length === 15 && (
-                          <button type="button" onClick={handleVerifyGST} disabled={verifying.gst} className="text-[10px] font-black text-emerald-700 bg-emerald-50 px-2 py-1 rounded-md uppercase hover:bg-emerald-100 transition-colors flex items-center gap-1 shadow-sm">
+                          <button type="button" onClick={handleVerifyGST} disabled={verifying.gst} className="text-[11px] font-semibold text-blue-700 bg-blue-50 px-2 py-1 rounded-md hover:bg-blue-100 transition-colors flex items-center gap-1 shadow-sm">
                             {verifying.gst ? <Loader2 className="h-3 w-3 animate-spin" /> : "Verify GST"}
                           </button>
                         )}
-                        {verificationStatus.gst && <span className="text-[9px] font-bold text-emerald-500 flex items-center gap-1"><CheckCircle className="h-3 w-3" /> Verified</span>}
+                        {verificationStatus.gst && <span className="text-[10.5px] font-bold text-emerald-500 flex items-center gap-1"><CheckCircle className="h-3 w-3" /> Verified</span>}
                       </div>
-                      <input maxLength="15" disabled={verificationStatus.gst} value={formData.gst} onChange={e => setFormData({ ...formData, gst: e.target.value.toUpperCase() })} className="w-full rounded-lg border border-slate-200 bg-slate-50/50 p-2.5 font-semibold text-sm text-slate-900 focus:bg-white focus:border-emerald-500 transition-all outline-none uppercase placeholder:text-slate-300 disabled:opacity-70" placeholder="GST" />
+                      <input maxLength="15" disabled={verificationStatus.gst} value={formData.gst} onChange={e => setFormData({ ...formData, gst: e.target.value.toUpperCase() })} className="w-full rounded-lg border border-slate-200 bg-slate-50/50 p-2.5 font-semibold text-sm text-slate-900 focus:bg-white focus:border-blue-500 transition-all outline-none uppercase placeholder:text-slate-300 disabled:opacity-70" placeholder="GST" />
                     </div>
                   </div>
                   )}
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
-                    <label className="flex items-center gap-3 p-3 rounded-xl border border-slate-200 bg-slate-50/50 cursor-pointer hover:border-emerald-500 transition-colors">
+                    <label className="flex items-center gap-3 p-3 rounded-xl border border-slate-200 bg-slate-50/50 cursor-pointer hover:border-blue-500 transition-colors">
                       <input type="checkbox" checked={formData.serviceModes?.includes("home") || false} onChange={e => {
                         const newModes = e.target.checked 
                           ? [...(formData.serviceModes || []), "home"] 
                           : (formData.serviceModes || []).filter(m => m !== "home");
                         setFormData({ ...formData, serviceModes: newModes });
-                      }} className="h-4 w-4 rounded text-emerald-600 focus:ring-emerald-500" />
+                      }} className="h-4 w-4 rounded text-blue-600 focus:ring-blue-500" />
                       <div className="flex flex-col">
                         <span className="text-xs font-bold text-slate-800">Home Service</span>
-                        <span className="text-[9px] font-medium text-slate-500">I can visit customer's location</span>
+                        <span className="text-[10.5px] font-medium text-slate-500">I can visit customer's location</span>
                       </div>
                     </label>
-                    <label className="flex items-center gap-3 p-3 rounded-xl border border-slate-200 bg-slate-50/50 cursor-pointer hover:border-emerald-500 transition-colors">
+                    <label className="flex items-center gap-3 p-3 rounded-xl border border-slate-200 bg-slate-50/50 cursor-pointer hover:border-blue-500 transition-colors">
                       <input type="checkbox" checked={formData.serviceModes?.includes("shop") || false} onChange={e => {
                         const newModes = e.target.checked 
                           ? [...(formData.serviceModes || []), "shop"] 
                           : (formData.serviceModes || []).filter(m => m !== "shop");
                         setFormData({ ...formData, serviceModes: newModes });
-                      }} className="h-4 w-4 rounded text-emerald-600 focus:ring-emerald-500" />
+                      }} className="h-4 w-4 rounded text-blue-600 focus:ring-blue-500" />
                       <div className="flex flex-col">
                         <span className="text-xs font-bold text-slate-800">Shop Service</span>
-                        <span className="text-[9px] font-medium text-slate-500">Customers visit my shop</span>
+                        <span className="text-[10.5px] font-medium text-slate-500">Customers visit my shop</span>
                       </div>
                     </label>
                   </div>
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
-                    <label className="flex items-center gap-3 p-3 rounded-xl border border-slate-200 bg-slate-50/50 cursor-pointer hover:border-emerald-500 transition-colors">
-                      <input type="checkbox" checked={formData.is24x7 || false} onChange={e => setFormData({ ...formData, is24x7: e.target.checked })} className="h-4 w-4 rounded text-emerald-600 focus:ring-emerald-500" />
+                    <label className="flex items-center gap-3 p-3 rounded-xl border border-slate-200 bg-slate-50/50 cursor-pointer hover:border-blue-500 transition-colors">
+                      <input type="checkbox" checked={formData.is24x7 || false} onChange={e => setFormData({ ...formData, is24x7: e.target.checked })} className="h-4 w-4 rounded text-blue-600 focus:ring-blue-500" />
                       <div className="flex flex-col">
                         <span className="text-xs font-bold text-slate-800">24/7 Services</span>
-                        <span className="text-[9px] font-medium text-slate-500">I am available round the clock</span>
+                        <span className="text-[10.5px] font-medium text-slate-500">I am available round the clock</span>
                       </div>
                     </label>
                   </div>
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div className="space-y-1.5 group">
-                      <label className="text-[9px] font-bold text-slate-400 uppercase tracking-[0.15em] ml-1">Create Password</label>
+                      <label className="text-[10.5px] font-bold text-slate-400 ml-1">Create Password</label>
                       <div className="relative">
-                        <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-300 group-focus-within:text-emerald-500 transition-colors" />
-                        <input type={showPassword ? "text" : "password"} required maxLength="24" value={formData.password} onChange={e => setFormData({ ...formData, password: e.target.value })} className="w-full rounded-lg border border-slate-200 bg-slate-50/50 py-2.5 pl-10 pr-10 font-bold text-sm text-slate-900 focus:bg-white focus:border-emerald-500 transition-all outline-none placeholder:text-slate-300" placeholder="Password" />
+                        <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-300 group-focus-within:text-blue-500 transition-colors" />
+                        <input type={showPassword ? "text" : "password"} required maxLength="24" value={formData.password} onChange={e => setFormData({ ...formData, password: e.target.value })} className="w-full rounded-lg border border-slate-200 bg-slate-50/50 py-2.5 pl-10 pr-10 font-bold text-sm text-slate-900 focus:bg-white focus:border-blue-500 transition-all outline-none placeholder:text-slate-300" placeholder="Password" />
                         <button
                           type="button"
                           onClick={(e) => {
@@ -1339,7 +1339,7 @@ const ProviderRegister = () => {
                             e.stopPropagation();
                             setShowPassword((prev) => !prev);
                           }}
-                          className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-emerald-600 focus:outline-none z-10 p-2 cursor-pointer"
+                          className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-blue-600 focus:outline-none z-10 p-2 cursor-pointer"
                         >
                           {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                         </button>
@@ -1347,10 +1347,10 @@ const ProviderRegister = () => {
                     </div>
 
                     <div className="space-y-1.5 group">
-                      <label className="text-[9px] font-bold text-slate-400 uppercase tracking-[0.15em] ml-1">Confirm Password</label>
+                      <label className="text-[10.5px] font-bold text-slate-400 ml-1">Confirm Password</label>
                       <div className="relative">
-                        <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-300 group-focus-within:text-emerald-500 transition-colors" />
-                        <input type={showConfirmPassword ? "text" : "password"} required maxLength="24" value={formData.confirmPassword} onChange={e => setFormData({ ...formData, confirmPassword: e.target.value })} className="w-full rounded-lg border border-slate-200 bg-slate-50/50 py-2.5 pl-10 pr-10 font-bold text-sm text-slate-900 focus:bg-white focus:border-emerald-500 transition-all outline-none placeholder:text-slate-300" placeholder="Confirm Password" />
+                        <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-300 group-focus-within:text-blue-500 transition-colors" />
+                        <input type={showConfirmPassword ? "text" : "password"} required maxLength="24" value={formData.confirmPassword} onChange={e => setFormData({ ...formData, confirmPassword: e.target.value })} className="w-full rounded-lg border border-slate-200 bg-slate-50/50 py-2.5 pl-10 pr-10 font-bold text-sm text-slate-900 focus:bg-white focus:border-blue-500 transition-all outline-none placeholder:text-slate-300" placeholder="Confirm Password" />
                         <button
                           type="button"
                           onClick={(e) => {
@@ -1358,7 +1358,7 @@ const ProviderRegister = () => {
                             e.stopPropagation();
                             setShowConfirmPassword((prev) => !prev);
                           }}
-                          className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-emerald-600 focus:outline-none z-10 p-2 cursor-pointer"
+                          className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-blue-600 focus:outline-none z-10 p-2 cursor-pointer"
                         >
                           {showConfirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                         </button>
@@ -1367,24 +1367,24 @@ const ProviderRegister = () => {
                   </div>
 
                   <div className="pt-2 space-y-4">
-                    <label className="text-[10px] font-bold text-slate-400 uppercase tracking-[0.15em] ml-1">Document Evidence</label>
+                    <label className="text-[13px] font-medium text-slate-700">Document Evidence</label>
                     <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
                       {['kycAadhaarPhoto', 'kycAadhaarBackPhoto', 'kycPanPhoto'].map(type => (
-                        <label key={type} className={`relative group flex flex-col items-center justify-center h-24 rounded-lg border-2 border-dashed transition-all cursor-pointer overflow-hidden ${formData[type] ? 'border-emerald-500 bg-emerald-50' : 'border-slate-200 hover:bg-slate-50 hover:border-emerald-200'}`}>
+                        <label key={type} className={`relative group flex flex-col items-center justify-center h-24 rounded-lg border-2 border-dashed transition-all cursor-pointer overflow-hidden ${formData[type] ? 'border-blue-500 bg-blue-50' : 'border-slate-200 hover:bg-slate-50 hover:border-blue-200'}`}>
                           <input type="file" accept="image/*" className="hidden" onChange={e => handleFileUpload(e, type)} />
                           {formData[type] ? (
                             <img src={formData[type]} className="h-full w-full object-cover" />
                           ) : (
                             <div className="flex flex-col items-center space-y-2 text-center p-2">
-                              {uploadingDoc === type ? <Loader2 className="h-6 w-6 animate-spin text-emerald-500" /> : <Upload className="h-6 w-6 text-slate-300 group-hover:text-emerald-500 transition-colors" />}
-                              <span className="text-[8px] font-bold uppercase text-slate-400 group-hover:text-emerald-600 transition-colors">
+                              {uploadingDoc === type ? <Loader2 className="h-6 w-6 animate-spin text-blue-500" /> : <Upload className="h-6 w-6 text-slate-300 group-hover:text-blue-500 transition-colors" />}
+                              <span className="text-[10.5px] font-bold text-slate-400 group-hover:text-blue-600 transition-colors">
                                 {type === 'kycAadhaarPhoto' ? 'Aadh-Front' : type === 'kycAadhaarBackPhoto' ? 'Aadh-Back' : 'PAN Card'}
                               </span>
                             </div>
                           )}
                           {formData[type] && uploadingDoc !== type && (
                             <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center gap-2">
-                              <span className="text-[10px] text-white font-bold">Change Image</span>
+                              <span className="text-[11px] text-white font-bold">Change Image</span>
                               <button
                                 type="button"
                                 onClick={(e) => {
@@ -1392,7 +1392,7 @@ const ProviderRegister = () => {
                                   e.stopPropagation();
                                   setFormData(prev => ({ ...prev, [type]: '' }));
                                 }}
-                                className="px-3 py-1.5 bg-rose-500 hover:bg-rose-600 text-white text-[10px] font-bold rounded-md z-10 shadow-sm transition-colors"
+                                className="px-3 py-1.5 bg-rose-500 hover:bg-rose-600 text-white text-[11px] font-bold rounded-md z-10 shadow-sm transition-colors"
                               >
                                 Remove
                               </button>
@@ -1405,8 +1405,8 @@ const ProviderRegister = () => {
 
                   <div className="pt-4 border-t border-slate-100 space-y-4">
                     <div className="flex items-center justify-between px-1">
-                      <label className="text-[10px] font-bold text-slate-400 uppercase tracking-[0.15em]">Business Address</label>
-                      <button type="button" disabled={isFetchingLocation} onClick={fetchLocation} className="text-[10px] font-bold text-emerald-600 uppercase hover:underline flex items-center gap-1 disabled:opacity-50 disabled:hover:no-underline cursor-pointer">
+                      <label className="text-[11px] font-bold text-slate-400">Business Address</label>
+                      <button type="button" disabled={isFetchingLocation} onClick={fetchLocation} className="text-[11px] font-bold text-blue-600 hover:underline flex items-center gap-1 disabled:opacity-50 disabled:hover:no-underline cursor-pointer">
                         {isFetchingLocation ? <Loader2 className="h-3 w-3 animate-spin" /> : <MapPin className="h-3 w-3" />}
                         {isFetchingLocation ? "Locating..." : "Auto-Locate"}
                       </button>
@@ -1431,7 +1431,7 @@ const ProviderRegister = () => {
                       />
                     </div>
                     <div>
-                      <label className="mb-1 block px-1 text-[10px] font-bold uppercase tracking-[0.15em] text-slate-400">PIN Code</label>
+                      <label className="mb-1 block px-1 text-[11px] font-bold text-slate-400">PIN Code</label>
                       <input
                         type="text"
                         inputMode="numeric"
@@ -1441,24 +1441,24 @@ const ProviderRegister = () => {
                         placeholder="6-digit PIN code"
                         value={formData.pincode || ""}
                         onChange={e => { const v = e.target.value.replace(/\D/g, "").slice(0, 6); setFormData(prev => ({ ...prev, pincode: v })); }}
-                        className="w-full rounded-lg border border-slate-200 bg-slate-50/50 p-2.5 font-semibold text-xs tracking-widest text-slate-900 placeholder:text-slate-300 placeholder:tracking-normal outline-none focus:bg-white focus:border-emerald-500"
+                        className="w-full rounded-lg border border-slate-200 bg-slate-50/50 p-2.5 font-semibold text-xs text-slate-900 placeholder:text-slate-300 placeholder:tracking-normal outline-none focus:bg-white focus:border-blue-500"
                       />
                     </div>
                     <textarea
                       required
                       value={formData.address}
                       onChange={e => setFormData(prev => ({ ...prev, address: e.target.value }))}
-                      className="w-full rounded-lg border border-slate-200 bg-slate-50/50 p-2.5 font-semibold text-xs text-slate-900 min-h-[80px] outline-none focus:bg-white focus:border-emerald-500 transition-all placeholder:text-slate-300"
+                      className="w-full rounded-lg border border-slate-200 bg-slate-50/50 p-2.5 font-semibold text-xs text-slate-900 min-h-[80px] outline-none focus:bg-white focus:border-blue-500 transition-all placeholder:text-slate-300"
                       placeholder="Full physical address..."
                     />
                   </div>
                 </div>
 
                 <div className="space-y-4">
-                  <button type="submit" disabled={!!uploadingDoc} className="w-full h-12 rounded-lg bg-slate-900 text-white font-bold transition-all hover:bg-slate-800 active:scale-[0.98] disabled:opacity-50 shadow-xl shadow-slate-900/10 uppercase tracking-widest text-xs">
+                  <button type="submit" disabled={!!uploadingDoc} className="w-full h-12 rounded-lg bg-blue-600 text-white font-bold transition-all hover:bg-blue-700 active:scale-[0.98] disabled:opacity-50 shadow-sm text-xs">
                     {uploadingDoc ? 'Securing Media...' : 'Finalize Profile'}
                   </button>
-                  <button type="button" onClick={() => setStep(4)} className="w-full text-xs font-bold text-slate-400 uppercase tracking-widest hover:text-slate-600 transition-colors">Previous Step</button>
+                  <button type="button" onClick={() => setStep(4)} className="w-full text-xs font-bold text-slate-400 hover:text-slate-600 transition-colors">Previous Step</button>
                 </div>
               </motion.form>
             )}
@@ -1475,7 +1475,7 @@ const ProviderRegister = () => {
                   <motion.div
                     initial={{ rotate: 10 }}
                     animate={{ rotate: 0 }}
-                    className={`w-full h-full rounded-2xl border-4 border-dashed flex items-center justify-center bg-slate-50 overflow-hidden relative shadow-inner ${formData.profileImage ? 'border-emerald-500 bg-white' : 'border-slate-200'}`}
+                    className={`w-full h-full rounded-2xl border-4 border-dashed flex items-center justify-center bg-slate-50 overflow-hidden relative shadow-inner ${formData.profileImage ? 'border-blue-500 bg-white' : 'border-slate-200'}`}
                   >
                     {isCameraOpen ? (
                       <video ref={videoRef} autoPlay playsInline muted className="w-full h-full object-cover -scale-x-100" />
@@ -1484,7 +1484,7 @@ const ProviderRegister = () => {
                     ) : (
                       <div className="flex flex-col items-center space-y-3">
                         <User className="h-16 w-16 text-slate-200" />
-                        <span className="text-[10px] font-bold text-slate-400 uppercase">Selfie</span>
+                        <span className="text-[11px] font-bold text-slate-400">Selfie</span>
                       </div>
                     )}
                   </motion.div>
@@ -1496,7 +1496,7 @@ const ProviderRegister = () => {
                     disabled={uploadingDoc === 'profileImage' || (isCameraOpen && !cameraReady)}
                     className="absolute -bottom-4 -right-4 h-14 w-14 bg-slate-950 rounded-xl flex items-center justify-center text-white cursor-pointer shadow-2xl border-4 border-white transition-all hover:scale-110 active:scale-90 active:rotate-12 group"
                   >
-                    {uploadingDoc === 'profileImage' ? <Loader2 className="h-6 w-6 animate-spin" /> : isCameraOpen ? <CheckCircle className="h-6 w-6 text-emerald-400" /> : <Camera className="h-6 w-6 group-hover:text-emerald-400 transition-colors" />}
+                    {uploadingDoc === 'profileImage' ? <Loader2 className="h-6 w-6 animate-spin" /> : isCameraOpen ? <CheckCircle className="h-6 w-6 text-emerald-400" /> : <Camera className="h-6 w-6 group-hover:text-blue-400 transition-colors" />}
                   </button>
 
                   {/* Fallback File Input (Hidden) */}
@@ -1523,11 +1523,11 @@ const ProviderRegister = () => {
                   <button
                     onClick={() => setStep(7)}
                     disabled={!formData.profileImage}
-                    className="w-full h-12 rounded-lg bg-slate-900 text-white font-bold transition-all hover:bg-slate-800 active:scale-[0.98] disabled:opacity-50 shadow-xl shadow-slate-900/10 uppercase tracking-widest text-xs"
+                    className="w-full h-12 rounded-lg bg-blue-600 text-white font-bold transition-all hover:bg-blue-700 active:scale-[0.98] disabled:opacity-50 shadow-sm text-xs"
                   >
                     Save & Continue
                   </button>
-                  <button onClick={() => setStep(5)} className="text-xs font-bold text-slate-400 uppercase tracking-widest hover:text-slate-600 transition-colors">Information Review</button>
+                  <button onClick={() => setStep(5)} className="text-xs font-bold text-slate-400 hover:text-slate-600 transition-colors">Information Review</button>
                 </div>
               </motion.div>
             )}
@@ -1555,19 +1555,19 @@ const ProviderRegister = () => {
                       key={type.id}
                       onClick={() => setFormData({ ...formData, registrationType: type.id, referredBy: "" })}
                       className={`flex items-center gap-4 p-4 rounded-2xl border transition-all text-left group ${formData.registrationType === type.id
-                        ? 'border-emerald-500 bg-emerald-50/50 shadow-sm'
-                        : 'border-slate-100 bg-slate-50/30 hover:bg-white hover:border-emerald-200'
+                        ? 'border-blue-500 bg-blue-50/50 shadow-sm'
+                        : 'border-slate-100 bg-slate-50/30 hover:bg-white hover:border-blue-200'
                         }`}
                     >
-                      <div className={`h-10 w-10 rounded-xl flex items-center justify-center transition-all ${formData.registrationType === type.id ? 'bg-emerald-600 text-white shadow-lg shadow-emerald-600/20' : 'bg-white text-slate-300 border border-slate-100'
+                      <div className={`h-10 w-10 rounded-xl flex items-center justify-center transition-all ${formData.registrationType === type.id ? 'bg-blue-600 text-white shadow-sm' : 'bg-white text-slate-300 border border-slate-100'
                         }`}>
                         <type.icon className="h-5 w-5" />
                       </div>
                       <div className="flex-1">
-                        <p className={`text-sm font-bold tracking-tight ${formData.registrationType === type.id ? 'text-emerald-900' : 'text-slate-700'}`}>{type.label}</p>
-                        <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{type.tag}</p>
+                        <p className={`text-sm font-bold tracking-tight ${formData.registrationType === type.id ? 'text-blue-900' : 'text-slate-700'}`}>{type.label}</p>
+                        <p className="text-[11px] font-bold text-slate-400">{type.tag}</p>
                       </div>
-                      <div className={`h-5 w-5 rounded-full border-2 flex items-center justify-center transition-all ${formData.registrationType === type.id ? 'border-emerald-500 bg-emerald-500 text-white' : 'border-slate-200'
+                      <div className={`h-5 w-5 rounded-full border-2 flex items-center justify-center transition-all ${formData.registrationType === type.id ? 'border-blue-500 bg-blue-500 text-white' : 'border-slate-200'
                         }`}>
                         {formData.registrationType === type.id && <CheckCircle className="h-3 w-3" />}
                       </div>
@@ -1584,8 +1584,8 @@ const ProviderRegister = () => {
                       className="bg-slate-900 rounded-2xl p-6 text-white space-y-4 shadow-2xl"
                     >
                       <div className="space-y-1">
-                        <h4 className="text-sm font-bold text-emerald-400 uppercase tracking-widest">Identification Code</h4>
-                        <p className="text-[11px] text-slate-400 italic">Enter the referral or employee ID provided to you.</p>
+                        <h4 className="text-sm font-bold text-blue-400">Identification Code</h4>
+                        <p className="text-[11px] text-slate-400">Enter the referral or employee ID provided to you.</p>
                       </div>
 
                       <div className="relative">
@@ -1593,26 +1593,26 @@ const ProviderRegister = () => {
                           required
                           value={formData.referredBy || ""}
                           onChange={e => setFormData({ ...formData, referredBy: e.target.value.toUpperCase() })}
-                          className="w-full rounded-lg border border-white/10 bg-white/5 py-3 px-4 font-black text-xl text-center tracking-[0.3em] text-emerald-400 focus:bg-white/10 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 outline-none transition-all placeholder:text-white/10"
+                          className="w-full rounded-lg border border-white/10 bg-white/5 py-3 px-4 font-semibold text-xl text-center text-blue-400 focus:bg-white/10 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all placeholder:text-white/10"
                           placeholder="RS____"
                         />
                         {verifyingReferral && (
                           <div className="absolute right-5 top-1/2 -translate-y-1/2">
-                            <Loader2 className="h-5 w-5 animate-spin text-emerald-500" />
+                            <Loader2 className="h-5 w-5 animate-spin text-blue-500" />
                           </div>
                         )}
                       </div>
 
                       {referredByName && (
-                        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex items-center gap-2 bg-emerald-500/10 border border-emerald-500/20 rounded-lg p-3">
+                        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex items-center gap-2 bg-blue-500/10 border border-blue-500/20 rounded-lg p-3">
                           <CheckCircle className="h-4 w-4 text-emerald-400" />
-                          <span className="text-[10px] font-bold text-emerald-50 uppercase">Verified: {referredByName}</span>
+                          <span className="text-[11px] font-bold text-emerald-50">Verified: {referredByName}</span>
                         </motion.div>
                       )}
 
                       <div className="pt-2 flex items-center gap-2 opacity-60">
-                        <Gift className="h-3 w-3 text-emerald-400" />
-                        <span className="text-[10px] font-bold uppercase tracking-wide">3 Services Commission-Free Applied</span>
+                        <Gift className="h-3 w-3 text-blue-400" />
+                        <span className="text-[11px] font-bold">3 Services Commission-Free Applied</span>
                       </div>
                     </motion.div>
                   )}
@@ -1627,12 +1627,12 @@ const ProviderRegister = () => {
                       }
                       setStep(8);
                     }}
-                    className="w-full h-12 rounded-lg bg-slate-900 text-white font-bold transition-all hover:bg-slate-800 active:scale-[0.98] shadow-xl shadow-slate-900/10 flex items-center justify-center gap-3"
+                    className="w-full h-12 rounded-lg bg-blue-600 text-white font-bold transition-all hover:bg-blue-700 active:scale-[0.98] shadow-sm flex items-center justify-center gap-3"
                   >
                     Proceed to Bank Details
                     <ArrowRight className="h-4 w-4" />
                   </button>
-                  <button onClick={() => setStep(6)} className="w-full text-xs font-bold text-slate-400 uppercase tracking-widest hover:text-slate-600 transition-colors">Previous Step</button>
+                  <button onClick={() => setStep(6)} className="w-full text-xs font-bold text-slate-400 hover:text-slate-600 transition-colors">Previous Step</button>
                 </div>
               </motion.div>
             )}
@@ -1652,25 +1652,25 @@ const ProviderRegister = () => {
 
                 <form onSubmit={handleBankSubmit} noValidate className="space-y-5">
                   <div className="space-y-1.5">
-                    <label htmlFor="bank-holder" className="text-[9px] font-bold text-slate-400 uppercase tracking-[0.15em] ml-1">Account Holder Name</label>
+                    <label htmlFor="bank-holder" className="text-[10.5px] font-bold text-slate-400 ml-1">Account Holder Name</label>
                     <input id="bank-holder" disabled={verificationStatus.bank} aria-invalid={!!bankErrors.accountHolderName} value={formData.bankDetails.accountHolderName} onChange={e => setBankField("accountHolderName", sanitizeNameOnChange(e.target.value))} className={`w-full rounded-lg border bg-slate-50/50 p-2.5 font-semibold text-sm text-slate-900 focus:bg-white transition-all outline-none disabled:opacity-70 ${bankErrors.accountHolderName ? "border-red-400 focus:border-red-500" : "border-slate-200 focus:border-emerald-500"}`} placeholder="As per bank records" />
                     {bankErrors.accountHolderName && <p className="ml-1 text-[11px] font-semibold text-red-600">{bankErrors.accountHolderName}</p>}
                   </div>
 
                   <div className="space-y-1.5">
-                    <label htmlFor="bank-account" className="text-[9px] font-bold text-slate-400 uppercase tracking-[0.15em] ml-1">Account Number</label>
+                    <label htmlFor="bank-account" className="text-[10.5px] font-bold text-slate-400 ml-1">Account Number</label>
                     <input id="bank-account" inputMode="numeric" disabled={verificationStatus.bank} aria-invalid={!!bankErrors.accountNumber} maxLength="18" value={formData.bankDetails.accountNumber} onChange={e => setBankField("accountNumber", e.target.value.replace(/\D/g, ''))} className={`w-full rounded-lg border bg-slate-50/50 p-2.5 font-semibold text-sm text-slate-900 focus:bg-white transition-all outline-none disabled:opacity-70 ${bankErrors.accountNumber ? "border-red-400 focus:border-red-500" : "border-slate-200 focus:border-emerald-500"}`} placeholder="Bank Account Number" />
                     {bankErrors.accountNumber && <p className="ml-1 text-[11px] font-semibold text-red-600">{bankErrors.accountNumber}</p>}
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="space-y-1.5">
-                      <label htmlFor="bank-ifsc" className="text-[9px] font-bold text-slate-400 uppercase tracking-[0.15em] ml-1">IFSC Code</label>
+                      <label htmlFor="bank-ifsc" className="text-[10.5px] font-bold text-slate-400 ml-1">IFSC Code</label>
                       <input id="bank-ifsc" disabled={verificationStatus.bank} aria-invalid={!!bankErrors.ifscCode} maxLength="11" value={formData.bankDetails.ifscCode} onChange={e => setBankField("ifscCode", e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''))} className={`uppercase w-full rounded-lg border bg-slate-50/50 p-2.5 font-semibold text-sm text-slate-900 focus:bg-white transition-all outline-none disabled:opacity-70 ${bankErrors.ifscCode ? "border-red-400 focus:border-red-500" : "border-slate-200 focus:border-emerald-500"}`} placeholder="IFSC" />
                       {bankErrors.ifscCode && <p className="ml-1 text-[11px] font-semibold text-red-600">{bankErrors.ifscCode}</p>}
                     </div>
                     <div className="space-y-1.5">
-                      <label htmlFor="bank-name" className="text-[9px] font-bold text-slate-400 uppercase tracking-[0.15em] ml-1">Bank Name</label>
+                      <label htmlFor="bank-name" className="text-[10.5px] font-bold text-slate-400 ml-1">Bank Name</label>
                       <input id="bank-name" disabled={verificationStatus.bank} aria-invalid={!!bankErrors.bankName} value={formData.bankDetails.bankName} onChange={e => setBankField("bankName", e.target.value.replace(/[^a-zA-Z\s]/g, ''))} className={`w-full rounded-lg border bg-slate-50/50 p-2.5 font-semibold text-sm text-slate-900 focus:bg-white transition-all outline-none disabled:opacity-70 ${bankErrors.bankName ? "border-red-400 focus:border-red-500" : "border-slate-200 focus:border-emerald-500"}`} placeholder="Bank Name" />
                       {bankErrors.bankName && <p className="ml-1 text-[11px] font-semibold text-red-600">{bankErrors.bankName}</p>}
                     </div>
@@ -1678,21 +1678,21 @@ const ProviderRegister = () => {
 
                   <div className="pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
                     <div className="flex items-center gap-3">
-                      <div className="h-10 w-10 flex-shrink-0 bg-emerald-50 rounded-full flex items-center justify-center text-emerald-600">
+                      <div className="h-10 w-10 flex-shrink-0 bg-blue-50 rounded-full flex items-center justify-center text-blue-600">
                         <ShieldCheck className="h-5 w-5" />
                       </div>
-                      <p className="text-[10px] font-medium text-slate-500 leading-relaxed uppercase tracking-widest max-w-[200px]">Double check your details. Settlements will be sent to this account weekly.</p>
+                      <p className="text-[12.5px] text-slate-500 leading-relaxed max-w-[200px]">Double check your details. Settlements will be sent to this account weekly.</p>
                     </div>
 
                     {!verificationStatus.bank && (
-                      <button type="button" onClick={handleVerifyBank} disabled={verifying.bank || isLoading} className="flex-shrink-0 bg-emerald-100 text-emerald-700 px-4 py-2 rounded-lg text-[10px] font-bold uppercase tracking-wider hover:bg-emerald-200 transition-colors flex items-center gap-2 disabled:opacity-60">
+                      <button type="button" onClick={handleVerifyBank} disabled={verifying.bank || isLoading} className="flex-shrink-0 bg-blue-100 text-blue-700 px-4 py-2 rounded-lg text-[11px] font-bold hover:bg-blue-200 transition-colors flex items-center gap-2 disabled:opacity-60">
                         {verifying.bank ? <Loader2 className="h-4 w-4 animate-spin" /> : "Verify Account"}
                       </button>
                     )}
                     {verificationStatus.bank && (
-                      <div className="flex-shrink-0 flex items-center gap-1.5 text-emerald-600 bg-emerald-50 px-3 py-1.5 rounded-full border border-emerald-200">
+                      <div className="flex-shrink-0 flex items-center gap-1.5 text-blue-600 bg-blue-50 px-3 py-1.5 rounded-full border border-blue-200">
                         <CheckCircle className="h-4 w-4" />
-                        <span className="text-[10px] font-bold uppercase tracking-wider">Verified</span>
+                        <span className="text-[11px] font-bold">Verified</span>
                       </div>
                     )}
                   </div>
@@ -1705,7 +1705,7 @@ const ProviderRegister = () => {
                     <button
                       type="submit"
                       disabled={isLoading}
-                      className="w-full h-14 rounded-xl bg-slate-900 text-white font-black uppercase tracking-widest text-xs transition-all hover:bg-slate-800 active:scale-[0.98] flex items-center justify-center gap-3 disabled:opacity-60"
+                      className="w-full h-14 rounded-xl bg-blue-600 text-white font-semibold text-xs transition-all hover:bg-blue-700 active:scale-[0.98] flex items-center justify-center gap-3 disabled:opacity-60"
                     >
                       {isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <>Save &amp; Continue <ArrowRight className="h-4 w-4" /></>}
                     </button>
@@ -1715,15 +1715,15 @@ const ProviderRegister = () => {
                       type="button"
                       onClick={handleSkipBank}
                       disabled={isLoading}
-                      className="w-full h-12 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-emerald-700 font-black uppercase tracking-widest text-xs transition-all hover:bg-emerald-100 active:scale-[0.98] flex items-center justify-center gap-2 disabled:opacity-60"
+                      className="w-full h-12 rounded-xl border border-blue-600 bg-blue-50 text-blue-700 font-semibold text-sm transition-all hover:bg-blue-100 active:scale-[0.98] flex items-center justify-center gap-2 disabled:opacity-60"
                     >
                       Skip for Now <ArrowRight className="h-4 w-4" />
                     </button>
-                    <p className="text-center text-[11px] font-medium leading-relaxed text-slate-500">
+                    <p className="text-center text-[12.5px] leading-relaxed text-slate-500">
                       No bank details yet? Add them anytime from <span className="font-bold text-slate-700">Profile → Bank Payout Info</span>. Payouts start once they are added.
                     </p>
 
-                    <button type="button" onClick={() => { setBankErrors({}); setStep(7); }} className="w-full text-[10px] font-black uppercase tracking-widest text-slate-400 hover:text-slate-600 transition-colors">Previous</button>
+                    <button type="button" onClick={() => { setBankErrors({}); setStep(7); }} className="w-full text-[11px] font-semibold text-slate-400 hover:text-slate-600 transition-colors">Previous</button>
                   </div>
                 </form>
               </motion.div>
@@ -1739,14 +1739,14 @@ const ProviderRegister = () => {
                 className="space-y-6 py-2"
               >
                 <div className="relative rounded-2xl bg-slate-950 p-8 text-white shadow-2xl overflow-hidden border border-white/5">
-                  <div className="absolute -top-12 -right-12 h-32 w-32 bg-emerald-500 rounded-full blur-[80px] opacity-20"></div>
-                  <div className="absolute -bottom-12 -left-12 h-32 w-32 bg-emerald-500 rounded-full blur-[60px] opacity-10"></div>
+                  <div className="absolute -top-12 -right-12 h-32 w-32 bg-blue-500 rounded-full blur-[80px] opacity-20"></div>
+                  <div className="absolute -bottom-12 -left-12 h-32 w-32 bg-blue-500 rounded-full blur-[60px] opacity-10"></div>
 
                   <div className="relative space-y-6">
                     <div className="flex items-center justify-between">
-                      <div className="bg-emerald-500/10 border border-emerald-500/30 rounded-full px-3 py-1 flex items-center gap-1.5">
-                        <ShieldCheck className="h-3 w-3 text-emerald-400" />
-                        <span className="text-[9px] font-black uppercase tracking-widest text-emerald-400">Security Verified</span>
+                      <div className="bg-blue-500/10 border border-blue-500/30 rounded-full px-3 py-1 flex items-center gap-1.5">
+                        <ShieldCheck className="h-3 w-3 text-blue-400" />
+                        <span className="text-[10.5px] font-semibold text-emerald-400">Security Verified</span>
                       </div>
                       <div className="h-10 w-10 bg-white/5 border border-white/10 rounded-xl flex items-center justify-center">
                         <CreditCard className="h-5 w-5 text-white/40" />
@@ -1754,13 +1754,13 @@ const ProviderRegister = () => {
                     </div>
 
                     <div className="space-y-1">
-                      <h3 className="text-2xl font-bold tracking-tight">Local Expert <span className="text-emerald-500">Tier</span></h3>
-                      <p className="text-xs text-slate-400 uppercase tracking-widest font-medium">Activation Subscription</p>
+                      <h3 className="text-2xl font-bold tracking-tight">Local Expert <span className="text-blue-500">Tier</span></h3>
+                      <p className="text-xs text-slate-400 font-medium">Activation Subscription</p>
                     </div>
 
                     <div className="flex items-baseline gap-2">
-                      <span className="text-4xl font-black italic">₹{cardConfig.price}</span>
-                      <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">One-Time Fee</span>
+                      <span className="text-4xl font-semibold">₹{cardConfig.price}</span>
+                      <span className="text-[12.5px] text-slate-500">One-Time Fee</span>
                     </div>
 
                     <div className="grid grid-cols-1 gap-3 bg-white/5 rounded-2xl p-5 border border-white/10">
@@ -1771,7 +1771,7 @@ const ProviderRegister = () => {
                       ].map((f, i) => (
                         <div key={i} className="flex items-center gap-3">
                           <CheckCircle className={`h-3 w-3 text-${f.color}`} />
-                          <span className="text-[11px] font-bold text-slate-300 uppercase tracking-tight">{f.text}</span>
+                          <span className="text-[11px] font-bold text-slate-300 tracking-tight">{f.text}</span>
                         </div>
                       ))}
                     </div>
@@ -1782,7 +1782,7 @@ const ProviderRegister = () => {
                   <button
                     type="submit"
                     disabled={isLoading}
-                    className="w-full h-12 rounded-lg bg-emerald-600 text-white font-bold transition-all hover:bg-emerald-500 active:scale-[0.98] disabled:opacity-50 shadow-xl shadow-emerald-500/20 flex items-center justify-center gap-3 relative overflow-hidden group"
+                    className="w-full h-12 rounded-lg bg-blue-600 text-white font-bold transition-all hover:bg-blue-500 active:scale-[0.98] disabled:opacity-50 shadow-sm flex items-center justify-center gap-3 relative overflow-hidden group"
                   >
                     <AnimatePresence mode="wait">
                       {isLoading ? (
@@ -1796,8 +1796,8 @@ const ProviderRegister = () => {
                     </AnimatePresence>
                   </button>
                   <div className="flex flex-col items-center gap-4">
-                    <button type="button" onClick={() => setStep(8)} className="text-xs font-bold text-slate-400 uppercase tracking-widest hover:text-slate-600 transition-colors">Previous</button>
-                    <p className="text-[9px] font-medium text-slate-400 uppercase tracking-[0.2em] flex items-center gap-2">
+                    <button type="button" onClick={() => setStep(8)} className="text-xs font-bold text-slate-400 hover:text-slate-600 transition-colors">Previous</button>
+                    <p className="text-[10.5px] font-medium text-slate-400 flex items-center gap-2">
                       <Lock className="h-3 w-3" /> Encrypted Payment Gateway
                     </p>
                   </div>
@@ -1813,7 +1813,7 @@ const ProviderRegister = () => {
                 className="space-y-8 py-6 text-center"
               >
                 <div className="flex flex-col items-center space-y-4">
-                  <div className="h-24 w-24 bg-emerald-50 rounded-[2.5rem] flex items-center justify-center shadow-lg shadow-emerald-100 border border-emerald-100">
+                  <div className="h-24 w-24 bg-blue-50 rounded-2xl flex items-center justify-center shadow-sm border border-blue-100">
                     <motion.div
                       initial={{ scale: 0 }}
                       animate={{ scale: 1 }}
@@ -1824,15 +1824,15 @@ const ProviderRegister = () => {
                   </div>
                   <div className="space-y-1">
                     <h3 className="text-2xl font-bold text-slate-900 tracking-tight">Application Sent</h3>
-                    <p className="text-xs font-bold text-emerald-600 uppercase tracking-widest">Verification in progress</p>
+                    <p className="text-xs font-bold text-emerald-600">Verification in progress</p>
                   </div>
                 </div>
 
-                <div className="bg-slate-900 rounded-[2rem] p-8 text-white relative overflow-hidden text-left shadow-2xl">
-                  <div className="absolute -top-10 -right-10 h-24 w-24 bg-emerald-500 rounded-full blur-[60px] opacity-20"></div>
-                  <p className="text-[10px] font-bold text-emerald-400 uppercase tracking-widest mb-2 opacity-60">Local Expert Identity Code</p>
-                  <p className="text-4xl font-black font-mono tracking-widest text-emerald-400">{generatedCode}</p>
-                  <p className="text-[9px] text-slate-400 italic mt-4">Save this code for your initial login and support inquiries.</p>
+                <div className="bg-slate-900 rounded-2xl p-8 text-white relative overflow-hidden text-left shadow-2xl">
+                  <div className="absolute -top-10 -right-10 h-24 w-24 bg-blue-500 rounded-full blur-[60px] opacity-20"></div>
+                  <p className="text-[11px] font-bold text-blue-400 mb-2 opacity-60">Local Expert Identity Code</p>
+                  <p className="text-4xl font-semibold font-mono text-blue-400">{generatedCode}</p>
+                  <p className="text-[10.5px] text-slate-400 mt-4">Save this code for your initial login and support inquiries.</p>
                 </div>
 
                 <div className="space-y-4">
@@ -1840,7 +1840,7 @@ const ProviderRegister = () => {
                     Enter Expert Dashboard
                     <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                   </Link>
-                  <p className="text-[10px] text-slate-400 leading-relaxed max-w-[280px] mx-auto uppercase font-bold tracking-wider">Our team will verify your credentials within 24 hours.</p>
+                  <p className="text-[11px] text-slate-400 leading-relaxed max-w-[280px] mx-auto font-bold">Our team will verify your credentials within 24 hours.</p>
                 </div>
               </motion.div>
             )}
@@ -1850,15 +1850,15 @@ const ProviderRegister = () => {
         <div className="mt-6 text-center space-y-2">
           <p className="text-[11px] font-bold text-slate-400">
             Need help with registration?{" "}
-            <Link to="/provider/support" className="text-emerald-600 font-black hover:underline transition-all">
+            <Link to="/provider/support" className="text-blue-600 font-semibold hover:underline transition-all">
               Contact Support
             </Link>
           </p>
-          <p className="text-[10px] font-bold text-slate-400">
+          <p className="text-[11px] font-bold text-slate-400">
             By registering, you agree to our{" "}
-            <Link to="/provider/profile/terms" target="_blank" className="text-slate-600 hover:text-emerald-600 hover:underline transition-colors">Terms & Conditions</Link>
+            <Link to="/provider/profile/terms" target="_blank" className="text-slate-600 hover:text-blue-600 hover:underline transition-colors">Terms & Conditions</Link>
             {" "}and{" "}
-            <Link to="/provider/profile/privacy" target="_blank" className="text-slate-600 hover:text-emerald-600 hover:underline transition-colors">Privacy Policy</Link>
+            <Link to="/provider/profile/privacy" target="_blank" className="text-slate-600 hover:text-blue-600 hover:underline transition-colors">Privacy Policy</Link>
           </p>
         </div>
       </div>
@@ -1866,7 +1866,7 @@ const ProviderRegister = () => {
       <style dangerouslySetInnerHTML={{
         __html: `
         .custom-scrollbar::-webkit-scrollbar { width: 4px; }
-        .custom-scrollbar::-webkit-scrollbar-thumb { background: #10b981; border-radius: 10px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #2563eb; border-radius: 10px; }
       `}} />
     </div >
   );

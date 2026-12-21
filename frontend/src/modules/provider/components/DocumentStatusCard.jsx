@@ -92,19 +92,19 @@ const DocumentStatusCard = ({ showVerified = false, className = "" }) => {
   const Icon = view.icon;
 
   return (
-    <section className={`w-full rounded-3xl border-2 p-4 md:p-5 text-left ${view.tone} ${className}`} data-document-status={status.state}>
+    <section className={`w-full rounded-2xl border-2 p-4 md:p-5 text-left ${view.tone} ${className}`} data-document-status={status.state}>
       <div className="flex items-start gap-3">
         <div className={`h-10 w-10 shrink-0 rounded-2xl flex items-center justify-center ${view.iconTone}`}>
           <Icon className="h-5 w-5" />
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h2 className="text-sm md:text-base font-black tracking-tight text-foreground">{view.title}</h2>
+            <h2 className="text-sm md:text-base font-semibold tracking-tight text-foreground">{view.title}</h2>
             {status.state === "rejected" && (
-              <span className="rounded-full bg-rose-600 px-2 py-0.5 text-[9px] font-black uppercase tracking-wider text-white">Re-upload required</span>
+              <span className="rounded-full bg-rose-600 px-2 py-0.5 text-[10.5px] font-semibold text-white">Re-upload required</span>
             )}
             {status.total > 0 && (
-              <span className="text-[10px] font-bold text-muted-foreground">{status.verified} of {status.total} verified</span>
+              <span className="text-[12.5px] text-muted-foreground">{status.verified} of {status.total} verified</span>
             )}
           </div>
           <p className="mt-1 text-xs font-medium text-muted-foreground leading-relaxed">{view.body}</p>
@@ -130,7 +130,7 @@ const DocumentStatusCard = ({ showVerified = false, className = "" }) => {
       </div>
       <Link
         to="/provider/documents"
-        className={`mt-4 flex w-full sm:w-auto sm:inline-flex items-center justify-center gap-1.5 rounded-2xl px-5 py-3 text-[11px] font-black uppercase tracking-widest text-white shadow-sm transition-colors ${view.button}`}
+        className={`mt-4 flex w-full sm:w-auto sm:inline-flex items-center justify-center gap-1.5 rounded-2xl px-5 py-3 text-[11px] font-semibold text-white shadow-sm transition-colors ${view.button}`}
       >
         {view.cta} <ChevronRight className="h-4 w-4" />
       </Link>

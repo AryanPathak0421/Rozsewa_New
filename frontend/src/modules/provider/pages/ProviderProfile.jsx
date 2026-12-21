@@ -4,8 +4,10 @@ import ProviderTopNav from "@/modules/provider/components/ProviderTopNav";
 import ProviderBottomNav from "@/modules/provider/components/ProviderBottomNav";
 import WelfareFundCard from "@/modules/provider/components/WelfareFundCard";
 import { motion, AnimatePresence } from "framer-motion";
-import { User, Store, MapPin, Phone, ShieldCheck, Camera, LogOut, Sparkles, Loader2, Navigation, Trash2, Bell, Share, SquarePlus } from "lucide-react";
+import { User, Store, MapPin, Phone, ShieldCheck, Camera, LogOut, Sparkles, Loader2, Navigation, Trash2, Bell, Share, SquarePlus, Coins, FileText, Star, Headphones, ChevronRight, Languages, Moon } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
+import { useTheme } from "@/context/ThemeContext";
+import LanguageSwitcher from "@/components/LanguageSwitcher";
 import { useToast } from "@/components/ui/use-toast";
 import { useConfirm } from "@/hooks/useConfirm";
 import API from "@/lib/api";
@@ -17,6 +19,7 @@ import { validateName, sanitizeName, sanitizeNameOnChange } from "@/lib/nameVali
 const ProviderProfile = () => {
   const navigate = useNavigate();
   const { user, logout, syncFCMToken } = useAuth();
+  const { theme, toggleTheme } = useTheme();
   const autoLoc = useProviderAutoLocation();
   // Partners registered as Individual; accounts from before this was recorded
   // keep the business wording.
@@ -262,18 +265,52 @@ const ProviderProfile = () => {
   return (
     <div className={`min-h-screen bg-background ${isEditing ? 'pb-64' : 'pb-24'} md:pb-6`}>
       <ProviderTopNav />
-      <main className="container max-w-3xl px-4 py-8 space-y-8">
-        <div className="flex flex-col items-center justify-center space-y-4 rounded-3xl bg-emerald-600 p-8 text-center shadow-lg">
-          <div className="relative">
+      <main className="mx-auto max-w-3xl px-4 pb-6 pt-3 md:pt-8 space-y-8">
+        {/* Who you are, as on the customer profile */}
+        <div className="flex items-center gap-4">
+          <div className="relative shrink-0">
             <LivePhotoCapture open={cameraOpen} onClose={() => setCameraOpen(false)} onCapture={handleImageChange} title="Take your profile photo" />
-            <div className="flex h-24 w-24 items-center justify-center overflow-hidden rounded-full border-4 border-background bg-emerald-100 text-3xl font-bold text-emerald-700 shadow-sm">
-              {uploading ? <Loader2 className="h-8 w-8 animate-spin text-emerald-600" /> : (
+            <div className="flex h-20 w-20 items-center justify-center overflow-hidden rounded-full bg-blue-50 text-[26px] font-semibold text-blue-700 ring-1 ring-slate-200 dark:bg-blue-500/10 dark:text-blue-300 dark:ring-slate-700">
+              {uploading ? <Loader2 className="h-7 w-7 animate-spin text-blue-600" /> : (
                 profileData.profileImage ? <img src={profileData.profileImage} alt="Profile" className="h-full w-full object-cover" /> : profileData.shopName?.split(' ').map(n => n[0]).join('').toUpperCase() || "RS"
               )}
             </div>
-            <button onClick={() => setCameraOpen(true)} aria-label="Take a live profile photo" data-profile-camera className="absolute bottom-0 right-0 rounded-full bg-background p-2 text-emerald-600 shadow-md transition-transform hover:scale-110"><Camera className="h-4 w-4" /></button>
+            <button onClick={() => setCameraOpen(true)} aria-label="Take a live profile photo" data-profile-camera className="absolute -bottom-1 -right-1 flex h-8 w-8 items-center justify-center rounded-full bg-blue-600 text-white ring-2 ring-white transition-colors hover:bg-blue-700 dark:ring-slate-950"><Camera className="h-4 w-4" /></button>
           </div>
-          <div><h1 className="text-2xl font-black text-white">{profileData.shopName}</h1><p className="flex items-center justify-center gap-1 text-sm text-emerald-100 font-medium mt-1"><ShieldCheck className="h-4 w-4" /> Verified Provider</p></div>
+          <div className="min-w-0">
+            <h1 className="truncate text-[24px] font-semibold leading-tight tracking-tight text-slate-900 dark:text-white">{profileData.shopName}</h1>
+            {profileData.mobile && <p className="mt-0.5 text-[14px] text-slate-600 dark:text-slate-400">+91 {profileData.mobile}</p>}
+            <p className="mt-1 flex items-center gap-1 text-[13px] font-medium text-emerald-700 dark:text-emerald-400"><ShieldCheck className="h-4 w-4" /> Verified Provider</p>
+          </div>
+        </div>
+
+        {/* Links, language and theme. The header only has room for these on
+            the dashboard. */}
+        <div className="!mt-5">
+          {[
+            { icon: Coins, label: "RozSewa Coins", path: "/provider/coins" },
+            { icon: FileText, label: "Documents", path: "/provider/documents" },
+            { icon: Star, label: "Reviews", path: "/provider/reviews" },
+            { icon: Headphones, label: "Help & support", path: "/provider/support" },
+          ].map((item) => (
+            <button key={item.path} type="button" onClick={() => navigate(item.path)} className="flex w-full items-center gap-4 py-3.5 text-left">
+              <item.icon className="h-5 w-5 shrink-0 text-slate-700 dark:text-slate-300" strokeWidth={1.75} />
+              <span className="flex-1 text-[15px] text-slate-900 dark:text-white">{item.label}</span>
+              <ChevronRight className="h-5 w-5 shrink-0 text-slate-400" />
+            </button>
+          ))}
+          <div className="flex items-center gap-4 py-2.5">
+            <Languages className="h-5 w-5 shrink-0 text-slate-700 dark:text-slate-300" strokeWidth={1.75} />
+            <span className="flex-1 text-[15px] text-slate-900 dark:text-white">Language</span>
+            <LanguageSwitcher className="flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800" />
+          </div>
+          <button type="button" role="switch" aria-checked={theme === "dark"} onClick={toggleTheme} className="flex w-full items-center gap-4 py-3.5 text-left">
+            <Moon className="h-5 w-5 shrink-0 text-slate-700 dark:text-slate-300" strokeWidth={1.75} />
+            <span className="flex-1 text-[15px] text-slate-900 dark:text-white">Dark mode</span>
+            <span aria-hidden="true" className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${theme === "dark" ? "bg-blue-600" : "bg-slate-300"}`}>
+              <span className={`inline-block h-5 w-5 rounded-full bg-white shadow transition-transform ${theme === "dark" ? "translate-x-[22px]" : "translate-x-0.5"}`} />
+            </span>
+          </button>
         </div>
 
         <PermissionsCard
@@ -282,7 +319,7 @@ const ProviderProfile = () => {
         />
 
         <section className="rounded-2xl border border-border bg-card p-6 shadow-sm">
-          <div className="mb-4 flex items-center justify-between"><h2 className="text-lg font-bold text-foreground">{isIndividual ? "Your Information" : "Business Information"}</h2><button onClick={toggleEdit} className="text-sm font-semibold text-emerald-600 hover:text-emerald-500">{isEditing ? "Save Changes" : "Edit Profile"}</button></div>
+          <div className="mb-4 flex items-center justify-between"><h2 className="text-lg font-bold text-foreground">{isIndividual ? "Your Information" : "Business Information"}</h2><button onClick={toggleEdit} className="text-sm font-semibold text-blue-600 hover:text-blue-500">{isEditing ? "Save Changes" : "Edit Profile"}</button></div>
           <div className="space-y-4">
             {[
               { icon: User, label: isIndividual ? "Full Name" : "Owner Name", field: "ownerName", type: "text" },
@@ -298,10 +335,10 @@ const ProviderProfile = () => {
                   {isEditing && !item.disabled ? (
                     <div className="space-y-1">
                       {item.type === "textarea"
-                        ? <textarea rows={2} className="w-full mt-1 rounded border border-emerald-500 p-2 text-sm bg-background" value={profileData[item.field]} onChange={(e) => { const val = e.target.value.replace(/[^a-zA-Z0-9\s,.\-/#]/g, ''); setProfileData({ ...profileData, [item.field]: val }); }} onFocus={(e) => setTimeout(() => e.target.scrollIntoView({ behavior: 'smooth', block: 'center' }), 300)} />
-                        : <input type={item.type} className="w-full mt-1 rounded border border-emerald-500 p-2 text-sm bg-background" value={profileData[item.field]} onChange={(e) => { const val = item.field === "ownerName" ? e.target.value.replace(/[^a-zA-Z\s]/g, '') : e.target.value; setProfileData({ ...profileData, [item.field]: val }); }} onFocus={(e) => setTimeout(() => e.target.scrollIntoView({ behavior: 'smooth', block: 'center' }), 300)} />
+                        ? <textarea rows={2} className="w-full mt-1 rounded border border-blue-500 p-2 text-sm bg-background" value={profileData[item.field]} onChange={(e) => { const val = e.target.value.replace(/[^a-zA-Z0-9\s,.\-/#]/g, ''); setProfileData({ ...profileData, [item.field]: val }); }} onFocus={(e) => setTimeout(() => e.target.scrollIntoView({ behavior: 'smooth', block: 'center' }), 300)} />
+                        : <input type={item.type} className="w-full mt-1 rounded border border-blue-500 p-2 text-sm bg-background" value={profileData[item.field]} onChange={(e) => { const val = item.field === "ownerName" ? e.target.value.replace(/[^a-zA-Z\s]/g, '') : e.target.value; setProfileData({ ...profileData, [item.field]: val }); }} onFocus={(e) => setTimeout(() => e.target.scrollIntoView({ behavior: 'smooth', block: 'center' }), 300)} />
                       }
-                      {item.warning && <p className="text-[9px] font-black text-rose-500 uppercase tracking-tighter">{item.warning}</p>}
+                      {item.warning && <p className="text-[10.5px] font-semibold text-rose-500">{item.warning}</p>}
                     </div>
                   ) : <p className="font-semibold text-foreground">{profileData[item.field] || 'Not Set'}</p>}
                 </div>
@@ -312,7 +349,7 @@ const ProviderProfile = () => {
             <div className="flex items-center gap-4 border-b border-border/50 pb-4" data-auto-location>
               <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-muted">
                 {autoLoc.status === "detecting"
-                  ? <Loader2 className="h-5 w-5 animate-spin text-emerald-600" />
+                  ? <Loader2 className="h-5 w-5 animate-spin text-blue-600" />
                   : <Navigation className="h-5 w-5 text-muted-foreground" />}
               </div>
               <div className="min-w-0 flex-1">
@@ -334,7 +371,7 @@ const ProviderProfile = () => {
                   const r = await autoLoc.refresh({ force: true });
                   if (r) toast({ title: "Location updated" });
                 }}
-                className="shrink-0 rounded-xl border border-emerald-500/30 bg-emerald-500/5 px-3 py-2 text-[11px] font-black uppercase tracking-wider text-emerald-600 hover:bg-emerald-500/10 disabled:opacity-50"
+                className="shrink-0 rounded-xl border border-blue-500/30 bg-blue-500/5 px-3 py-2 text-[11px] font-semibold text-blue-600 hover:bg-blue-500/10 disabled:opacity-50"
               >
                 Detect now
               </button>
@@ -342,7 +379,7 @@ const ProviderProfile = () => {
 
             {isEditing && (
               <div className="space-y-4 mt-6 pt-4 border-t border-border text-left">
-                <h3 className="text-sm font-black text-slate-400 uppercase tracking-widest">Bank Payout Info</h3>
+                <h3 className="text-sm font-semibold text-slate-400">Bank Payout Info</h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <input placeholder="Account Number" className="rounded-xl border border-border p-3 text-sm bg-background" value={profileData.bankDetails.accountNumber} onChange={(e) => setProfileData({ ...profileData, bankDetails: { ...profileData.bankDetails, accountNumber: e.target.value.replace(/\D/g, '').slice(0, 18) } })} />
                   <input placeholder="IFSC Code" className="rounded-xl border border-border p-3 text-sm bg-background" value={profileData.bankDetails.ifscCode} onChange={(e) => setProfileData({ ...profileData, bankDetails: { ...profileData.bankDetails, ifscCode: e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 11) } })} />
@@ -380,10 +417,10 @@ const ProviderProfile = () => {
                     { timeout: 10000, enableHighAccuracy: true }
                   );
                 }}
-                className={`w-full flex items-center justify-center gap-2 rounded-xl border py-3 text-xs font-black uppercase tracking-widest transition-all ${
+                className={`w-full flex items-center justify-center gap-2 rounded-xl border py-3 text-xs font-semibold transition-all ${
                   locationLoading
-                    ? 'border-emerald-300 bg-emerald-500/10 text-emerald-400 cursor-not-allowed'
-                    : 'border-emerald-500/30 bg-emerald-500/5 text-emerald-600 hover:bg-emerald-500/10'
+                    ? 'border-blue-300 bg-blue-500/10 text-blue-400 cursor-not-allowed'
+                    : 'border-blue-500/30 bg-blue-500/5 text-blue-600 hover:bg-blue-500/10'
                 }`}
               >
                 {locationLoading
@@ -398,18 +435,18 @@ const ProviderProfile = () => {
         <section className="rounded-2xl border border-border bg-card p-6 shadow-sm space-y-5">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <div className="h-8 w-8 rounded-xl bg-emerald-50 flex items-center justify-center">
-                <Navigation className="h-4 w-4 text-emerald-600" />
+              <div className="h-8 w-8 rounded-xl bg-blue-50 flex items-center justify-center">
+                <Navigation className="h-4 w-4 text-blue-600" />
               </div>
               <div>
-                <h2 className="text-sm font-black text-foreground">Service Area</h2>
-                <p className="text-[10px] text-muted-foreground font-medium">
+                <h2 className="text-sm font-semibold text-foreground">Service Area</h2>
+                <p className="text-[11px] text-muted-foreground font-medium">
                   Allowed range: {radiusLimits.minimumRadius} km – {radiusLimits.maximumRadius} km
                 </p>
               </div>
             </div>
             <div className="flex items-center gap-2">
-              <div className="flex items-center gap-1 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-1">
+              <div className="flex items-center gap-1 rounded-xl border border-blue-200 bg-blue-50 px-3 py-1">
                 <input
                   id="service-radius-number"
                   type="number"
@@ -420,9 +457,9 @@ const ProviderProfile = () => {
                     const v = Math.max(radiusLimits.minimumRadius, Math.min(radiusLimits.maximumRadius, Number(e.target.value)));
                     setServiceRadius(v);
                   }}
-                  className="w-12 bg-transparent text-center text-sm font-black text-emerald-700 outline-none"
+                  className="w-12 bg-transparent text-center text-sm font-semibold text-blue-700 outline-none"
                 />
-                <span className="text-xs font-black text-emerald-600">km</span>
+                <span className="text-xs font-semibold text-blue-600">km</span>
               </div>
             </div>
           </div>
@@ -436,27 +473,27 @@ const ProviderProfile = () => {
               step={1}
               value={serviceRadius}
               onChange={(e) => setServiceRadius(Number(e.target.value))}
-              className="w-full h-2 rounded-full accent-emerald-600 cursor-pointer"
+              className="w-full h-2 rounded-full accent-blue-600 cursor-pointer"
               style={{
-                background: `linear-gradient(to right, #059669 0%, #059669 ${((serviceRadius - radiusLimits.minimumRadius) / (radiusLimits.maximumRadius - radiusLimits.minimumRadius)) * 100}%, #e5e7eb ${((serviceRadius - radiusLimits.minimumRadius) / (radiusLimits.maximumRadius - radiusLimits.minimumRadius)) * 100}%, #e5e7eb 100%)`
+                background: `linear-gradient(to right, #2563eb 0%, #2563eb ${((serviceRadius - radiusLimits.minimumRadius) / (radiusLimits.maximumRadius - radiusLimits.minimumRadius)) * 100}%, #e5e7eb ${((serviceRadius - radiusLimits.minimumRadius) / (radiusLimits.maximumRadius - radiusLimits.minimumRadius)) * 100}%, #e5e7eb 100%)`
               }}
             />
-            <div className="flex justify-between text-[10px] font-bold text-muted-foreground">
+            <div className="flex justify-between text-[12.5px] text-muted-foreground">
               <span>{radiusLimits.minimumRadius} km</span>
-              <span className="text-emerald-700 font-black">{serviceRadius} km selected</span>
+              <span className="text-blue-700 font-semibold">{serviceRadius} km selected</span>
               <span>{radiusLimits.maximumRadius} km</span>
             </div>
           </div>
 
           <p className="text-[11px] text-muted-foreground">
-            You will only receive booking requests from customers within <strong className="text-emerald-700">{serviceRadius} km</strong> of your shop location.
+            You will only receive booking requests from customers within <strong className="text-blue-700">{serviceRadius} km</strong> of your shop location.
           </p>
 
           <button
             id="save-service-radius-btn"
             onClick={handleSaveRadius}
             disabled={radiusSaving}
-            className="w-full flex items-center justify-center gap-2 rounded-xl bg-emerald-600 py-3 text-xs font-black uppercase tracking-widest text-white shadow-lg shadow-emerald-500/20 hover:bg-emerald-700 transition-all active:scale-95 disabled:opacity-60"
+            className="w-full flex items-center justify-center gap-2 rounded-xl bg-blue-600 py-3 text-[14.5px] font-semibold text-white shadow-sm hover:bg-blue-700 transition-all active:scale-95 disabled:opacity-60"
           >
             {radiusSaving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Navigation className="h-4 w-4" />}
             {radiusSaving ? "Saving…" : "Save Service Area"}
@@ -467,31 +504,31 @@ const ProviderProfile = () => {
         {user?.providerCategory !== 'sewak' && (
           <section className="space-y-4">
             <div className="flex items-center gap-2 px-1">
-              <Sparkles className="h-4 w-4 text-emerald-500" />
-              <h2 className="text-sm font-black uppercase tracking-widest text-foreground">Referral & Rewards</h2>
+              <Sparkles className="h-4 w-4 text-blue-500" />
+              <h2 className="text-sm font-semibold text-foreground">Referral & Rewards</h2>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div className="rounded-[2rem] border border-border bg-card p-6 shadow-sm flex flex-col items-center text-center space-y-2">
-                <span className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">Referral Code</span>
-                <div className="bg-emerald-50 text-emerald-700 px-4 py-2 rounded-2xl font-black text-sm border border-emerald-100 uppercase tracking-wider select-all">
+              <div className="rounded-2xl border border-border bg-card p-6 shadow-sm flex flex-col items-center text-center space-y-2">
+                <span className="text-[12.5px] text-muted-foreground">Referral Code</span>
+                <div className="bg-blue-50 text-blue-700 px-4 py-2 rounded-2xl font-semibold text-sm border border-blue-100 select-all">
                   {user?.vendorCode || "N/A"}
                 </div>
-                <p className="text-[9px] font-bold text-muted-foreground mt-1">Share this to earn 3 free services</p>
+                <p className="text-[10.5px] font-bold text-muted-foreground mt-1">Share this to earn 3 free services</p>
               </div>
-              <div className="rounded-[2rem] border border-border bg-card p-6 shadow-sm flex flex-col items-center text-center space-y-2">
-                <span className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">Free Services</span>
-                <div className="h-10 w-10 rounded-full bg-emerald-600 flex items-center justify-center text-white font-black text-base shadow-lg shadow-emerald-500/20">
+              <div className="rounded-2xl border border-border bg-card p-6 shadow-sm flex flex-col items-center text-center space-y-2">
+                <span className="text-[12.5px] text-muted-foreground">Free Services</span>
+                <div className="h-10 w-10 rounded-full bg-blue-600 flex items-center justify-center text-white font-semibold text-base shadow-sm">
                   {user?.freeServicesLeft || 0}
                 </div>
-                <p className="text-[9px] font-bold text-muted-foreground mt-1">Remaining without commission</p>
+                <p className="text-[10.5px] font-bold text-muted-foreground mt-1">Remaining without commission</p>
               </div>
-              <div className="rounded-[2rem] border border-border bg-card p-6 shadow-sm flex flex-col items-center text-center space-y-2">
-                <span className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">Your Pay Plan</span>
+              <div className="rounded-2xl border border-border bg-card p-6 shadow-sm flex flex-col items-center text-center space-y-2">
+                <span className="text-[12.5px] text-muted-foreground">Your Pay Plan</span>
                 <div className="flex items-baseline gap-1">
-                  <span className="text-2xl font-black text-emerald-600">{payPlanRate ?? "—"}</span>
-                  <span className="text-xs font-black text-emerald-600">%</span>
+                  <span className="text-2xl font-semibold text-blue-600">{payPlanRate ?? "—"}</span>
+                  <span className="text-xs font-semibold text-blue-600">%</span>
                 </div>
-                <p className="text-[9px] font-bold text-muted-foreground mt-1">After free services exhausted</p>
+                <p className="text-[10.5px] font-bold text-muted-foreground mt-1">After free services exhausted</p>
               </div>
             </div>
           </section>
@@ -500,8 +537,8 @@ const ProviderProfile = () => {
         {/* ── Vendor Welfare ─────────────────────────────────────────── */}
         <section className="space-y-4">
           <div className="flex items-center gap-2 px-1">
-            <ShieldCheck className="h-4 w-4 text-emerald-500" />
-            <h2 className="text-sm font-black uppercase tracking-widest text-foreground">Vendor Welfare</h2>
+            <ShieldCheck className="h-4 w-4 text-blue-500" />
+            <h2 className="text-sm font-semibold text-foreground">Vendor Welfare</h2>
           </div>
           <WelfareFundCard />
         </section>
@@ -509,31 +546,31 @@ const ProviderProfile = () => {
         {/* ── Notifications ─────────────────────────────────────────── */}
         <section className="space-y-4">
           <div className="flex items-center gap-2 px-1">
-            <Bell className="h-4 w-4 text-emerald-500" />
-            <h2 className="text-sm font-black uppercase tracking-widest text-foreground">Notifications</h2>
+            <Bell className="h-4 w-4 text-blue-500" />
+            <h2 className="text-sm font-semibold text-foreground">Notifications</h2>
           </div>
           {isIOSNotInstalled && (
-            <div className="rounded-[2rem] border border-amber-200 dark:border-amber-900/40 bg-amber-50 dark:bg-amber-900/10 p-5 shadow-sm flex items-start gap-3">
+            <div className="rounded-2xl border border-amber-200 dark:border-amber-900/40 bg-amber-50 dark:bg-amber-900/10 p-5 shadow-sm flex items-start gap-3">
               <div className="h-9 w-9 shrink-0 rounded-full bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center">
                 <SquarePlus className="h-4 w-4 text-amber-600 dark:text-amber-400" />
               </div>
               <div className="flex flex-col text-left">
-                <span className="text-[13px] font-black text-foreground">Add RozSewa to your Home Screen</span>
-                <p className="text-[10px] font-bold text-muted-foreground mt-1">
+                <span className="text-[13px] font-semibold text-foreground">Add RozSewa to your Home Screen</span>
+                <p className="text-[12.5px] text-muted-foreground mt-1">
                   iPhone only allows notifications for apps added to your Home Screen. Tap <Share className="inline h-3 w-3 -mt-0.5" /> Share in Safari, then "Add to Home Screen" — open RozSewa from there to enable Push Notifications.
                 </p>
               </div>
             </div>
           )}
-          <div className="rounded-[2rem] border border-border bg-card p-6 shadow-sm flex items-center justify-between gap-4">
+          <div className="rounded-2xl border border-border bg-card p-6 shadow-sm flex items-center justify-between gap-4">
             <div className="flex flex-col">
-              <span className="text-sm font-black text-foreground">Push Notifications</span>
-              <p className="text-[10px] font-bold text-muted-foreground mt-1 max-w-[220px]">Send a test push to this device to confirm alerts are working.</p>
+              <span className="text-sm font-semibold text-foreground">Push Notifications</span>
+              <p className="text-[12.5px] text-muted-foreground mt-1 max-w-[220px]">Send a test push to this device to confirm alerts are working.</p>
             </div>
             <button
               onClick={handleTestNotification}
               disabled={testingNotification || isIOSNotInstalled}
-              className="shrink-0 flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-[10px] font-black uppercase tracking-widest text-white shadow-lg shadow-emerald-500/20 hover:bg-emerald-700 transition-all active:scale-95 disabled:opacity-60"
+              className="shrink-0 flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-[11px] font-semibold text-white shadow-sm hover:bg-blue-700 transition-all active:scale-95 disabled:opacity-60"
             >
               {testingNotification ? <Loader2 className="h-4 w-4 animate-spin" /> : <Bell className="h-4 w-4" />}
               {testingNotification ? "Sending…" : "Send Test"}
@@ -542,15 +579,15 @@ const ProviderProfile = () => {
         </section>
 
         {user?.providerCategory !== 'sewak' && (
-          <section className="rounded-2xl border border-emerald-500/20 bg-emerald-50/50 p-6 shadow-sm">
+          <section className="rounded-2xl border border-blue-500/20 bg-blue-50/50 p-6 shadow-sm">
             <div className="flex items-center justify-between">
               <div className="text-left">
-                <h3 className="font-black uppercase text-[11px] tracking-widest text-emerald-800">{user?.planType || 'Pro'} Plan - Active</h3>
-                <p className="text-[10px] font-bold text-emerald-600/80 mt-1 uppercase tracking-widest">
+                <h3 className="font-semibold text-[14px] text-slate-900 dark:text-white">{user?.planType || 'Pro'} Plan - Active</h3>
+                <p className="text-[11px] font-bold text-blue-600/80 mt-1">
                   Valid till {user?.planExpiry ? new Date(user.planExpiry).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '24 Dec 2026'}
                 </p>
               </div>
-              <button onClick={() => navigate("/provider/99card")} className="rounded-xl bg-emerald-600 px-4 py-2 text-[10px] font-black uppercase tracking-widest text-white shadow-lg shadow-emerald-500/20 hover:bg-emerald-700 transition">Upgrade</button>
+              <button onClick={() => navigate("/provider/99card")} className="rounded-xl bg-blue-600 px-4 py-2 text-[11px] font-semibold text-white shadow-sm hover:bg-blue-700 transition">Upgrade</button>
             </div>
           </section>
         )}
@@ -565,11 +602,11 @@ const ProviderProfile = () => {
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
             className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
             <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.9, opacity: 0 }}
-              className="w-full max-w-sm rounded-[24px] bg-background border border-border shadow-2xl p-6 text-center">
+              className="w-full max-w-sm rounded-2xl bg-background border border-border shadow-2xl p-6 text-center">
               <div className="mx-auto w-16 h-16 bg-destructive/10 rounded-full flex items-center justify-center mb-4">
                 <Trash2 className="h-8 w-8 text-destructive" />
               </div>
-              <h3 className="text-xl font-black text-foreground mb-2">Delete Account?</h3>
+              <h3 className="text-xl font-semibold text-foreground mb-2">Delete Account?</h3>
               <p className="text-[13px] font-medium text-muted-foreground mb-6">
                 Are you sure you want to delete your provider account? This action cannot be undone and you will lose all your data permanently.
               </p>

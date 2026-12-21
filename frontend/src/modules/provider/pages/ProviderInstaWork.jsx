@@ -252,9 +252,9 @@ const ProviderInstaWork = () => {
   return (
     <div className="min-h-screen bg-background pb-24 md:pb-8">
       <ProviderTopNav />
-      <main className="container max-w-3xl space-y-5 px-4 py-6">
+      <main className="mx-auto max-w-3xl space-y-5 px-4 pb-6 pt-3 md:pt-8">
         <div>
-          <h1 className="flex items-center gap-2 text-2xl font-black tracking-tight text-foreground">
+          <h1 className="sr-only">
             <Zap className="h-6 w-6 text-amber-500" />
             Insta Work
           </h1>
@@ -276,7 +276,7 @@ const ProviderInstaWork = () => {
         <div className="rounded-2xl border border-border bg-card p-5">
           <div className="flex items-center justify-between gap-4">
             <div>
-              <p className="text-sm font-black uppercase tracking-wider text-foreground">
+              <p className="text-sm font-semibold text-foreground">
                 {profile.enabled ? "You are live" : "You are offline"}
               </p>
               <p className="mt-1 text-xs font-medium text-muted-foreground">
@@ -288,8 +288,8 @@ const ProviderInstaWork = () => {
             <button
               onClick={toggle}
               disabled={busy || profile.disabledByAdmin}
-              className={`h-12 shrink-0 rounded-xl px-6 text-xs font-black uppercase tracking-widest transition disabled:opacity-50 ${
-                profile.enabled ? "bg-emerald-500 text-white" : "bg-muted text-muted-foreground"
+              className={`h-12 shrink-0 rounded-xl px-6 text-[14.5px] font-semibold transition disabled:opacity-50 ${
+                profile.enabled ? "bg-blue-500 text-white" : "bg-muted text-muted-foreground"
               }`}
             >
               {profile.enabled ? "Live" : "Go live"}
@@ -302,7 +302,7 @@ const ProviderInstaWork = () => {
             </p>
           )}
           {profile.enabled && !locationError && profile.lastPingAt && (
-            <p className="mt-3 flex items-center gap-1.5 text-[11px] font-semibold text-emerald-600">
+            <p className="mt-3 flex items-center gap-1.5 text-[11px] font-semibold text-blue-600">
               <MapPin className="h-3.5 w-3.5" />
               Location shared {new Date(profile.lastPingAt).toLocaleTimeString("en-IN")}
             </p>
@@ -318,37 +318,37 @@ const ProviderInstaWork = () => {
           >
             <div className="flex items-start justify-between gap-3">
               <div>
-                <p className="text-[10px] font-black uppercase tracking-widest text-amber-600">
+                <p className="text-[11px] font-semibold text-amber-600">
                   {STATUS_COPY[activeJob.status] || activeJob.status}
                 </p>
-                <h3 className="mt-1 text-lg font-black text-foreground">{activeJob.serviceName}</h3>
+                <h3 className="mt-1 text-lg font-semibold text-foreground">{activeJob.serviceName}</h3>
                 {activeJob.bookingMode === "scheduled" && activeJob.scheduledFor && (
-                  <p className="text-xs font-black text-amber-700">📅 Scheduled for {istWhen(activeJob.scheduledFor)}</p>
+                  <p className="text-xs font-semibold text-amber-700">📅 Scheduled for {istWhen(activeJob.scheduledFor)}</p>
                 )}
-                <p className="text-xs font-semibold text-muted-foreground">
+                <p className="text-[12.5px] text-muted-foreground">
                   {activeJob.jobCode} · {activeJob.bookedQuantity} {activeJob.unitLabel}
                   {activeJob.bookedQuantity === 1 ? "" : "s"} · ₹{activeJob.rate}/{activeJob.unitLabel}
                 </p>
                 <p className="mt-1 text-xs text-muted-foreground">{activeJob.address}</p>
                 {(activeJob.contactName || activeJob.contactMobile) && (
-                  <p className="text-[11px] font-semibold text-muted-foreground">
+                  <p className="text-[12.5px] text-muted-foreground">
                     Contact: {activeJob.contactName} {activeJob.contactMobile ? `· ${activeJob.contactMobile}` : ""}
                   </p>
                 )}
               </div>
               <div className="shrink-0 text-right">
-                <p className="text-[10px] font-black uppercase text-muted-foreground">Estimate</p>
-                <p className="text-xl font-black text-foreground">₹{activeJob.estimateAmount}</p>
+                <p className="text-[12.5px] text-muted-foreground">Estimate</p>
+                <p className="text-xl font-semibold text-foreground">₹{activeJob.estimateAmount}</p>
               </div>
             </div>
 
             {/* Running timer */}
             {activeJob.status === "WORK_STARTED" && activeJob.isTimed && (
               <div className="mt-4 rounded-xl bg-card p-4 text-center">
-                <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+                <p className="text-[12.5px] text-muted-foreground">
                   Time on site
                 </p>
-                <p className="mt-1 font-mono text-3xl font-black tabular-nums text-foreground">
+                <p className="mt-1 font-mono text-3xl font-semibold tabular-nums text-foreground">
                   {elapsedLabel()}
                 </p>
                 {overrunNeedsApproval() && !pendingExtension && (
@@ -374,24 +374,24 @@ const ProviderInstaWork = () => {
                   onChange={(e) => setOtp(e.target.value.replace(/\D/g, "").slice(0, 4))}
                   placeholder="0000"
                   inputMode="numeric"
-                  className="mt-2 h-12 w-full rounded-xl border border-border bg-background text-center font-mono text-2xl font-black tracking-[0.4em] outline-none focus:border-amber-500"
+                  className="mt-2 h-12 w-full rounded-xl border border-border bg-background text-center font-mono text-2xl font-semibold outline-none focus:border-amber-500"
                 />
               </div>
             )}
 
             {activeJob.status === "WORK_COMPLETED" && (
               <div className="mt-4 rounded-xl bg-card p-4">
-                <p className="text-xs font-black uppercase text-muted-foreground">Final bill</p>
-                <p className="text-2xl font-black text-foreground">₹{activeJob.finalAmount}</p>
+                <p className="text-[12.5px] text-muted-foreground">Final bill</p>
+                <p className="text-2xl font-semibold text-foreground">₹{activeJob.finalAmount}</p>
                 <div className="mt-2 space-y-1">
                   {(activeJob.billBreakdown || []).map((b, i) => (
-                    <div key={i} className="flex justify-between text-[11px] font-semibold text-muted-foreground">
+                    <div key={i} className="flex justify-between text-[12.5px] text-muted-foreground">
                       <span>{b.label}</span>
                       <span>₹{b.amount}</span>
                     </div>
                   ))}
                 </div>
-                <p className="mt-2 text-[11px] font-medium text-muted-foreground">
+                <p className="mt-2 text-[12.5px] text-muted-foreground">
                   Waiting for the customer to confirm and pay.
                 </p>
               </div>
@@ -404,14 +404,14 @@ const ProviderInstaWork = () => {
                   <button
                     onClick={() => jobAction("accept", null, "Job accepted")}
                     disabled={busy}
-                    className="h-11 flex-1 rounded-xl bg-emerald-500 text-xs font-black uppercase tracking-wider text-white disabled:opacity-50"
+                    className="h-11 flex-1 rounded-xl bg-blue-500 text-[14.5px] font-semibold text-white disabled:opacity-50"
                   >
                     Accept
                   </button>
                   <button
                     onClick={() => jobAction("reject", null, "Job declined")}
                     disabled={busy}
-                    className="h-11 rounded-xl bg-muted px-5 text-xs font-black uppercase tracking-wider text-muted-foreground disabled:opacity-50"
+                    className="h-11 rounded-xl bg-muted px-5 text-xs font-semibold text-muted-foreground disabled:opacity-50"
                   >
                     Decline
                   </button>
@@ -422,7 +422,7 @@ const ProviderInstaWork = () => {
                 <button
                   onClick={() => jobAction("on-the-way", null, "Customer notified")}
                   disabled={busy}
-                  className="h-11 flex-1 rounded-xl bg-blue-600 text-xs font-black uppercase tracking-wider text-white disabled:opacity-50"
+                  className="h-11 flex-1 rounded-xl bg-blue-600 text-[14.5px] font-semibold text-white disabled:opacity-50"
                 >
                   Start journey
                 </button>
@@ -432,7 +432,7 @@ const ProviderInstaWork = () => {
                 <button
                   onClick={() => jobAction("arrived", null, "Arrival recorded")}
                   disabled={busy}
-                  className="h-11 flex-1 rounded-xl bg-amber-500 text-xs font-black uppercase tracking-wider text-white disabled:opacity-50"
+                  className="h-11 flex-1 rounded-xl bg-amber-500 text-[14.5px] font-semibold text-white disabled:opacity-50"
                 >
                   <MapPin className="mr-1 inline h-4 w-4" /> I have arrived
                 </button>
@@ -447,7 +447,7 @@ const ProviderInstaWork = () => {
                     }, "Work started")
                   }
                   disabled={busy || otp.length !== 4}
-                  className="h-11 flex-1 rounded-xl bg-emerald-600 text-xs font-black uppercase tracking-wider text-white disabled:opacity-50"
+                  className="h-11 flex-1 rounded-xl bg-blue-600 text-[14.5px] font-semibold text-white disabled:opacity-50"
                 >
                   <Play className="mr-1 inline h-4 w-4" /> Verify OTP & start
                 </button>
@@ -463,7 +463,7 @@ const ProviderInstaWork = () => {
                         }, "Extension requested")
                       }
                       disabled={busy}
-                      className="h-11 rounded-xl bg-muted px-4 text-xs font-black uppercase tracking-wider text-muted-foreground disabled:opacity-50"
+                      className="h-11 rounded-xl bg-muted px-4 text-xs font-semibold text-muted-foreground disabled:opacity-50"
                     >
                       <Timer className="mr-1 inline h-4 w-4" /> Request +30 min
                     </button>
@@ -497,7 +497,7 @@ const ProviderInstaWork = () => {
                     /* A custom job with no amount would settle at zero, so the
                        worker cannot finish one without pricing it. */
                     disabled={busy || (isCustomJob && actualQty === "")}
-                    className="h-11 flex-1 rounded-xl bg-rose-600 text-xs font-black uppercase tracking-wider text-white disabled:opacity-50"
+                    className="h-11 flex-1 rounded-xl bg-rose-600 text-[14.5px] font-semibold text-white disabled:opacity-50"
                   >
                     <Square className="mr-1 inline h-4 w-4" /> Stop & bill
                   </button>
@@ -509,7 +509,7 @@ const ProviderInstaWork = () => {
 
         {/* Services */}
         <div className="rounded-2xl border border-border bg-card p-5">
-          <h2 className="text-sm font-black uppercase tracking-wider text-foreground">
+          <h2 className="text-sm font-semibold text-foreground">
             Services you offer
           </h2>
           <p className="mt-1 text-xs font-medium text-muted-foreground">
@@ -543,8 +543,8 @@ const ProviderInstaWork = () => {
 
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-bold text-foreground">{svc.name}</p>
-                  {svc.description && <p className="line-clamp-2 text-[11px] font-medium text-muted-foreground">{svc.description}</p>}
-                  <p className="text-[11px] font-semibold text-muted-foreground">
+                  {svc.description && <p className="line-clamp-2 text-[12.5px] text-muted-foreground">{svc.description}</p>}
+                  <p className="text-[12.5px] text-muted-foreground">
                     {profile.canSetRate
                       ? `Allowed: ₹${svc.minRate} – ₹${svc.maxRate} per ${svc.unitLabel}`
                       : `RozSewa rate: ₹${svc.fixedRate} per ${svc.unitLabel}`}
@@ -553,7 +553,7 @@ const ProviderInstaWork = () => {
 
                 {profile.canSetRate && svc.selected && (
                   <div className="flex items-center gap-2">
-                    <span className="text-xs font-bold text-muted-foreground">₹</span>
+                    <span className="text-[12.5px] text-muted-foreground">₹</span>
                     <input
                       type="number"
                       defaultValue={svc.rate}
@@ -575,7 +575,7 @@ const ProviderInstaWork = () => {
         {/* Working hours */}
         {profile.canSetHours && (
           <div className="rounded-2xl border border-border bg-card p-5">
-            <h2 className="text-sm font-black uppercase tracking-wider text-foreground">
+            <h2 className="text-sm font-semibold text-foreground">
               Working hours
             </h2>
             <p className="mt-1 text-xs font-medium text-muted-foreground">
@@ -595,7 +595,7 @@ const ProviderInstaWork = () => {
                 }
                 className="h-11 flex-1 rounded-xl border border-border bg-background px-3 text-sm font-bold outline-none"
               />
-              <span className="text-xs font-bold text-muted-foreground">to</span>
+              <span className="text-[12.5px] text-muted-foreground">to</span>
               <input
                 type="time"
                 defaultValue={profile.workingHours?.end || ""}
@@ -617,28 +617,28 @@ const ProviderInstaWork = () => {
         {pendingOffers.length > 0 && (
         <div className="rounded-2xl border-2 border-amber-300 bg-card">
           <div className="border-b border-border px-5 py-4">
-            <h2 className="text-sm font-black uppercase tracking-wider text-foreground">New job offers</h2>
+            <h2 className="text-sm font-semibold text-foreground">New job offers</h2>
           </div>
           <div className="divide-y divide-border">
             {pendingOffers.map((j) => (
               <div key={j._id} className="px-5 py-4">
                 <p className="text-sm font-bold text-foreground">{j.serviceName} · {j.jobCode}</p>
                 {j.bookingMode === "scheduled" && j.scheduledFor
-                  ? <p className="text-xs font-black text-amber-700">📅 {istWhen(j.scheduledFor)}</p>
-                  : <p className="text-xs font-black text-amber-700">⚡ Now</p>}
-                <p className="text-[11px] font-semibold text-muted-foreground">{j.address} · ₹{j.estimateAmount}</p>
+                  ? <p className="text-xs font-semibold text-amber-700">📅 {istWhen(j.scheduledFor)}</p>
+                  : <p className="text-xs font-semibold text-amber-700">⚡ Now</p>}
+                <p className="text-[12.5px] text-muted-foreground">{j.address} · ₹{j.estimateAmount}</p>
                 <div className="mt-2 flex gap-2">
                   <button
                     onClick={() => jobAction("accept", null, "Job accepted", j._id)}
                     disabled={busy}
-                    className="h-9 flex-1 rounded-xl bg-emerald-500 text-xs font-black uppercase tracking-wider text-white disabled:opacity-50"
+                    className="h-9 flex-1 rounded-xl bg-blue-500 text-xs font-semibold text-white disabled:opacity-50"
                   >
                     Accept
                   </button>
                   <button
                     onClick={() => jobAction("reject", null, "Job declined", j._id)}
                     disabled={busy}
-                    className="h-9 flex-1 rounded-xl bg-muted text-xs font-black uppercase tracking-wider text-muted-foreground disabled:opacity-50"
+                    className="h-9 flex-1 rounded-xl bg-muted text-xs font-semibold text-muted-foreground disabled:opacity-50"
                   >
                     Decline
                   </button>
@@ -652,14 +652,14 @@ const ProviderInstaWork = () => {
       {upcomingJobs.length > 0 && (
         <div className="rounded-2xl border border-border bg-card">
           <div className="border-b border-border px-5 py-4">
-            <h2 className="text-sm font-black uppercase tracking-wider text-foreground">Upcoming scheduled jobs</h2>
+            <h2 className="text-sm font-semibold text-foreground">Upcoming scheduled jobs</h2>
           </div>
           <div className="divide-y divide-border">
             {upcomingJobs.map((j) => (
               <div key={j._id} className="px-5 py-4">
                 <p className="text-sm font-bold text-foreground">{j.serviceName} · {j.jobCode}</p>
-                <p className="text-xs font-black text-amber-700">📅 {istWhen(j.scheduledFor)}</p>
-                <p className="text-[11px] font-semibold text-muted-foreground">{j.address}</p>
+                <p className="text-xs font-semibold text-amber-700">📅 {istWhen(j.scheduledFor)}</p>
+                <p className="text-[12.5px] text-muted-foreground">{j.address}</p>
               </div>
             ))}
           </div>
@@ -668,7 +668,7 @@ const ProviderInstaWork = () => {
 
       <div className="rounded-2xl border border-border bg-card">
           <div className="border-b border-border px-5 py-4">
-            <h2 className="text-sm font-black uppercase tracking-wider text-foreground">
+            <h2 className="text-sm font-semibold text-foreground">
               Recent Insta jobs
             </h2>
           </div>
@@ -682,15 +682,15 @@ const ProviderInstaWork = () => {
                 <div key={j._id} className="flex items-center justify-between gap-3 px-5 py-4">
                   <div className="min-w-0">
                     <p className="text-sm font-bold text-foreground">{j.serviceName}</p>
-                    <p className="text-[11px] font-semibold text-muted-foreground">
+                    <p className="text-[12.5px] text-muted-foreground">
                       {j.jobCode} · {j.bookingMode === "scheduled" && j.scheduledFor ? `📅 ${istWhen(j.scheduledFor)}` : new Date(j.createdAt).toLocaleDateString("en-IN")}
                     </p>
                   </div>
                   <div className="shrink-0 text-right">
-                    <p className="text-sm font-black text-foreground">
+                    <p className="text-sm font-semibold text-foreground">
                       ₹{j.finalAmount || j.estimateAmount}
                     </p>
-                    <p className="text-[10px] font-black uppercase text-muted-foreground">{j.status}</p>
+                    <p className="text-[12.5px] text-muted-foreground">{j.status}</p>
                   </div>
                 </div>
               ))}

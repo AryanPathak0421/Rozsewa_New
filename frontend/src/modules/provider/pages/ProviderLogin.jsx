@@ -150,10 +150,10 @@ const ProviderLogin = () => {
   };
 
   return (
-    <div className="flex min-h-[100dvh] items-center justify-center bg-[#f0f9f6] relative overflow-hidden px-4 py-4 md:py-8 font-sans">
+    <div className="flex min-h-[100dvh] items-center justify-center bg-gradient-to-b from-blue-50 via-white to-white relative overflow-hidden px-4 py-4 md:py-8">
       {/* Decorative Accents */}
-      <div className="absolute top-0 right-0 w-[50%] h-[50%] bg-emerald-100/30 rounded-full blur-[120px] pointer-events-none" />
-      <div className="absolute bottom-0 left-0 w-[50%] h-[50%] bg-teal-100/30 rounded-full blur-[120px] pointer-events-none" />
+      <div className="absolute top-0 right-0 w-[50%] h-[50%] bg-blue-100/30 rounded-full blur-[120px] pointer-events-none" />
+      <div className="absolute bottom-0 left-0 w-[50%] h-[50%] bg-blue-100/30 rounded-full blur-[120px] pointer-events-none" />
 
       {/* Back Button */}
       <button 
@@ -168,7 +168,7 @@ const ProviderLogin = () => {
           <motion.div
             initial={{ scale: 0.9, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
-            className="mx-auto flex h-16 w-36 items-center justify-center rounded-2xl bg-white p-3 shadow-xl shadow-emerald-500/5 border border-slate-50"
+            className="mx-auto flex h-16 w-36 items-center justify-center rounded-2xl bg-white p-3 shadow-sm border border-slate-50"
           >
             <img
               src={logoImg}
@@ -176,10 +176,10 @@ const ProviderLogin = () => {
               className="h-full w-full object-contain"
             />
           </motion.div>
-          <h2 className="mt-6 text-2xl font-black tracking-tight text-slate-900 uppercase">
+          <h2 className="mt-6 text-2xl font-semibold tracking-tight text-slate-900">
             {loginType === 'sewak' ? 'Sewak Portal' : 'Local Expert Portal'}
           </h2>
-          <p className="mt-2 text-sm text-slate-500 font-bold uppercase tracking-widest opacity-60">
+          <p className="mt-2 text-sm text-slate-500">
             Enter Credentials
           </p>
         </div>
@@ -187,20 +187,20 @@ const ProviderLogin = () => {
         <motion.div
           initial={{ y: 20, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
-          className="rounded-[2.5rem] bg-white p-8 md:p-10 shadow-[0_20px_50px_rgba(0,0,0,0.05)] border border-slate-100"
+          className="rounded-2xl bg-white p-8 md:p-10 shadow-[0_20px_50px_rgba(0,0,0,0.05)] border border-slate-100"
         >
           <div className="flex bg-slate-100/50 p-1.5 rounded-2xl mb-8 border border-slate-100">
             <button
               onClick={() => setLoginType('provider')}
-              className={`flex-1 py-2.5 text-[10px] font-black rounded-xl transition-all tracking-widest ${loginType === 'provider' ? 'bg-white text-emerald-600 shadow-sm' : 'text-slate-400 hover:text-slate-600'}`}
+              className={`flex-1 py-2.5 text-[13px] font-medium rounded-xl transition-all ${loginType === 'provider' ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-400 hover:text-slate-600'}`}
             >
-              ROZSEWA PARTNER
+              RozSewa Partner
             </button>
             <button
               onClick={() => setLoginType('sewak')}
-              className={`flex-1 py-2.5 text-[10px] font-black rounded-xl transition-all tracking-widest ${loginType === 'sewak' ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-400 hover:text-slate-600'}`}
+              className={`flex-1 py-2.5 text-[13px] font-medium rounded-xl transition-all ${loginType === 'sewak' ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-400 hover:text-slate-600'}`}
             >
-              ROZSEWA SEWAK
+              RozSewa Sewak
             </button>
           </div>
 
@@ -212,12 +212,12 @@ const ProviderLogin = () => {
             >
               <div className="space-y-4">
                 <div className="space-y-1.5">
-                  <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-4">
+                  <label className="text-[13px] font-medium text-slate-700">
                     Mobile Number
                   </label>
                   <div className="relative group">
                     <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4">
-                      <span className={`text-sm font-bold transition-colors ${loginType === 'sewak' ? 'group-focus-within:text-blue-500' : 'group-focus-within:text-emerald-500'} text-slate-400`}>+91</span>
+                      <span className={`text-sm font-bold transition-colors ${loginType === 'sewak' ? 'group-focus-within:text-blue-500' : 'group-focus-within:text-blue-500'} text-slate-400`}>+91</span>
                     </div>
                     <input
                       type="tel"
@@ -225,7 +225,7 @@ const ProviderLogin = () => {
                       onChange={(e) => setMobile(sanitizePhone(e.target.value))}
                       maxLength="10"
                       required
-                      className={`block w-full rounded-2xl border border-slate-200 bg-slate-50/30 py-4 pl-12 pr-4 text-sm font-bold text-slate-900 transition-all outline-none focus:ring-4 ${loginType === 'sewak' ? 'focus:border-blue-500 focus:ring-blue-500/10' : 'focus:border-emerald-500 focus:ring-emerald-500/10'}`}
+                      className={`block w-full rounded-2xl border border-slate-200 bg-slate-50/30 py-4 pl-12 pr-4 text-sm font-bold text-slate-900 transition-all outline-none focus:ring-4 ${loginType === 'sewak' ? 'focus:border-blue-500 focus:ring-blue-500/10' : 'focus:border-blue-500 focus:ring-blue-500/10'}`}
                       placeholder="Enter 10-digit number"
                     />
                   </div>
@@ -233,18 +233,18 @@ const ProviderLogin = () => {
 
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between ml-4">
-                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                    <label className="text-[11px] font-semibold text-slate-400">
                       Password
                     </label>
                     {loginType !== 'sewak' && (
-                      <Link to={`/provider/forgot-password?type=${loginType}`} className={`text-[10px] font-black hover:underline text-emerald-500`}>
-                        FORGOT PASSWORD?
+                      <Link to={`/provider/forgot-password?type=${loginType}`} className={`text-[11px] font-semibold hover:underline text-blue-500`}>
+                        Forgot password?
                       </Link>
                     )}
                   </div>
                   <div className="relative group">
                     <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4">
-                      <ShieldCheck className={`h-4 w-4 transition-colors ${loginType === 'sewak' ? 'group-focus-within:text-blue-500' : 'group-focus-within:text-emerald-500'} text-slate-300`} />
+                      <ShieldCheck className={`h-4 w-4 transition-colors ${loginType === 'sewak' ? 'group-focus-within:text-blue-500' : 'group-focus-within:text-blue-500'} text-slate-300`} />
                     </div>
                     <input
                       type={showPassword ? "text" : "password"}
@@ -252,7 +252,7 @@ const ProviderLogin = () => {
                       onChange={(e) => setPassword(e.target.value)}
                       required
                       maxLength="24"
-                      className={`block w-full rounded-2xl border border-slate-200 bg-slate-50/30 py-4 pl-12 pr-12 text-sm font-bold text-slate-900 transition-all outline-none focus:ring-4 ${loginType === 'sewak' ? 'focus:border-blue-500 focus:ring-blue-500/10' : 'focus:border-emerald-500 focus:ring-emerald-500/10'}`}
+                      className={`block w-full rounded-2xl border border-slate-200 bg-slate-50/30 py-4 pl-12 pr-12 text-sm font-bold text-slate-900 transition-all outline-none focus:ring-4 ${loginType === 'sewak' ? 'focus:border-blue-500 focus:ring-blue-500/10' : 'focus:border-blue-500 focus:ring-blue-500/10'}`}
                       placeholder="••••••••"
                     />
                     <button
@@ -271,7 +271,7 @@ const ProviderLogin = () => {
               <button
                 type="submit"
                 disabled={isLoading}
-                className={`group relative flex w-full justify-center items-center overflow-hidden rounded-2xl h-[58px] text-sm font-black text-white transition-all active:scale-[0.98] disabled:opacity-70 shadow-xl ${loginType === 'sewak' ? 'bg-blue-600 hover:bg-blue-700 shadow-blue-200' : 'bg-emerald-600 hover:bg-emerald-700 shadow-emerald-200'}`}
+                className={`group relative flex w-full justify-center items-center overflow-hidden rounded-2xl h-[58px] text-sm font-semibold text-white transition-all active:scale-[0.98] disabled:opacity-70 shadow-xl ${loginType === 'sewak' ? 'bg-blue-600 hover:bg-blue-700 shadow-blue-200' : 'bg-blue-600 hover:bg-blue-700 shadow-blue-200'}`}
               >
                 {isLoading ? (
                   <Loader2 className="h-5 w-5 animate-spin" />
@@ -286,10 +286,10 @@ const ProviderLogin = () => {
 
             {loginType === 'sewak' && (
               <div className="mt-4 pt-4 border-t border-slate-100 text-center space-y-2">
-                <p className="text-xs font-bold text-slate-500 mb-2">Want to become a Sewak?</p>
+                <p className="text-[12.5px] text-slate-500 mb-2">Want to become a Sewak?</p>
                 <Link
                   to="/sewak/register"
-                  className="block text-sm font-black text-blue-600 hover:text-blue-700 hover:underline"
+                  className="block text-sm font-semibold text-blue-600 hover:text-blue-700 hover:underline"
                 >
                   Register Now
                 </Link>
@@ -306,9 +306,9 @@ const ProviderLogin = () => {
 
           {loginType === 'provider' && (
             <div className="mt-8 text-center pt-6 border-t border-slate-50">
-              <p className="text-xs font-bold text-slate-400 uppercase tracking-widest">
+              <p className="text-xs font-bold text-slate-400">
                 New to Rozsewa?{" "}
-                <Link to="/provider/register" className="text-emerald-600 font-black hover:underline underline-offset-4">
+                <Link to="/provider/register" className="text-blue-600 font-semibold hover:underline underline-offset-4">
                   Register Store
                 </Link>
               </p>
@@ -318,15 +318,15 @@ const ProviderLogin = () => {
           <div className="mt-6 text-center space-y-2">
             <p className="text-[11px] font-bold text-slate-400">
               Having trouble logging in?{" "}
-              <Link to="/provider/support" className={`${loginType === 'sewak' ? 'text-blue-600 hover:text-blue-700' : 'text-emerald-600 hover:text-emerald-700'} font-black hover:underline transition-all`}>
+              <Link to="/provider/support" className={`${loginType === 'sewak' ? 'text-blue-600 hover:text-blue-700' : 'text-blue-600 hover:text-blue-700'} font-semibold hover:underline transition-all`}>
                 Contact Support
               </Link>
             </p>
-            <p className="text-[10px] font-bold text-slate-400">
+            <p className="text-[11px] font-bold text-slate-400">
               By continuing, you agree to our{" "}
-              <Link to="/provider/profile/terms" className="text-slate-600 hover:text-emerald-600 hover:underline transition-colors">Terms & Conditions</Link>
+              <Link to="/provider/profile/terms" className="text-slate-600 hover:text-blue-600 hover:underline transition-colors">Terms & Conditions</Link>
               {" "}and{" "}
-              <Link to="/provider/profile/privacy" className="text-slate-600 hover:text-emerald-600 hover:underline transition-colors">Privacy Policy</Link>
+              <Link to="/provider/profile/privacy" className="text-slate-600 hover:text-blue-600 hover:underline transition-colors">Privacy Policy</Link>
             </p>
           </div>
         </motion.div>
@@ -334,7 +334,7 @@ const ProviderLogin = () => {
         <div className="mt-8 flex items-center justify-center gap-6 opacity-40 grayscale pointer-events-none">
           <img src={logoImg} alt="Security" className="h-4 w-auto brightness-0" />
           <div className="h-3 w-[1px] bg-slate-400" />
-          <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Secure Dashboard</p>
+          <p className="text-[12.5px] text-slate-500">Secure Dashboard</p>
         </div>
       </div>
 
@@ -350,7 +350,7 @@ const ProviderLogin = () => {
               initial={{ scale: 0.95, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.95, opacity: 0 }}
-              className="relative w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden"
+              className="relative w-full max-w-md bg-white rounded-2xl shadow-2xl overflow-hidden"
             >
               <div className="p-6">
                 <button
@@ -360,13 +360,13 @@ const ProviderLogin = () => {
                   <X className="h-4 w-4" />
                 </button>
                 <div className="mb-6">
-                  <h3 className="text-xl font-black text-slate-900">Apply for Sewak</h3>
+                  <h3 className="text-xl font-semibold text-slate-900">Apply for Sewak</h3>
                   <p className="text-sm text-slate-500 font-medium">Fill out the form and our team will contact you.</p>
                 </div>
 
                 <form onSubmit={handleEnquirySubmit} className="space-y-4">
                   <div>
-                    <label className="mb-1 block text-[10px] font-black tracking-widest text-slate-400">FULL NAME</label>
+                    <label className="mb-1 block text-[11px] font-semibold text-slate-400">FULL NAME</label>
                     <input
                       type="text"
                       required
@@ -377,7 +377,7 @@ const ProviderLogin = () => {
                     />
                   </div>
                   <div>
-                    <label className="mb-1 block text-[10px] font-black tracking-widest text-slate-400">PHONE NUMBER</label>
+                    <label className="mb-1 block text-[11px] font-semibold text-slate-400">PHONE NUMBER</label>
                     <input
                       type="tel"
                       required
@@ -389,7 +389,7 @@ const ProviderLogin = () => {
                     />
                   </div>
                   <div>
-                    <label className="mb-1 block text-[10px] font-black tracking-widest text-slate-400">EMAIL ADDRESS</label>
+                    <label className="mb-1 block text-[11px] font-semibold text-slate-400">EMAIL ADDRESS</label>
                     <input
                       type="email"
                       required
@@ -403,7 +403,7 @@ const ProviderLogin = () => {
                   <button
                     type="submit"
                     disabled={isSubmittingEnquiry}
-                    className="mt-6 w-full rounded-2xl bg-blue-600 py-4 text-sm font-black text-white hover:bg-blue-700 disabled:opacity-70 transition-colors"
+                    className="mt-6 w-full rounded-xl bg-blue-600 py-4 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-70 transition-colors"
                   >
                     {isSubmittingEnquiry ? <Loader2 className="mx-auto h-5 w-5 animate-spin" /> : "Submit Enquiry"}
                   </button>

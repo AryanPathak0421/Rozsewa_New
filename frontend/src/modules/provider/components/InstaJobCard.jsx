@@ -70,25 +70,25 @@ const InstaJobCard = ({ job, onChanged }) => {
     >
       <Link to="/provider/insta-work" className="group block p-4">
         <div className="mb-2 flex items-start justify-between gap-2">
-          <span className="inline-flex items-center gap-1 rounded-full bg-amber-500 px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-white">
+          <span className="inline-flex items-center gap-1 rounded-full bg-amber-500 px-2 py-0.5 text-[11px] font-semibold text-white">
             <Zap className="h-3 w-3 fill-white" /> Insta Work
           </span>
           <span
-            className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+            className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${
               isNew
                 ? "bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300"
-                : "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300"
+                : "bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300"
             }`}
           >
             {STATUS_COPY[job.status] || job.status}
           </span>
         </div>
 
-        <h3 className="truncate text-lg font-black text-foreground">{job.serviceName}</h3>
-        <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">{job.jobCode}</p>
+        <h3 className="truncate text-lg font-semibold text-foreground">{job.serviceName}</h3>
+        <p className="text-[12.5px] text-muted-foreground">{job.jobCode}</p>
 
         {scheduled && (
-          <p className="mt-2 flex items-center gap-1.5 text-xs font-black text-amber-700 dark:text-amber-400">
+          <p className="mt-2 flex items-center gap-1.5 text-xs font-semibold text-amber-700 dark:text-amber-400">
             <CalendarDays className="h-3.5 w-3.5" /> {when(job.scheduledFor)}
           </p>
         )}
@@ -100,11 +100,11 @@ const InstaJobCard = ({ job, onChanged }) => {
         )}
 
         <div className="mt-3 flex items-center justify-between border-t border-amber-200/60 pt-3 dark:border-amber-900/30">
-          <span className="text-sm font-black text-foreground">
+          <span className="text-sm font-semibold text-foreground">
             {Number(job.estimateAmount) > 0 ? `₹${Number(job.estimateAmount).toLocaleString("en-IN")}` : "Priced on site"}
           </span>
           {!isNew && (
-            <span className="flex items-center gap-1 text-xs font-black text-amber-700 dark:text-amber-400">
+            <span className="flex items-center gap-1 text-xs font-semibold text-amber-700 dark:text-amber-400">
               Open job <ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
             </span>
           )}
@@ -120,7 +120,7 @@ const InstaJobCard = ({ job, onChanged }) => {
                 type="button"
                 disabled={!!busy}
                 onClick={() => setConfirmReject(false)}
-                className="h-10 rounded-xl border border-border bg-background px-4 text-xs font-black text-foreground disabled:opacity-50"
+                className="h-10 rounded-xl border border-border bg-background px-4 text-xs font-semibold text-foreground disabled:opacity-50"
               >
                 No
               </button>
@@ -128,7 +128,7 @@ const InstaJobCard = ({ job, onChanged }) => {
                 type="button"
                 disabled={!!busy}
                 onClick={() => answer("reject")}
-                className="flex h-10 items-center justify-center gap-1.5 rounded-xl bg-rose-600 px-4 text-xs font-black text-white disabled:opacity-60"
+                className="flex h-10 items-center justify-center gap-1.5 rounded-xl bg-rose-600 px-4 text-xs font-semibold text-white disabled:opacity-60"
               >
                 {busy === "reject" ? <Loader2 className="h-4 w-4 animate-spin" /> : null} Yes, decline
               </button>
@@ -140,7 +140,7 @@ const InstaJobCard = ({ job, onChanged }) => {
                 data-insta-reject
                 disabled={!!busy}
                 onClick={() => setConfirmReject(true)}
-                className="flex h-11 items-center justify-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 text-xs font-black uppercase tracking-wider text-rose-700 transition-colors hover:bg-rose-100 disabled:opacity-50 dark:border-rose-900/40 dark:bg-rose-950/30 dark:text-rose-300"
+                className="flex h-11 items-center justify-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 text-xs font-semibold text-rose-700 transition-colors hover:bg-rose-100 disabled:opacity-50 dark:border-rose-900/40 dark:bg-rose-950/30 dark:text-rose-300"
               >
                 <X className="h-4 w-4" /> Reject
               </button>
@@ -149,7 +149,7 @@ const InstaJobCard = ({ job, onChanged }) => {
                 data-insta-accept
                 disabled={!!busy}
                 onClick={() => answer("accept")}
-                className="flex h-11 items-center justify-center gap-1.5 rounded-xl bg-emerald-600 text-xs font-black uppercase tracking-wider text-white shadow-sm shadow-emerald-600/25 transition-colors hover:bg-emerald-700 disabled:opacity-60"
+                className="flex h-11 items-center justify-center gap-1.5 rounded-xl bg-blue-600 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-blue-700 disabled:opacity-60"
               >
                 {busy === "accept" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />} Accept
               </button>

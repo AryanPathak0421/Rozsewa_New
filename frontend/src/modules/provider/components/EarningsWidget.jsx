@@ -1,5 +1,4 @@
-import { motion } from "framer-motion";
-import { TrendingUp, CalendarDays, BarChart3, Loader2 } from "lucide-react";
+import { TrendingUp, CalendarDays, BarChart3 } from "lucide-react";
 import { useState, useEffect } from "react";
 import { useAuth } from "@/context/AuthContext";
 import API from "@/lib/api";
@@ -14,9 +13,9 @@ const EarningsWidget = () => {
     try {
       const { data } = await API.get("/provider/stats");
       setStats([
-        { title: "Today's Income", amount: `₹${Number(data.today || 0).toLocaleString("en-IN")}`, icon: TrendingUp, color: "text-emerald-600 dark:text-emerald-400", bg: "bg-emerald-100 dark:bg-emerald-900/40" },
-        { title: "This Week", amount: `₹${Number(data.week || 0).toLocaleString("en-IN")}`, icon: CalendarDays, color: "text-blue-600 dark:text-blue-400", bg: "bg-blue-100 dark:bg-blue-900/40" },
-        { title: "This Month", amount: `₹${Number(data.month || 0).toLocaleString("en-IN")}`, icon: BarChart3, color: "text-purple-600 dark:text-purple-400", bg: "bg-purple-100 dark:bg-purple-900/40" },
+        { title: "Today", amount: `₹${Number(data.today || 0).toLocaleString("en-IN")}`, icon: TrendingUp, color: "text-emerald-600 dark:text-emerald-400" },
+        { title: "This week", amount: `₹${Number(data.week || 0).toLocaleString("en-IN")}`, icon: CalendarDays, color: "text-blue-600 dark:text-blue-400" },
+        { title: "This month", amount: `₹${Number(data.month || 0).toLocaleString("en-IN")}`, icon: BarChart3, color: "text-purple-600 dark:text-purple-400" },
       ]);
     } catch (err) {
       console.error("Failed to fetch stats", err);
@@ -33,37 +32,21 @@ const EarningsWidget = () => {
     }
   }, [isAuthenticated, user]);
 
-  if (loading) return (
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-      {[1, 2, 3].map(i => (
-        <div key={i} className="h-24 animate-pulse rounded-2xl bg-muted"></div>
-      ))}
-    </div>
-  );
+  if (loading) return <div className="h-24 animate-pulse rounded-2xl bg-muted"></div>;
 
   return (
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-      {stats.map((stat, idx) => (
-        <motion.div
-          key={idx}
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: idx * 0.1 }}
-          className="flex items-center rounded-2xl border border-border bg-card p-4 shadow-sm"
-        >
-          <div className={`mr-4 flex h-12 w-12 items-center justify-center rounded-full ${stat.bg}`}>
-            <stat.icon className={`h-6 w-6 ${stat.color}`} />
+    <div>
+      <div className="grid grid-cols-3 divide-x divide-slate-100 rounded-2xl border border-slate-200 dark:divide-slate-800 dark:border-slate-800">
+        {stats.map((stat) => (
+          <div key={stat.title} className="min-w-0 px-2 py-4 text-center">
+            <stat.icon className={`mx-auto h-[18px] w-[18px] ${stat.color}`} />
+            <p className="mt-1.5 truncate text-[17px] font-semibold tabular-nums text-slate-900 dark:text-white">{stat.amount}</p>
+            <p className="text-[11.5px] text-slate-500 dark:text-slate-400">{stat.title}</p>
           </div>
-          <div>
-            <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">{stat.title}</p>
-            <h3 className="text-xl font-bold flex items-center text-foreground">
-              {stat.amount}
-            </h3>
-            {/* What the partner earned — not the customers' total bill. */}
-            <p className="text-[10px] font-medium text-muted-foreground">After commission, incl. tips</p>
-          </div>
-        </motion.div>
-      ))}
+        ))}
+      </div>
+      {/* What the partner earned — not the customers' total bill. */}
+      <p className="mt-2 text-center text-[12px] text-slate-500 dark:text-slate-400">After commission, incl. tips</p>
     </div>
   );
 };

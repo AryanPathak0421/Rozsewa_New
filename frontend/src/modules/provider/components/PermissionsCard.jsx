@@ -101,7 +101,7 @@ const PermissionsCard = ({ onAllowLocation, onAllowNotifications }) => {
           <p className="text-xs font-medium text-muted-foreground">Switch these on so requests reach you and everything works.</p>
         </div>
         {needing.length > 1 && (
-          <button type="button" onClick={allowAll} disabled={!!busy} className="shrink-0 rounded-xl bg-primary px-3 py-2 text-[11px] font-black uppercase tracking-wider text-primary-foreground disabled:opacity-60">
+          <button type="button" onClick={allowAll} disabled={!!busy} className="shrink-0 rounded-xl bg-primary px-3 py-2 text-[11px] font-semibold text-primary-foreground disabled:opacity-60">
             Allow all
           </button>
         )}
@@ -117,20 +117,20 @@ const PermissionsCard = ({ onAllowLocation, onAllowNotifications }) => {
               </span>
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-bold text-foreground">{title}</p>
-                <p className="text-[11px] font-medium leading-snug text-muted-foreground">
+                <p className="text-[12.5px] leading-snug text-muted-foreground">
                   {s === "denied" ? WHERE_TO_ENABLE : s === "unsupported" ? "This device does not support it." : why}
                 </p>
               </div>
               {s === "granted" ? (
-                <span className="flex shrink-0 items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-1 text-[10px] font-black uppercase tracking-wider text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">
+                <span className="flex shrink-0 items-center gap-1 rounded-full bg-blue-100 px-2.5 py-1 text-[11px] font-semibold text-blue-700 dark:bg-blue-950/40 dark:text-blue-300">
                   <Check className="h-3 w-3" /> On
                 </span>
               ) : s === "denied" ? (
-                <span className="flex shrink-0 items-center gap-1 rounded-full bg-rose-100 px-2.5 py-1 text-[10px] font-black uppercase tracking-wider text-rose-700 dark:bg-rose-950/40 dark:text-rose-300">
+                <span className="flex shrink-0 items-center gap-1 rounded-full bg-rose-100 px-2.5 py-1 text-[11px] font-semibold text-rose-700 dark:bg-rose-950/40 dark:text-rose-300">
                   <ShieldAlert className="h-3 w-3" /> Blocked
                 </span>
               ) : s === "unsupported" ? null : (
-                <button type="button" onClick={() => allow(key)} disabled={!!busy} data-allow={key} className="flex shrink-0 items-center gap-1 rounded-xl border border-primary/30 bg-primary/5 px-3 py-2 text-[11px] font-black uppercase tracking-wider text-primary disabled:opacity-60">
+                <button type="button" onClick={() => allow(key)} disabled={!!busy} data-allow={key} className="flex shrink-0 items-center gap-1 rounded-xl border border-primary/30 bg-primary/5 px-3 py-2 text-[11px] font-semibold text-primary disabled:opacity-60">
                   {busy === key ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null} Allow
                 </button>
               )}
@@ -158,8 +158,8 @@ export const PermissionsBanner = () => {
     >
       <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-500 text-white"><ShieldAlert className="h-5 w-5" /></span>
       <span className="min-w-0 flex-1">
-        <span className="block text-sm font-extrabold text-foreground">Turn on {off.join(" and ")}</span>
-        <span className="block text-[11px] font-medium text-muted-foreground">You may miss requests without it. Tap to allow.</span>
+        <span className="block text-sm font-semibold text-foreground">Turn on {off.join(" and ")}</span>
+        <span className="block text-[12.5px] text-muted-foreground">You may miss requests without it. Tap to allow.</span>
       </span>
       <ChevronRight className="h-5 w-5 shrink-0 text-amber-600" />
     </Link>

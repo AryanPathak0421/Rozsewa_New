@@ -64,30 +64,30 @@ const IncomingLeadModal = ({ request, onAction }) => {
                     initial={{ opacity: 0, scale: 0.9, y: 20 }}
                     animate={{ opacity: 1, scale: 1, y: 0 }}
                     exit={{ opacity: 0, scale: 0.9, y: 20 }}
-                    className="w-full max-w-md bg-white rounded-3xl overflow-hidden shadow-2xl relative"
+                    className="w-full max-w-md bg-white rounded-2xl overflow-hidden shadow-2xl relative"
                 >
-                    <div className="absolute top-0 left-0 right-0 h-32 bg-gradient-to-br from-violet-600 via-fuchsia-600 to-orange-500 opacity-20 animate-pulse" />
+                    <div className="absolute top-0 left-0 right-0 h-32 bg-gradient-to-br from-blue-600 via-fuchsia-600 to-orange-500 opacity-20 animate-pulse" />
                     
                     <div className="p-6 relative z-10">
                         <div className="flex justify-center mb-6">
                             <div className="relative">
-                                <div className="absolute inset-0 bg-violet-500 rounded-full animate-ping opacity-25" />
-                                <div className="h-20 w-20 bg-gradient-to-br from-violet-500 to-fuchsia-500 rounded-full flex items-center justify-center shadow-lg relative z-10">
+                                <div className="absolute inset-0 bg-blue-500 rounded-full animate-ping opacity-25" />
+                                <div className="h-20 w-20 bg-gradient-to-br from-blue-500 to-fuchsia-500 rounded-full flex items-center justify-center shadow-lg relative z-10">
                                     <Bell className="h-10 w-10 text-white animate-bounce" />
                                 </div>
                             </div>
                         </div>
 
                         <div className="text-center space-y-2 mb-8">
-                            <h2 className="text-2xl font-black text-slate-900">New Lead Request!</h2>
+                            <h2 className="text-2xl font-semibold text-slate-900">New Lead Request!</h2>
                             <p className="text-slate-500 font-medium">{request.serviceName}</p>
                         </div>
 
                         <div className="space-y-4 bg-slate-50 rounded-2xl p-4 mb-8 border border-slate-100">
                             <div className="flex items-start gap-3">
-                                <MapPin className="h-5 w-5 text-violet-500 mt-0.5 shrink-0" />
+                                <MapPin className="h-5 w-5 text-blue-500 mt-0.5 shrink-0" />
                                 <div>
-                                    <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Location</p>
+                                    <p className="text-xs font-bold text-slate-400 mb-1">Location</p>
                                     <p className="text-sm font-semibold text-slate-700">{request.location}</p>
                                 </div>
                             </div>
@@ -97,7 +97,7 @@ const IncomingLeadModal = ({ request, onAction }) => {
                             <div className="flex items-center gap-3">
                                 <Clock className="h-5 w-5 text-fuchsia-500 shrink-0" />
                                 <div>
-                                    <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Schedule</p>
+                                    <p className="text-xs font-bold text-slate-400 mb-1">Schedule</p>
                                     <p className="text-sm font-semibold text-slate-700">{request.schedule}</p>
                                 </div>
                             </div>
@@ -105,10 +105,10 @@ const IncomingLeadModal = ({ request, onAction }) => {
                             <div className="h-px bg-slate-200" />
                             
                             <div className="flex items-center gap-3">
-                                <IndianRupee className="h-5 w-5 text-emerald-500 shrink-0" />
+                                <IndianRupee className="h-5 w-5 text-blue-500 shrink-0" />
                                 <div>
-                                    <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Lead Value</p>
-                                    <p className="text-lg font-black text-slate-900">₹{request.leadPrice}</p>
+                                    <p className="text-xs font-bold text-slate-400 mb-1">Lead Value</p>
+                                    <p className="text-lg font-semibold text-slate-900">₹{request.leadPrice}</p>
                                 </div>
                             </div>
                         </div>
@@ -122,7 +122,7 @@ const IncomingLeadModal = ({ request, onAction }) => {
                             </button>
                             <button
                                 onClick={handleViewLead}
-                                className="flex-1 py-4 bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-700 hover:to-fuchsia-700 text-white font-black rounded-2xl shadow-lg shadow-violet-500/25 transition-all flex justify-center items-center gap-2 active:scale-95"
+                                className="flex-1 py-4 bg-gradient-to-r from-blue-600 to-fuchsia-600 hover:from-blue-700 hover:to-fuchsia-700 text-white font-semibold rounded-2xl shadow-sm transition-all flex justify-center items-center gap-2 active:scale-95"
                             >
                                 <Check className="h-5 w-5" /> View Lead
                             </button>
