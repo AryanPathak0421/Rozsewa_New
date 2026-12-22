@@ -70,6 +70,21 @@ const stats = () => new Promise((resolve) => {
         assert.strictEqual(s.chartData[6].amount, s.today, "today's bar is today's income");
     });
 
+    await check('each of the last 7 days has its date and job count, and the 7 days before are totalled', async () => {
+        bookings = [
+            { providerPayout: 300, completedAt: minutes(60) }, { providerPayout: 200, completedAt: minutes(90) },
+            { providerPayout: 450, completedAt: new Date(todayIST.getTime() - 8 * DAY + 60000) },
+            { providerPayout: 999, completedAt: new Date(todayIST.getTime() - 14 * DAY) }
+        ];
+        tips = [{ amount: 50, createdAt: minutes(95) }]; insta = [];
+        const s = await stats();
+        const today = s.chartData[6];
+        assert.strictEqual(today.jobs, 2, 'a tip is not a job');
+        assert.strictEqual(today.amount, 550);
+        assert.strictEqual(today.date, new Date(todayIST.getTime() + OFF).toISOString().slice(0, 10));
+        assert.strictEqual(s.previousWeek, 450);
+    });
+
     console.log(`\n${passed} income stats checks passed.`);
     process.exit(0);
 })().catch((e) => { console.error(e); process.exit(1); });

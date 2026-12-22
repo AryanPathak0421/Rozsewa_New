@@ -16,26 +16,15 @@ import SewakBanners from "@/modules/provider/components/SewakBanners";
 import ServiceVisual from "@/components/ServiceVisual";
 import {
   Briefcase, ShieldAlert, 
-  Clock, Lock, ShieldCheck, AlertCircle, CheckCircle, TrendingUp, Crown, Zap, Upload, XCircle,
+  Clock, Lock, ShieldCheck, AlertCircle, CheckCircle, Crown, Zap, Upload, XCircle,
   ArrowRight, MapPin, Loader2, GraduationCap, Package
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { useToast } from "@/components/ui/use-toast";
 import { useAuth } from "@/context/AuthContext";
-import { useTheme } from "@/context/ThemeContext";
 import API from "@/lib/api";
-import { ResponsiveContainer, AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip } from 'recharts';
-
-const chartDataFallback = [
-  { day: 'Mon', amount: 0 },
-  { day: 'Tue', amount: 0 },
-  { day: 'Wed', amount: 0 },
-  { day: 'Thu', amount: 0 },
-  { day: 'Fri', amount: 0 },
-  { day: 'Sat', amount: 0 },
-  { day: 'Sun', amount: 0 },
-];
+import WeekEarningsCard from "@/modules/provider/components/WeekEarningsCard";
 
 import { useSocket } from "@/context/SocketContext";
 
@@ -53,7 +42,6 @@ const ProviderDashboard = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [isSyncingLocation, setIsSyncingLocation] = useState(false);
   const [supportNum, setSupportNum] = useState("91XXXXXXXXXX");
-  const [dynamicChartData, setDynamicChartData] = useState(chartDataFallback);
   const [plans, setPlans] = useState([]);
   const [trainingStatus, setTrainingStatus] = useState(null);
   const [trainingStatusLoading, setTrainingStatusLoading] = useState(true);
@@ -121,7 +109,6 @@ const ProviderDashboard = () => {
     } catch (err) {}
   };
 
-  const { theme } = useTheme();
 
   // Close emergency menu when clicking outside
   useEffect(() => {
@@ -134,7 +121,6 @@ const ProviderDashboard = () => {
     return () => document.removeEventListener('mousedown', handler);
   }, []);
   
-  const tickColor = theme === 'dark' ? '#cbd5e1' : '#64748b'; // slate-300 : slate-500
 
   const fetchPlans = async () => {
     try {
@@ -150,13 +136,6 @@ const ProviderDashboard = () => {
         if (data.supportNumber) setSupportNum(data.supportNumber);
       } catch (err) { }
     };
-    const fetchStats = async () => {
-      try {
-        const { data } = await API.get("/provider/stats");
-        if (data.chartData) setDynamicChartData(data.chartData);
-      } catch (err) { }
-    };
-
     const loadRazorpay = () => {
       if (!window.Razorpay) {
         const script = document.createElement("script");
@@ -188,7 +167,6 @@ const ProviderDashboard = () => {
     };
 
     fetchConfig();
-    fetchStats();
     fetchPlans();
     fetchTrainingStatus();
     fetchLatestKitOrder();
@@ -958,61 +936,7 @@ const ProviderDashboard = () => {
           </section>
         )}
 
-        {/* Performance Graph Section */}
-        <section className="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-2xl p-6 shadow-sm overflow-hidden animate-in slide-in-from-bottom-5 duration-700 delay-200">
-          <div className="flex items-center justify-between mb-8">
-            <div className="flex items-center gap-3">
-              <div className="h-10 w-10 rounded-xl bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 flex items-center justify-center">
-                <TrendingUp className="h-5 w-5" />
-              </div>
-              <div>
-                <h3 className="font-semibold text-slate-900 dark:text-white leading-none">Weekly Performance</h3>
-                <p className="mt-1 text-[12.5px] text-slate-500 dark:text-slate-400">Your earnings, day by day</p>
-              </div>
-            </div>
-            <div className="flex items-center gap-2">
-              <span className="h-2 w-2 rounded-full bg-blue-500 animate-pulse" />
-              <p className="text-[11px] font-semibold text-slate-400">Synced</p>
-            </div>
-          </div>
-
-          <div className="h-[250px] w-full mt-4">
-            <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={dynamicChartData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-                <defs>
-                  <linearGradient id="colorAmount" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#2563eb" stopOpacity={0.2} />
-                    <stop offset="95%" stopColor="#2563eb" stopOpacity={0} />
-                  </linearGradient>
-                </defs>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
-                <XAxis
-                  dataKey="day"
-                  axisLine={false}
-                  tickLine={false}
-                  tick={{ fontSize: 11, fontWeight: 500, fill: tickColor }}
-                  dy={10}
-                />
-                <YAxis
-                  axisLine={false}
-                  tickLine={false}
-                  tick={{ fontSize: 11, fontWeight: 500, fill: tickColor }}
-                />
-                <Tooltip
-                  contentStyle={{ borderRadius: '16px', border: 'none', boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)', fontWeight: 500, fontSize: '12px', backgroundColor: theme === 'dark' ? '#1e293b' : '#ffffff', color: theme === 'dark' ? '#f8fafc' : '#0f172a' }}
-                />
-                <Area
-                  type="monotone"
-                  dataKey="amount"
-                  stroke="#2563eb"
-                  strokeWidth={2.5}
-                  fillOpacity={1}
-                  fill="url(#colorAmount)"
-                />
-              </AreaChart>
-            </ResponsiveContainer>
-          </div>
-        </section>
+        <WeekEarningsCard />
 
         {/* Onboarding training status — shown until the profile goes live */}
         {trainingStatus && !trainingStatus.isLive && (

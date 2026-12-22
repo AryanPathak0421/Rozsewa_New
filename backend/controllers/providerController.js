@@ -938,7 +938,9 @@ const getProviderStats = async (req, res) => {
         const month = istStart('month');
         // The chart's first day may sit in the previous month.
         const chartStart = new Date(today.getTime() - 6 * 24 * 60 * 60 * 1000);
-        const since = new Date(Math.min(month.getTime(), chartStart.getTime(), week.getTime()));
+        // The seven days before the chart, to compare with.
+        const previousStart = new Date(chartStart.getTime() - 7 * 24 * 60 * 60 * 1000);
+        const since = new Date(Math.min(month.getTime(), previousStart.getTime()));
 
         // Income is what the partner earned (payout after commission, plus
         // tips), counted on the day the job was completed. It used to add up
@@ -964,8 +966,8 @@ const getProviderStats = async (req, res) => {
         ]);
 
         const entries = [
-            ...bookings.map(b => ({ at: new Date(b.completedAt || b.createdAt), amount: jobEarning(b) })),
-            ...(instaJobs || []).map(j => ({ at: new Date(j.completedAt || j.createdAt), amount: jobEarning(j) })),
+            ...bookings.map(b => ({ at: new Date(b.completedAt || b.createdAt), amount: jobEarning(b), job: true })),
+            ...(instaJobs || []).map(j => ({ at: new Date(j.completedAt || j.createdAt), amount: jobEarning(j), job: true })),
             ...tips.map(t => ({ at: new Date(t.createdAt), amount: Number(t.amount) || 0 }))
         ];
 
@@ -978,23 +980,28 @@ const getProviderStats = async (req, res) => {
         let todayEarnings = 0;
         let weekEarnings = 0;
         let monthEarnings = 0;
+        let previousWeek = 0;
 
         // Seven-day chart, India days.
         const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
         const performance = [];
         for (let i = 6; i >= 0; i--) {
             const dayStart = new Date(today.getTime() - i * 24 * 60 * 60 * 1000);
-            const istDay = new Date(dayStart.getTime() + IST_OFFSET_MS).getUTCDay();
-            performance.push({ day: days[istDay], start: dayStart.getTime(), amount: 0 });
+            const ist = new Date(dayStart.getTime() + IST_OFFSET_MS);
+            performance.push({ day: days[ist.getUTCDay()], date: ist.toISOString().slice(0, 10), start: dayStart.getTime(), amount: 0, jobs: 0 });
         }
         const DAY = 24 * 60 * 60 * 1000;
 
-        entries.forEach(({ at, amount }) => {
+        entries.forEach(({ at, amount, job }) => {
+            if (at >= previousStart && at < chartStart) previousWeek += amount;
             if (at >= today) todayEarnings += amount;
             if (at >= week) weekEarnings += amount;
             if (at >= month) monthEarnings += amount;
             const slot = performance.find(p => at.getTime() >= p.start && at.getTime() < p.start + DAY);
-            if (slot) slot.amount += amount;
+            if (slot) {
+                slot.amount += amount;
+                if (job) slot.jobs += 1;
+            }
         });
 
         const round = (n) => Math.round(n * 100) / 100;
@@ -1003,7 +1010,8 @@ const getProviderStats = async (req, res) => {
             week: round(weekEarnings),
             month: round(monthEarnings),
             totalBookings: lifetimeCompleted,
-            chartData: performance.map(({ day, amount }) => ({ day, amount: round(amount) }))
+            chartData: performance.map(({ day, date, amount, jobs }) => ({ day, date, amount: round(amount), jobs })),
+            previousWeek: round(previousWeek)
         });
     } catch (error) {
         res.status(500).json({ message: error.message });
