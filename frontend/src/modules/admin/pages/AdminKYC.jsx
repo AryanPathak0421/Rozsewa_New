@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { useToast } from "@/components/ui/use-toast";
 import API from "@/lib/api";
+import KycCheckNote from "@/modules/admin/components/KycCheckNote";
 import VerificationStatus, { canApprove, documentVerification } from "@/modules/admin/components/VerificationStatus";
 
 const STATUS_CONFIG = {
@@ -266,6 +267,7 @@ const AdminKYC = () => {
                                                             <div className="flex flex-col text-left">
                                                                 <span className="text-[9px] font-black uppercase text-gray-400 tracking-tighter">Aadhaar Card</span>
                                                                 <span className="text-[10px] font-bold text-gray-900">{req.kycAadhaar || 'Not Provided'}</span>
+                                                                <KycCheckNote provider={req} kind="aadhaar" />
                                                             </div>
                                                         </div>
 
@@ -284,6 +286,7 @@ const AdminKYC = () => {
                                                             <div className="flex flex-col text-left">
                                                                 <span className="text-[9px] font-black uppercase text-gray-400 tracking-tighter">PAN Card</span>
                                                                 <span className="text-[10px] font-bold text-gray-900">{req.kycPanNumber || 'Not Provided'}</span>
+                                                                <KycCheckNote provider={req} kind="pan" />
                                                             </div>
                                                         </div>
                                                     </div>
@@ -428,9 +431,9 @@ const AdminKYC = () => {
                                         </h4>
                                         <div className="rounded-xl border border-gray-200 bg-white p-5 space-y-3.5 text-sm shadow-sm">
                                             <div className="flex justify-between border-b border-gray-100 pb-2.5"><span className="text-gray-500 font-bold text-xs uppercase tracking-wider">Category / Role</span><span className="font-black text-gray-900 capitalize">{selectedProvider.providerCategory}</span></div>
-                                            <div className="flex justify-between border-b border-gray-100 pb-2.5"><span className="text-gray-500 font-bold text-xs uppercase tracking-wider">Aadhaar No</span><span className="font-black text-gray-900 font-mono tracking-wider">{selectedProvider.kycAadhaar || 'N/A'}</span></div>
-                                            <div className="flex justify-between border-b border-gray-100 pb-2.5"><span className="text-gray-500 font-bold text-xs uppercase tracking-wider">PAN No</span><span className="font-black text-gray-900 font-mono tracking-wider">{selectedProvider.kycPanNumber || 'N/A'}</span></div>
-                                            <div className="flex justify-between"><span className="text-gray-500 font-bold text-xs uppercase tracking-wider">GST Number</span><span className="font-black text-gray-900 font-mono tracking-wider">{selectedProvider.gst || 'N/A'}</span></div>
+                                            <div className="flex justify-between border-b border-gray-100 pb-2.5"><span className="text-gray-500 font-bold text-xs uppercase tracking-wider">Aadhaar No</span><span className="font-black text-gray-900 font-mono tracking-wider">{selectedProvider.kycAadhaar || 'N/A'}<KycCheckNote provider={selectedProvider} kind="aadhaar" className="text-right tracking-normal" /></span></div>
+                                            <div className="flex justify-between border-b border-gray-100 pb-2.5"><span className="text-gray-500 font-bold text-xs uppercase tracking-wider">PAN No</span><span className="font-black text-gray-900 font-mono tracking-wider">{selectedProvider.kycPanNumber || 'N/A'}<KycCheckNote provider={selectedProvider} kind="pan" className="text-right tracking-normal" /></span></div>
+                                            <div className="flex justify-between"><span className="text-gray-500 font-bold text-xs uppercase tracking-wider">GST Number</span><span className="font-black text-gray-900 font-mono tracking-wider">{selectedProvider.gst || 'N/A'}<KycCheckNote provider={selectedProvider} kind="gst" className="text-right tracking-normal" /></span></div>
                                         </div>
                                     </div>
                                 </div>

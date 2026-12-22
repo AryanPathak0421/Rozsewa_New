@@ -1,5 +1,10 @@
 const axios = require('axios');
 
+// The gateway's reply repeats the whole message, OTP included, and the log is
+// read by people: only the last digits and the result go in it.
+const logSent = (kind, number, data) =>
+    console.log(`${kind} to ******${String(number).slice(-4)}: code=${data?.ErrorCode ?? '?'} ${data?.ErrorMessage ?? ''} job=${data?.JobId ?? '-'}`);
+
 /**
  * Send OTP via SMSINDIAHUB
  * @param {string} mobile - Mobile number with country code (e.g., 91xxxxxxxxxx)
@@ -26,7 +31,7 @@ const sendSMSOTP = async (mobile, otp) => {
 
         const response = await axios.get(url);
 
-        console.log(`SMS Sent to ${targetNumber}. Response:`, response.data);
+        logSent('OTP SMS', targetNumber, response.data);
         return { success: true, data: response.data };
     } catch (error) {
         console.error('Error sending SMS:', error.message);
@@ -55,7 +60,7 @@ const sendSMSMessage = async (mobile, message) => {
 
         const response = await axios.get(url);
 
-        console.log(`SMS Message Sent to ${targetNumber}. Response:`, response.data);
+        logSent('SMS', targetNumber, response.data);
         return { success: true, data: response.data };
     } catch (error) {
         console.error('Error sending SMS message:', error.message);

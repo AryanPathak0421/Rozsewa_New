@@ -105,6 +105,9 @@ const AdminHRM = ({ view }) => {
             if (data.status === "VALID" || data.success) {
                 setPanVerified(true);
                 toast({ title: "PAN Verified", description: `Name: ${data.data?.full_name || "Success"}` });
+            } else if (data.manualReview) {
+                setPanVerified("manual");
+                toast({ title: "Check by hand", description: "The online check is down. Compare the PAN with the card photo." });
             } else {
                 toast({ title: "Verification Failed", description: "Invalid PAN", variant: "destructive" });
             }
@@ -128,6 +131,10 @@ const AdminHRM = ({ view }) => {
                 setShowAadhaarOTP(true);
                 setAadhaarCooldown(45);
                 toast({ title: "OTP Sent", description: data.data?.message || data.message || "OTP sent to Aadhaar linked mobile" });
+            } else if (data.manualReview) {
+                setAadhaarVerified("manual");
+                setShowAadhaarOTP(false);
+                toast({ title: "Check by hand", description: "The online check is down. Compare the Aadhaar with the card photo." });
             } else {
                 toast({ title: "Initiation Failed", description: data.message || "Could not send OTP", variant: "destructive" });
             }
@@ -157,6 +164,10 @@ const AdminHRM = ({ view }) => {
                 setAadhaarVerified(true);
                 setShowAadhaarOTP(false);
                 toast({ title: "Aadhaar Verified", description: `Name: ${data.data?.full_name || "Success"}` });
+            } else if (data.manualReview) {
+                setAadhaarVerified("manual");
+                setShowAadhaarOTP(false);
+                toast({ title: "Check by hand", description: "The online check is down. Compare the Aadhaar with the card photo." });
             } else {
                 toast({ title: "Verification Failed", description: data.message || "Invalid OTP", variant: "destructive" });
             }
@@ -900,8 +911,8 @@ const AdminHRM = ({ view }) => {
                                                 onChange={(e) => { const v = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""); if (v.length <= 10) { setFormData({ ...formData, panCard: v }); setPanVerified(false); } }}
                                                 className={`${inputCls} uppercase font-mono pr-20`} placeholder="ABCDE1234F" />
                                             {panVerified ? (
-                                                <div className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-1 text-emerald-600 bg-emerald-50 px-2 py-1 rounded-md text-[10px] font-bold">
-                                                    <CheckCircle2 className="h-3 w-3" /> Verified
+                                                <div className={`absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-1 px-2 py-1 rounded-md text-[10px] font-bold ${panVerified === true ? "text-emerald-600 bg-emerald-50" : "text-amber-700 bg-amber-50"}`}>
+                                                    <CheckCircle2 className="h-3 w-3" /> {panVerified === true ? "Verified" : "Check by hand"}
                                                 </div>
                                             ) : (
                                                 <button type="button" onClick={verifyPan} disabled={isVerifyingPan || formData.panCard?.length !== 10} className="absolute right-2 top-1/2 -translate-y-1/2 bg-gray-900 text-white text-[10px] font-bold px-3 py-1.5 rounded-lg hover:bg-gray-800 disabled:opacity-50 transition-colors">
@@ -923,8 +934,8 @@ const AdminHRM = ({ view }) => {
                                                 onChange={(e) => { const v = e.target.value.replace(/\D/g, ""); if (v.length <= 12) { setFormData({ ...formData, aadharCard: v }); setAadhaarVerified(false); setShowAadhaarOTP(false); } }}
                                                 className={`${inputCls} font-mono pr-24`} placeholder="12-digit number" />
                                             {aadhaarVerified ? (
-                                                <div className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-1 text-emerald-600 bg-emerald-50 px-2 py-1 rounded-md text-[10px] font-bold">
-                                                    <CheckCircle2 className="h-3 w-3" /> Verified
+                                                <div className={`absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-1 px-2 py-1 rounded-md text-[10px] font-bold ${aadhaarVerified === true ? "text-emerald-600 bg-emerald-50" : "text-amber-700 bg-amber-50"}`}>
+                                                    <CheckCircle2 className="h-3 w-3" /> {aadhaarVerified === true ? "Verified" : "Check by hand"}
                                                 </div>
                                             ) : (
                                                 <button type="button" onClick={initiateAadhaar} disabled={isVerifyingAadhaar || formData.aadharCard?.length !== 12 || aadhaarCooldown > 0} className="absolute right-2 top-1/2 -translate-y-1/2 bg-gray-900 text-white text-[10px] font-bold px-3 py-1.5 rounded-lg hover:bg-gray-800 disabled:opacity-50 transition-colors">

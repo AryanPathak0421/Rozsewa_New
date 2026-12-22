@@ -2,6 +2,7 @@ const { pageParams, paginate } = require('../utils/pagination');
 const EarningsAnalyticsService = require('../services/EarningsAnalyticsService');
 const mongoose = require('mongoose');
 const Provider = require('../models/Provider');
+const { withKycChecks } = require('../services/kycChecks');
 const User = require('../models/User');
 const Booking = require('../models/Booking');
 const Setting = require('../models/Setting');
@@ -114,7 +115,7 @@ const getProviders = async (req, res) => {
 
         // How many matched, so a screen showing a page can say so.
         res.set('X-Total-Count', String(await Provider.countDocuments(query)));
-        res.json(providers);
+        res.json(await withKycChecks(providers));
     } catch (error) {
         res.status(500).json({ message: error.message });
     }
@@ -136,7 +137,7 @@ const getProviderById = async (req, res) => {
             .populate('vendorType', 'name')
             .lean();
         if (!provider) return res.status(404).json({ message: 'Provider not found' });
-        res.json(provider);
+        res.json(await withKycChecks(provider));
     } catch (error) {
         res.status(500).json({ message: error.message });
     }
@@ -2560,7 +2561,7 @@ const getSewakById = async (req, res) => {
     try {
         const sewak = await Provider.findById(req.params.id).select('-password');
         if (!sewak) return res.status(404).json({ message: 'Sewak not found' });
-        res.json(sewak);
+        res.json(await withKycChecks(sewak));
     } catch (error) {
         res.status(500).json({ message: error.message });
     }
@@ -2847,7 +2848,7 @@ const getPendingSewaks = async (req, res) => {
         );
 
         res.set('X-Total-Count', String(await Provider.countDocuments(query)));
-        res.json(sewaks);
+        res.json(await withKycChecks(sewaks));
     } catch (error) {
         res.status(500).json({ message: error.message });
     }

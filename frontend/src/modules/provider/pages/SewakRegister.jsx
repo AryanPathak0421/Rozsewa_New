@@ -12,6 +12,7 @@ import logoImg from "@/assets/RozSewa.png";
 import { useToast } from "@/components/ui/use-toast";
 import { useAuth } from "@/context/AuthContext";
 import API from "@/lib/api";
+import KycBadge from "@/modules/provider/components/KycBadge";
 import useSelfieCamera from "@/hooks/useSelfieCamera";
 import { validateEmail, sanitizeEmail } from "@/lib/emailValidation";
 import { validatePhone, sanitizePhone } from "@/lib/phoneValidation";
@@ -357,6 +358,13 @@ const SewakRegister = () => {
     }
   };
 
+  // The verification service could not answer: the person goes on, and an admin
+  // checks the document by hand before approving.
+  const markManual = (kind, message) => {
+    setVerificationStatus(prev => ({ ...prev, [kind]: "manual" }));
+    toast({ title: "We will check this", description: message });
+  };
+
   const handleVerifyPAN = async () => {
     if (!/^[A-Z]{5}[0-9]{4}[A-Z]{1}$/.test(formData.kycPanNumber)) {
       return toast({ title: "Invalid PAN", description: "Please enter a valid PAN number format.", variant: "destructive" });
@@ -370,6 +378,8 @@ const SewakRegister = () => {
            setFormData(prev => ({ ...prev, ownerName: data.data.name }));
         }
         toast({ title: "PAN Verified", description: "PAN verified successfully." });
+      } else if (data.manualReview) {
+        markManual("pan", data.message);
       } else {
         toast({ title: "Verification Failed", description: "PAN verification failed.", variant: "destructive" });
       }
@@ -434,6 +444,8 @@ const SewakRegister = () => {
         } else {
            toast({ title: "Error", description: "Session ID not received from provider.", variant: "destructive" });
         }
+      } else if (data.manualReview) {
+        markManual("aadhaar", data.message);
       } else {
         toast({ title: "Failed", description: data.message || "Failed to initiate Aadhaar OKYC.", variant: "destructive" });
       }
@@ -462,6 +474,10 @@ const SewakRegister = () => {
         setAadhaarSessionId("");
         setAadhaarOtp("");
         toast({ title: "Aadhaar Verified", description: "Aadhaar verified successfully." });
+      } else if (data.manualReview) {
+        setAadhaarSessionId("");
+        setAadhaarOtp("");
+        markManual("aadhaar", data.message);
       } else {
         toast({ title: "Failed", description: data.message || "Failed to verify Aadhaar OTP.", variant: "destructive" });
       }
@@ -823,7 +839,7 @@ const SewakRegister = () => {
                   }
 
                   if (!verificationStatus.aadhaar && !verificationStatus.pan) {
-                    return toast({ title: "Verification Required", description: "Please verify EITHER Aadhaar OR PAN.", variant: "destructive" });
+                    return toast({ title: "Verification Required", description: "Please check either your Aadhaar or your PAN.", variant: "destructive" });
                   }
 
                   let hasPhotos = false;
@@ -835,7 +851,7 @@ const SewakRegister = () => {
                   }
 
                   if (hasPhotos) setStep(5);
-                  else toast({ title: "Documents Required", description: "Please upload photos for either your verified Aadhaar (Front & Back) OR verified PAN Card.", variant: "destructive" });
+                  else toast({ title: "Documents Required", description: "Please upload photos of the same card you checked: Aadhaar (front and back) or PAN.", variant: "destructive" });
                 }}
                 className="space-y-6"
               >
@@ -887,10 +903,11 @@ const SewakRegister = () => {
                             {verifying.aadhaar ? <Loader2 className="h-3 w-3 animate-spin" /> : "Send Aadhaar OTP"}
                           </button>
                         )}
-                        {verificationStatus.aadhaar && <span className="text-[10.5px] font-bold text-emerald-500 flex items-center gap-1"><CheckCircle className="h-3 w-3" /> Verified</span>}
+                        <KycBadge state={verificationStatus.aadhaar} />
                       </div>
-                      <input maxLength="12" disabled={verificationStatus.aadhaar || !!aadhaarSessionId} value={formData.kycAadhaar} onChange={e => {
+                      <input maxLength="12" disabled={verificationStatus.aadhaar === true || !!aadhaarSessionId} value={formData.kycAadhaar} onChange={e => {
                         setFormData({ ...formData, kycAadhaar: e.target.value.replace(/\D/g, '') });
+                        setVerificationStatus(prev => ({ ...prev, aadhaar: false }));
                       }} className="w-full rounded-lg border border-slate-200 bg-slate-50/50 p-2.5 font-semibold text-sm text-slate-900 focus:bg-white focus:border-blue-500 transition-all outline-none placeholder:text-slate-300 disabled:opacity-70" placeholder="12-Digit Aadhaar No" />
 
                       {aadhaarSessionId && !verificationStatus.aadhaar && (
@@ -921,9 +938,9 @@ const SewakRegister = () => {
                             {verifying.pan ? <Loader2 className="h-3 w-3 animate-spin" /> : "Verify PAN"}
                           </button>
                         )}
-                        {verificationStatus.pan && <span className="text-[10.5px] font-bold text-emerald-500 flex items-center gap-1"><CheckCircle className="h-3 w-3" /> Verified</span>}
+                        <KycBadge state={verificationStatus.pan} />
                       </div>
-                      <input maxLength="10" disabled={verificationStatus.pan} value={formData.kycPanNumber} onChange={e => setFormData({ ...formData, kycPanNumber: e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '') })} className="w-full rounded-lg border border-slate-200 bg-slate-50/50 p-2.5 font-semibold text-sm text-slate-900 focus:bg-white focus:border-blue-500 transition-all outline-none uppercase placeholder:text-slate-300 disabled:opacity-70" placeholder="PAN Number" />
+                      <input maxLength="10" disabled={verificationStatus.pan === true} value={formData.kycPanNumber} onChange={e => { setFormData({ ...formData, kycPanNumber: e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '') }); setVerificationStatus(prev => ({ ...prev, pan: false })); }} className="w-full rounded-lg border border-slate-200 bg-slate-50/50 p-2.5 font-semibold text-sm text-slate-900 focus:bg-white focus:border-blue-500 transition-all outline-none uppercase placeholder:text-slate-300 disabled:opacity-70" placeholder="PAN Number" />
                     </div>
                   </div>
 

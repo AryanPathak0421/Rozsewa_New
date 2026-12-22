@@ -106,24 +106,25 @@ const ProviderDocuments = () => {
   };
 
   const handleUploadClick = (docId) => {
+    // "manual" = an admin checks it; true only right after the service confirms.
     setActiveDocType(docId);
     setSelectedFile(null);
     if (docId === 'aadhaar') {
       setDocNumberInput(provider?.kycAadhaar || "");
-      setIsVerified(provider?.kycAadhaar ? true : false);
+      setIsVerified(provider?.kycAadhaar ? "manual" : false);
     } else if (docId === 'pan') {
       setDocNumberInput(provider?.kycPanNumber || "");
-      setIsVerified(provider?.kycPanNumber ? true : false);
+      setIsVerified(provider?.kycPanNumber ? "manual" : false);
     } else if (docId === 'gst') {
       setDocNumberInput(provider?.gst || "");
-      setIsVerified(provider?.gst ? true : false);
+      setIsVerified(provider?.gst ? "manual" : false);
     } else if (docId === 'aadhaar_front' || docId === 'aadhaar_back') {
       // A new photo of the Aadhaar given at registration.
       setDocNumberInput(provider?.kycAadhaar || "");
-      setIsVerified(true);
+      setIsVerified("manual");
     } else {
       setDocNumberInput("");
-      setIsVerified(true);
+      setIsVerified("manual");
     }
     setOtpSent(false);
     setAadhaarSessionId("");
@@ -141,6 +142,9 @@ const ProviderDocuments = () => {
       if (data.status === "VERIFIED" || data.success) {
         setIsVerified(true);
         toast({ title: "PAN Verified" });
+      } else if (data.manualReview) {
+        setIsVerified("manual");
+        toast({ title: "We will check this", description: data.message });
       } else {
         toast({ title: "Verification Failed", variant: "destructive" });
       }
@@ -162,6 +166,9 @@ const ProviderDocuments = () => {
       if (data?.status === "VERIFIED" || data?.success) {
         setIsVerified(true);
         toast({ title: "GST Verified" });
+      } else if (data.manualReview) {
+        setIsVerified("manual");
+        toast({ title: "We will check this", description: data.message });
       } else {
         toast({ title: "Verification Failed", variant: "destructive" });
       }
@@ -187,6 +194,9 @@ const ProviderDocuments = () => {
       if (data?.status === "SUCCESS" || data?.success) {
         setIsVerified(true);
         toast({ title: "Criminal Record Verified", description: data.message || "Verification completed." });
+      } else if (data.manualReview) {
+        setIsVerified("manual");
+        toast({ title: "We will check this", description: data.message });
       } else {
         toast({ title: "Verification Failed", variant: "destructive" });
       }
@@ -211,6 +221,9 @@ const ProviderDocuments = () => {
       if (data?.status === "SUCCESS" || data?.success) {
         setIsVerified(true);
         toast({ title: "Driving License Verified", description: "Verification completed successfully." });
+      } else if (data.manualReview) {
+        setIsVerified("manual");
+        toast({ title: "We will check this", description: data.message });
       } else {
         toast({ title: "Verification Failed", variant: "destructive" });
       }
@@ -235,6 +248,9 @@ const ProviderDocuments = () => {
           setOtpSent(true);
           toast({ title: "OTP Sent" });
         }
+      } else if (data.manualReview) {
+        setIsVerified("manual");
+        toast({ title: "We will check this", description: data.message });
       } else {
         toast({ title: "Failed", description: data.message || "Failed to initiate Aadhaar OKYC.", variant: "destructive" });
       }
@@ -257,6 +273,9 @@ const ProviderDocuments = () => {
       if (data.success || data.status === "VERIFIED") {
         setIsVerified(true);
         toast({ title: "Aadhaar Verified" });
+      } else if (data.manualReview) {
+        setIsVerified("manual");
+        toast({ title: "We will check this", description: data.message });
       } else {
         toast({ title: "Failed", description: data.message || "Failed to verify Aadhaar OTP.", variant: "destructive" });
       }
@@ -654,9 +673,12 @@ const ProviderDocuments = () => {
                       </button>
                     </motion.div>
                   )}
-                  {isVerified && (
+                  {isVerified === "manual" && (
+                    <p className="mt-3 rounded-xl bg-amber-50 px-3 py-2 text-center text-[13px] font-medium text-amber-800 dark:bg-amber-500/15 dark:text-amber-200">RozSewa will check this against your photo.</p>
+                  )}
+                  {isVerified === true && (
                     <div className="mt-3 text-[11px] bg-blue-50 text-blue-600 px-3 py-2 rounded-xl font-bold flex items-center justify-center gap-1.5 border border-blue-100">
-                      <CheckCircle2 className="h-4 w-4" /> API Verification Complete
+                      <CheckCircle2 className="h-4 w-4" /> Number verified
                     </div>
                   )}
 
@@ -1116,8 +1138,8 @@ const ProviderDocuments = () => {
                       <ShieldCheck className="h-8 w-8" />
                     </div>
                     <div className="text-center">
-                      <h4 className="font-semibold text-slate-800 text-sm">Automatically Verified</h4>
-                      <p className="text-xs font-medium text-slate-500 max-w-xs mt-1">This document was verified instantly using your provided ID number. No physical file is available for preview.</p>
+                      <h4 className="font-semibold text-slate-800 text-sm">No photo uploaded</h4>
+                      <p className="text-xs font-medium text-slate-500 max-w-xs mt-1">Only the number was sent for this document, so there is no photo to show.</p>
                     </div>
                   </div>
                 ) : (

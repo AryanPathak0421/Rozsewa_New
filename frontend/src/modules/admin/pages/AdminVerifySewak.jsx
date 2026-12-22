@@ -10,6 +10,7 @@ import {
 import { useToast } from "@/components/ui/use-toast";
 import { Button } from "@/components/ui/button";
 import API from "@/lib/api";
+import KycCheckNote from "@/modules/admin/components/KycCheckNote";
 
 const statusColors = {
   draft: "bg-blue-50 text-blue-700 border-blue-100 dark:bg-blue-900/20 dark:text-blue-400 dark:border-blue-800",
@@ -810,6 +811,7 @@ const AdminVerifySewak = () => {
                                 {activeReviewItem.id === 'live_video' ? <Video className="h-4 w-4 text-blue-600" /> : <FileText className="h-4 w-4 text-emerald-600" />}
                                 {activeReviewItem.label}
                               </h4>
+                              <KycCheckNote provider={activeSewak} kind={activeReviewItem.id.startsWith("aadhaar") ? "aadhaar" : activeReviewItem.id} />
                               <p className="text-[10px] text-slate-400 mt-0.5">
                                 Submitted on: {activeReviewItem.uploadedAt ? new Date(activeReviewItem.uploadedAt).toLocaleString() : 'N/A'}
                               </p>
@@ -888,13 +890,13 @@ const AdminVerifySewak = () => {
                                     {/* API Verified — no physical image was uploaded */}
                                     {(!activeReviewItem.url || activeReviewItem.url === 'API_Verified') ? (
                                       <div className="flex flex-col items-center justify-center gap-4 p-6 text-center">
-                                        <div className="h-16 w-16 rounded-2xl bg-emerald-50 border-2 border-emerald-100 flex items-center justify-center">
-                                          <ShieldCheck className="h-8 w-8 text-emerald-500" />
+                                        <div className="h-16 w-16 rounded-2xl bg-slate-50 border-2 border-slate-100 flex items-center justify-center">
+                                          <ShieldCheck className="h-8 w-8 text-slate-400" />
                                         </div>
                                         <div>
-                                          <p className="text-sm font-black text-slate-800">Verified via Government API</p>
+                                          <p className="text-sm font-black text-slate-800">No photo submitted</p>
                                           <p className="text-[10px] text-slate-400 font-medium mt-1">
-                                            This document was verified electronically. No physical image was submitted.
+                                            Only the number was sent. Ask for a photo if the number below was not checked online.
                                           </p>
                                         </div>
                                         {/* Show the stored document number */}

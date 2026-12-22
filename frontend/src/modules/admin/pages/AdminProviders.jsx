@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 
 import API from "@/lib/api";
+import KycCheckNote from "@/modules/admin/components/KycCheckNote";
 import ServiceVisual from "@/components/ServiceVisual";
 import VerificationStatus, { canApprove, documentVerification } from "@/modules/admin/components/VerificationStatus";
 
@@ -851,8 +852,8 @@ const AdminProviders = () => {
                                     <div className="space-y-3">
                                         <h4 className="text-[10px] font-black uppercase tracking-widest text-gray-400">KYC Details</h4>
                                         <div className="space-y-2 bg-gray-50 p-3 rounded-xl border border-gray-100">
-                                            <div className="flex justify-between"><span className="text-[9px] font-black uppercase text-gray-500">Aadhaar</span><span className="text-xs font-bold text-gray-900">{selectedProvider.kycAadhaar || 'N/A'}</span></div>
-                                            <div className="flex justify-between"><span className="text-[9px] font-black uppercase text-gray-500">PAN</span><span className="text-xs font-bold text-gray-900">{selectedProvider.kycPanNumber || 'N/A'}</span></div>
+                                            <div className="flex justify-between"><span className="text-[9px] font-black uppercase text-gray-500">Aadhaar</span><span className="text-xs font-bold text-gray-900">{selectedProvider.kycAadhaar || 'N/A'}<KycCheckNote provider={selectedProvider} kind="aadhaar" className="text-right" /></span></div>
+                                            <div className="flex justify-between"><span className="text-[9px] font-black uppercase text-gray-500">PAN</span><span className="text-xs font-bold text-gray-900">{selectedProvider.kycPanNumber || 'N/A'}<KycCheckNote provider={selectedProvider} kind="pan" className="text-right" /></span></div>
                                         </div>
                                     </div>
                                 </div>
