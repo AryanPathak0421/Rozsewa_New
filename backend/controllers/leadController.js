@@ -896,7 +896,8 @@ const getNearbyLeads = async (req, res) => {
         const wallet = await Wallet.findOne({ providerId: req.user._id });
         const walletBalance = spendableOf(wallet);
 
-        if (!hasFreeLeft && walletBalance < minWalletBalance) {
+        // Only for new leads: a partner always sees the ones they paid for.
+        if (tab === 'available' && !hasFreeLeft && walletBalance < minWalletBalance) {
             return res.status(403).json({
                 message: `Wallet balance (₹${walletBalance}) is below the minimum required (₹${minWalletBalance}). Please recharge to view leads.`,
                 walletBalance
@@ -905,18 +906,16 @@ const getNearbyLeads = async (req, res) => {
 
         if (tab === 'available') await joinOpenLeadsNearby(provider);
 
-        let statusFilter;
-        switch (tab) {
-            case 'unlocked': statusFilter = { $in: ['partially_unlocked', 'fully_unlocked'] }; break;
-            case 'expired':  statusFilter = { $in: ['expired', 'closed'] }; break;
-            default:         statusFilter = { $in: ['available', 'partially_unlocked'] };
-        }
-
-        const baseQuery = {
-            status: statusFilter,
-            nearbyProviders: req.user._id
-        };
-        if (tab !== 'expired') baseQuery.expiry = { $gt: new Date() };
+        // Leads this partner unlocked stay in their own tab for good: the
+        // customer's number is what they paid for, expired or disputed or not.
+        const baseQuery = tab === 'unlocked'
+            ? { unlockedProviders: req.user._id }
+            : {
+                status: { $in: tab === 'expired' ? ['expired', 'closed'] : ['available', 'partially_unlocked'] },
+                nearbyProviders: req.user._id,
+                unlockedProviders: { $ne: req.user._id }
+            };
+        if (tab === 'available') baseQuery.expiry = { $gt: new Date() };
         // A lead the partner turned down stays out of their list.
         if (tab === 'available') baseQuery.declinedProviders = { $ne: req.user._id };
 
@@ -993,6 +992,12 @@ const getNearbyLeads = async (req, res) => {
             .select('leadId status bookingDate bookingTime totalAmount').lean();
         const bookingByLead = new Map(booked.map(b => [String(b.leadId), b]));
         for (const l of leads) l.myBooking = bookingByLead.get(String(l._id)) || null;
+
+        // The refund claim this partner made on each lead, if any.
+        const claims = await LeadDispute.find({ lead: { $in: leads.map(l => l._id) }, provider: req.user._id }).select('lead adminDecision').lean();
+        const claimByLead = new Map(claims.map(c => [String(c.lead), c.adminDecision]));
+        // pending | approved | rejected
+        for (const l of leads) l.myDispute = claimByLead.get(String(l._id)) || null;
 
         res.json({ leads, page, pages: Math.ceil(totalLeads / limit), count: totalLeads, walletBalance });
     } catch (err) {
