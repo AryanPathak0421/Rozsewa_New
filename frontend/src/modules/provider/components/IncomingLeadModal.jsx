@@ -107,8 +107,8 @@ const IncomingLeadModal = ({ request, onAction }) => {
                             <div className="flex items-center gap-3">
                                 <IndianRupee className="h-5 w-5 text-blue-500 shrink-0" />
                                 <div>
-                                    <p className="text-xs font-bold text-slate-400 mb-1">Lead Value</p>
-                                    <p className="text-lg font-semibold text-slate-900">₹{request.leadPrice}</p>
+                                    <p className="text-xs font-bold text-slate-400 mb-1">Fee to unlock</p>
+                                    <p className="text-lg font-semibold text-slate-900">{Number(request.leadPrice) > 0 ? `₹${request.leadPrice}` : "Free"}</p>
                                 </div>
                             </div>
                         </div>

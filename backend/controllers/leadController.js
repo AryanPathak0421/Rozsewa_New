@@ -531,7 +531,9 @@ const createLead = async (req, res) => {
         if (desc && desc.length < 15)
             return res.status(400).json({ message: 'Please describe your requirement in at least 15 characters.' });
 
-        const leadPrice     = category.defaultLeadPrice || 0;
+        // A category without its own price costs the general unlock price. It
+        // was announced as ₹0 and then charged that price.
+        const leadPrice     = category.defaultLeadPrice || Number(await getSettingVal('lead_unlock_price', 50)) || 0;
         const maxUnlockCount= await getSettingVal('lead_max_unlock_count', 1);
         const leadExpiryHrs = await getSettingVal('lead_expiry', await getSettingVal('lead_expiry_duration', 24));
         const expiryDate    = new Date(Date.now() + Number(leadExpiryHrs) * 3600000);
@@ -615,14 +617,20 @@ const createLead = async (req, res) => {
 
         const io = require('../config/socket').getIO();
 
+        // A partner with a free service left unlocks this one for nothing.
+        const freeBase = await freeServiceBase();
+        const invited = await Provider.find({ _id: { $in: eligibleProviders } }).select('freeTrial').lean();
+        const freeFor = new Set(invited.filter(p => freeLeftOf(p, freeBase) > 0).map(p => String(p._id)));
+
         // Notify eligible providers
         for (const providerId of eligibleProviders) {
+            const fee = freeFor.has(String(providerId)) ? 0 : leadPrice;
             try {
                 await notifyUser({
                     userId: providerId,
                     userRole: 'provider',
                     title: `New Lead: ${category.name}`,
-                    message: `A new request is available for ${scheduleStr} in ${locStr}. Value: ₹${leadPrice}. Unlock details now!`,
+                    message: `A new request is available for ${scheduleStr} in ${locStr}. ${fee > 0 ? `Unlock it for ₹${fee}.` : 'Free to unlock.'}`,
                     type: 'lead',
                     data: {
                         leadId: lead._id.toString(),
@@ -638,7 +646,7 @@ const createLead = async (req, res) => {
                     serviceName: category.name,
                     schedule: scheduleStr,
                     location: locStr,
-                    leadPrice: leadPrice,
+                    leadPrice: fee,
                 });
             } catch (e) {
                 console.error(`[Lead notify provider ${providerId}]:`, e.message);
@@ -673,7 +681,7 @@ const createLead = async (req, res) => {
                         userId: adminUser._id,
                         userRole: 'admin',
                         title: `New Lead: ${category.name}`,
-                        message: `A new request for ${scheduleStr} in ${locStr} has been submitted by ${req.user.name || 'a customer'}. Value: ₹${leadPrice}.`,
+                        message: `A new request for ${scheduleStr} in ${locStr} has been submitted by ${req.user.name || 'a customer'}. Unlock price: ₹${leadPrice}.`,
                         type: 'lead',
                         data: {
                             leadId: lead._id.toString(),
@@ -1929,6 +1937,11 @@ const declineLead = async (req, res) => {
 };
 
 module.exports = {
+    // Shared with the partner home page's live figures
+    spendableOf,
+    freeLeftOf,
+    freeServiceBase,
+    getSettingVal,
     verifyMeetOtp,
     declineLead,
     // Which partners a lead goes to (exported for its check script)
