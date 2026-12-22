@@ -19,7 +19,7 @@ const check = (l, f) => { f(); passed += 1; console.log(`  ok  ${l}`); };
 const admin = read('backend', 'controllers', 'adminController.js');
 const guard = read('frontend', 'src', 'components', 'ProtectedRoute.jsx');
 const nav = read('frontend', 'src', 'modules', 'provider', 'components', 'ProviderTopNav.jsx');
-const list = read('frontend', 'src', 'modules', 'provider', 'pages', 'ProviderNotifications.jsx');
+const list = read('frontend', 'src', 'lib', 'notificationText.js');
 
 check('admin messages to partners/Sewaks go through notifyUser (in-app + live + push)', () => {
     assert.ok(/const notifyProviderInApp = \(providerId, \{ title, body, data = \{\} \}\) => \{[\s\S]{0,600}notifyUser\(\{ userId: providerId, userRole: 'provider', title, message: body, type: 'system'/.test(admin));
@@ -34,7 +34,7 @@ check('an unverified Sewak/partner can open Notifications and sees the bell', ()
     assert.ok(/\{\/\* Always shown: admin's KYC\/document messages come before approval\. \*\/\}\s*<Link to="\/provider\/notifications"/.test(nav));
 });
 check('tapping a notification follows its saved link first', () => {
-    assert.ok(list.includes('const savedLink = typeof notif.link === "string" && notif.link.startsWith("/provider") ? notif.link : "";'));
+    assert.ok(list.includes('if (typeof n?.link === "string" && n.link.startsWith("/provider")) return n.link;'));
 });
 
 check('withdrawal and benefit-request decisions also reach the app (not push only)', () => {

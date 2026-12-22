@@ -89,10 +89,12 @@ const ProviderTopNav = ({ title, onBack }) => {
     };
     const handleFocus = () => { fetchUnread(); fetchWalletBalance(); };
     window.addEventListener('NEW_NOTIFICATION', handleNewNotif);
+    window.addEventListener('NOTIFICATIONS_UPDATED', fetchUnread);
     window.addEventListener('WALLET_UPDATED', handleWalletUpdate);
     window.addEventListener('focus', handleFocus);
     return () => {
       window.removeEventListener('NEW_NOTIFICATION', handleNewNotif);
+      window.removeEventListener('NOTIFICATIONS_UPDATED', fetchUnread);
       window.removeEventListener('WALLET_UPDATED', handleWalletUpdate);
       window.removeEventListener('focus', handleFocus);
     };

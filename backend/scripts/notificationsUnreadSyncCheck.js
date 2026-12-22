@@ -49,4 +49,13 @@ check("TopNav listens for NOTIFICATIONS_UPDATED and refetches the real count", (
         'the listener must be cleaned up like the others in this effect');
 });
 
+check('the partner page tells the partner header, for read, read all, delete and clear', () => {
+    const list = feRead('modules/provider/pages/ProviderNotifications.jsx');
+    const nav = feRead('modules/provider/components/ProviderTopNav.jsx');
+    assert.ok((list.match(/announce\(\);/g) || []).length >= 4);
+    assert.ok(/addEventListener\('NOTIFICATIONS_UPDATED', fetchUnread\)/.test(nav));
+    assert.ok(/removeEventListener\('NOTIFICATIONS_UPDATED', fetchUnread\)/.test(nav));
+    assert.ok(/await confirm\(/.test(list), 'clearing everything asks first');
+});
+
 console.log(`\n${passed} notifications-unread-sync checks passed.\n`);
