@@ -2,7 +2,7 @@ import { useState, useEffect, useMemo, useRef } from "react";
 import { useScrollLock } from "@/lib/scrollLock";
 import { useAuth } from "@/context/AuthContext";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowLeft, Plus, Edit3, Trash2, Eye, EyeOff, X, Save, IndianRupee, Loader2, Gift, Camera, Zap, CheckCircle2 } from "lucide-react";
+import { Plus, Edit3, Trash2, X, Save, Loader2, Gift, Camera, Zap, CheckCircle2, Wrench } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import ProviderTopNav from "@/modules/provider/components/ProviderTopNav";
 import ProviderBottomNav from "@/modules/provider/components/ProviderBottomNav";
@@ -10,6 +10,7 @@ import { useToast } from "@/components/ui/use-toast";
 import API from "@/lib/api";
 import { useConfirm } from "@/hooks/useConfirm";
 import ServiceVisual from "@/components/ServiceVisual";
+import { EmptyCard, MyComboCard, MyServiceCard, ServiceDetailSheet } from "@/modules/provider/components/MyServiceCards";
 
 // How long a job takes. Every service used to be saved as "30 min" or
 // "1 hour" without the partner ever being asked.
@@ -21,7 +22,6 @@ const SERVICE_TYPE_OPTIONS = [
   { id: 'shop', label: 'Shop Visit' },
   { id: '24x7', label: '24x7 Emergency' }
 ];
-const SERVICE_TYPE_LABEL = { home: 'Home Visit', shop: 'Shop Visit', '24x7': '24x7' };
 
 /** Where a service or combo is done: Home Visit / Shop Visit / 24x7. */
 const ServiceTypePicker = ({ value, onChange, layout = "col" }) => {
@@ -92,6 +92,7 @@ const ProviderServices = () => {
   const clearDraft = () => sessionStorage.removeItem("provider-services-draft");
   const [uploading, setUploading] = useState(false);
   const [serviceSubTab, setServiceSubTab] = useState("active"); // "active" or "hidden"
+  const [togglingId, setTogglingId] = useState(null);
   const [saving, setSaving] = useState(false);
   const [newCustomService, setNewCustomService] = useState("");
   const [newAmenity, setNewAmenity] = useState("");
@@ -539,17 +540,28 @@ const ProviderServices = () => {
   };
 
   const toggleVisibility = async (s) => {
+    setTogglingId(s._id);
     try {
       await API.put(`/services/${s._id}`, { visible: !s.visible });
-      fetchProviderInfoAndServices();
+      setServices(prev => prev.map(x => (x._id === s._id ? { ...x, visible: !s.visible } : x)));
+      toast(s.visible
+        ? { title: `${s.name} is hidden`, description: "Customers can't book it on its own now." }
+        : { title: `${s.name} is on sale`, description: "Customers can book it now." });
     } catch (err) {
-      toast({ title: "Update failed", variant: "destructive" });
+      toast({ title: "Could not change it", description: err.response?.data?.message || "Please try again.", variant: "destructive" });
+    } finally {
+      setTogglingId(null);
     }
   };
 
+  const hiddenCount = listedServices.filter(s => !s.visible).length;
+  // The last hidden one shown again: back to the services on sale.
+  const shownTab = hiddenCount > 0 ? serviceSubTab : "active";
+  const shownServices = listedServices.filter(s => (shownTab === "active" ? s.visible : !s.visible));
+
   return (
     <div className="min-h-screen bg-background pb-20 md:pb-0">
-      {!showForm && !showComboForm && <ProviderTopNav title="Service Hub" />}
+      {!showForm && !showComboForm && <ProviderTopNav title="My services" />}
       <main className="mx-auto max-w-3xl px-4 pb-6 pt-3 md:pt-8 space-y-6">
         <div className="flex flex-col gap-6">
           {leadBased && (
@@ -566,15 +578,15 @@ const ProviderServices = () => {
           <div className="grid grid-cols-2 gap-1 rounded-2xl bg-muted/70 p-1 ring-1 ring-border/60">
             {["services", "combos"].map((t) => {
               const active = activeTab === t;
-              const count = t === "services" ? services.length : combos.length;
+              const count = t === "services" ? listedServices.length : combos.length;
               return (
                 <button
                   key={t}
                   onClick={() => setActiveTab(t)}
                   aria-pressed={active}
-                  className={`flex items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-[13px] font-bold transition-all ${active ? "bg-card text-primary shadow-sm ring-1 ring-border/60" : "text-muted-foreground hover:text-foreground"}`}
+                  className={`flex items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-[14px] font-semibold transition-colors ${active ? "bg-white text-slate-900 shadow-sm dark:bg-white/10 dark:text-white" : "text-muted-foreground hover:text-foreground"}`}
                 >
-                  <span className="truncate">{t === "services" ? "Individual Jobs" : "Combos"}</span>
+                  <span className="truncate">{t === "services" ? "Services" : "Combos"}</span>
                   <span className={`min-w-[1.4rem] rounded-full px-1.5 py-0.5 text-[11px] font-semibold leading-none ${active ? "bg-primary/10 text-primary" : "bg-background/70 text-muted-foreground"}`}>{count}</span>
                 </button>
               );
@@ -584,29 +596,39 @@ const ProviderServices = () => {
 
           {user?.providerCategory !== 'sewak' && (
             <div className="flex items-center justify-between gap-3 px-1">
-              <p className="text-[12.5px] text-muted-foreground">
-                {activeTab === "services" ? "Services you offer to customers" : "Bundles that give customers a discount"}
+              <p className="min-w-0 text-[13.5px] leading-snug text-slate-500 dark:text-slate-400">
+                {activeTab === "services" ? "What customers can book from you" : "Two or more services at one lower price"}
               </p>
               <motion.button whileTap={{ scale: 0.96 }} onClick={() => { activeTab === "services" ? (resetForm(), setShowForm(true)) : (resetComboForm(), setShowComboForm(true)) }}
-                className="flex shrink-0 items-center gap-1.5 rounded-xl bg-primary px-4 py-2.5 text-xs font-bold text-primary-foreground shadow-sm shadow-primary/25 transition-shadow hover:shadow-md">
-                <Plus className="h-4 w-4" /> {activeTab === "services" ? "Add Service" : "Create Combo"}
+                className="flex shrink-0 items-center gap-1.5 h-11 rounded-xl bg-blue-600 px-4 text-[14px] font-semibold text-white transition-colors hover:bg-blue-700">
+                <Plus className="h-4 w-4" /> {activeTab === "services" ? "Add service" : "Create combo"}
               </motion.button>
             </div>
           )}
           {/* A Sewak's combos come from admin, so only services can be added. */}
           {user?.providerCategory === 'sewak' && activeTab === "services" && (
             <div className="flex items-center justify-between gap-3 px-1">
-              <p className="text-[12.5px] text-muted-foreground">Services you offer to customers</p>
+              <p className="min-w-0 text-[13.5px] leading-snug text-slate-500 dark:text-slate-400">What customers can book from you</p>
               <motion.button whileTap={{ scale: 0.96 }} onClick={openSewakAdd} data-sewak-add-service
-                className="flex shrink-0 items-center gap-1.5 rounded-xl bg-primary px-4 py-2.5 text-xs font-bold text-primary-foreground shadow-sm shadow-primary/25 transition-shadow hover:shadow-md">
-                <Plus className="h-4 w-4" /> Add Service
+                className="flex shrink-0 items-center gap-1.5 h-11 rounded-xl bg-blue-600 px-4 text-[14px] font-semibold text-white transition-colors hover:bg-blue-700">
+                <Plus className="h-4 w-4" /> Add service
               </motion.button>
             </div>
           )}
         </div>
 
         {loading ? (
-          <div className="flex justify-center p-12"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2" aria-label="Loading your services">
+            {[0, 1, 2, 3].map(i => (
+              <div key={i} className="flex gap-3 rounded-2xl border border-slate-200 p-3 dark:border-white/10">
+                <div className="h-[76px] w-[76px] shrink-0 animate-pulse rounded-xl bg-slate-100 dark:bg-white/10" />
+                <div className="flex-1 space-y-2.5 pt-2">
+                  <div className="h-3.5 w-3/5 animate-pulse rounded bg-slate-100 dark:bg-white/10" />
+                  <div className="h-3.5 w-2/5 animate-pulse rounded bg-slate-100 dark:bg-white/10" />
+                </div>
+              </div>
+            ))}
+          </div>
         ) : (
           <>
             {/* Skill Session gate — services held until training is complete */}
@@ -696,125 +718,37 @@ const ProviderServices = () => {
               </section>
             )}
 
-            {activeTab === "services" && (
-              <div className="flex items-center justify-end gap-4 px-2 -mt-2 mb-2">
-                <button
-                  onClick={() => setServiceSubTab("active")}
-                  className={`text-[12.5px] transition-colors ${serviceSubTab === "active" ? "text-blue-600 dark:text-blue-500" : "text-muted-foreground hover:text-foreground"}`}
-                >
-                  Active
-                </button>
-                <button
-                  onClick={() => setServiceSubTab("hidden")}
-                  className={`text-[12.5px] transition-colors ${serviceSubTab === "hidden" ? "text-slate-600 dark:text-slate-300" : "text-muted-foreground hover:text-foreground"}`}
-                >
-                  Combo-Only
-                </button>
+            {/* Hidden ones are still sold inside combos. The switch is only worth
+                showing once there is one. */}
+            {activeTab === "services" && hiddenCount > 0 && (
+              <div className="flex gap-2">
+                {[["active", "On sale", listedServices.length - hiddenCount], ["hidden", "Hidden", hiddenCount]].map(([id, label, count]) => (
+                  <button key={id} type="button" onClick={() => setServiceSubTab(id)} aria-pressed={shownTab === id}
+                    className={`h-9 rounded-full border px-3.5 text-[13px] font-medium transition-colors ${shownTab === id ? "border-blue-600 bg-blue-50 text-blue-700 dark:border-blue-400 dark:bg-blue-500/15 dark:text-blue-200" : "border-slate-200 text-slate-600 hover:bg-slate-50 dark:border-white/10 dark:text-slate-300 dark:hover:bg-white/5"}`}>
+                    {label} · {count}
+                  </button>
+                ))}
               </div>
             )}
+            {activeTab === "services" && shownTab === "hidden" && (
+              <p className="text-[13px] leading-relaxed text-slate-500 dark:text-slate-400">Customers can't book these on their own. They are still sold inside your combos.</p>
+            )}
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {listedServices.filter(s => serviceSubTab === "active" ? s.visible : !s.visible).length === 0 && activeTab === "services" && (
-                <div className="col-span-full flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-border p-12 text-center">
-                  <IndianRupee className="h-10 w-10 text-muted-foreground/30 mb-3" />
-                  <p className="text-sm font-semibold text-muted-foreground">{serviceSubTab === "active" ? "No active services yet" : "No combo-only services"}</p>
-                </div>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              {activeTab === "services" && shownServices.length === 0 && (
+                <EmptyCard icon={Wrench} title={listedServices.length ? "Nothing on sale" : "No services yet"}
+                  text={listedServices.length ? "All your services are hidden. Show one so customers can book it." : "Add what you do, with your price, so customers can find and book you."} />
               )}
-
-              {activeTab === "services" && listedServices.filter(s => serviceSubTab === "active" ? s.visible : !s.visible).map((s, i) => (
-                <motion.div key={s._id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }}
-                  className={`flex flex-col rounded-2xl border bg-card overflow-hidden transition-all ${s.visible ? "border-border" : "border-border/50 opacity-60"}`}>
-                  <div className="h-28 w-full relative bg-muted">
-                    <ServiceVisual src={s.image} name={s.name} hint={`${s.description || ""} ${categoryName}`} iconClassName="h-9 w-9" />
-                    {s.image && <div className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-black/60 to-transparent" />}
-                  </div>
-                  <div className="p-4 flex-1 text-left">
-                    <div className="flex items-start justify-between gap-2 mb-2">
-                      <h3 className="text-sm font-semibold text-foreground">
-                        {s.name}
-                        {!s.visible && <span className="ml-2 text-[10.5px] bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 px-1.5 py-0.5 rounded-md align-middle">Combo Only</span>}
-                      </h3>
-                      {user?.providerCategory !== 'sewak' && (
-                        <div className="flex gap-1 shrink-0">
-                          <button onClick={() => setViewService(s)} aria-label={`View ${s.name}`} className="p-1.5 rounded-lg hover:bg-muted"><Eye className="h-3.5 w-3.5 text-slate-500" /></button>
-                          <button onClick={() => handleEdit(s)} aria-label={`Edit ${s.name}`} className="p-1.5 rounded-lg hover:bg-muted"><Edit3 className="h-3.5 w-3.5 text-blue-500" /></button>
-                          <button onClick={() => handleDelete(s._id)} aria-label={`Remove ${s.name}`} className="p-1.5 rounded-lg hover:bg-muted"><Trash2 className="h-3.5 w-3.5 text-rose-500" /></button>
-                        </div>
-                      )}
-                    </div>
-                    {s.description && <p className="text-[11px] text-muted-foreground mb-2 line-clamp-1">{s.description}</p>}
-                    <div className="flex gap-2 flex-wrap items-center">
-                      {leadBased && <span className="rounded-lg bg-indigo-50 dark:bg-indigo-900/30 px-2 py-1 text-[10.5px] font-bold text-indigo-700 dark:text-indigo-300">Leads</span>}
-                      {/* A price set before the category moved to leads still
-                          shows on the shop page, so the partner sees it too. */}
-                      {(!leadBased || s.price > 0) && <span className="rounded-lg bg-blue-50 dark:bg-blue-900/30 px-2 py-1 text-[10.5px] font-bold text-blue-700 dark:text-blue-300">
-                        {s.discountPercent > 0 ? <><span className="line-through opacity-60">₹{s.originalPrice}</span> ₹{s.price} · {s.discountPercent}% off</> : <>Price ₹{s.price}</>}
-                      </span>}
-                      {s.duration && <span className="rounded-lg bg-slate-100 dark:bg-slate-800 px-2 py-1 text-[10.5px] font-bold text-slate-600 dark:text-slate-300">{s.duration}</span>}
-                      {s.subcategory && <span className="rounded-lg bg-slate-100 dark:bg-slate-800 px-2 py-1 text-[10.5px] font-bold text-slate-600 dark:text-slate-300">{s.subcategory}</span>}
-                    </div>
-                  </div>
-                </motion.div>
+              {activeTab === "services" && shownServices.map(s => (
+                <MyServiceCard key={s._id} s={s} categoryName={categoryName} leadBased={leadBased} canEdit={!isSewakUser} busy={togglingId === s._id}
+                  onOpen={() => setViewService(s)} onEdit={() => handleEdit(s)} onToggle={() => toggleVisibility(s)} onRemove={() => handleDelete(s._id)} />
               ))}
-
-              {activeTab === "combos" && (
-                <>
-                  {combos.length === 0 ? (
-                    <div className="col-span-full flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-border p-12 text-center">
-                      <Gift className="h-10 w-10 text-muted-foreground/30 mb-3" />
-                      <p className="text-sm font-semibold text-muted-foreground">No combo offers yet</p>
-                      <p className="text-xs text-muted-foreground mt-1">Bundle your services to create attractive deals for customers</p>
-                    </div>
-                  ) : combos.map((c, i) => (
-                    <motion.div key={c._id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }}
-                      className="flex flex-col rounded-2xl border border-blue-500/20 bg-blue-500/5 dark:bg-blue-950/20 overflow-hidden transition-all shadow-sm">
-                      {c.image && (
-                        <div className="h-32 w-full relative">
-                          <img src={c.image} alt={c.name} className="h-full w-full object-cover" />
-                          <div className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-blue-900/40 to-transparent" />
-                          <div className="absolute top-3 right-3 bg-emerald-500 text-white px-3 py-1 rounded-full text-[10.5px] font-semibold shadow-lg">Save Bundle</div>
-                        </div>
-                      )}
-                      <div className="p-4 text-left space-y-2">
-                        <div className="flex items-start justify-between">
-                          <div>
-                            <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100 tracking-tight leading-tight">{c.name}</h3>
-                            {Array.isArray(c.serviceType) && c.serviceType.length > 0 && (
-                              <div className="mt-1 flex flex-wrap gap-1" data-combo-types>
-                                {c.serviceType.map(t => (
-                                  <span key={t} className="rounded-md bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 text-[10.5px] font-bold text-slate-600 dark:text-slate-300">{SERVICE_TYPE_LABEL[t] || t}</span>
-                                ))}
-                              </div>
-                            )}
-                            <div className="flex items-center gap-2 mt-1">
-                              <p className="text-[11px] font-bold text-emerald-600">Combo Price: ₹{c.price}</p>
-                              <span className={`text-[10.5px] font-semibold px-1.5 py-0.5 rounded ${c.status === 'approved' ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400' :
-                                c.status === 'rejected' ? 'bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-400' :
-                                  'bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-400'
-                                }`}>
-                                {c.status || 'Pending'}
-                              </span>
-                            </div>
-                          </div>
-                          {user?.providerCategory !== 'sewak' && (
-                            <div className="flex gap-2 relative z-10">
-                              <button onClick={() => handleEditCombo(c)} className="p-2 rounded-xl bg-card border border-border hover:border-blue-200 hover:text-blue-500 transition-all shadow-sm"><Edit3 className="h-4 w-4" /></button>
-                              <button onClick={() => handleDeleteCombo(c._id)} className="p-2 rounded-xl bg-card border border-border hover:border-rose-200 hover:text-rose-500 transition-all shadow-sm"><Trash2 className="h-4 w-4" /></button>
-                            </div>
-                          )}
-                        </div>
-                        <div className="flex flex-wrap gap-1.5">
-                          {c.services.map(s => (
-                            <span key={s._id} className="inline-flex items-center px-2 py-0.5 rounded-md bg-card border border-border text-[10.5px] font-bold text-muted-foreground capitalize">
-                              + {s.name}
-                            </span>
-                          ))}
-                        </div>
-                      </div>
-                    </motion.div>
-                  ))}
-                </>
+              {activeTab === "combos" && combos.length === 0 && (
+                <EmptyCard icon={Gift} title="No combos yet" text={isSewakUser ? "RozSewa has not made a combo for your category yet." : "Put two or more services together at a lower price. Customers often book more this way."} />
               )}
+              {activeTab === "combos" && combos.map(c => (
+                <MyComboCard key={c._id} c={c} canEdit={!isSewakUser} onEdit={() => handleEditCombo(c)} onRemove={() => handleDeleteCombo(c._id)} />
+              ))}
             </div>
           </>
         )}
@@ -1407,69 +1341,8 @@ const ProviderServices = () => {
         {/* View Service Details Modal */}
         <AnimatePresence key="view-service-presence">
           {viewService && (
-            <motion.div key="view-service-modal" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[1000] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-              <motion.div initial={{ scale: 0.95, y: 20 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.95, y: 20 }} className="bg-card w-full max-w-md rounded-2xl overflow-hidden shadow-2xl border border-border flex flex-col max-h-[90vh]">
-                {viewService.image && (
-                  <div className="w-full h-48 bg-muted shrink-0 relative">
-                    <img src={viewService.image} alt={viewService.name} className="w-full h-full object-cover" />
-                    <div className="absolute inset-0 bg-gradient-to-t from-card via-transparent to-transparent"></div>
-                  </div>
-                )}
-                <div className="p-6 overflow-y-auto flex-1">
-                  <div className="flex justify-between items-start mb-4">
-                    <div>
-                      <h3 className="text-xl font-semibold text-foreground">{viewService.name}</h3>
-                      <p className="text-xs font-bold text-blue-500">{viewService.category}</p>
-                    </div>
-                    {!viewService.visible && <span className="bg-slate-100 text-slate-500 px-2 py-1 rounded-md text-[10.5px] font-bold">Combo Only</span>}
-                  </div>
-
-                  <p className="text-xs text-muted-foreground font-medium mb-6 leading-relaxed">{viewService.description}</p>
-
-                  <div className="space-y-4">
-{!leadBased && (
-                    <div className="bg-muted/50 rounded-2xl p-4 border border-border/50">
-                      <p className="text-[12.5px] text-muted-foreground mb-3">Pricing Tiers</p>
-                      <div className="space-y-2">
-                        <div className="flex justify-between items-center text-sm">
-                          <span className="font-bold text-foreground">Basic</span>
-                          <span className="font-semibold text-primary">₹{viewService.pricing?.basic}</span>
-                        </div>
-                        {viewService.pricing?.standard > 0 && (
-                          <div className="flex justify-between items-center text-sm">
-                            <span className="font-bold text-foreground">Standard</span>
-                            <span className="font-semibold text-primary">₹{viewService.pricing.standard}</span>
-                          </div>
-                        )}
-                        {viewService.pricing?.premium > 0 && (
-                          <div className="flex justify-between items-center text-sm">
-                            <span className="font-bold text-foreground">Premium</span>
-                            <span className="font-semibold text-primary">₹{viewService.pricing.premium}</span>
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                    )}
-
-                    <div className="grid grid-cols-2 gap-3">
-                      <div className="bg-muted/50 rounded-2xl p-4 border border-border/50">
-                        <p className="text-[12.5px] text-muted-foreground mb-1">Duration</p>
-                        <p className="text-sm font-bold text-foreground">{viewService.duration}</p>
-                      </div>
-                      {viewService.pricing?.express > 0 && (
-                        <div className="bg-amber-50/50 border border-amber-100 rounded-2xl p-4">
-                          <p className="text-[11px] font-semibold text-amber-600 mb-1 flex items-center gap-1"><Zap className="h-3 w-3" /> Express</p>
-                          <p className="text-sm font-bold text-amber-700">+₹{viewService.pricing.express}</p>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                </div>
-                <div className="p-4 bg-card border-t border-border shrink-0">
-                  <button onClick={() => setViewService(null)} className="w-full h-14 bg-primary text-primary-foreground rounded-2xl font-semibold text-xs">Close Details</button>
-                </div>
-              </motion.div>
-            </motion.div>
+            <ServiceDetailSheet key="view-service-modal" s={viewService} categoryName={categoryName} leadBased={leadBased} canEdit={!isSewakUser}
+              onEdit={() => { const s = viewService; setViewService(null); handleEdit(s); }} onClose={() => setViewService(null)} />
           )}
         </AnimatePresence>
       </AnimatePresence>

@@ -33,7 +33,7 @@ check('it saves through the existing select-services endpoint, on top of the cur
 });
 check("the list shows the services the Sewak offers (whole category until they pick)", () => {
     assert.ok(/const listedServices = sewakPickedKeys\.size > 0\s*\? services\.filter/.test(page));
-    assert.ok((page.match(/listedServices\.filter\(s => serviceSubTab/g) || []).length === 2);
+    assert.ok(/const shownServices = listedServices\.filter\(/.test(page) && /shownServices\.map\(/.test(page));
 });
 check('partners keep their own Add Service form', () => {
     assert.ok(/\{user\?\.providerCategory !== 'sewak' && \([\s\S]{0,700}resetForm\(\), setShowForm\(true\)/.test(page));

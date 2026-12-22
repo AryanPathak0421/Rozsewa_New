@@ -35,7 +35,7 @@ check('the combo form asks for them with the same picker as the service form', (
     assert.ok(/<ServiceTypePicker layout="row" value=\{comboForm\.serviceType\}/.test(page), 'combo form');
     assert.ok(/serviceType: Array\.isArray\(c\.serviceType\) && c\.serviceType\.length \? c\.serviceType : \["home"\]/.test(page), 'editing keeps them');
     assert.ok(/if \(!comboForm\.serviceType \|\| comboForm\.serviceType\.length === 0\)/.test(page), 'at least one');
-    assert.ok(/data-combo-types/.test(page), 'shown on the partner\'s combo card');
+    assert.ok(/data-combo-types/.test(fs.readFileSync(require('path').join(__dirname, '..', '..', 'frontend', 'src', 'modules', 'provider', 'components', 'MyServiceCards.jsx'), 'utf8')), 'shown on the partner\'s combo card');
 });
 check('shop page: combo shows its tags, follows the filter, and carries its types to checkout', () => {
     assert.ok(/serviceType: combo\.serviceType \};/.test(shop), 'checkout gets the combo types (At Home rule)');

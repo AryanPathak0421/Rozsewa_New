@@ -88,7 +88,7 @@ const own = [
         // Combos tab only to manage combos made before the category moved to leads.
         assert.ok(/\{\(!leadBased \|\| combos\.length > 0\) && \(\s*<div className="grid grid-cols-2 gap-1 rounded-2xl bg-muted\/70/.test(page));
         // A price set earlier still shows on the shop page, so it shows here too.
-        assert.ok(/\{\(!leadBased \|\| s\.price > 0\) && <span[^>]*>[\s\S]{0,260}Price ₹\{s\.price\}<\/>\}[\s\S]{0,60}<\/span>\}/.test(page));
+        assert.ok(/\{\(!leadBased \|\| s\.price > 0\) && <span[^>]*>\{rupees\(s\.price\)\}<\/span>\}/.test(fs.readFileSync(require('path').join(__dirname, '..', '..', 'frontend', 'src', 'modules', 'provider', 'components', 'MyServiceCards.jsx'), 'utf8')));
         assert.ok(/data-lead-based-note/.test(page) && /You get leads for this/.test(page));
     });
     await check('page: a service under "Other services" can be added (no subcategory demanded)', async () => {

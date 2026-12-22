@@ -45,6 +45,12 @@ const check = async (l, f) => { try { await f(); passed += 1; console.log(`  ok 
             assert.ok(!/(^|[^t]) !?confirm\(|\(confirm\(|!confirm\(|window\.confirm/m.test(page(f).replace(/await confirm\(/g, '')), f);
         }
     });
+    await check('a service\'s details show its real price, and it can be hidden from the list', () => {
+        const cards = read('frontend', 'src', 'modules', 'provider', 'components', 'MyServiceCards.jsx');
+        assert.ok(!/viewService\.pricing/.test(page('ProviderServices.jsx')), 'services have no pricing field; it read just "₹"');
+        assert.ok(/<Row label="Price">[\s\S]{0,60}<ServicePrice/.test(cards));
+        assert.ok(/onToggle=\{\(\) => toggleVisibility\(s\)\}/.test(page('ProviderServices.jsx')));
+    });
     await check('no reviews is not a grade', () => {
         assert.ok(/stats\.total === 0/.test(page('ProviderReviews.jsx')));
     });
