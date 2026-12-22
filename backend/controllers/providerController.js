@@ -1260,18 +1260,20 @@ const getProviderMenu = async (req, res) => {
 
         // Default menu if not set in DB
         const defaultMenu = [
-            { iconPath: "/assets/3d_icons/services.png", title: "Services", desc: "Catalog", path: "/provider/services", bgColor: "bg-blue-50/80 dark:bg-blue-900/10", borderColor: "border-blue-100 dark:border-blue-900/20" },
-            { iconPath: "/assets/3d_icons/timing.png", title: "Timing", desc: "Schedule", path: "/provider/availability", bgColor: "bg-amber-50/80 dark:bg-amber-900/10", borderColor: "border-amber-100 dark:border-amber-900/20" },
-            { iconPath: "/assets/3d_icons/wallet.png", title: "Wallet", desc: "Revenue", path: "/provider/wallet", bgColor: "bg-emerald-50/80 dark:bg-emerald-900/10", borderColor: "border-emerald-100 dark:border-emerald-900/20" },
-            { iconPath: "/assets/3d_icons/services.png", title: "Leads", desc: "Broadcasts", path: "/provider/leads", bgColor: "bg-violet-50/80 dark:bg-violet-900/10", borderColor: "border-violet-100 dark:border-violet-900/20" },
-            { iconPath: "/assets/3d_icons/docs.png", title: "Skill Sessions", desc: "Training", path: "/provider/skill-sessions", bgColor: "bg-orange-50/80 dark:bg-orange-900/10", borderColor: "border-orange-100 dark:border-orange-900/20" },
-            { iconPath: "/assets/3d_icons/99card.png", title: "Starter Kits", desc: "Shop", path: "/provider/kit-store", bgColor: "bg-teal-50/80 dark:bg-teal-900/10", borderColor: "border-teal-100 dark:border-teal-900/20" },
-            { iconPath: "/assets/3d_icons/reviews.png", title: "Reviews", desc: "Ratings", path: "/provider/reviews", bgColor: "bg-yellow-50/80 dark:bg-yellow-900/10", borderColor: "border-yellow-100 dark:border-yellow-900/20" },
-            { iconPath: "/assets/3d_icons/99card.png", title: "Registration", desc: "Plan & Status", path: "/provider/99card", bgColor: "bg-slate-100 dark:bg-slate-800/30", borderColor: "border-slate-200 dark:border-slate-700" },
-            { iconPath: "/assets/3d_icons/docs.png", title: "Docs", desc: "Vault", path: "/provider/documents", bgColor: "bg-cyan-50/80 dark:bg-cyan-900/10", borderColor: "border-cyan-100 dark:border-cyan-900/20" },
-            { iconPath: "/assets/3d_icons/support.png", title: "Support", desc: "Hotline", path: "/provider/support", bgColor: "bg-indigo-50/80 dark:bg-indigo-900/10", borderColor: "border-indigo-100 dark:border-indigo-900/20" },
-            { iconPath: "/assets/3d_icons/reviews.png", title: "Promotions", desc: "Banners", path: "/provider/banner-promotions", bgColor: "bg-pink-50/80 dark:bg-pink-900/10", borderColor: "border-pink-100 dark:border-pink-900/20" },
-            { iconPath: "/assets/3d_icons/settings.png", title: "Settings", desc: "Admin", path: "/provider/settings", bgColor: "bg-gray-100/80 dark:bg-gray-800/30", borderColor: "border-gray-200 dark:border-gray-700" }
+            { iconPath: "/assets/3d_icons/services.png", title: "Services", desc: "What you offer", path: "/provider/services", bgColor: "bg-blue-50/80 dark:bg-blue-900/10", borderColor: "border-blue-100 dark:border-blue-900/20" },
+            { iconPath: "/assets/3d_icons/timing.png", title: "Working hours", desc: "When you are open", path: "/provider/availability", bgColor: "bg-amber-50/80 dark:bg-amber-900/10", borderColor: "border-amber-100 dark:border-amber-900/20" },
+            { iconPath: "/assets/3d_icons/wallet.png", title: "Wallet", desc: "Money and payouts", path: "/provider/wallet", bgColor: "bg-emerald-50/80 dark:bg-emerald-900/10", borderColor: "border-emerald-100 dark:border-emerald-900/20" },
+            { iconPath: "/assets/3d_icons/wallet.png", title: "Earnings", desc: "Your income", path: "/provider/earnings", bgColor: "bg-emerald-50/80 dark:bg-emerald-900/10", borderColor: "border-emerald-100 dark:border-emerald-900/20" },
+            { iconPath: "/assets/3d_icons/services.png", title: "Leads", desc: "Customer requests", path: "/provider/leads", bgColor: "bg-violet-50/80 dark:bg-violet-900/10", borderColor: "border-violet-100 dark:border-violet-900/20" },
+            { iconPath: "/assets/3d_icons/docs.png", title: "Skill sessions", desc: "Training for your work", path: "/provider/skill-sessions", bgColor: "bg-orange-50/80 dark:bg-orange-900/10", borderColor: "border-orange-100 dark:border-orange-900/20" },
+            { iconPath: "/assets/3d_icons/99card.png", title: "Starter kits", desc: "Tools and uniform", path: "/provider/kit-store", bgColor: "bg-teal-50/80 dark:bg-teal-900/10", borderColor: "border-teal-100 dark:border-teal-900/20" },
+            { iconPath: "/assets/3d_icons/reviews.png", title: "Reviews", desc: "What customers say", path: "/provider/reviews", bgColor: "bg-yellow-50/80 dark:bg-yellow-900/10", borderColor: "border-yellow-100 dark:border-yellow-900/20" },
+            { iconPath: "/assets/3d_icons/services.png", title: "Staff", desc: "Your team", path: "/provider/staff", bgColor: "bg-blue-50/80 dark:bg-blue-900/10", borderColor: "border-blue-100 dark:border-blue-900/20" },
+            { iconPath: "/assets/3d_icons/99card.png", title: "Registration", desc: "Plan and referral", path: "/provider/99card", bgColor: "bg-slate-100 dark:bg-slate-800/30", borderColor: "border-slate-200 dark:border-slate-700" },
+            { iconPath: "/assets/3d_icons/docs.png", title: "Documents", desc: "KYC and certificates", path: "/provider/documents", bgColor: "bg-cyan-50/80 dark:bg-cyan-900/10", borderColor: "border-cyan-100 dark:border-cyan-900/20" },
+            { iconPath: "/assets/3d_icons/reviews.png", title: "Promotions", desc: "Advertise your shop", path: "/provider/banner-promotions", bgColor: "bg-pink-50/80 dark:bg-pink-900/10", borderColor: "border-pink-100 dark:border-pink-900/20" },
+            { iconPath: "/assets/3d_icons/support.png", title: "Support", desc: "Chat or a call back", path: "/provider/support", bgColor: "bg-indigo-50/80 dark:bg-indigo-900/10", borderColor: "border-indigo-100 dark:border-indigo-900/20" },
+            { iconPath: "/assets/3d_icons/settings.png", title: "Settings", desc: "Status and alerts", path: "/provider/settings", bgColor: "bg-gray-100/80 dark:bg-gray-800/30", borderColor: "border-gray-200 dark:border-gray-700" }
         ];
 
         res.json(defaultMenu);

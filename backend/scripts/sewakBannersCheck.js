@@ -28,7 +28,7 @@ check('banner taps do not send a Sewak to customer pages', () => {
     assert.ok(/if \(\/\^https\?:\\\/\\\/\/i\.test\(link\)\) window\.open\(link, "_blank", "noopener"\);\s*else if \(link\.startsWith\("\/provider"\)\) navigate\(link\);/.test(comp));
 });
 check('no Promotions tile for a Sewak; the page explains instead of selling', () => {
-    assert.ok(/if \(item\.title === "Promotions" \|\| item\.path === "\/provider\/banner-promotions"\) return user\?\.providerCategory !== 'sewak';/.test(dash));
+    assert.ok(/PARTNER_ONLY = \[[^\]]*"\/provider\/banner-promotions"/.test(read('frontend', 'src', 'lib', 'businessTiles.js')));
     assert.ok(/if \(user\?\.providerCategory === 'sewak'\) \{\s*return \(\s*<div[^>]*data-sewak-no-promotions/.test(promo));
 });
 check('the server refuses a Sewak buying a promotional banner (order, wallet, after payment)', () => {

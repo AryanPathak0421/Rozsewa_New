@@ -11,6 +11,7 @@ import { PermissionsBanner } from "@/modules/provider/components/PermissionsCard
 import LeadReadinessBanner from "@/modules/provider/components/LeadReadinessBanner";
 import InstaWorkHomeCard from "@/modules/provider/components/InstaWorkHomeCard";
 import WelfareFundCard from "@/modules/provider/components/WelfareFundCard";
+import BusinessTiles from "@/modules/provider/components/BusinessTiles";
 import SewakBanners from "@/modules/provider/components/SewakBanners";
 import ServiceVisual from "@/components/ServiceVisual";
 import {
@@ -35,20 +36,6 @@ const chartDataFallback = [
   { day: 'Sat', amount: 0 },
   { day: 'Sun', amount: 0 },
 ];
-const defaultMenu = [
-  { iconPath: "/assets/3d_icons/services.png", title: "Services", desc: "Catalog", path: "/provider/services", bgColor: "bg-blue-50/80 dark:bg-blue-900/10", borderColor: "border-blue-100 dark:border-blue-900/20" },
-  { iconPath: "/assets/3d_icons/timing.png", title: "Timing", desc: "Schedule", path: "/provider/availability", bgColor: "bg-amber-50/80 dark:bg-amber-900/10", borderColor: "border-amber-100 dark:border-amber-900/20" },
-  { iconPath: "/assets/3d_icons/wallet.png", title: "Wallet", desc: "Revenue", path: "/provider/wallet", bgColor: "bg-emerald-50/80 dark:bg-emerald-900/10", borderColor: "border-emerald-100 dark:border-emerald-900/20" },
-  { iconPath: "/assets/3d_icons/services.png", title: "Leads", desc: "Broadcasts", path: "/provider/leads", bgColor: "bg-violet-50/80 dark:bg-violet-900/10", borderColor: "border-violet-100 dark:border-violet-900/20" },
-  { iconPath: "/assets/3d_icons/docs.png", title: "Skill Sessions", desc: "Training", path: "/provider/skill-sessions", bgColor: "bg-orange-50/80 dark:bg-orange-900/10", borderColor: "border-orange-100 dark:border-orange-900/20" },
-  { iconPath: "/assets/3d_icons/99card.png", title: "Starter Kits", desc: "Shop", path: "/provider/kit-store", bgColor: "bg-teal-50/80 dark:bg-teal-900/10", borderColor: "border-teal-100 dark:border-teal-900/20" },
-  { iconPath: "/assets/3d_icons/reviews.png", title: "Reviews", desc: "Ratings", path: "/provider/reviews", bgColor: "bg-yellow-50/80 dark:bg-yellow-900/10", borderColor: "border-yellow-100 dark:border-yellow-900/20" },
-  { iconPath: "/assets/3d_icons/99card.png", title: "Registration", desc: "Plan & Status", path: "/provider/99card", bgColor: "bg-slate-100 dark:bg-slate-800/30", borderColor: "border-slate-200 dark:border-slate-700" },
-  { iconPath: "/assets/3d_icons/docs.png", title: "Docs", desc: "Vault", path: "/provider/documents", bgColor: "bg-cyan-50/80 dark:bg-cyan-900/10", borderColor: "border-cyan-100 dark:border-cyan-900/20" },
-  { iconPath: "/assets/3d_icons/support.png", title: "Support", desc: "Hotline", path: "/provider/support", bgColor: "bg-indigo-50/80 dark:bg-indigo-900/10", borderColor: "border-indigo-100 dark:border-indigo-900/20" },
-  { iconPath: "/assets/3d_icons/reviews.png", title: "Promotions", desc: "Banners", path: "/provider/banner-promotions", bgColor: "bg-pink-50/80 dark:bg-pink-900/10", borderColor: "border-pink-100 dark:border-pink-900/20" },
-  { iconPath: "/assets/3d_icons/settings.png", title: "Settings", desc: "Admin", path: "/provider/settings", bgColor: "bg-gray-100/80 dark:bg-gray-800/30", borderColor: "border-gray-200 dark:border-gray-700" }
-];
 
 import { useSocket } from "@/context/SocketContext";
 
@@ -68,7 +55,6 @@ const ProviderDashboard = () => {
   const [supportNum, setSupportNum] = useState("91XXXXXXXXXX");
   const [dynamicChartData, setDynamicChartData] = useState(chartDataFallback);
   const [plans, setPlans] = useState([]);
-  const [menuItems, setMenuItems] = useState([]);
   const [trainingStatus, setTrainingStatus] = useState(null);
   const [trainingStatusLoading, setTrainingStatusLoading] = useState(true);
   // A Sewak waiting to go live needs a starter kit; their latest kit order
@@ -201,17 +187,9 @@ const ProviderDashboard = () => {
       }
     };
 
-    const fetchMenu = async () => {
-      try {
-        const { data } = await API.get("/provider/menu");
-        setMenuItems(data);
-      } catch (err) { }
-    };
-
     fetchConfig();
     fetchStats();
     fetchPlans();
-    fetchMenu();
     fetchTrainingStatus();
     fetchLatestKitOrder();
     loadRazorpay();
@@ -1092,39 +1070,7 @@ const ProviderDashboard = () => {
           </section>
         )}
 
-        {/* Action Grid */}
-        <section className="space-y-4">
-          <h2 className="text-[20px] font-semibold tracking-tight text-slate-900 dark:text-white">Manage your business</h2>
-
-          <div className="grid grid-cols-3 items-start gap-x-3 gap-y-5 sm:grid-cols-4 lg:grid-cols-6">
-            {(menuItems.length > 0 ? menuItems : defaultMenu).filter(item => {
-              if (item.title === "Registration") return user?.providerCategory !== 'sewak';
-              // Promotional (paid) banners are for partners; a Sewak sees RozSewa's own.
-              if (item.title === "Promotions" || item.path === "/provider/banner-promotions") return user?.providerCategory !== 'sewak';
-              // Leads are for partners; a Sewak gets work as bookings.
-              if (item.title === "Leads" || item.path === "/provider/leads") return user?.providerCategory !== 'sewak';
-              if (item.title === "Skill Sessions") return user?.providerCategory === 'sewak';
-              if (item.title === "Starter Kits") return user?.providerCategory === 'sewak';
-              return true;
-            }).map((item, idx) => {
-              return (
-                <Link key={idx} to={item.path} className="group block">
-                  <motion.div whileTap={{ scale: 0.96 }} className="text-center">
-                    <div className={`flex aspect-square w-full items-center justify-center overflow-hidden rounded-2xl p-5 ${item.bgColor}`}>
-                      <img
-                        src={item.iconPath}
-                        alt=""
-                        className={`max-h-full max-w-full object-contain mix-blend-multiply transition-transform duration-300 group-hover:scale-105 dark:mix-blend-normal ${item.title === "Support" ? "scale-125" : ""}`}
-                      />
-                    </div>
-                    <h3 className="mt-2 text-[13px] font-medium leading-tight text-slate-900 dark:text-white">{item.title}</h3>
-                    <p className="mt-0.5 text-[11.5px] leading-tight text-slate-500 dark:text-slate-400">{item.desc}</p>
-                  </motion.div>
-                </Link>
-              );
-            })}
-          </div>
-        </section>
+        <BusinessTiles />
 
         {/* Vendor Welfare */}
         <section className="space-y-4">

@@ -21,6 +21,7 @@ const {
     uploadLiveVideo,
     submitKYC
 } = require('../controllers/providerController');
+const { getBusinessSummary } = require('../controllers/providerSummaryController');
 const { getProviderOffers, createProviderOffer } = require('../controllers/offerController');
 const { getStaff, createStaff, deleteStaff, toggleStaffStatus } = require('../controllers/staffController');
 const { requestWithdrawal, getProviderWithdrawals } = require('../controllers/withdrawalController');
@@ -57,6 +58,7 @@ router.get('/stats', protect, getProviderStats);
 router.patch('/status', protect, updateProviderStatus);
 router.get('/subscription-plans', protect, getSubscriptionPlans);
 router.get('/menu', protect, getProviderMenu);
+router.get('/business-summary', protect, getBusinessSummary);
 router.get('/documents', protect, getProviderDocuments);
 router.post('/documents', protect, upload.single('document'), uploadDocument);
 router.post('/live-video', protect, uploadVideo.single('video'), uploadLiveVideo);

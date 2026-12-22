@@ -15,7 +15,7 @@ let passed = 0;
 const check = (l, f) => { f(); passed += 1; console.log(`  ok  ${l}`); };
 
 const nav = read('frontend', 'src', 'modules', 'provider', 'components', 'ProviderBottomNav.jsx');
-const dash = read('frontend', 'src', 'modules', 'provider', 'pages', 'ProviderDashboard.jsx');
+const tiles = read('frontend', 'src', 'lib', 'businessTiles.js');
 const app = read('frontend', 'src', 'App.jsx');
 const ctrl = read('backend', 'controllers', 'leadController.js');
 
@@ -23,7 +23,7 @@ check('no Leads tab in a Sewak\'s bottom bar (partners keep it)', () => {
     assert.ok(/\.\.\.\(!isSewakUser \? \[\{ icon: Briefcase, label: "Leads", path: "\/provider\/leads" \}\] : \[\]\)/.test(nav));
 });
 check('no Leads tile on a Sewak\'s dashboard', () => {
-    assert.ok(dash.includes('if (item.title === "Leads" || item.path === "/provider/leads") return user?.providerCategory !== \'sewak\';'));
+    assert.ok(/PARTNER_ONLY = \[[^\]]*"\/provider\/leads"/.test(tiles));
 });
 check('the Leads page sends a Sewak to their dashboard', () => {
     assert.ok(app.includes('<NoSewak><ProviderLeads /></NoSewak>'));
