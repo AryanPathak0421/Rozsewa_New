@@ -60,6 +60,7 @@ const ProviderReviews = () => {
 
   const suggestions = useMemo(() => {
     const tips = [];
+    if (stats.total === 0) return ["Your rating shows here after a customer reviews a finished job."];
     if (stats.avg < 4) tips.push("Focus on completing jobs on time to improve ratings.");
     if (stats.dist[0] + stats.dist[1] > 0) tips.push("Address low-rated reviews to prevent pattern of complaints.");
     if (stats.total < 10) tips.push("Complete more bookings to build your review profile.");
@@ -92,7 +93,7 @@ const ProviderReviews = () => {
                     <Star key={s} className={`h-4 w-4 ${s <= Math.round(stats.avg) ? "fill-amber-400 text-amber-400" : "text-border"}`} />
                   ))}
                 </div>
-                <p className="text-[12.5px] text-muted-foreground mt-2">{stats.total} reviews</p>
+                <p className="text-[12.5px] text-muted-foreground mt-2">{stats.total} {stats.total === 1 ? "review" : "reviews"}</p>
               </div>
 
               {/* Distribution */}
@@ -119,12 +120,12 @@ const ProviderReviews = () => {
             <div className="mt-5 grid grid-cols-2 gap-3">
               <div className="rounded-xl bg-blue-50 dark:bg-blue-900/20 p-3 text-center">
                 <ThumbsUp className="h-5 w-5 text-blue-600 mx-auto" />
-                <p className="text-lg font-semibold text-blue-700 dark:text-blue-300 mt-1">{stats.positive}%</p>
+                <p className="text-lg font-semibold text-blue-700 dark:text-blue-300 mt-1">{stats.total === 0 ? "–" : `${stats.positive}%`}</p>
                 <p className="text-[12.5px] text-muted-foreground tracking-tight">Positive</p>
               </div>
               <div className="rounded-xl bg-blue-50 dark:bg-blue-900/20 p-3 text-center">
                 <TrendingUp className="h-5 w-5 text-blue-600 mx-auto" />
-                <p className="text-lg font-semibold text-blue-700 dark:text-blue-300 mt-1">{stats.avg >= 4.5 ? "A+" : stats.avg >= 4 ? "A" : stats.avg >= 3 ? "B" : "C"}</p>
+                <p className="text-lg font-semibold text-blue-700 dark:text-blue-300 mt-1">{stats.total === 0 ? "–" : stats.avg >= 4.5 ? "A+" : stats.avg >= 4 ? "A" : stats.avg >= 3 ? "B" : "C"}</p>
                 <p className="text-[12.5px] text-muted-foreground tracking-tight">Performance</p>
               </div>
             </div>

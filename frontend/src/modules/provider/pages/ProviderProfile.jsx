@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import ProviderTopNav from "@/modules/provider/components/ProviderTopNav";
 import ProviderBottomNav from "@/modules/provider/components/ProviderBottomNav";
 import WelfareFundCard from "@/modules/provider/components/WelfareFundCard";
@@ -49,7 +49,9 @@ const ProviderProfile = () => {
     location: null,
     surakshaNidhiOptIn: false
   });
-  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  // "Delete my account" in Settings opens the question here.
+  const { hash } = useLocation();
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(hash === "#delete-account");
   const [isDeleting, setIsDeleting] = useState(false);
   const [testingNotification, setTestingNotification] = useState(false);
 

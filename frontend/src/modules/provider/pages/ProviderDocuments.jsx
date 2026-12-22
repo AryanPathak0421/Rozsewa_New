@@ -688,7 +688,7 @@ const ProviderDocuments = () => {
         <div className="flex items-center gap-3">
           <div className="text-left">
             <h1 className="sr-only">KYC Verification</h1>
-            <p className="text-[12.5px] text-muted-foreground">{verifiedCount}/{totalItems} items verified</p>
+            <p className="text-[12.5px] text-muted-foreground">{provider?.kycVerified ? "Your KYC is approved. Anything still open below is extra." : <>{verifiedCount}/{totalItems} items verified</>}</p>
           </div>
         </div>
 
@@ -705,7 +705,7 @@ const ProviderDocuments = () => {
                 {provider?.kycVerified ? "Fully Verified Provider" : `KYC Status: ${provider?.kycStatus?.toUpperCase()?.replace('_', ' ') || 'DRAFT'}`}
               </p>
               <div className="mt-4 h-2 rounded-full bg-white/20 overflow-hidden">
-                <motion.div initial={{ width: 0 }} animate={{ width: `${(verifiedCount / totalItems) * 100}%` }}
+                <motion.div initial={{ width: 0 }} animate={{ width: `${provider?.kycVerified ? 100 : (verifiedCount / totalItems) * 100}%` }}
                   className="h-full rounded-full bg-white shadow-[0_0_10px_rgba(255,255,255,0.5)]" transition={{ duration: 1 }} />
               </div>
             </div>

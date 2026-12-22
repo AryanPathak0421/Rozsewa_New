@@ -8,6 +8,7 @@ import ProviderTopNav from "@/modules/provider/components/ProviderTopNav";
 import ProviderBottomNav from "@/modules/provider/components/ProviderBottomNav";
 import { useToast } from "@/components/ui/use-toast";
 import API from "@/lib/api";
+import { useConfirm } from "@/hooks/useConfirm";
 import ServiceVisual from "@/components/ServiceVisual";
 
 // How long a job takes. Every service used to be saved as "30 min" or
@@ -55,6 +56,7 @@ const nameKey = (v) => String(v || "").toLowerCase().replace(/[^a-z0-9]+/g, " ")
 const ProviderServices = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
+  const confirm = useConfirm();
   const [services, setServices] = useState([]);
   const [combos, setCombos] = useState([]);
   // Lead-based category: the partner lists the services they do and gets
@@ -511,7 +513,8 @@ const ProviderServices = () => {
   };
 
   const handleDeleteCombo = async (id) => {
-    if (!confirm("Remove this combo?")) return;
+    const ok = await confirm("Customers will no longer see this combo.", { title: "Remove this combo?", confirmLabel: "Remove", destructive: true });
+    if (!ok) return;
     try {
       await API.delete(`/services/combos/${id}`);
       toast({ title: "Combo Removed" });
@@ -525,11 +528,11 @@ const ProviderServices = () => {
 
   const handleDelete = async (id) => {
     try {
-      if (confirm("Are you sure you want to remove this service?")) {
-        await API.delete(`/services/${id}`);
-        toast({ title: "Service Removed" });
-        fetchProviderInfoAndServices(false);
-      }
+      const ok = await confirm("Customers will no longer see this service.", { title: "Remove this service?", confirmLabel: "Remove", destructive: true });
+      if (!ok) return;
+      await API.delete(`/services/${id}`);
+      toast({ title: "Service Removed" });
+      fetchProviderInfoAndServices(false);
     } catch (err) {
       toast({ title: "Delete failed", variant: "destructive" });
     }
@@ -733,9 +736,9 @@ const ProviderServices = () => {
                       </h3>
                       {user?.providerCategory !== 'sewak' && (
                         <div className="flex gap-1 shrink-0">
-                          <button onClick={() => setViewService(s)} className="p-1.5 rounded-lg hover:bg-muted"><Eye className="h-3.5 w-3.5 text-slate-500" /></button>
-                          <button onClick={() => handleEdit(s)} className="p-1.5 rounded-lg hover:bg-muted"><Edit3 className="h-3.5 w-3.5 text-blue-500" /></button>
-                          <button onClick={() => handleDelete(s._id)} className="p-1.5 rounded-lg hover:bg-muted"><Trash2 className="h-3.5 w-3.5 text-rose-500" /></button>
+                          <button onClick={() => setViewService(s)} aria-label={`View ${s.name}`} className="p-1.5 rounded-lg hover:bg-muted"><Eye className="h-3.5 w-3.5 text-slate-500" /></button>
+                          <button onClick={() => handleEdit(s)} aria-label={`Edit ${s.name}`} className="p-1.5 rounded-lg hover:bg-muted"><Edit3 className="h-3.5 w-3.5 text-blue-500" /></button>
+                          <button onClick={() => handleDelete(s._id)} aria-label={`Remove ${s.name}`} className="p-1.5 rounded-lg hover:bg-muted"><Trash2 className="h-3.5 w-3.5 text-rose-500" /></button>
                         </div>
                       )}
                     </div>

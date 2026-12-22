@@ -10,6 +10,7 @@ import ProviderBottomNav from "@/modules/provider/components/ProviderBottomNav";
 import { useToast } from "@/components/ui/use-toast";
 import { useScrollLock } from "@/lib/scrollLock";
 import API from "@/lib/api";
+import { useConfirm } from "@/hooks/useConfirm";
 
 const TIME_BANDS = [
   { id: "morning", label: "Morning", hint: "Before 12 PM" },
@@ -41,6 +42,7 @@ const prettyTime = (hhmm) => {
 const ProviderSkillSessions = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
+  const confirm = useConfirm();
 
   const [eligibility, setEligibility] = useState([]);
   const [sessions, setSessions] = useState([]);
@@ -269,7 +271,7 @@ const ProviderSkillSessions = () => {
                       row={row}
                       session={s}
                       onCancel={async () => {
-                        if (!s || !window.confirm("Cancel this Skill Session?")) return;
+                        if (!s || !(await confirm("You can book another time later.", { title: "Cancel this skill session?", confirmLabel: "Cancel session", cancelLabel: "Keep it", destructive: true }))) return;
                         try {
                           await API.put(`/skill-sessions/${s._id}/cancel`);
                           toast({ title: "Session cancelled" });

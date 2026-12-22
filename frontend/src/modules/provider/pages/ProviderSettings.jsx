@@ -90,7 +90,9 @@ const ProviderSettings = () => {
           <div className="text-left overflow-hidden">
             <h2 className="text-lg font-semibold text-foreground truncate">{provider?.ownerName}</h2>
             <p className="text-xs text-muted-foreground font-bold flex items-center gap-1.5 truncate">
-              {provider?.shopName} • <span className="text-emerald-600 flex items-center gap-0.5"><ShieldCheck className="h-3 w-3" /> Verified</span>
+              {provider?.shopName} • {provider?.kycVerified
+                ? <span className="text-emerald-600 flex items-center gap-0.5"><ShieldCheck className="h-3 w-3" /> Verified</span>
+                : <span className="text-amber-600">Not verified yet</span>}
             </p>
           </div>
         </section>
@@ -187,7 +189,7 @@ const ProviderSettings = () => {
             <button onClick={handleLogout} className="flex w-full items-center justify-center gap-2 rounded-2xl bg-rose-50 dark:bg-rose-900/20 py-4 text-sm font-semibold text-rose-600 shadow-sm border border-rose-100 dark:border-rose-900/40 hover:bg-rose-100 transition-all active:scale-95">
               <LogOut className="h-4 w-4" /> Sign Out Securely
             </button>
-            <button className="w-full text-[12.5px] text-muted-foreground hover:text-rose-600 transition-colors">Request Account Deletion</button>
+            <Link to="/provider/profile#delete-account" className="block w-full py-2 text-center text-[12.5px] text-muted-foreground hover:text-rose-600 transition-colors">Delete my account</Link>
           </div>
         </div>
       </main>

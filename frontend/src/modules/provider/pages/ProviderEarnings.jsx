@@ -96,9 +96,15 @@ const ProviderEarnings = () => {
                     <p className={`text-base font-semibold ${t.type === 'debit' ? 'text-rose-600' : 'text-emerald-600'}`}>
                       {t.type === 'debit' ? '−' : '+'} ₹{t.amount || 0}
                     </p>
-                    <span className="mt-1 inline-flex items-center gap-1 rounded bg-blue-50 px-1.5 py-0.5 text-[10.5px] font-bold text-blue-700 border border-blue-100">
-                      <Check className="h-2.5 w-2.5" /> Settled
-                    </span>
+                    {t.status === 'pending' ? (
+                      <span className="mt-1 inline-flex items-center gap-1 rounded bg-amber-50 px-1.5 py-0.5 text-[10.5px] font-bold text-amber-700 border border-amber-200 dark:bg-amber-500/10 dark:text-amber-300 dark:border-amber-500/20">Pending</span>
+                    ) : t.status === 'failed' ? (
+                      <span className="mt-1 inline-flex items-center gap-1 rounded bg-rose-50 px-1.5 py-0.5 text-[10.5px] font-bold text-rose-700 border border-rose-200 dark:bg-rose-500/10 dark:text-rose-300 dark:border-rose-500/20">Failed</span>
+                    ) : (
+                      <span className="mt-1 inline-flex items-center gap-1 rounded bg-blue-50 px-1.5 py-0.5 text-[10.5px] font-bold text-blue-700 border border-blue-100">
+                        <Check className="h-2.5 w-2.5" /> Settled
+                      </span>
+                    )}
                   </div>
                 </div>
               ))}
