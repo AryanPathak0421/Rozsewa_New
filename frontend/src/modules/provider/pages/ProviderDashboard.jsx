@@ -11,6 +11,7 @@ import { PermissionsBanner } from "@/modules/provider/components/PermissionsCard
 import LeadReadinessBanner from "@/modules/provider/components/LeadReadinessBanner";
 import InstaWorkHomeCard from "@/modules/provider/components/InstaWorkHomeCard";
 import WelfareFundCard from "@/modules/provider/components/WelfareFundCard";
+import { useIsMobile } from "@/hooks/use-mobile";
 import BusinessTiles from "@/modules/provider/components/BusinessTiles";
 import SewakBanners from "@/modules/provider/components/SewakBanners";
 import ServiceVisual from "@/components/ServiceVisual";
@@ -29,6 +30,7 @@ import WeekEarningsCard from "@/modules/provider/components/WeekEarningsCard";
 import { useSocket } from "@/context/SocketContext";
 
 const ProviderDashboard = () => {
+  const isMobile = useIsMobile();
   const { toast } = useToast();
   const { user, updateUser, syncFCMToken } = useAuth();
   // Keeps this partner's location saved and current without a button press.
@@ -994,7 +996,8 @@ const ProviderDashboard = () => {
           </section>
         )}
 
-        <BusinessTiles />
+        {/* Phones have these under Manage in the bottom bar; wider screens have no bar. */}
+        {!isMobile && <BusinessTiles />}
 
         {/* Vendor Welfare */}
         <section className="space-y-4">

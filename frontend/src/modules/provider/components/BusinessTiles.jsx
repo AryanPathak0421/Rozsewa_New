@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import {
   Wrench, Clock, Wallet, TrendingUp, Inbox, GraduationCap, Package, Star, Users,
   BadgeCheck, FileCheck2, Megaphone, Headset, Settings, LayoutGrid
@@ -38,8 +38,9 @@ const LINE = {
 };
 const DOT = { act: "bg-amber-500", new: "bg-blue-600 dark:bg-blue-400" };
 
-const BusinessTiles = () => {
+const BusinessTiles = ({ hideTitle = false }) => {
   const { user } = useAuth();
+  const { pathname } = useLocation();
   const isSewak = user?.providerCategory === "sewak";
   const [menu, setMenu] = useState(null);
   const [summary, setSummary] = useState(null);
@@ -66,8 +67,8 @@ const BusinessTiles = () => {
   const columns = tiles.length % 5 === 0 ? "lg:grid-cols-5" : "sm:grid-cols-3 lg:grid-cols-4";
 
   return (
-    <section className="space-y-4">
-      <h2 className="text-[20px] font-semibold tracking-tight text-slate-900 dark:text-white">Manage your business</h2>
+    <section className={hideTitle ? "" : "space-y-4"}>
+      <h2 className={hideTitle ? "sr-only" : "text-[20px] font-semibold tracking-tight text-slate-900 dark:text-white"}>Manage your business</h2>
       <div className={`grid grid-cols-2 gap-3 ${columns}`}>
         {tiles.map((tile) => {
           const [Icon, tint] = LOOK[tile.path] || [LayoutGrid, SLATE];
@@ -76,6 +77,8 @@ const BusinessTiles = () => {
             <Link
               key={tile.path}
               to={tile.path}
+              // The page's back arrow returns to where the tile was opened.
+              state={{ from: pathname }}
               className="relative flex min-w-0 flex-col rounded-2xl border border-slate-200 bg-white p-3 transition-[transform,border-color] duration-200 hover:border-slate-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 active:scale-[0.97] dark:border-white/10 dark:bg-white/[0.04] dark:hover:border-white/20"
             >
               <span className={`flex h-9 w-9 items-center justify-center rounded-xl ${tint}`}>

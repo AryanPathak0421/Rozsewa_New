@@ -21,6 +21,7 @@ const TITLES = {
   "/provider/reviews": "Reviews",
   "/provider/99card": "Registration plan",
   "/provider/benefit-policy": "Benefit policy",
+  "/provider/manage": "Manage your business",
   "/provider/settings": "Settings",
   "/provider/support": "Help & support",
   "/provider/auth/support": "Help & support",
@@ -128,7 +129,7 @@ const ProviderTopNav = ({ title, onBack }) => {
             <>
               <button
                 type="button"
-                onClick={() => (onBack ? onBack() : navigate("/provider"))}
+                onClick={() => (onBack ? onBack() : navigate(location.state?.from === "/provider/manage" ? "/provider/manage" : "/provider"))}
                 aria-label="Back"
                 className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-slate-900 hover:bg-slate-100 dark:text-white dark:hover:bg-slate-800"
               >

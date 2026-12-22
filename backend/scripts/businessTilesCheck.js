@@ -30,6 +30,13 @@ const check = async (l, f) => { try { await f(); passed += 1; console.log(`  ok 
         assert.ok(/leadPrice: fee/.test(create), 'the popup gets each partner\'s own fee');
         assert.ok(!/Lead Value/.test(read('frontend', 'src', 'modules', 'provider', 'components', 'IncomingLeadModal.jsx')));
     });
+    await check('the tiles are one tap away: Manage in the bottom bar', () => {
+        const nav = read('frontend', 'src', 'modules', 'provider', 'components', 'ProviderBottomNav.jsx');
+        assert.ok(/label: "Manage", path: "\/provider\/manage"/.test(nav));
+        assert.ok(/path="\/provider\/manage" element=\{<ProtectedRoute allowedRoles=\{\["provider", "sewak"\]\}><ProviderManage/.test(read('frontend', 'src', 'App.jsx')));
+        assert.ok(/<BusinessTiles/.test(page('ProviderManage.jsx')));
+        assert.ok(/\{!isMobile && <BusinessTiles \/>\}/.test(page('ProviderDashboard.jsx')), 'wider screens have no bottom bar, so they keep the tiles');
+    });
     await check('Earnings says when a payout is waiting or failed', () => {
         assert.ok(/t\.status === 'pending'/.test(page('ProviderEarnings.jsx')));
     });

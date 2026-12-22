@@ -1,8 +1,9 @@
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
-import { Home, Calendar, LayoutGrid, Wallet, Briefcase } from "lucide-react";
+import { Home, Calendar, LayoutGrid, Wallet, Briefcase, Wrench } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import { useAuth } from "@/context/AuthContext";
+import { DEFAULT_TILES } from "@/lib/businessTiles";
 
 const ProviderBottomNav = () => {
   const location = useLocation();
@@ -53,13 +54,20 @@ const ProviderBottomNav = () => {
     ...(!isRestricted ? [
       { icon: Calendar, label: "Bookings", path: "/provider/bookings" },
       ...(!isSewakUser ? [{ icon: Briefcase, label: "Leads", path: "/provider/leads" }] : []),
-      { icon: LayoutGrid, label: "Services", path: "/provider/services" },
+      { icon: Wrench, label: "Services", path: "/provider/services" },
       { icon: Wallet, label: "Wallet", path: "/provider/wallet" },
+      { icon: LayoutGrid, label: "Manage", path: "/provider/manage" },
     ] : [])
   ];
 
   // Only Home before approval: a bar with one button helps nobody.
   if (navItems.length < 2) return null;
+
+  // A page opened from Manage (Staff, Documents...) has no tab of its own, so
+  // it keeps Manage lit.
+  const here = location.pathname.replace(/\/$/, "");
+  const own = navItems.find((i) => (i.path === "/provider" ? here === i.path : here.startsWith(i.path)));
+  const activePath = own?.path || (DEFAULT_TILES.some((t) => here.startsWith(t.path)) ? "/provider/manage" : null);
 
   return (
     <>
@@ -73,8 +81,7 @@ const ProviderBottomNav = () => {
       >
         <div className="mx-auto flex max-w-md items-center justify-between rounded-[22px] border border-slate-200/70 bg-white/90 p-1.5 shadow-[0_10px_30px_rgba(15,23,42,0.12)] backdrop-blur-xl dark:border-slate-700/60 dark:bg-slate-900/90 dark:shadow-[0_10px_30px_rgba(0,0,0,0.5)]">
           {navItems.map((item) => {
-            const isActive = location.pathname.startsWith(item.path) && 
-                             (item.path !== "/provider" || location.pathname === "/provider" || location.pathname === "/provider/");
+            const isActive = item.path === activePath;
             return (
               <Link key={item.path} to={item.path} aria-current={isActive ? "page" : undefined}
                 className="relative flex h-[52px] flex-1 flex-col items-center justify-center gap-1 rounded-2xl">

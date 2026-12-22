@@ -82,6 +82,7 @@ import Provider99Card from "./modules/provider/pages/Provider99Card";
 import ProviderBenefitPolicy from "./modules/provider/pages/ProviderBenefitPolicy";
 import CustomerBenefitPolicy from "./modules/user/pages/CustomerBenefitPolicy";
 import ProviderSettings from "./modules/provider/pages/ProviderSettings";
+import ProviderManage from "./modules/provider/pages/ProviderManage";
 import ProviderSupport from "./modules/provider/pages/ProviderSupport";
 import ProviderNotifications from "./modules/provider/pages/ProviderNotifications";
 import ProviderWallet from "./modules/provider/pages/ProviderWallet";
@@ -289,6 +290,7 @@ const App = () => (
                       <Route path="/provider/reviews" element={<ProtectedRoute allowedRoles={["provider", "sewak"]}><ProviderReviews /></ProtectedRoute>} />
                       <Route path="/provider/99card" element={<ProtectedRoute allowedRoles={["provider", "sewak"]}><Provider99Card /></ProtectedRoute>} />
                       <Route path="/provider/benefit-policy" element={<ProtectedRoute allowedRoles={["provider", "sewak"]}><ProviderBenefitPolicy /></ProtectedRoute>} />
+                      <Route path="/provider/manage" element={<ProtectedRoute allowedRoles={["provider", "sewak"]}><ProviderManage /></ProtectedRoute>} />
                       <Route path="/provider/settings" element={<ProtectedRoute allowedRoles={["provider", "sewak"]}><ProviderSettings /></ProtectedRoute>} />
                       <Route path="/provider/support" element={<ProviderSupport />} />
                       <Route path="/provider/auth/support" element={<ProviderSupport />} />
