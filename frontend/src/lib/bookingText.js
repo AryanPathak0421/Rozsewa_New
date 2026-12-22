@@ -21,6 +21,6 @@ export const requestWhen = (date, time, now = new Date()) => {
   const daysAway = Math.round((day - today) / 86400000);
   const label = daysAway === 0 ? "Today"
     : daysAway === 1 ? "Tomorrow"
-    : day.toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" });
+    : day.toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short", ...(day.getFullYear() !== now.getFullYear() && { year: "numeric" }) });
   return [label, time].filter(Boolean).join(", ");
 };

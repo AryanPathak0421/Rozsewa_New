@@ -1,12 +1,12 @@
 import { motion, AnimatePresence } from "framer-motion";
-import { Check, X, Clock, MapPin, AlertTriangle, Loader2, Navigation, ImagePlus, Plus, Map as MapIcon, ExternalLink, MessageCircle, CalendarDays, Search } from "lucide-react";
+import { Check, X, Clock, MapPin, AlertTriangle, Navigation, ImagePlus, Plus, Map as MapIcon, MessageCircle, CalendarDays, Search } from "lucide-react";
 import LiveTrackingView from "./LiveTrackingView";
 import InstaJobCard, { INSTA_NEW, INSTA_ACTIVE } from "./InstaJobCard";
 import { useState, useEffect, useRef } from "react";
 import { useToast } from "@/components/ui/use-toast";
 import { useScrollLock } from "@/lib/scrollLock";
 import API from "@/lib/api";
-import { actionToast } from "@/lib/bookingText";
+import { actionToast, requestWhen } from "@/lib/bookingText";
 import ChatModal from "@/components/ChatModal";
 import { useSocket } from "@/context/SocketContext";
 import { useAuth } from "@/context/AuthContext";
@@ -39,6 +39,34 @@ const OTP_TEXT = {
 };
 // The customer's item is away at the workshop: no completing yet.
 const itemAway = (req) => ['pickup_pending', 'at_workshop', 'return_pending'].includes(req?.workshop?.status);
+
+const BTN = "flex h-11 w-full min-w-0 items-center justify-center gap-2 rounded-xl px-3 text-[14px] font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50";
+const PRIMARY = `${BTN} bg-blue-600 text-white hover:bg-blue-700`;
+const OUTLINE = `${BTN} border border-slate-200 text-slate-900 hover:bg-slate-50 dark:border-white/15 dark:text-white dark:hover:bg-white/5`;
+const DANGER = `${BTN} text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-500/10`;
+
+const STATUS = {
+  pending: ["New", "bg-blue-50 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300"],
+  confirmed: ["Accepted", "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300"],
+  on_the_way: ["On the way", "bg-amber-50 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300"],
+  started: ["Work started", "bg-blue-600 text-white"],
+  completed: ["Completed", "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300"],
+  cancelled: ["Cancelled", "bg-red-50 text-red-700 dark:bg-red-500/15 dark:text-red-300"],
+};
+const inr = (n) => `₹${(Number(n) || 0).toLocaleString("en-IN")}`;
+const statusOf = (req) => (req.status === "completed" && req.paymentStatus !== "paid"
+  ? ["Payment due", "bg-amber-50 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300"]
+  : STATUS[req.status] || [String(req.status || "").replace(/_/g, " "), STATUS.pending[1]]);
+// A booking that is over needs no directions to the customer.
+const isOver = (req) => req.status === "cancelled" || (req.status === "completed" && req.paymentStatus === "paid");
+const cancelledBy = { user: "Cancelled by the customer", provider: "You cancelled this", admin: "Cancelled by RozSewa" };
+
+const EMPTY = {
+  pending: ["No new requests", "New booking requests show here. Stay online to get them."],
+  active: ["No active bookings", "Bookings you accept stay here until the work is done and paid."],
+  completed: ["No completed bookings", "Finished and paid bookings show here."],
+  cancelled: ["No cancelled bookings", "Bookings you reject, or that get cancelled, show here."],
+};
 
 const RecentBookingsList = ({ hideCompletedAndCancelled = false, surface = 'bookings' }) => {
   const [requests, setRequests] = useState([]);
@@ -393,7 +421,7 @@ const RecentBookingsList = ({ hideCompletedAndCancelled = false, surface = 'book
   const [filterToDate, setFilterToDate] = useState("");          // YYYY-MM-DD
   const [fromDateDisplay, setFromDateDisplay] = useState("");    // DD/MM/YYYY display
   const [toDateDisplay, setToDateDisplay] = useState("");        // DD/MM/YYYY display
-  const today = new Date().toISOString().split('T')[0];          // YYYY-MM-DD
+  const [datesOpen, setDatesOpen] = useState(false);
 
   // Convert DD/MM/YYYY → YYYY-MM-DD (returns '' if invalid)
   const toISO = (ddmmyyyy) => {
@@ -420,8 +448,7 @@ const RecentBookingsList = ({ hideCompletedAndCancelled = false, surface = 'book
     const masked = maskDate(raw);
     setFromDateDisplay(masked);
     if (masked.length === 10) {
-      let iso = toISO(masked);
-      if (iso > today) { iso = today; setFromDateDisplay(today.split('-').reverse().join('/')); }
+      const iso = toISO(masked);
       setFilterFromDate(iso);
       if (filterToDate && iso && iso > filterToDate) { setFilterToDate(''); setToDateDisplay(''); }
     } else {
@@ -434,7 +461,6 @@ const RecentBookingsList = ({ hideCompletedAndCancelled = false, surface = 'book
     setToDateDisplay(masked);
     if (masked.length === 10) {
       let iso = toISO(masked);
-      if (iso > today) { iso = today; setToDateDisplay(today.split('-').reverse().join('/')); }
       if (filterFromDate && iso && iso < filterFromDate) { iso = filterFromDate; setToDateDisplay(filterFromDate.split('-').reverse().join('/')); }
       setFilterToDate(iso);
     } else {
@@ -481,7 +507,8 @@ const RecentBookingsList = ({ hideCompletedAndCancelled = false, surface = 'book
     // Filter by Date
     if (filterFromDate || filterToDate) {
         if (!req.bookingDate) return false;
-        const bDate = new Date(req.bookingDate);
+        // An ASAP booking has no date of its own: it is for the day it was made.
+        const bDate = new Date(req.bookingDate === 'ASAP' ? String(req.createdAt).slice(0, 10) : req.bookingDate);
         if (filterFromDate) {
             const fDate = new Date(filterFromDate);
             if (bDate < fDate) return false;
@@ -698,17 +725,17 @@ const RecentBookingsList = ({ hideCompletedAndCancelled = false, surface = 'book
   return (
     <div className="space-y-6">
       {/* Every tab fits on a phone in one row (the Bookings page has four;
-          "Rejected" used to sit off-screen behind a sideways scroll). */}
-      <div role="tablist" aria-label="Bookings" className={`flex w-full rounded-2xl border border-border bg-muted/60 lg:w-fit sm:gap-1.5 sm:p-1.5 ${tabIds.length > 2 ? "gap-0.5 p-1" : "gap-1.5 p-1.5"}`} data-booking-tabs>
+          the last used to sit off-screen behind a sideways scroll). */}
+      <div role="tablist" aria-label="Bookings" className={`flex w-full rounded-2xl border border-slate-200 bg-slate-100/70 dark:border-white/10 dark:bg-white/[0.04] lg:w-fit sm:gap-1.5 sm:p-1.5 ${tabIds.length > 2 ? "gap-0.5 p-1" : "gap-1.5 p-1.5"}`} data-booking-tabs>
         {/* Driven by the same list the remembered tab is validated against,
             so the two can never disagree about what exists. Each tab has its
             own colour; the selected one is filled with it, so New and Active
             are told apart at a glance. */}
         {tabIds.map((id) => ({
-          pending: { id: "pending", label: "New", on: "bg-blue-600 text-white shadow-md shadow-blue-600/25", off: "text-blue-700 hover:bg-blue-50 dark:text-blue-300 dark:hover:bg-blue-950/40", badgeOff: "bg-blue-100 text-blue-700 dark:bg-blue-900/50 dark:text-blue-200", ring: "focus-visible:ring-blue-500" },
-          active: { id: "active", label: "Active", on: "bg-emerald-600 text-white shadow-md shadow-emerald-600/25", off: "text-emerald-700 hover:bg-emerald-50 dark:text-emerald-300 dark:hover:bg-emerald-950/40", badgeOff: "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-200", ring: "focus-visible:ring-emerald-500" },
-          completed: { id: "completed", label: "Completed", on: "bg-slate-700 text-white shadow-md dark:bg-slate-200 dark:text-slate-900", off: "text-muted-foreground hover:bg-background hover:text-foreground", badgeOff: "bg-muted-foreground/15 text-muted-foreground", ring: "focus-visible:ring-slate-500" },
-          cancelled: { id: "cancelled", label: "Rejected", on: "bg-rose-600 text-white shadow-md shadow-rose-600/25", off: "text-rose-700 hover:bg-rose-50 dark:text-rose-300 dark:hover:bg-rose-950/40", badgeOff: "bg-rose-100 text-rose-700 dark:bg-rose-900/50 dark:text-rose-200", ring: "focus-visible:ring-rose-500" }
+          pending: { id: "pending", label: "New", on: "bg-blue-600 text-white", off: "text-blue-700 hover:bg-blue-50 dark:text-blue-300 dark:hover:bg-blue-950/40", badgeOff: "bg-blue-100 text-blue-700 dark:bg-blue-900/50 dark:text-blue-200", ring: "focus-visible:ring-blue-500" },
+          active: { id: "active", label: "Active", on: "bg-emerald-600 text-white", off: "text-emerald-700 hover:bg-emerald-50 dark:text-emerald-300 dark:hover:bg-emerald-950/40", badgeOff: "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-200", ring: "focus-visible:ring-emerald-500" },
+          completed: { id: "completed", label: "Completed", on: "bg-white text-slate-900 shadow-sm dark:bg-white/15 dark:text-white", off: "text-muted-foreground hover:bg-background hover:text-foreground", badgeOff: "bg-muted-foreground/15 text-muted-foreground", ring: "focus-visible:ring-slate-500" },
+          cancelled: { id: "cancelled", label: "Cancelled", on: "bg-white text-slate-900 shadow-sm dark:bg-white/15 dark:text-white", off: "text-muted-foreground hover:bg-background hover:text-foreground", badgeOff: "bg-muted-foreground/15 text-muted-foreground", ring: "focus-visible:ring-slate-500" }
         }[id])).map((tab) => {
           const selected = activeTab === tab.id;
           const count = (counts[tab.id] || 0) + (instaForTab(tab.id).length);
@@ -717,9 +744,9 @@ const RecentBookingsList = ({ hideCompletedAndCancelled = false, surface = 'book
           return (
             <button key={tab.id} role="tab" aria-selected={selected} data-tab={tab.id} data-selected={selected}
               onClick={() => setActiveTab(tab.id)}
-              className={`relative flex min-w-0 items-center justify-center rounded-xl py-2.5 font-semibold transition-all whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-[0.98] sm:gap-2 sm:px-5 sm:text-sm ${tab.ring} ${tabIds.length > 2 ? "flex-auto gap-0.5 px-1 text-[11px] tracking-tight" : "flex-1 gap-2 px-3 text-sm"} lg:flex-none ${selected ? tab.on : tab.off}`}>
+              className={`relative flex min-w-0 items-center justify-center rounded-xl py-2.5 font-semibold transition-all whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-[0.98] sm:gap-2 sm:px-5 sm:text-sm ${tab.ring} ${tabIds.length > 2 ? "flex-auto gap-1 px-1 text-[12.5px] tracking-tight" : "flex-1 gap-2 px-3 text-sm"} lg:flex-none ${selected ? tab.on : tab.off}`}>
               {waiting && (
-                <span className="absolute right-1.5 top-1.5 flex h-2 w-2" aria-hidden="true">
+                <span className="absolute right-0.5 top-0.5 flex h-2 w-2" aria-hidden="true">
                   <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-blue-500 opacity-75" />
                   <span className="relative inline-flex h-2 w-2 rounded-full bg-blue-600" />
                 </span>
@@ -728,7 +755,7 @@ const RecentBookingsList = ({ hideCompletedAndCancelled = false, surface = 'book
               {/* New and Active always show their number, 0 included — once the
                   real counts are in, so a loading page never reads "0". */}
               {!loading && (count > 0 || tab.id === "pending" || tab.id === "active") && (
-                <span className={`flex h-[18px] min-w-[18px] shrink-0 items-center justify-center rounded-full px-1 text-[11px] font-semibold sm:h-5 sm:min-w-5 ${selected ? "bg-white/25 text-white dark:bg-black/20" : tab.badgeOff}`} data-count>{count}</span>
+                <span className={`flex h-[18px] min-w-[18px] shrink-0 items-center justify-center rounded-full px-1 text-[11px] font-semibold sm:h-5 sm:min-w-5 ${!selected ? tab.badgeOff : tab.id === "pending" || tab.id === "active" ? "bg-white/25 text-white" : "bg-slate-200 text-slate-800 dark:bg-white/20 dark:text-white"}`} data-count>{count}</span>
               )}
             </button>
           );
@@ -736,12 +763,13 @@ const RecentBookingsList = ({ hideCompletedAndCancelled = false, surface = 'book
       </div>
 
       {/* Filters Section - Only for Partner (Provider), not for Sewak */}
-      {user?.role === 'provider' && (() => {
+      {user?.role === 'provider' && (requests.length > 0 || filterCity || fromDateDisplay || toDateDisplay) && (() => {
         const filtersOn = !!(filterCity || fromDateDisplay || toDateDisplay);
+        const datesOn = !!(fromDateDisplay || toDateDisplay);
         const clearFilters = () => { setFilterCity(""); setFilterFromDate(""); setFilterToDate(""); setFromDateDisplay(""); setToDateDisplay(""); };
         const dateField = (label, display, onType, pickerProps, onPick) => (
           <div className="min-w-0">
-            <label className="mb-1 block text-[12.5px] text-muted-foreground">{label}</label>
+            <label className="mb-1 block text-[13px] text-slate-600 dark:text-slate-300">{label}</label>
             <div className="relative">
               <input
                 type="text"
@@ -750,7 +778,8 @@ const RecentBookingsList = ({ hideCompletedAndCancelled = false, surface = 'book
                 value={display}
                 maxLength={10}
                 onChange={(e) => onType(e.target.value)}
-                className="h-10 w-full rounded-xl border border-border bg-background pl-3 pr-9 text-xs font-medium text-foreground placeholder:text-muted-foreground/70 outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                aria-label={label}
+                className="h-11 w-full rounded-xl border border-slate-200 bg-white pl-3 pr-10 text-[14px] text-slate-900 placeholder:text-slate-400 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 dark:border-white/10 dark:bg-white/[0.04] dark:text-white"
               />
               {/* Calendar button: the native picker sits on the icon only, so the
                   field itself stays typeable. */}
@@ -759,9 +788,8 @@ const RecentBookingsList = ({ hideCompletedAndCancelled = false, surface = 'book
                 <input
                   type="date"
                   {...pickerProps}
-                  max={today}
                   tabIndex={-1}
-                  aria-label={`Pick ${label.toLowerCase()}`}
+                  aria-label={`Pick the ${label.toLowerCase()} date`}
                   className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
                   onClick={(e) => { try { e.currentTarget.showPicker?.(); } catch { /* picker opens natively */ } }}
                   onChange={(e) => {
@@ -776,37 +804,36 @@ const RecentBookingsList = ({ hideCompletedAndCancelled = false, surface = 'book
           </div>
         );
         return (
-          <div className="space-y-3 rounded-2xl border border-border bg-card p-3 shadow-sm sm:flex sm:items-end sm:gap-3 sm:space-y-0" data-booking-filters>
-            {!isSewak && (
-              <div className="sm:flex-1">
-                <div className="mb-1 flex items-center justify-between">
-                  <label className="block text-[12.5px] text-muted-foreground">Search City / Address</label>
-                  {filtersOn && (
-                    <button onClick={clearFilters} className="flex items-center gap-1 text-[11px] font-bold text-primary sm:hidden" data-clear-filters>
-                      <X className="h-3 w-3" /> Clear
-                    </button>
-                  )}
-                </div>
-                <div className="relative">
-                  <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <div className="space-y-3" data-booking-filters>
+            <div className="flex gap-2">
+              {!isSewak && (
+                <div className="relative min-w-0 flex-1">
+                  <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
                   <input
                     type="text"
-                    placeholder="e.g. Delhi, Mumbai..."
+                    placeholder="Customer, service or area"
+                    aria-label="Search bookings"
                     value={filterCity}
                     onChange={(e) => setFilterCity(e.target.value)}
-                    className="h-10 w-full rounded-xl border border-border bg-background pl-9 pr-3 text-xs font-medium text-foreground placeholder:text-muted-foreground/70 outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                    className="h-11 w-full rounded-xl border border-slate-200 bg-white pl-9 pr-3 text-[14px] text-slate-900 placeholder:text-slate-400 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 dark:border-white/10 dark:bg-white/[0.04] dark:text-white"
                   />
                 </div>
+              )}
+              <button type="button" onClick={() => setDatesOpen(o => !o)} aria-expanded={datesOpen}
+                className={`flex h-11 shrink-0 items-center gap-2 rounded-xl border px-3.5 text-[14px] font-medium transition-colors ${datesOn || datesOpen ? "border-blue-600 bg-blue-50 text-blue-700 dark:border-blue-400 dark:bg-blue-500/15 dark:text-blue-200" : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-200 dark:hover:bg-white/10"}`}>
+                <CalendarDays className="h-4 w-4" /> Dates
+              </button>
+            </div>
+            {(datesOpen || datesOn) && (
+              <div className="grid grid-cols-2 gap-2 sm:flex-[1.4]">
+                {dateField('From', fromDateDisplay, handleFromDateChange, {}, handleFromDateChange)}
+                {dateField('To', toDateDisplay, handleToDateChange, { min: filterFromDate || undefined }, handleToDateChange)}
               </div>
             )}
-            <div className="grid grid-cols-2 gap-2 sm:flex-[1.4]">
-              {dateField('From Date', fromDateDisplay, handleFromDateChange, {}, handleFromDateChange)}
-              {dateField('To Date', toDateDisplay, handleToDateChange, { min: filterFromDate || undefined }, handleToDateChange)}
-            </div>
             {filtersOn && (
-              <button onClick={clearFilters}
-                className={`${isSewak ? 'flex w-full' : 'hidden sm:flex'} h-10 items-center justify-center gap-1 rounded-xl bg-muted px-4 text-xs font-bold text-foreground hover:bg-muted/80`}>
-                <X className="h-3.5 w-3.5" /> Clear
+              <button onClick={clearFilters} data-clear-filters
+                className="flex h-9 items-center gap-1 rounded-lg text-[13.5px] font-semibold text-blue-600 dark:text-blue-300">
+                <X className="h-4 w-4" /> Clear search and dates
               </button>
             )}
           </div>
@@ -815,56 +842,53 @@ const RecentBookingsList = ({ hideCompletedAndCancelled = false, surface = 'book
 
       <AnimatePresence initial={false}>
         {loading ? (
-          <div key="loading" className="flex justify-center p-12"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>
+          <div key="loading" className="grid gap-3 md:grid-cols-2 lg:grid-cols-3" aria-label="Loading bookings">
+            {[0, 1].map(i => <div key={i} className="h-44 animate-pulse rounded-2xl bg-slate-100 dark:bg-white/[0.06]" />)}
+          </div>
         ) : filteredRequests.length === 0 && instaShown.length === 0 ? (
           <motion.div key={`empty-${activeTab}`} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}
-            className="flex flex-col items-center justify-center p-12 text-center border-2 border-dashed border-border rounded-2xl">
-            <div className="rounded-full bg-muted p-6 mb-4"><Clock className="h-10 w-10 text-muted-foreground opacity-40" /></div>
-            <h3 className="text-lg font-bold text-foreground">No {activeTab} bookings</h3>
-            <p className="text-sm text-muted-foreground mt-1 max-w-[200px]">Active requests will appear here.</p>
+            className="flex flex-col items-center rounded-2xl border border-dashed border-slate-300 px-6 py-10 text-center dark:border-white/15">
+            <span className="flex h-14 w-14 items-center justify-center rounded-full bg-blue-50 text-blue-600 dark:bg-blue-500/15 dark:text-blue-300"><CalendarDays className="h-6 w-6" strokeWidth={1.8} /></span>
+            <h3 className="mt-3 text-[16px] font-semibold text-slate-900 dark:text-white">{filtersActive ? "Nothing matches" : EMPTY[activeTab][0]}</h3>
+            <p className="mt-1 max-w-xs text-[13.5px] leading-relaxed text-slate-500 dark:text-slate-400">{filtersActive ? "Try another search, or clear the search and dates." : EMPTY[activeTab][1]}</p>
           </motion.div>
         ) : (
-          <div key="list" className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          <div key="list" className="grid items-start gap-3 md:grid-cols-2 lg:grid-cols-3">
             {/* Cards carry no exit animation and no layout: one leaving the
                 filtered list must unmount at once. Animating it out kept the old
                 card on screen after the worker acted on it, still offering Accept
                 and Reject on a booking they had already accepted. */}
             {instaShown.map(job => <InstaJobCard key={job._id} job={job} onChanged={fetchBookings} />)}
             {filteredRequests.map(req => (
-              <motion.div key={req._id} initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }}
-                className={`relative overflow-hidden rounded-2xl border bg-card p-4 shadow-sm transition-all hover:shadow-md border-border`}>
+              <motion.div key={req._id} initial={{ opacity: 0 }} animate={{ opacity: 1 }}
+                className="overflow-hidden rounded-2xl border border-slate-200 bg-white p-4 text-left dark:border-white/10 dark:bg-white/[0.04]">
 
-                <div className="flex justify-between items-start mb-2">
-                  <span className="text-[12.5px] text-muted-foreground">{req._id.slice(-6)}</span>
-                  <div className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${req.status === 'pending' ? 'bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300' :
-                    req.status === 'on_the_way' ? 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300' :
-                      req.status === 'started' ? 'bg-primary text-primary-foreground' :
-                        req.status === 'confirmed' ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300' :
-                          req.status === 'completed' ? 'bg-emerald-500 text-white' :
-                            'bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300'
-                    }`}>
-                    {/* Every underscore, not just the first — on_the_way was
-                        rendering as "ON THE_WAY". */}
-                    {req.status === 'pending' ? 'NEW' : req.status.replace(/_/g, " ").toUpperCase()}
-                  </div>
+                <div className="flex items-start justify-between gap-3">
+                  <p className="min-w-0 text-[13.5px] font-medium text-slate-600 dark:text-slate-300">{requestWhen(req.bookingDate, req.bookingTime)}</p>
+                  <span className={`shrink-0 rounded-md px-2 py-0.5 text-[12px] font-medium ${statusOf(req)[1]}`}>{statusOf(req)[0]}</span>
                 </div>
 
-                <h3 className="text-lg font-semibold text-foreground truncate">{req.serviceName}</h3>
+                <h3 className="mt-1.5 line-clamp-2 text-[16px] font-semibold leading-snug text-slate-900 dark:text-white">{req.serviceName}</h3>
+                <p className="mt-1 text-[13.5px] text-slate-600 dark:text-slate-300">{req.userId?.name || req.userId?.ownerName || "Customer"}</p>
 
-                <div className="mt-1">
-                  <span className={`text-[10.5px] px-1.5 py-0.5 rounded-md font-bold ${req.serviceLocation === 'shop' ? 'bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300' : 'bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300'}`}>
-                    {req.serviceLocation === 'shop' ? 'At Shop' : 'At Home'}
-                  </span>
+                <div className="mt-1 flex items-center gap-2">
+                  <p className="flex min-w-0 flex-1 items-start gap-1.5 text-[13.5px] leading-snug text-slate-500 dark:text-slate-400">
+                    <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    <span className="line-clamp-2">{req.serviceLocation === 'shop' ? 'Customer comes to your shop' : (req.address || 'Address not given')}</span>
+                  </p>
+                  {!isOver(req) && req.serviceLocation !== 'shop' && req.location?.coordinates?.length >= 2 && req.location.coordinates[0] !== 0 && (
+                    <button type="button" aria-label="Open directions"
+                      onClick={() => {
+                        const [lng, lat] = req.location.coordinates;
+                        window.open(`https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`, "_blank");
+                      }}
+                      className="flex h-10 shrink-0 items-center gap-1.5 rounded-xl bg-blue-50 px-3 text-[13px] font-semibold text-blue-700 hover:bg-blue-100 dark:bg-blue-500/15 dark:text-blue-200 dark:hover:bg-blue-500/25">
+                      <Navigation className="h-4 w-4" /> Map
+                    </button>
+                  )}
                 </div>
 
-                <div className="flex items-center gap-1.5 mt-1.5 mb-1 text-xs font-bold text-muted-foreground bg-muted/30 w-fit px-2 py-1 rounded-lg">
-                  <Clock className="h-3.5 w-3.5 text-primary" />
-                  <span>{req.bookingDate} • {req.bookingTime}</span>
-                </div>
-
-                <p className="text-sm font-bold text-muted-foreground mt-1">{req.userId?.name || "Customer"}</p>
-
-                <div className="mt-4 flex items-center justify-between">
+                <div className="mt-3 border-t border-slate-100 pt-3 dark:border-white/[0.07]">
                   <div>
                     {/* Total collected from customer */}
                     {(req.customerOffer !== undefined && req.customerOffer !== null) || (req.negotiation && req.negotiation.userProposedAmount) ? (
@@ -892,10 +916,10 @@ const RecentBookingsList = ({ hideCompletedAndCancelled = false, surface = 'book
                             : 'bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300';
                           return (
                             <>
-                              {original > 0 && !decided?.noOriginal && <div className="text-sm font-semibold text-emerald-600/60 dark:text-emerald-400/60 line-through">₹{original}</div>}
+                              {original > 0 && !decided?.noOriginal && <div className="text-[13px] text-slate-500 line-through dark:text-slate-400">{inr(original)}</div>}
                               <div className="flex items-center gap-2">
-                                <div className="text-xl font-semibold text-emerald-600 dark:text-emerald-400">₹{price}</div>
-                                <span className={`text-[10.5px] font-semibold px-1.5 py-0.5 rounded ${tone}`}>{decided ? decided.label : 'Proposed'}</span>
+                                <div className="text-[19px] font-semibold text-slate-900 dark:text-white">{inr(price)}</div>
+                                <span className={`rounded-md px-1.5 py-0.5 text-[12px] font-medium ${tone}`}>{decided ? decided.label : 'Proposed'}</span>
                               </div>
                             </>
                           );
@@ -903,40 +927,33 @@ const RecentBookingsList = ({ hideCompletedAndCancelled = false, surface = 'book
                       </div>
                     ) : req.discountAmount > 0 ? (
                       <div className="flex flex-col">
-                        <div className="text-sm font-semibold text-emerald-600/60 dark:text-emerald-400/60 line-through">₹{(req.totalAmount || 0) + req.discountAmount}</div>
+                        <div className="text-[13px] text-slate-500 line-through dark:text-slate-400">{inr((req.totalAmount || 0) + req.discountAmount)}</div>
                         <div className="flex items-center gap-2">
-                          <div className="text-xl font-semibold text-emerald-600 dark:text-emerald-400">₹{req.totalAmount}</div>
-                          <span className="text-[10.5px] font-semibold bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300 px-1.5 py-0.5 rounded">Discounted</span>
+                          <div className="text-[19px] font-semibold text-slate-900 dark:text-white">{inr(req.totalAmount)}</div>
+                          <span className="rounded-md bg-emerald-50 px-1.5 py-0.5 text-[12px] font-medium text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">Discounted</span>
                         </div>
                       </div>
                     ) : (
-                      <div className="text-xl font-semibold text-emerald-600 dark:text-emerald-400">₹{req.totalAmount || 0}</div>
+                      <div className="text-[19px] font-semibold text-slate-900 dark:text-white">{inr(req.totalAmount)}</div>
                     )}
                     {/* Provider payout vs commission breakdown */}
-                    {req.providerPayout > 0 ? (
-                      <div className="mt-1 space-y-0.5">
-                        <div className="flex items-center gap-1.5">
-                          <span className="text-[10.5px] font-semibold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/20 px-1.5 py-0.5 rounded">
-                            Your share: ₹{req.providerPayout}
-                          </span>
-                        </div>
-                        {req.adminCommission > 0 && (
-                          <div className="text-[10.5px] font-bold text-slate-400">
-                            Commission: ₹{req.adminCommission}
-                          </div>
-                        )}
-                      </div>
+                    {req.status !== "cancelled" && req.providerPayout > 0 ? (
+                      <p className="mt-0.5 text-[13px] text-slate-500 dark:text-slate-400">
+                        <span className="font-medium text-emerald-700 dark:text-emerald-400">You get {inr(req.providerPayout)}</span>
+                        {req.adminCommission > 0 && ` after ${inr(req.adminCommission)} commission`}
+                      </p>
                     ) : (
-                      <div className="text-[10.5px] font-bold text-slate-400 dark:text-slate-500 mt-0.5">
-                        {req.customerOffer !== undefined && req.customerOffer !== null && req.offerStatus !== 'rejected_fixed_price'
+                      <p className="mt-0.5 text-[13px] text-slate-500 dark:text-slate-400">
+                        {req.status === "cancelled" ? 'Booking amount'
+                          : req.customerOffer !== undefined && req.customerOffer !== null && req.offerStatus !== 'rejected_fixed_price'
                           ? `Service price. Customer pays ₹${req.totalAmount || 0} with travel, taxes & fee`
                           : 'Total billed to customer'}
-                      </div>
+                      </p>
                     )}
                     {req.extraCharges && req.extraCharges.length > 0 && (
                       <div className="space-y-1 mt-2">
                         {req.extraCharges.map((extra, idx) => (
-                          <div key={idx} className="flex items-center justify-between gap-2 text-[11px] font-semibold text-slate-600 dark:text-slate-400 bg-slate-50 dark:bg-slate-800/50 px-2 py-1.5 rounded-lg border border-slate-100 dark:border-slate-800">
+                          <div key={idx} className="flex items-center justify-between gap-2 rounded-lg bg-slate-50 py-1 pl-3 pr-1 text-[13px] text-slate-600 dark:bg-white/[0.05] dark:text-slate-300 min-h-[36px]">
                             <div className="flex items-center gap-2">
                               <span>+ {extra.item}:</span>
                               <span className={extra.status === 'declined' ? 'text-rose-500 line-through' : 'text-emerald-600 dark:text-emerald-500'}>₹{extra.amount}</span>
@@ -948,8 +965,8 @@ const RecentBookingsList = ({ hideCompletedAndCancelled = false, surface = 'book
                             {extra.status === 'pending' && ['started', 'pending', 'confirmed'].includes(req.status) && (
                               <button
                                 onClick={(e) => { e.stopPropagation(); handleRemoveExtraCharge(req._id, idx, req.extraCharges); }}
-                                className="h-5 w-5 flex items-center justify-center rounded bg-rose-100/50 text-rose-500 hover:bg-rose-100 transition-colors"
-                                title="Remove extra charge"
+                                aria-label={`Remove ${extra.item}`}
+                                className="flex h-9 w-9 items-center justify-center rounded-lg text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-500/10"
                               >
                                 <X className="h-3 w-3" />
                               </button>
@@ -959,53 +976,37 @@ const RecentBookingsList = ({ hideCompletedAndCancelled = false, surface = 'book
                       </div>
                     )}
                   </div>
-                  <div className="flex items-center gap-2">
-                    {req.location?.coordinates && req.location.coordinates.length >= 2 && req.location.coordinates[0] !== 0 && (
-                      <button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          const [lng, lat] = req.location.coordinates;
-                          if (lat !== undefined && lng !== undefined) {
-                            window.open(`https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`, "_blank");
-                          } else {
-                            toast({ title: "Location not available", variant: "destructive" });
-                          }
-                        }}
-                        className="p-2 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-100 transition-colors"
-                        title="Navigate to Customer"
-                      >
-                        <Navigation className="h-4 w-4" />
-                      </button>
-                    )}
-                    <div className="flex items-start gap-1.5 text-xs font-semibold text-muted-foreground bg-muted/50 px-2 py-1 rounded-lg max-w-[180px]">
-                      <MapPin className="h-3.5 w-3.5 shrink-0 mt-0.5" />
-                      <span className="line-clamp-2">{req.serviceLocation === 'shop' ? 'Customer visits shop' : req.address}</span>
-                    </div>
-                  </div>
                 </div>
 
+                {req.status === "cancelled" && (
+                  <p className="mt-3 rounded-xl bg-slate-50 px-3 py-2.5 text-[13px] leading-relaxed text-slate-600 dark:bg-white/[0.05] dark:text-slate-300">
+                    <span className="font-medium text-slate-900 dark:text-white">{cancelledBy[req.cancelledBy] || "This booking was cancelled"}</span>
+                    {req.cancellationReason ? `: ${req.cancellationReason}` : ""}
+                  </p>
+                )}
+
                 {req.customerNotes && (
-                  <div className="mt-4 rounded-xl border border-border bg-muted/50 p-3">
+                  <div className="mt-3 rounded-xl bg-slate-50 p-3 dark:bg-white/[0.05]">
                     <p className="text-[12.5px] text-muted-foreground">Customer's note</p>
-                    <p className="mt-1 whitespace-pre-line break-words text-xs font-semibold text-foreground">{req.customerNotes}</p>
+                    <p className="mt-1 whitespace-pre-line break-words text-[13.5px] text-slate-900 dark:text-white">{req.customerNotes}</p>
                   </div>
                 )}
 
                 {req.status === "pending" && req.offerStatus === "countered" && (
-                  <div className="mt-5 rounded-xl border-2 border-purple-500/20 bg-purple-50/50 dark:bg-purple-900/10 p-3">
-                    <p className="text-[11px] font-semibold text-purple-700 mb-1">Counter-Offer Proposed</p>
+                  <div className="mt-4 rounded-xl border-2 border-purple-500/20 bg-purple-50/50 dark:bg-purple-900/10 p-3">
+                    <p className="text-[13px] font-semibold text-purple-700 mb-1">Counter-Offer Proposed</p>
                     <div className="flex justify-between items-center bg-background rounded-lg p-2 border border-border">
                       <div>
-                        <p className="text-[10.5px] text-muted-foreground font-semibold">Your Counter</p>
-                        <p className="font-bold text-xs">₹{req.partnerCounterOffer}</p>
-                        {req.partnerCounterTotal > 0 && <p className="text-[10.5px] font-bold text-muted-foreground">Customer pays ₹{req.partnerCounterTotal}</p>}
+                        <p className="text-[12px] text-muted-foreground font-semibold">Your Counter</p>
+                        <p className="font-medium text-xs">₹{req.partnerCounterOffer}</p>
+                        {req.partnerCounterTotal > 0 && <p className="text-[12px] font-medium text-muted-foreground">Customer pays ₹{req.partnerCounterTotal}</p>}
                       </div>
                       <div className="text-right">
-                        <p className="text-[10.5px] text-muted-foreground font-semibold">Customer Offer</p>
-                        <p className="font-bold text-xs text-amber-600">₹{req.customerOffer}</p>
+                        <p className="text-[12px] text-muted-foreground font-semibold">Customer Offer</p>
+                        <p className="font-medium text-xs text-amber-600">₹{req.customerOffer}</p>
                       </div>
                     </div>
-                    <p className="mt-2 text-[11px] font-bold text-purple-600 text-center animate-pulse">Waiting for customer response...</p>
+                    <p className="mt-2 text-[13px] font-medium text-purple-600 text-center">Waiting for customer response...</p>
                   </div>
                 )}
 
@@ -1015,14 +1016,14 @@ const RecentBookingsList = ({ hideCompletedAndCancelled = false, surface = 'book
                       const baseCustomerOffer = Math.max(0, req.customerOffer);
                       const baseFixedPrice = Math.max(0, req.customerOffer + (req.bargainDiscount || 0));
                       return (
-                        <div className="mt-5 bg-muted/50 rounded-xl p-3 border border-border space-y-3">
-                          <p className="text-[11px] font-semibold text-purple-700">Propose Counter Offer</p>
+                        <div className="mt-4 bg-muted/50 rounded-xl p-3 border border-border space-y-3">
+                          <p className="text-[13px] font-semibold text-purple-700">Propose Counter Offer</p>
                           <input
                             type="number"
                             placeholder={`Enter amount between ₹${baseCustomerOffer + 1} and ₹${baseFixedPrice}`}
                             value={counterAmount}
                             onChange={(e) => setCounterAmount(e.target.value)}
-                            className="w-full bg-background border border-border rounded-lg p-2 text-xs font-bold focus:ring-2 focus:ring-purple-500 outline-none"
+                            className="h-11 w-full rounded-xl border border-border bg-background px-3 text-[14px] outline-none focus:ring-2 focus:ring-blue-500"
                           />
                           <div className="grid grid-cols-2 gap-2">
                             <button
@@ -1030,14 +1031,14 @@ const RecentBookingsList = ({ hideCompletedAndCancelled = false, surface = 'book
                                 setCounteringBookingId(null);
                                 setCounterAmount('');
                               }}
-                              className="rounded-lg border border-border py-1.5 text-xs font-bold text-muted-foreground bg-background hover:bg-muted"
+                              className={OUTLINE}
                             >
                               Cancel
                             </button>
                             <button
                               onClick={() => handleCounterSubmit(req._id, req.customerOffer, req.bargainDiscount)}
                               disabled={isSubmittingCounter}
-                              className="rounded-lg bg-purple-600 hover:bg-purple-700 py-1.5 text-xs font-bold text-white shadow-md disabled:opacity-50"
+                              className={PRIMARY}
                             >
                               {isSubmittingCounter ? 'Sending...' : 'Send'}
                             </button>
@@ -1045,17 +1046,17 @@ const RecentBookingsList = ({ hideCompletedAndCancelled = false, surface = 'book
                         </div>
                       );
                     })() : (
-                      <div className="mt-5 flex flex-col gap-2 w-full">
+                      <div className="mt-4 flex flex-col gap-2 w-full">
                         <div className="grid grid-cols-2 gap-2">
                           <button
                             onClick={() => handleRejectRequest(req)}
-                            className="rounded-xl border-2 border-rose-500/10 py-2.5 text-xs font-bold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/20"
+                            className={OUTLINE}
                           >
                             Reject
                           </button>
                           <button
                             onClick={() => handleAction(req._id, 'accept', { offerDecision: 'accept' })}
-                            className="rounded-xl bg-blue-600 py-2.5 text-xs font-bold text-white shadow-lg hover:bg-blue-700"
+                            className={PRIMARY}
                           >
                             Accept Offer
                           </button>
@@ -1063,7 +1064,7 @@ const RecentBookingsList = ({ hideCompletedAndCancelled = false, surface = 'book
                         <div className="flex flex-col gap-2 w-full">
                           <button
                             onClick={() => setCounteringBookingId(req._id)}
-                            className="w-full rounded-xl border-2 border-purple-500/20 bg-purple-50 dark:bg-purple-900/10 py-2.5 text-xs font-bold text-purple-600 dark:text-purple-400 hover:bg-purple-100 dark:hover:bg-purple-900/20"
+                            className={OUTLINE}
                           >
                             Counter Offer
                           </button>
@@ -1071,23 +1072,23 @@ const RecentBookingsList = ({ hideCompletedAndCancelled = false, surface = 'book
                       </div>
                     )
                   ) : (
-                    <div className="mt-5 flex gap-3">
-                      <button onClick={() => handleRejectRequest(req)} className="flex-1 rounded-xl border-2 border-rose-500/10 py-2.5 text-xs font-bold text-rose-600">Reject</button>
-                      <button onClick={() => handleAction(req._id, 'accept')} className="flex-1 rounded-xl bg-blue-600 py-2.5 text-xs font-bold text-white shadow-lg">Accept</button>
+                    <div className="mt-4 flex gap-3">
+                      <button onClick={() => handleRejectRequest(req)} className={OUTLINE}>Reject</button>
+                      <button onClick={() => handleAction(req._id, 'accept')} className={PRIMARY}>Accept</button>
                     </div>
                   )
                 )}
                 {req.status === "pending" && req.proposedSchedule && req.proposedSchedule.status === 'pending' && (
-                  <div className="mt-5 rounded-xl border-2 border-amber-500/20 bg-amber-50/50 dark:bg-amber-900/10 p-3">
-                    <p className="text-[11px] font-semibold text-amber-700 mb-2">Schedule Proposed</p>
+                  <div className="mt-4 rounded-xl border-2 border-amber-500/20 bg-amber-50/50 dark:bg-amber-900/10 p-3">
+                    <p className="text-[13px] font-semibold text-amber-700 mb-2">Schedule Proposed</p>
                     <div className="flex justify-between items-center bg-background rounded-lg p-2 border border-border">
                       <div>
-                        <p className="text-[10.5px] text-muted-foreground font-semibold">Date</p>
-                        <p className="font-bold text-xs">{req.proposedSchedule.date}</p>
+                        <p className="text-[12px] text-muted-foreground font-semibold">Date</p>
+                        <p className="font-medium text-xs">{req.proposedSchedule.date}</p>
                       </div>
                       <div className="text-right">
-                        <p className="text-[10.5px] text-muted-foreground font-semibold">Time</p>
-                        <p className="font-bold text-xs">{req.proposedSchedule.time}</p>
+                        <p className="text-[12px] text-muted-foreground font-semibold">Time</p>
+                        <p className="font-medium text-xs">{req.proposedSchedule.time}</p>
                       </div>
                     </div>
                     {req.proposedSchedule.message && (
@@ -1095,13 +1096,13 @@ const RecentBookingsList = ({ hideCompletedAndCancelled = false, surface = 'book
                         "{req.proposedSchedule.message}"
                       </p>
                     )}
-                    <p className="mt-2 text-[11px] font-bold text-amber-600 text-center animate-pulse">Waiting for customer approval...</p>
+                    <p className="mt-2 text-[13px] font-medium text-amber-600 text-center">Waiting for customer approval...</p>
                   </div>
                 )}
 
                 {(req.status === "confirmed" || req.status === "active") && (() => {
-                  const [year, month, day] = req.bookingDate.split('-');
-                  const timeParts = req.bookingTime.split(' ');
+                  const [year, month, day] = String(req.bookingDate || '').split('-');
+                  const timeParts = String(req.bookingTime || '').split(' ');
                   let [hours, minutes] = timeParts[0].split(':').map(Number);
                   if (timeParts[1]) {
                     const ampm = timeParts[1].toUpperCase();
@@ -1112,41 +1113,43 @@ const RecentBookingsList = ({ hideCompletedAndCancelled = false, surface = 'book
                   const now = new Date();
 
                   // Allow starting journey 30 minutes before the booking time
-                  const isReady = (bookingDateTime - now) <= 30 * 60 * 1000;
+                  // (no readable time, e.g. ASAP: right away).
+                  const isReady = Number.isNaN(bookingDateTime.getTime()) || (bookingDateTime - now) <= 30 * 60 * 1000;
 
                   return (
-                    <div className="flex flex-col gap-2 w-full mt-5">
+                    <div className="flex flex-col gap-2 w-full mt-4">
                       <div className="flex gap-2 w-full">
                         <button
                           onClick={() => handleAction(req._id, 'on_the_way')}
                           disabled={!isReady}
-                          className={`flex-1 rounded-xl py-2.5 text-xs font-bold text-white shadow-lg transition-colors ${isReady ? 'bg-blue-600 hover:bg-blue-700' : 'bg-gray-400 cursor-not-allowed opacity-70'}`}
+                          className={PRIMARY}
                         >
                           {req.serviceLocation === 'shop'
-                            ? (isReady ? 'Customer Arriving (Ready to Start)' : 'Ready for Customer (Available 30 mins before)')
-                            : (isReady ? 'Start Journey (On the Way)' : 'Start Journey (Available 30 mins before)')}
+                            ? (isReady ? 'Customer Arriving' : 'Customer arriving')
+                            : 'Start journey'}
                         </button>
-                        <button onClick={() => setActiveChatBookingId(req._id)} className="w-12 h-[42px] shrink-0 flex items-center justify-center rounded-xl bg-blue-50 text-blue-600 border border-blue-200">
-                          <MessageCircle className="h-4 w-4" />
+                        <button onClick={() => setActiveChatBookingId(req._id)} className={OUTLINE}>
+                          <MessageCircle className="h-4 w-4" /> Chat
                         </button>
                       </div>
+                      {!isReady && <p className="text-[13px] text-slate-500 dark:text-slate-400">You can start 30 minutes before the booking time.</p>}
                       <button
                         onClick={() => handleCancelBookingByProvider(req._id)}
-                        className="w-full rounded-xl py-2.5 text-xs font-bold text-rose-500 bg-rose-50 dark:bg-rose-950/20 hover:bg-rose-100 dark:hover:bg-rose-950/30 transition-colors border border-rose-200 dark:border-rose-900"
+                        className={DANGER}
                       >
-                        Cancel Booking (₹100 Penalty)
+                        Cancel booking (₹100 penalty)
                       </button>
                     </div>
                   );
                 })()}
 
                 {req.status === "on_the_way" && (
-                  <div className="mt-5 space-y-3">
+                  <div className="mt-4 space-y-3">
                     <button
                       onClick={() => { setOtpBooking(req._id); setOtpType('start'); }}
-                      className="w-full flex items-center justify-center gap-2 rounded-xl bg-primary py-3 text-xs font-semibold text-white shadow-xl hover:bg-primary/90 transition-all"
+                      className={PRIMARY}
                     >
-                      Verify OTP & Start Work
+                      Enter OTP and start work
                     </button>
                     <button
                       onClick={() => {
@@ -1157,21 +1160,21 @@ const RecentBookingsList = ({ hideCompletedAndCancelled = false, surface = 'book
                           window.open(`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(req.address)}`, "_blank");
                         }
                       }}
-                      className="w-full flex items-center justify-center gap-2 rounded-xl bg-blue-600 py-3 text-[14.5px] font-semibold text-white shadow-sm hover:bg-blue-700 transition-all"
+                      className={OUTLINE}
                     >
-                      <MapIcon className="h-4 w-4" /> Open In-App Live Tracking
+                      <MapIcon className="h-4 w-4" /> Live map
                     </button>
                     <button
                       onClick={() => handleCancelBookingByProvider(req._id)}
-                      className="w-full rounded-xl py-2 px-4 text-xs font-semibold text-rose-500 bg-rose-50 dark:bg-rose-950/20 hover:bg-rose-100 dark:hover:bg-rose-950/30 transition-colors border border-rose-200 dark:border-rose-900"
+                      className={DANGER}
                     >
-                      Cancel Booking (₹100 Penalty)
+                      Cancel booking (₹100 penalty)
                     </button>
                   </div>
                 )}
 
                 {req.status === "started" && (
-                  <div className="mt-5 space-y-4">
+                  <div className="mt-4 space-y-4">
                     {/* Before Work Photo Display/Upload */}
                     <div className="space-y-2">
                       <p className="text-[12.5px] text-muted-foreground">Before Work Photo</p>
@@ -1186,7 +1189,7 @@ const RecentBookingsList = ({ hideCompletedAndCancelled = false, surface = 'book
                               <>
                                 <img src={beforeWorkPhoto} className="w-full h-full object-cover" />
                                 <div className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity">
-                                  <p className="text-[11px] font-bold text-white">Click to Change</p>
+                                  <p className="text-[13px] font-medium text-white">Click to Change</p>
                                 </div>
                               </>
                             ) : (
@@ -1219,7 +1222,7 @@ const RecentBookingsList = ({ hideCompletedAndCancelled = false, surface = 'book
                             setShowExtraModal(true);
                             setNewExtraCharges([{ item: '', amount: '' }]);
                           }}
-                          className="w-full flex flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-primary bg-primary/5 dark:bg-primary/10 py-3 text-[11px] font-semibold text-primary dark:text-primary-foreground hover:bg-primary/10 dark:hover:bg-primary/20 transition-all"
+                          className="w-full flex flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-primary bg-primary/5 dark:bg-primary/10 py-3 text-[13px] font-semibold text-primary dark:text-primary-foreground hover:bg-primary/10 dark:hover:bg-primary/20 transition-all"
                         >
                           <Plus className="h-4 w-4" /> {isBeautyBooking(req) ? 'Add Products Used' : 'Add Spare Parts'}
                         </button>
@@ -1230,7 +1233,7 @@ const RecentBookingsList = ({ hideCompletedAndCancelled = false, surface = 'book
                             setShowExtraModal(true);
                             setNewExtraCharges([{ item: '', amount: '' }]);
                           }}
-                          className="w-full flex flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-indigo-500 bg-indigo-50 dark:bg-indigo-950/20 py-3 text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:bg-indigo-100 dark:hover:bg-indigo-950/30 transition-all"
+                          className="w-full flex flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-indigo-500 bg-indigo-50 dark:bg-indigo-950/20 py-3 text-[13px] font-semibold text-indigo-600 dark:text-indigo-400 hover:bg-indigo-100 dark:hover:bg-indigo-950/30 transition-all"
                         >
                           <Plus className="h-4 w-4" /> Add Extra Service
                         </button>
@@ -1239,19 +1242,19 @@ const RecentBookingsList = ({ hideCompletedAndCancelled = false, surface = 'book
 
                     {req.extraStatus === 'pending' && (
                       <div className="rounded-xl bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900/40 p-3 space-y-2" data-extra-waiting>
-                        <p className="text-center text-[11px] font-bold text-amber-600">
+                        <p className="text-center text-[13px] font-medium text-amber-600">
                           Extra Charges Pending Approval · ₹{(req.extraCharges || []).filter(c => c.status === 'pending').reduce((sum, c) => sum + (Number(c.amount) || 0), 0)}
                         </p>
-                        <p className="text-center text-[11px] font-medium text-amber-800 dark:text-amber-200">
+                        <p className="text-center text-[13px] font-medium text-amber-800 dark:text-amber-200">
                           The customer must approve or decline them in their app (Track Service) before you can complete this job.
                         </p>
                         <div className="flex gap-2">
                           <button disabled={remindingExtra === req._id} onClick={() => remindExtraCharges(req._id)}
-                            className="flex-1 rounded-lg bg-amber-500 py-2 text-[11px] font-semibold text-white hover:bg-amber-600 disabled:opacity-50">
+                            className="flex-1 rounded-lg bg-amber-500 py-2 text-[13px] font-semibold text-white hover:bg-amber-600 disabled:opacity-50">
                             {remindingExtra === req._id ? 'Sending...' : 'Remind Customer'}
                           </button>
                           <button onClick={() => removePendingExtraCharges(req._id, req.extraCharges)}
-                            className="flex-1 rounded-lg border border-amber-300 py-2 text-[11px] font-semibold text-amber-700 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-950/40">
+                            className="flex-1 rounded-lg border border-amber-300 py-2 text-[13px] font-semibold text-amber-700 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-950/40">
                             Remove Charges
                           </button>
                         </div>
@@ -1263,44 +1266,44 @@ const RecentBookingsList = ({ hideCompletedAndCancelled = false, surface = 'book
                     <div className="rounded-xl border border-orange-200 dark:border-orange-900/40 bg-orange-50/60 dark:bg-orange-950/20 p-3 space-y-2" data-workshop={req.workshop?.status || 'none'}>
                       {!req.workshop?.status && !(req.endOtpSent || req.endOTP) && (
                         <button onClick={() => { setWorkshopFor(req._id); setWorkshopReason(""); }}
-                          className="w-full rounded-lg border border-orange-300 bg-white dark:bg-transparent py-2.5 text-[11px] font-semibold text-orange-700 dark:text-orange-300 hover:bg-orange-100 dark:hover:bg-orange-950/40">
+                          className="w-full rounded-lg border border-orange-300 bg-white dark:bg-transparent py-2.5 text-[13px] font-semibold text-orange-700 dark:text-orange-300 hover:bg-orange-100 dark:hover:bg-orange-950/40">
                           Workshop Required
                         </button>
                       )}
                       {req.workshop?.status === 'pickup_pending' && (
                         <>
-                          <p className="text-[11px] font-bold text-orange-800 dark:text-orange-200">Pickup OTP sent to the customer — "{req.workshop.reason}"</p>
+                          <p className="text-[13px] font-medium text-orange-800 dark:text-orange-200">Pickup OTP sent to the customer — "{req.workshop.reason}"</p>
                           <button onClick={() => { setOtpBooking(req._id); setOtpType('workshop_pickup'); setProviderOtp(""); }}
-                            className="w-full rounded-lg bg-orange-600 py-2.5 text-[11px] font-semibold text-white hover:bg-orange-700">
+                            className="w-full rounded-lg bg-orange-600 py-2.5 text-[13px] font-semibold text-white hover:bg-orange-700">
                             Enter Pickup OTP
                           </button>
                           <div className="flex gap-2">
-                            <button disabled={workshopBusy} onClick={() => workshopAction(req._id, 'request', {}, 'Pickup OTP sent again')} className="flex-1 rounded-lg border border-orange-300 py-2 text-[11px] font-bold text-orange-700 dark:text-orange-300 disabled:opacity-50">Resend OTP</button>
-                            <button disabled={workshopBusy} onClick={() => workshopAction(req._id, 'cancel')} className="flex-1 rounded-lg border border-border py-2 text-[11px] font-bold text-muted-foreground disabled:opacity-50">Not needed</button>
+                            <button disabled={workshopBusy} onClick={() => workshopAction(req._id, 'request', {}, 'Pickup OTP sent again')} className="flex-1 rounded-lg border border-orange-300 py-2 text-[13px] font-medium text-orange-700 dark:text-orange-300 disabled:opacity-50">Resend OTP</button>
+                            <button disabled={workshopBusy} onClick={() => workshopAction(req._id, 'cancel')} className="flex-1 rounded-lg border border-border py-2 text-[13px] font-medium text-muted-foreground disabled:opacity-50">Not needed</button>
                           </div>
                         </>
                       )}
                       {req.workshop?.status === 'at_workshop' && (
                         <>
-                          <p className="text-[11px] font-bold text-orange-800 dark:text-orange-200">At your workshop: "{req.workshop.reason}"</p>
+                          <p className="text-[13px] font-medium text-orange-800 dark:text-orange-200">At your workshop: "{req.workshop.reason}"</p>
                           <button disabled={workshopBusy} onClick={() => workshopAction(req._id, 'return-request', {}, 'Return OTP sent to the customer')}
-                            className="w-full rounded-lg bg-orange-600 py-2.5 text-[11px] font-semibold text-white hover:bg-orange-700 disabled:opacity-50">
+                            className="w-full rounded-lg bg-orange-600 py-2.5 text-[13px] font-semibold text-white hover:bg-orange-700 disabled:opacity-50">
                             Item Ready — Return to Customer
                           </button>
                         </>
                       )}
                       {req.workshop?.status === 'return_pending' && (
                         <>
-                          <p className="text-[11px] font-bold text-orange-800 dark:text-orange-200">Return OTP sent to the customer — "{req.workshop.reason}"</p>
+                          <p className="text-[13px] font-medium text-orange-800 dark:text-orange-200">Return OTP sent to the customer — "{req.workshop.reason}"</p>
                           <button onClick={() => { setOtpBooking(req._id); setOtpType('workshop_return'); setProviderOtp(""); }}
-                            className="w-full rounded-lg bg-orange-600 py-2.5 text-[11px] font-semibold text-white hover:bg-orange-700">
+                            className="w-full rounded-lg bg-orange-600 py-2.5 text-[13px] font-semibold text-white hover:bg-orange-700">
                             Enter Return OTP
                           </button>
-                          <button disabled={workshopBusy} onClick={() => workshopAction(req._id, 'return-request', {}, 'Return OTP sent again')} className="w-full rounded-lg border border-orange-300 py-2 text-[11px] font-bold text-orange-700 dark:text-orange-300 disabled:opacity-50">Resend OTP</button>
+                          <button disabled={workshopBusy} onClick={() => workshopAction(req._id, 'return-request', {}, 'Return OTP sent again')} className="w-full rounded-lg border border-orange-300 py-2 text-[13px] font-medium text-orange-700 dark:text-orange-300 disabled:opacity-50">Resend OTP</button>
                         </>
                       )}
                       {req.workshop?.status === 'returned' && (
-                        <p className="text-[11px] font-bold text-emerald-700 dark:text-emerald-300">✓ "{req.workshop.reason}" returned to the customer</p>
+                        <p className="text-[13px] font-medium text-emerald-700 dark:text-emerald-300">✓ "{req.workshop.reason}" returned to the customer</p>
                       )}
                     </div>
                     )}
@@ -1314,7 +1317,7 @@ const RecentBookingsList = ({ hideCompletedAndCancelled = false, surface = 'book
                             <>
                               <img src={afterWorkPhoto} className="w-full h-full object-cover" />
                               <div className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity">
-                                <p className="text-[11px] font-bold text-white">Change</p>
+                                <p className="text-[13px] font-medium text-white">Change</p>
                               </div>
                             </>
                           ) : (
@@ -1332,11 +1335,11 @@ const RecentBookingsList = ({ hideCompletedAndCancelled = false, surface = 'book
                     </div>
 
                     {itemAway(req) ? (
-                      <p className="rounded-xl bg-amber-50 border border-amber-200 p-3 text-center text-[11px] font-bold text-amber-700">
+                      <p className="rounded-xl bg-amber-50 p-3 text-[13px] text-amber-800 dark:bg-amber-500/15 dark:text-amber-200">
                         Return the item from the workshop (return OTP) before completing this job.
                       </p>
                     ) : req.extraStatus === 'pending' ? (
-                      <p className="rounded-xl bg-amber-50 border border-amber-200 p-3 text-center text-[11px] font-bold text-amber-700" data-complete-blocked="extra">
+                      <p className="rounded-xl bg-amber-50 p-3 text-[13px] text-amber-800 dark:bg-amber-500/15 dark:text-amber-200" data-complete-blocked="extra">
                         Waiting for the customer to approve the extra charges — then you can complete this job.
                       </p>
                     ) : !(req.endOtpSent || req.endOTP) ? (
@@ -1345,14 +1348,14 @@ const RecentBookingsList = ({ hideCompletedAndCancelled = false, surface = 'book
                           handleAction(req._id, 'complete', { afterImage: afterWorkPhoto });
                         }}
                         disabled={!afterWorkPhoto || isUploading}
-                        className={`w-full rounded-xl py-2.5 text-xs font-bold text-white shadow-lg transition-all ${!afterWorkPhoto ? 'bg-muted text-muted-foreground cursor-not-allowed' : 'bg-blue-600 hover:bg-blue-700'}`}
+                        className={PRIMARY}
                       >
                         {!afterWorkPhoto ? "Upload Photo to Complete" : "Generate Completion OTP"}
                       </button>
                     ) : (
                       <button
                         onClick={() => { setOtpBooking(req._id); setOtpType('complete'); }}
-                        className="w-full flex items-center justify-center gap-2 rounded-xl bg-blue-600 py-3 text-[14.5px] font-semibold text-white shadow-xl hover:bg-blue-700 transition-all"
+                        className={PRIMARY}
                       >
                         Verify Completion OTP
                       </button>
@@ -1362,7 +1365,7 @@ const RecentBookingsList = ({ hideCompletedAndCancelled = false, surface = 'book
 
                 {/* Payment Collection UI (Visible after Completion if unpaid) */}
                 {req.status === 'completed' && req.paymentStatus !== "paid" && (
-                  <div className="mt-5 space-y-4 border-t border-border pt-4">
+                  <div className="mt-4 space-y-4 border-t border-border pt-4">
                     <div className="rounded-xl border border-border p-4 bg-blue-50/50 dark:bg-blue-900/10">
                       <h4 className="text-sm font-semibold text-foreground mb-3 text-center">Payment Collection</h4>
                       <div className="flex justify-between text-[12.5px] text-muted-foreground mb-2">
@@ -1381,7 +1384,7 @@ const RecentBookingsList = ({ hideCompletedAndCancelled = false, surface = 'book
                       </div>
                       {req.cashTip > 0 && req.paymentMode !== 'now' && (
                         <>
-                          <div className="flex justify-between text-xs font-bold text-rose-600 mt-2">
+                          <div className="flex justify-between text-xs font-medium text-rose-600 mt-2">
                             <span>Tip (cash, 100% yours)</span>
                             <span>+₹{req.cashTip}</span>
                           </div>
@@ -1397,41 +1400,41 @@ const RecentBookingsList = ({ hideCompletedAndCancelled = false, surface = 'book
                       <div className="space-y-3">
                         <div className="w-full flex flex-col items-center justify-center gap-2 rounded-xl bg-blue-50 border border-blue-200 p-3 shadow-sm">
                           <div className="flex items-center gap-2 text-xs font-semibold text-blue-600">
-                            <Clock className="h-4 w-4 animate-pulse" /> Waiting for Online Payment
+                            <Clock className="h-4 w-4" /> Waiting for Online Payment
                           </div>
-                          <button onClick={fetchBookings} className="text-[11px] bg-white border border-blue-200 text-blue-600 px-3 py-1 rounded-lg hover:bg-blue-100 transition-all font-bold">
+                          <button onClick={fetchBookings} className="text-[13px] bg-white border border-blue-200 text-blue-600 px-3 py-1 rounded-lg hover:bg-blue-100 transition-all font-medium">
                             Refresh Status
                           </button>
                         </div>
                         <button
                           onClick={() => handleAction(req._id, 'completed', { paymentStatus: 'paid', paymentMode: 'after' })}
-                          className="w-full flex items-center justify-center gap-2 rounded-xl bg-slate-100 border border-slate-200 py-2.5 text-[11px] font-semibold text-slate-500 hover:bg-slate-200 hover:text-slate-700 transition-all"
+                          className={OUTLINE}
                         >
-                          <Check className="h-3 w-3" /> Mark as Cash Collected (Skip Online)
+                          <Check className="h-4 w-4" /> Got cash instead
                         </button>
                       </div>
                     ) : (
                       <>
                         <button
                           onClick={() => handleAction(req._id, 'completed', { paymentStatus: 'paid' })}
-                          className="w-full flex items-center justify-center gap-2 rounded-xl bg-blue-600 py-3 text-[14.5px] font-semibold text-white shadow-sm hover:bg-blue-700 transition-all"
+                          className={PRIMARY}
                         >
                           <Check className="h-4 w-4" /> Confirm Payment Collected
                         </button>
-                        <p className="text-[11px] text-center text-muted-foreground font-bold tracking-tight mt-1">Click this after receiving cash or online transfer from customer.</p>
+                        <p className="text-[13px] text-center text-muted-foreground font-medium tracking-tight mt-1">Click this after receiving cash or online transfer from customer.</p>
                       </>
                     )}
 
                     {!req.adminRequest || req.adminRequest.status === 'none' ? (
                       <button
                         onClick={() => { setReportBookingId(req._id); setReportReason(""); }}
-                        className="w-full flex items-center justify-center gap-2 rounded-xl bg-rose-50 border border-rose-200 py-2.5 text-xs font-semibold text-rose-600 hover:bg-rose-100 transition-all mt-2"
+                        className={DANGER}
                       >
-                        <AlertTriangle className="h-4 w-4" /> Report Issue to Admin
+                        <AlertTriangle className="h-4 w-4" /> Report a problem
                       </button>
                     ) : (
                       <div className="mt-2 rounded-xl bg-amber-50 border border-amber-200 p-3 text-center">
-                        <p className="text-[11px] font-bold text-amber-600">Report Sent to Admin. Pending Action.</p>
+                        <p className="text-[13px] font-medium text-amber-600">Report Sent to Admin. Pending Action.</p>
                       </div>
                     )}
                   </div>
@@ -1442,6 +1445,7 @@ const RecentBookingsList = ({ hideCompletedAndCancelled = false, surface = 'book
                     <Check className="h-4 w-4" /> Payment Settled
                   </div>
                 )}
+                <p className="mt-3 text-[12px] text-slate-400 dark:text-slate-500">Booking ID {req._id.slice(-6).toUpperCase()}</p>
               </motion.div>
             ))}
           </div>

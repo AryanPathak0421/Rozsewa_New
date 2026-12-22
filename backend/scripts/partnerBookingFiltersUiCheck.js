@@ -18,7 +18,7 @@ const check = (l, f) => { f(); passed += 1; console.log(`  ok  ${l}`); };
 check('tabs: one row, no sideways scroll; four tabs sized by content, two split evenly', () => {
     assert.ok(/<div role="tablist" aria-label="Bookings" className=\{`flex w-full rounded-2xl[^`]*\$\{tabIds\.length > 2 \? "gap-0\.5 p-1" : "gap-1\.5 p-1\.5"\}`\} data-booking-tabs>/.test(page));
     assert.ok(!/data-booking-tabs[^>]*overflow-x-auto/.test(page) && !/overflow-x-auto no-scrollbar" data-booking-tabs/.test(page));
-    assert.ok(/tabIds\.length > 2 \? "flex-auto gap-0\.5 px-1 text-\[11px\] tracking-tight" : "flex-1 gap-2 px-3 text-sm"/.test(page));
+    assert.ok(/tabIds\.length > 2 \? "flex-auto gap-1 px-1 text-\[12\.5px\] tracking-tight" : "flex-1 gap-2 px-3 text-sm"/.test(page));
 });
 check('New and Active stand out: own colour, filled when selected, counts always, pulse on waiting requests', () => {
     assert.ok(/pending: \{ id: "pending", label: "New", on: "bg-blue-600 text-white/.test(page));
@@ -44,6 +44,17 @@ check('filters: search with icon, dates side by side, Clear only when a filter i
     assert.ok(/<div className="grid grid-cols-2 gap-2 sm:flex-\[1\.4\]">/.test(page));
     assert.ok(/const filtersOn = !!\(filterCity \|\| fromDateDisplay \|\| toDateDisplay\);/.test(page));
     assert.ok(/\{filtersOn && \(\s*<button onClick=\{clearFilters\}/.test(page));
+});
+check('upcoming bookings can be filtered by date: no "today" limit', () => {
+    assert.ok(/new Date\(req\.bookingDate === 'ASAP' \?/.test(page), 'an ASAP booking matched every date');
+    assert.ok(!/iso > today/.test(page) && !/max=\{today\}/.test(page));
+});
+check('a cancelled booking says who cancelled and why, and offers no directions', () => {
+    assert.ok(/cancelledBy\[req\.cancelledBy\]/.test(page) && /req\.cancellationReason/.test(page));
+    assert.ok(/\{!isOver\(req\) && req\.serviceLocation !== 'shop' && req\.location/.test(page));
+});
+check('an ASAP booking can be started: it has no "30 minutes before"', () => {
+    assert.ok(/const isReady = Number\.isNaN\(bookingDateTime\.getTime\(\)\) \|\|/.test(page));
 });
 check('date fields stay typeable: the picker sits on the calendar icon only', () => {
     assert.ok(/<span className="absolute right-1 top-1\/2 flex h-8 w-8[^"]*">\s*<CalendarDays[^>]*\/>\s*<input\s+type="date"/.test(page));
