@@ -447,7 +447,7 @@ const TransactionsTable = ({
             {/* Details Modal Popup */}
             {selectedTxn && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-                    <div className="fixed inset-0 bg-black/40" onClick={() => setSelectedTxn(null)} />
+                    <div className="fixed inset-0 bg-black/40 backdrop-blur-sm" onClick={() => setSelectedTxn(null)} />
                     <div className="relative w-full max-w-md rounded-2xl bg-white p-6 shadow-xl border border-gray-100 animate-in zoom-in-95">
                         <button
                             onClick={() => setSelectedTxn(null)}

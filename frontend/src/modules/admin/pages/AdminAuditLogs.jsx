@@ -89,7 +89,7 @@ const AdminAuditLogs = () => {
     return (
         <div className="mx-auto max-w-7xl space-y-8 animate-in fade-in duration-500 pb-20">
             {/* Header Section */}
-            <div className="relative overflow-hidden rounded-[2.5rem] bg-slate-900 p-5 md:p-8 text-white shadow-2xl">
+            <div className="admin-hero relative overflow-hidden rounded-2xl bg-blue-600 p-5 text-white md:p-6">
                 <div className="relative z-10 space-y-3 max-w-3xl">
                     <div className="inline-flex items-center gap-1.5 bg-white/10 px-3 py-1 rounded-full backdrop-blur-md border border-white/10">
                         <History className="h-3 w-3 text-blue-400" />
@@ -163,7 +163,7 @@ const AdminAuditLogs = () => {
 
                 <div className="lg:col-span-5 space-y-1.5">
                     <label className="text-[10px] font-black text-gray-400 uppercase ml-2">Date Range</label>
-                    <div className="flex items-center gap-3">
+                    <div className="flex flex-wrap items-center gap-3 sm:flex-nowrap">
                         <Input 
                             type="date" 
                             max={new Date().toLocaleDateString("en-CA")}
@@ -386,7 +386,7 @@ const AdminAuditLogs = () => {
                         variant="outline"
                         disabled={page === 1}
                         onClick={() => { setPage(p => p - 1); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
-                        className="rounded-2xl h-14 px-8 border-gray-200 font-black uppercase text-xs hover:bg-slate-900 hover:text-white transition-all shadow-sm"
+                        className="rounded-2xl h-14 px-5 sm:px-8 border-gray-200 font-black uppercase text-xs hover:bg-slate-900 hover:text-white transition-all shadow-sm"
                     >
                         <ChevronLeft className="h-5 w-5 mr-2" /> Previous
                     </Button>
@@ -394,7 +394,7 @@ const AdminAuditLogs = () => {
                         variant="outline"
                         disabled={page === totalPages || totalPages === 0}
                         onClick={() => { setPage(p => p + 1); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
-                        className="rounded-2xl h-14 px-8 border-gray-200 font-black uppercase text-xs hover:bg-slate-900 hover:text-white transition-all shadow-sm"
+                        className="rounded-2xl h-14 px-5 sm:px-8 border-gray-200 font-black uppercase text-xs hover:bg-slate-900 hover:text-white transition-all shadow-sm"
                     >
                         Next <ChevronRight className="h-5 w-5 ml-2" />
                     </Button>

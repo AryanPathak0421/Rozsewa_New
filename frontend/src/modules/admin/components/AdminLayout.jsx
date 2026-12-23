@@ -1,7 +1,7 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useNavigate, Outlet, useLocation } from "react-router-dom";
 import { isStaffRole, staffMayOpen } from "@/lib/staffRoles";
-import AdminSidebar from "./AdminSidebar";
+import AdminSidebar, { adminSidebarLinks } from "./AdminSidebar";
 import AdminTopNav from "./AdminTopNav";
 import AdminMobileNav from "./AdminMobileNav";
 import { useAuth } from "@/context/AuthContext";
@@ -10,7 +10,12 @@ const AdminLayout = () => {
   const { user, role, loading } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  const [title, setTitle] = useState("Dashboard");
+  // A page may name itself; one that does not gets its menu name, instead of
+  // keeping the name of the page before it.
+  const [named, setNamed] = useState({});
+  const setTitle = useCallback((title) => setNamed({ path: window.location.pathname, title }), []);
+  const title = (named.path === location.pathname && named.title)
+    || adminSidebarLinks.find((l) => l.path === location.pathname)?.label || "Admin";
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   useEffect(() => {
@@ -41,13 +46,13 @@ const AdminLayout = () => {
   }, [navigate, user, role, loading, location.pathname]);
 
   if (loading) return (
-    <div className="flex h-screen items-center justify-center bg-gray-50">
-      <div className="h-10 w-10 animate-spin rounded-full border-4 border-emerald-600 border-t-transparent" />
+    <div className="flex h-screen items-center justify-center bg-white">
+      <div className="h-10 w-10 animate-spin rounded-full border-4 border-blue-600 border-t-transparent" />
     </div>
   );
 
   return (
-    <div className="flex h-screen overflow-hidden bg-[#f1f7fe] text-gray-900 font-sans light selection:bg-blue-200">
+    <div className="flex h-screen overflow-hidden bg-white text-slate-900 light selection:bg-blue-200">
       <AdminSidebar isOpen={isMobileMenuOpen} setIsOpen={setIsMobileMenuOpen} />
       <div className="flex flex-1 flex-col overflow-hidden">
         <AdminTopNav title={title} toggleMenu={() => setIsMobileMenuOpen(!isMobileMenuOpen)} />

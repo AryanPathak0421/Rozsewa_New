@@ -13,7 +13,7 @@ const AdminMobileNav = () => {
   const location = useLocation();
 
   return (
-    <div className="fixed bottom-0 left-0 z-50 w-full border-t border-gray-200 bg-white pb-safe md:hidden">
+    <div className="fixed inset-x-3 bottom-3 z-30 rounded-[22px] border border-slate-200 bg-white/95 shadow-[0_8px_30px_rgba(15,23,42,0.12)] backdrop-blur md:hidden">
       <div className="flex h-16 items-center justify-around px-2">
         {navItems.map(({ path, icon: Icon, label }) => {
           const isActive = location.pathname === path || (path !== "/admin" && location.pathname.startsWith(path));
@@ -21,16 +21,12 @@ const AdminMobileNav = () => {
           return (
             <Link key={path} to={path} className="relative flex min-w-[64px] flex-col items-center justify-center py-2">
               <motion.div whileTap={{ scale: 0.8 }} className="relative flex flex-col items-center gap-1">
-                <div className={`flex h-8 w-8 items-center justify-center rounded-full transition-colors ${isActive ? "bg-emerald-100" : "bg-transparent"}`}>
-                  <Icon className={`h-5 w-5 ${isActive ? "text-emerald-700" : "text-gray-500"}`} />
+                <div className={`flex h-8 w-8 items-center justify-center rounded-full transition-colors ${isActive ? "bg-blue-50" : "bg-transparent"}`}>
+                  <Icon className={`h-5 w-5 ${isActive ? "text-blue-600" : "text-slate-500"}`} />
                 </div>
-                <span className={`text-[10px] font-bold ${isActive ? "text-emerald-700" : "text-gray-500"}`}>
+                <span className={`text-[10px] font-bold ${isActive ? "text-blue-600" : "text-slate-500"}`}>
                   {label}
                 </span>
-                
-                {isActive && (
-                  <motion.div layoutId="admin-bottom-nav-indicator" className="absolute -top-3 h-1 w-8 rounded-full bg-emerald-600" />
-                )}
               </motion.div>
             </Link>
           );

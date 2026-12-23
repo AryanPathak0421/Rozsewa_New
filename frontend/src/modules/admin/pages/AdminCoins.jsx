@@ -531,7 +531,7 @@ const AdminCoins = () => {
               </div>
               <div className="space-y-2">
                 {rc.targets.map((target, index) => (
-                  <div key={index} className="flex items-center gap-3">
+                  <div key={index} className="flex flex-wrap items-center gap-3">
                     <input
                       type="number"
                       min={1}

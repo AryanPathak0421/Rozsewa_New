@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useOutletContext, Link } from "react-router-dom";
-import { Users, UserCheck, CalendarDays, IndianRupee, ArrowUpRight, Activity, TrendingUp, AlertTriangle, ShieldCheck } from "lucide-react";
+import { Users, UserCheck, CalendarDays, IndianRupee, ArrowUpRight, Activity, AlertTriangle, ShieldCheck } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import API from "@/lib/api";
 
@@ -64,7 +64,7 @@ const AdminDashboard = () => {
             {/* Welcome Section */}
             <div className="flex flex-col lg:flex-row gap-6 justify-between items-start lg:items-center">
                 <div>
-                    <h2 className="text-2xl font-black text-gray-900 tracking-tight">Welcome back, {user?.name || "Admin"} 👋</h2>
+                    <h2 className="text-2xl font-semibold text-slate-900 tracking-tight">Welcome back, {user?.name || "Admin"}</h2>
                     <p className="mt-1 text-sm text-gray-500 font-medium">
                         {isTeamView 
                             ? "Here's the activity and status of the team under you today."
@@ -85,20 +85,17 @@ const AdminDashboard = () => {
             {/* Stats Grid */}
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                 {[
-                    { label: "Total Users", link: "/admin/users", value: stats.totalUsers.toLocaleString(), icon: Users, cls: "text-blue-700 bg-blue-50 border-blue-200" },
-                    { label: "Total Providers", link: "/admin/providers", value: stats.totalProviders.toLocaleString(), icon: UserCheck, cls: "text-emerald-700 bg-emerald-50 border-emerald-200" },
-                    { label: "Active Bookings", link: "/admin/bookings", value: stats.activeBookings.toLocaleString(), icon: CalendarDays, cls: "text-amber-700 bg-amber-50 border-amber-200" },
-                    { label: "Daily Revenue", link: "/admin/finance", value: `₹${stats.revenue.toLocaleString()}`, icon: IndianRupee, cls: "text-indigo-700 bg-indigo-50 border-indigo-200" },
+                    { label: "Total Users", link: "/admin/users", value: stats.totalUsers.toLocaleString(), icon: Users, cls: "text-blue-600 bg-blue-50" },
+                    { label: "Total Providers", link: "/admin/providers", value: stats.totalProviders.toLocaleString(), icon: UserCheck, cls: "text-emerald-600 bg-emerald-50" },
+                    { label: "Active Bookings", link: "/admin/bookings", value: stats.activeBookings.toLocaleString(), icon: CalendarDays, cls: "text-amber-600 bg-amber-50" },
+                    { label: "Daily Revenue", link: "/admin/finance", value: `₹${stats.revenue.toLocaleString()}`, icon: IndianRupee, cls: "text-violet-600 bg-violet-50" },
                 ].map((s, i) => (
-                    <Link to={s.link} key={i} className={`block rounded-xl border p-4 ${s.cls} shadow-sm transition-all hover:-translate-y-1 hover:shadow-md cursor-pointer`}>
-                        <div className="flex items-center justify-between mb-1.5">
-                            <div className="flex items-center gap-1.5">
-                                <s.icon className="h-4 w-4 opacity-70" />
-                                <p className="text-[10px] font-bold uppercase tracking-wider opacity-80">{s.label}</p>
-                            </div>
-                            <TrendingUp className="h-3 w-3 opacity-50" />
-                        </div>
-                        <h3 className="text-2xl font-black">{s.value}</h3>
+                    <Link to={s.link} key={i} className="block rounded-2xl border border-slate-200 bg-white p-4 transition-colors hover:bg-slate-50 md:p-5">
+                        <span className={`mb-3 flex h-10 w-10 items-center justify-center rounded-xl ${s.cls}`}>
+                            <s.icon className="h-5 w-5" strokeWidth={1.75} />
+                        </span>
+                        <p className="text-[13px] text-slate-500">{s.label}</p>
+                        <h3 className="mt-0.5 text-2xl font-semibold tracking-tight text-slate-900">{s.value}</h3>
                     </Link>
                 ))}
             </div>
@@ -108,17 +105,17 @@ const AdminDashboard = () => {
 
                 {/* Recent Bookings List */}
                 <div className="lg:col-span-3 rounded-2xl border border-gray-200 bg-white shadow-sm overflow-hidden flex flex-col">
-                    <div className="p-5 border-b border-gray-100 flex items-center justify-between bg-gray-50">
+                    <div className="p-5 border-b border-slate-200 flex items-center justify-between">
                         <div className="flex items-center gap-3">
-                            <div className="h-10 w-10 rounded-xl bg-purple-100 text-purple-600 flex items-center justify-center">
+                            <div className="h-10 w-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
                                 <Activity className="h-5 w-5" />
                             </div>
                             <div>
-                                <h3 className="text-sm font-black text-gray-900">Recent Bookings</h3>
+                                <h3 className="text-[16px] font-semibold text-slate-900">Recent Bookings</h3>
                                 <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400">Live platform activity</p>
                             </div>
                         </div>
-                        <Link to="/admin/bookings" className="text-[10px] font-black uppercase tracking-widest text-blue-600 hover:text-blue-700 flex items-center gap-1 bg-blue-50 px-3 py-1.5 rounded-md border border-blue-100 hover:bg-blue-100 transition-colors">
+                        <Link to="/admin/bookings" className="text-[10px] font-black uppercase tracking-widest text-blue-600 hover:text-blue-700 flex items-center gap-1 bg-blue-50 px-3 py-1.5 rounded-full hover:bg-blue-100 transition-colors">
                             View All <ArrowUpRight className="h-3 w-3" />
                         </Link>
                     </div>
@@ -172,9 +169,9 @@ const AdminDashboard = () => {
                 <div className="space-y-6">
                     {/* Pending Approvals */}
                     <div className="rounded-2xl border border-gray-200 bg-white shadow-sm overflow-hidden">
-                        <div className="p-5 border-b border-gray-100 bg-gray-50 flex items-center justify-between">
+                        <div className="p-5 border-b border-slate-200 flex items-center justify-between">
                             <div>
-                                <h3 className="text-sm font-black text-gray-900">Pending Approvals</h3>
+                                <h3 className="text-[16px] font-semibold text-slate-900">Pending Approvals</h3>
                                 <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400">Action Required</p>
                             </div>
                             <AlertTriangle className="h-5 w-5 text-gray-400" />
@@ -200,7 +197,7 @@ const AdminDashboard = () => {
                                     <div className="h-12 w-12 rounded-full bg-emerald-50 text-emerald-500 flex items-center justify-center mb-3">
                                         <ShieldCheck className="h-6 w-6" />
                                     </div>
-                                    <h4 className="text-sm font-black text-gray-900">All caught up!</h4>
+                                    <h4 className="text-[16px] font-semibold text-slate-900">All caught up!</h4>
                                     <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mt-1">No pending applications</p>
                                 </div>
                             )}

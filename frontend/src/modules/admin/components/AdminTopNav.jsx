@@ -165,20 +165,21 @@ const AdminTopNav = ({ title = "Dashboard", toggleMenu }) => {
   );
 
   return (
-    <header className="sticky top-0 z-30 flex h-20 shrink-0 items-center justify-between border-b border-gray-200 bg-white/90 backdrop-blur-xl px-4 md:px-10 transition-all duration-300 shadow-sm">
+    <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between border-b border-slate-200 bg-white/95 backdrop-blur px-4 md:px-8">
       {/* Left: hamburger + title */}
-      <div className="flex items-center gap-4">
+      <div className="flex min-w-0 items-center gap-3">
         <button
           onClick={toggleMenu}
-          className="md:hidden flex h-10 w-10 items-center justify-center rounded-xl bg-gray-100 text-gray-500 hover:bg-gray-200 hover:text-gray-900 transition-colors shadow-sm"
+          aria-label="Menu"
+          className="md:hidden flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition-colors"
         >
           <Menu className="h-5 w-5" />
         </button>
-        <h1 className="text-xl font-black text-gray-900 tracking-tight hidden sm:block">{title}</h1>
+        <p className="truncate text-[18px] font-semibold text-slate-900 tracking-tight">{title}</p>
       </div>
 
       {/* Right: search + bell */}
-      <div className="flex flex-1 items-center justify-end gap-3">
+      <div className="flex shrink-0 items-center justify-end gap-2">
 
         {/* ── Global Search ─────────────────────────────────────────────── */}
         <div className="relative hidden md:block w-64 lg:w-80" ref={searchRef}>
@@ -198,7 +199,7 @@ const AdminTopNav = ({ title = "Dashboard", toggleMenu }) => {
                 setNotifOpen(false);
               }}
               placeholder="Search across RozSewa..."
-              className="w-full bg-gray-50 border border-gray-200 rounded-xl py-2.5 pl-10 pr-16 text-sm font-semibold text-gray-850 outline-none hover:border-blue-400 focus:border-blue-500 focus:bg-white transition-all shadow-inner placeholder:text-gray-400 dark:text-gray-900"
+              className="w-full bg-slate-50 border border-slate-200 rounded-full py-2 pl-10 pr-16 text-sm font-medium text-slate-900 outline-none hover:border-blue-400 focus:border-blue-500 focus:bg-white transition-all shadow-inner placeholder:text-gray-400 dark:text-gray-900"
             />
             <div className="absolute right-3.5 flex items-center gap-1.5">
               {searchQuery && (
@@ -370,7 +371,7 @@ const AdminTopNav = ({ title = "Dashboard", toggleMenu }) => {
           <motion.button
             whileTap={{ scale: 0.9 }}
             onClick={handleNotifOpen}
-            className="relative flex h-11 w-11 cursor-pointer items-center justify-center rounded-xl bg-gray-50 border border-gray-200 text-gray-500 hover:bg-gray-100 hover:text-gray-900 transition-colors shadow-sm"
+            className="relative flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition-colors"
           >
             <Bell className="h-5 w-5" />
             {totalBadge > 0 && (
@@ -454,7 +455,7 @@ const AdminTopNav = ({ title = "Dashboard", toggleMenu }) => {
         {/* Mobile Profile Avatar */}
         <motion.div whileTap={{ scale: 0.9 }} className="md:hidden">
           <div
-            className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 border border-blue-100 text-blue-700 font-black text-sm shadow-sm overflow-hidden"
+            className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-600 text-white font-semibold text-sm overflow-hidden"
           >
             {user?.avatar || user?.profileImage ? (
               <img

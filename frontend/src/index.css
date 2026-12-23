@@ -121,6 +121,102 @@
   --input: 217 33% 17%;
 }
 
+/* Admin panel: the customer and partner app's look, laid over every admin page
+   at once. The pages were written with heavy black weights, wide capitals and
+   8-10px text; here those read like the rest of RozSewa. Fields keep their own
+   case and spacing (coupon codes, IFSC, PINs). */
+.admin-panel {
+  --background: 0 0% 100%;
+  --foreground: 222 47% 11%;
+  --muted: 210 40% 97%;
+  --muted-foreground: 215 16% 47%;
+  --border: 214 32% 91%;
+  --input: 214 32% 91%;
+}
+.admin-panel .font-black,
+.admin-panel .font-extrabold,
+.admin-panel .font-bold {
+  font-weight: 600;
+}
+.admin-panel .uppercase:where(:not(input, textarea, .font-mono)) {
+  text-transform: none;
+}
+/* Badges and buttons show stored words ("pending"): only the first letters are raised. */
+.admin-panel :is(p, div, td, th, label, h1, h2, h3, h4, h5).uppercase::first-letter {
+  text-transform: uppercase;
+}
+.admin-panel span.uppercase:where(:not(.font-mono)),
+.admin-panel button.uppercase {
+  text-transform: capitalize;
+}
+.admin-panel :is(.tracking-wider, .tracking-widest, [class*="tracking-["]):not(input) {
+  letter-spacing: normal;
+}
+.admin-panel .italic {
+  font-style: normal;
+}
+.admin-panel :is(.text-\[7px\], .text-\[8px\], .text-\[9px\], .text-\[10px\]) {
+  font-size: 11.5px;
+}
+.admin-panel .text-\[11px\] {
+  font-size: 12px;
+}
+.admin-panel :is(h1, h2):is(.text-3xl, .text-4xl) {
+  font-size: 1.5rem;
+  line-height: 2rem;
+}
+/* Flat: cards and buttons are told apart by border and colour, not by shadow. */
+.admin-panel :is(.shadow-sm, .shadow-inner),
+.admin-panel :is(button, a):is(.shadow, .shadow-md, .shadow-lg, .shadow-xl) {
+  box-shadow: none;
+}
+.admin-panel :is(button, a):is(.bg-slate-900, .bg-gray-900, .bg-black, .bg-slate-800, .bg-gray-800) {
+  background-color: #2563eb;
+}
+.admin-panel :is(button, a):is(.bg-slate-900, .bg-gray-900, .bg-black, .bg-slate-800, .bg-gray-800):hover {
+  background-color: #1d4ed8;
+}
+.admin-panel thead th {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #64748b;
+}
+.admin-panel :is(input, select, textarea):not([type="checkbox"]):not([type="radio"]):focus {
+  border-color: #2563eb;
+}
+.admin-panel :is(.rounded-3xl, [class*="rounded-["]):not(.rounded-full) {
+  border-radius: 1.25rem;
+}
+.admin-panel .border-0.shadow-2xl {
+  border-width: 1px;
+  box-shadow: none;
+}
+/* A dialog inside a spaced page took the page's gap and left a strip uncovered. */
+.fixed:is(.inset-0, .inset-y-0) {
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+}
+/* Every dimmed page behind a dialog is blurred too, not just some of them. */
+.admin-panel .fixed.inset-0:is([class*="bg-black/"], [class*="bg-slate-900/"], [class*="bg-gray-900/"]) {
+  backdrop-filter: blur(4px);
+}
+/* The blue banner on a few pages: its small print was tuned for black. */
+.admin-hero :is(.text-slate-400, .text-blue-400, .text-indigo-400, .text-amber-400) {
+  color: #dbeafe;
+}
+.admin-panel .w-fit {
+  max-width: 100%;
+  overflow-x: auto;
+}
+/* Wide tables scroll inside their card, on a thin bar. */
+.admin-panel * {
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
+}
+.admin-panel ::placeholder {
+  font-weight: 400;
+}
+
 @layer base {
   * {
     @apply border-border;

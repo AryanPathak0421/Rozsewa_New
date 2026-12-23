@@ -187,6 +187,8 @@ export const AuthProvider = ({ children }) => {
     } else {
       document.body.classList.remove('provider-panel');
     }
+    // The admin look (index.css); on the body so its dialogs get it too.
+    document.body.classList.toggle('admin-panel', /^\/admin(\/|$)/.test(location.pathname));
   }, [location.pathname]);
 
   useEffect(() => {

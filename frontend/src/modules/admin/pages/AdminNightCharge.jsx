@@ -113,7 +113,7 @@ const AdminNightCharge = () => {
     return (
         <div className="mx-auto max-w-7xl space-y-8 animate-in fade-in duration-500 pb-20">
             {/* Header Section */}
-            <div className="relative overflow-hidden rounded-[2.5rem] bg-slate-900 p-5 md:p-8 text-white shadow-2xl">
+            <div className="admin-hero relative overflow-hidden rounded-2xl bg-blue-600 p-5 text-white md:p-6">
                 <div className="relative z-10 space-y-3 max-w-3xl">
                     <div className="inline-flex items-center gap-1.5 bg-blue-500/20 px-3 py-1 rounded-full backdrop-blur-md border border-white/10">
                         <Moon className="h-3.5 w-3.5 text-blue-400" />

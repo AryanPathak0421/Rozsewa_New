@@ -86,7 +86,7 @@ const AdminSewakIncentives = () => {
                     <p className="text-gray-500 font-bold max-w-md">Reward your high-performing Sewaks based on their daily booking completions.</p>
                 </div>
 
-                <Card className="border-blue-100 shadow-xl shadow-blue-50 bg-white min-w-[400px]">
+                <Card className="border-blue-100 shadow-xl shadow-blue-50 bg-white w-full md:w-auto md:min-w-[400px]">
                     <CardHeader className="pb-4">
                         <CardTitle className="text-sm font-black flex items-center gap-2">
                             <Settings className="h-4 w-4 text-blue-600" />

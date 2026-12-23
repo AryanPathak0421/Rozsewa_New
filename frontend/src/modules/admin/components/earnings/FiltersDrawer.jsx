@@ -29,7 +29,7 @@ const FiltersDrawer = ({
                         animate={{ opacity: 0.4 }}
                         exit={{ opacity: 0 }}
                         onClick={onClose}
-                        className="fixed inset-0 z-40 bg-black"
+                        className="fixed inset-0 z-50 bg-black backdrop-blur-sm"
                     />
 
                     {/* Drawer Panel */}

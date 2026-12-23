@@ -243,7 +243,7 @@ const AdminLeads = () => {
         </div>
 
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
-          <div className="flex gap-2 overflow-x-auto no-scrollbar scroll-smooth flex-1">
+          <div className="flex w-full min-w-0 gap-2 overflow-x-auto no-scrollbar scroll-smooth sm:w-auto sm:flex-1">
             {["all", "pending", "available", "unlocked", "completed", "expired", "disputed", "closed"].map(f => (
               <button
                 key={f}

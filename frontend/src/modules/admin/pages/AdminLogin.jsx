@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
-import { ArrowRight, ShieldCheck, Mail, Lock, Loader2, Eye, EyeOff } from "lucide-react";
+import { ArrowRight, Mail, Lock, Loader2, Eye, EyeOff } from "lucide-react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useToast } from "@/components/ui/use-toast";
 import { isStaffRole } from "@/lib/staffRoles";
@@ -60,50 +60,17 @@ const AdminLogin = () => {
   };
 
   return (
-    <div className="flex min-h-[100dvh] bg-slate-50">
-      {/* Left side - Branding (Hidden on mobile) */}
-      <div className="hidden lg:flex w-1/2 bg-slate-900 relative overflow-hidden flex-col justify-between p-12">
-        <div className="absolute inset-0 bg-gradient-to-br from-emerald-900/40 to-slate-900 z-0" />
-        
-        {/* Decorative Grid */}
-        <div className="absolute inset-0 bg-[url('/grid.svg')] bg-center [mask-image:linear-gradient(180deg,white,rgba(255,255,255,0))] opacity-10 z-0" />
-
-        <div className="relative z-10">
-          <div className="bg-white p-3 rounded-2xl inline-block mb-8">
-            <img src="/RozSewa.png" alt="RozSewa" className="h-8 object-contain" />
+    <div className="flex min-h-[100dvh] items-center justify-center bg-gradient-to-b from-blue-50 via-white to-white px-4 py-8">
+      <div className="w-full max-w-md">
+        <div className="mb-8 text-center">
+          <div className="mx-auto flex h-16 w-36 items-center justify-center rounded-2xl border border-slate-200 bg-white p-3">
+            <img src="/RozSewa.png" alt="RozSewa" className="h-full w-full object-contain" />
           </div>
-          <h1 className="text-4xl lg:text-5xl font-bold text-white tracking-tight leading-tight mb-6">
-            Enterprise <br />
-            <span className="text-emerald-400">Management</span> Portal
-          </h1>
-          <p className="text-slate-400 text-lg max-w-md leading-relaxed">
-            Secure, centralized control for the RozSewa platform. Oversee providers, manage finances, and orchestrate service delivery with enterprise-grade tools.
-          </p>
+          <h2 className="mt-6 text-2xl font-semibold tracking-tight text-slate-900">Admin login</h2>
+          <p className="mt-2 text-sm text-slate-500">Sign in to manage RozSewa</p>
         </div>
 
-        <div className="relative z-10 flex items-center gap-3 text-emerald-400/80 text-sm font-medium">
-          <ShieldCheck className="h-5 w-5" />
-          SOC2 Type II Compliant & End-to-End Encrypted
-        </div>
-      </div>
-
-      {/* Right side - Login Form */}
-      <div className="w-full lg:w-1/2 flex items-center justify-center p-4 sm:p-8 relative">
-        <div className="w-full max-w-[420px] space-y-8">
-          
-          <div className="lg:hidden text-center mb-8">
-            <div className="bg-white p-3 rounded-2xl inline-block shadow-sm border border-slate-100 mb-6">
-              <img src="/RozSewa.png" alt="RozSewa" className="h-8 object-contain" />
-            </div>
-            <h2 className="text-2xl font-bold text-slate-900">Admin Login</h2>
-            <p className="text-slate-500 mt-2">Sign in to your enterprise dashboard</p>
-          </div>
-
-          <div className="hidden lg:block space-y-2 mb-8">
-            <h2 className="text-3xl font-bold text-slate-900 tracking-tight">Welcome back</h2>
-            <p className="text-slate-500">Please enter your admin credentials to continue.</p>
-          </div>
-
+        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-[0_20px_50px_rgba(0,0,0,0.05)] md:p-8">
           <form onSubmit={handleLogin} className="space-y-5">
             <div className="space-y-1.5">
               <label className="text-sm font-semibold text-slate-700">Email Address</label>
@@ -114,7 +81,7 @@ const AdminLogin = () => {
                   required
                   value={email}
                   onChange={(e) => setEmail(sanitizeEmail(e.target.value))}
-                  className="w-full rounded-xl border border-slate-200 bg-white py-3 pl-11 pr-4 text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none focus:ring-4 focus:ring-emerald-500/10 transition-all font-medium"
+                  className="w-full rounded-xl border border-slate-200 bg-white py-3 pl-11 pr-4 text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:outline-none focus:ring-4 focus:ring-blue-500/10 transition-all font-medium"
                   placeholder="admin@rozsewa.com"
                 />
               </div>
@@ -131,7 +98,7 @@ const AdminLogin = () => {
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full rounded-xl border border-slate-200 bg-white py-3 pl-11 pr-11 text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none focus:ring-4 focus:ring-emerald-500/10 transition-all font-medium"
+                  className="w-full rounded-xl border border-slate-200 bg-white py-3 pl-11 pr-11 text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:outline-none focus:ring-4 focus:ring-blue-500/10 transition-all font-medium"
                   placeholder="••••••••"
                 />
                 <button
@@ -149,21 +116,19 @@ const AdminLogin = () => {
               <button
                 disabled={isLoading}
                 type="submit"
-                className="w-full h-12 rounded-xl bg-slate-900 text-white font-medium hover:bg-slate-800 transition-colors disabled:opacity-70 flex items-center justify-center gap-2"
+                className="w-full h-12 rounded-full bg-blue-600 text-white font-semibold hover:bg-blue-700 transition-colors disabled:opacity-70 flex items-center justify-center gap-2"
               >
                 {isLoading ? (
                   <Loader2 className="h-5 w-5 animate-spin" />
                 ) : (
                   <>
-                    Sign In to Dashboard
+                    Sign in
                     <ArrowRight className="h-4 w-4" />
                   </>
                 )}
               </button>
             </div>
           </form>
-
-
         </div>
       </div>
     </div>

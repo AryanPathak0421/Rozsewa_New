@@ -8,7 +8,7 @@ import {
   MessageSquare, Briefcase, Settings, Image, ShieldCheck, CreditCard,
   Percent, Landmark, Map, Zap, Wallet, BarChart4, ShieldAlert, TrendingUp,
   Gift, HelpCircle, Megaphone, Terminal, ShieldAlert as SuperShield, Lock, LogOut, UserPlus, History, Moon, MapPin, Recycle, FileText, Coins,
-  GraduationCap, Building2, UserCog, Package, Layers, ShoppingCart, ClipboardCheck, Send, LayoutGrid, Sparkles, MessageSquareHeart
+  GraduationCap, Building2, UserCog, Package, Layers, ShoppingCart, ClipboardCheck, Send, LayoutGrid, Sparkles, MessageSquareHeart, Search
 } from "lucide-react";
 
 export const adminSidebarLinks = [
@@ -75,6 +75,24 @@ export const adminSidebarLinks = [
   { path: "/admin/settings/service-radius", label: "Service Radius", icon: MapPin },
 ];
 
+// The menu in sections. A link missing here still shows, under "More".
+const MENU_GROUPS = [
+  ["Overview", ["/admin", "/admin/broadcast", "/admin/bazaar", "/admin/activity-log"]],
+  ["Bookings & jobs", ["/admin/bookings", "/admin/dispatch", "/admin/emergency", "/admin/leads", "/admin/insta-work"]],
+  ["Customers & support", ["/admin/users", "/admin/user-feedback", "/admin/feedback", "/admin/support", "/admin/reports", "/admin/provider-reports"]],
+  ["Partners", ["/admin/providers", "/admin/service-requests", "/admin/subscriptions", "/admin/provider-subscriptions", "/admin/partner-program", "/admin/benefit-policies", "/admin/99cards"]],
+  ["Sewaks", ["/admin/sewaks", "/admin/verify-sewaks", "/admin/sewak-enquiries", "/admin/sewak-pricing"]],
+  ["Team", ["/admin/supervisors", "/admin/employees", "/admin/verify-employees"]],
+  ["Money", ["/admin/earnings", "/admin/commission", "/admin/commission-analytics", "/admin/withdrawals", "/admin/fee-settings", "/admin/settings/cash-limits", "/admin/distance-charges"]],
+  ["Offers & coins", ["/admin/coupons", "/admin/offer-management", "/admin/coins"]],
+  ["Catalog & app", ["/admin/services", "/admin/banners", "/admin/spotlight", "/admin/home-tiles", "/admin/provider-banners"]],
+  ["Training & kits", ["/admin/skill-sessions", "/admin/training-centers", "/admin/trainers", "/admin/training-records", "/admin/help-training", "/admin/starter-kits", "/admin/kit-combos", "/admin/kit-orders", "/admin/kit-payment-settings", "/admin/verify-combos"]],
+  ["Settings", ["/admin/settings", "/admin/zones", "/admin/settings/service-radius"]],
+];
+
+const menuItem = (active) =>
+  `flex items-center gap-3 rounded-xl px-3 py-2 text-[14px] transition-colors ${active ? "bg-blue-50 font-semibold text-blue-700" : "text-slate-700 hover:bg-slate-50"}`;
+
 const AdminSidebar = ({ isOpen, setIsOpen }) => {
   const location = useLocation();
   const navigate = useNavigate();
@@ -102,6 +120,12 @@ const AdminSidebar = ({ isOpen, setIsOpen }) => {
     return false;
   }).filter(link => link.label.toLowerCase().includes(searchQuery.toLowerCase()));
 
+  const grouped = new Set(MENU_GROUPS.flatMap(([, paths]) => paths));
+  const sections = [
+    ...MENU_GROUPS.map(([name, paths]) => [name, paths.map(p => filteredLinks.find(l => l.path === p)).filter(Boolean)]),
+    ["More", filteredLinks.filter(l => !grouped.has(l.path))],
+  ].filter(([, links]) => links.length > 0);
+
   const handleSuperAdminClick = (e) => {
     e.preventDefault();
     setIsPinModalOpen(true);
@@ -118,121 +142,84 @@ const AdminSidebar = ({ isOpen, setIsOpen }) => {
         )}
         
         {/* Sidebar */}
-        <aside className={`fixed inset-y-0 left-0 z-50 h-screen w-68 flex flex-col border-r border-slate-800 bg-[#0B1120] py-6 transition-transform duration-300 ease-in-out md:sticky md:top-0 md:translate-x-0 ${isOpen ? "translate-x-0 shadow-2xl" : "-translate-x-full"}`}>
-      <div className="px-6 mb-8 mt-2">
-        <Link to="/admin" className="flex items-center gap-3 group">
-          <div className="relative shrink-0">
-            <img src="/RozSewa.png" alt="RozSewa Admin" className="h-10 w-auto object-contain drop-shadow-sm group-hover:scale-105 transition-transform brightness-0 invert opacity-90" />
-          </div>
-          <div className="flex flex-col">
-            <span className="text-base font-black text-white tracking-tight">RozSewa</span>
-            <span className="text-[9px] font-black text-blue-500 uppercase tracking-widest mt-0.5">Admin Panel</span>
-          </div>
-        </Link>
-      </div>
+        <aside className={`fixed inset-y-0 left-0 z-50 flex h-screen w-[270px] shrink-0 flex-col border-r border-slate-200 bg-white transition-transform duration-300 ease-in-out md:sticky md:top-0 md:translate-x-0 ${isOpen ? "translate-x-0 shadow-2xl" : "-translate-x-full"}`}>
+      <Link to="/admin" onClick={() => setIsOpen(false)} className="flex h-16 shrink-0 items-center gap-3 px-5">
+        <span className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-xl bg-white p-1 ring-1 ring-slate-200">
+          <img src="/assets/logo-mark.png" alt="" className="h-full w-full object-contain" />
+        </span>
+        <span>
+          <span className="block text-[17px] font-semibold leading-tight tracking-tight text-slate-900">RozSewa</span>
+          <span className="block text-[12.5px] leading-tight text-slate-500">Admin panel</span>
+        </span>
+      </Link>
 
-      <div className="px-4 mb-4">
+      <div className="px-4 pb-2">
         <div className="relative">
-          <input 
-            type="text" 
-            placeholder="Search menu..." 
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+          <input
+            type="text"
+            placeholder="Search menu"
+            aria-label="Search menu"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full bg-slate-800/50 border border-slate-700/50 rounded-xl px-4 py-2 text-sm text-slate-200 placeholder:text-slate-500 focus:outline-none focus:border-blue-500/50 focus:bg-slate-800 transition-all"
+            className="w-full rounded-full border border-slate-200 bg-slate-50 py-2 pl-10 pr-4 text-sm text-slate-900 outline-none placeholder:text-slate-400 focus:bg-white"
           />
         </div>
       </div>
 
-      <div className="flex-1 overflow-y-auto px-4 space-y-1.5 sidebar-scrollbar pr-1">
-        {filteredLinks.map((link) => {
-          const isActive = location.pathname === link.path;
-          const label = (link.path === "/admin/employees" && user?.role === 'supervisor') ? "My Team" : link.label;
-          return (
-            <Link
-              key={link.path}
-              to={link.path}
-              onClick={() => setIsOpen(false)}
-              className={`flex items-center justify-between rounded-2xl px-4 py-2.5 text-sm font-bold transition-all duration-200 ${isActive
-                ? "bg-blue-600 text-white shadow-lg border border-transparent"
-                : "text-slate-400 hover:bg-slate-800/50 hover:text-white"
-                }`}
-            >
-              <div className="flex items-center gap-3">
-                <link.icon className={`h-4.5 w-4.5 ${isActive ? "text-white" : "text-slate-500 group-hover:text-white"}`} />
-                <span>{label}</span>
-              </div>
-              {link.path === "/admin/emergency" && unreadSosCount > 0 && (
-                <span className="flex h-5 min-w-5 px-1 shrink-0 items-center justify-center rounded-full bg-red-500 text-[10px] font-black text-white animate-pulse">
-                  {unreadSosCount > 9 ? '9+' : unreadSosCount}
-                </span>
-              )}
-              {link.path === "/admin/withdrawals" && pendingWithdrawalsCount > 0 && (
-                <span className="flex h-5 min-w-5 px-1 shrink-0 items-center justify-center rounded-full bg-amber-500 text-[10px] font-black text-white">
-                  {pendingWithdrawalsCount}
-                </span>
-              )}
-            </Link>
-          );
-        })}
+      <nav className="custom-scrollbar flex-1 overflow-y-auto px-3 pb-4">
+        {sections.map(([name, links]) => (
+          <div key={name} className="pt-3">
+            <p className="px-3 pb-1 text-[12px] font-medium text-slate-400">{name}</p>
+            {links.map((link) => {
+              const isActive = location.pathname === link.path;
+              const label = (link.path === "/admin/employees" && user?.role === 'supervisor') ? "My Team" : link.label;
+              return (
+                <Link key={link.path} to={link.path} onClick={() => setIsOpen(false)} className={menuItem(isActive)}>
+                  <link.icon className={`h-[18px] w-[18px] shrink-0 ${isActive ? "text-blue-600" : "text-slate-400"}`} strokeWidth={1.75} />
+                  <span className="flex-1">{label}</span>
+                  {link.path === "/admin/emergency" && unreadSosCount > 0 && (
+                    <span className="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-red-500 px-1.5 text-[11px] text-white">
+                      {unreadSosCount > 9 ? '9+' : unreadSosCount}
+                    </span>
+                  )}
+                  {link.path === "/admin/withdrawals" && pendingWithdrawalsCount > 0 && (
+                    <span className="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-amber-500 px-1.5 text-[11px] text-white">
+                      {pendingWithdrawalsCount}
+                    </span>
+                  )}
+                </Link>
+              );
+            })}
+          </div>
+        ))}
+        {sections.length === 0 && <p className="px-3 py-6 text-center text-sm text-slate-500">No menu item found</p>}
 
         {user?.role === 'superadmin' && (
-          <div className="pt-4 mt-4 border-t border-slate-800 space-y-1">
-            <button
-              onClick={handleSuperAdminClick}
-              className={`w-full flex items-center justify-between gap-3 rounded-xl px-4 py-2.5 text-sm font-black transition-all ${location.pathname === "/admin/super"
-                ? "bg-amber-500/10 text-amber-500 shadow-sm border border-amber-500/20"
-                : "text-amber-500 hover:bg-amber-500/10"
-                }`}
-            >
-              <div className="flex items-center gap-3">
-                <SuperShield className={`h-4.5 w-4.5 ${location.pathname === "/admin/super" ? "text-amber-500" : "text-amber-600"}`} />
-                Super Admin
-              </div>
-              <Lock className="h-3.5 w-3.5 opacity-50" />
+          <div className="mt-3 border-t border-slate-200 pt-3">
+            <p className="px-3 pb-1 text-[12px] font-medium text-slate-400">Super admin only</p>
+            <button onClick={handleSuperAdminClick} className={`${menuItem(location.pathname === "/admin/super")} w-full text-left`}>
+              <SuperShield className="h-[18px] w-[18px] shrink-0 text-amber-500" strokeWidth={1.75} />
+              <span className="flex-1">Super Admin</span>
+              <Lock className="h-3.5 w-3.5 text-slate-400" />
             </button>
-            
-            <Link
-              to="/admin/audit-logs"
-              onClick={() => setIsOpen(false)}
-              className={`flex items-center gap-3 rounded-xl px-4 py-2.5 text-sm font-black transition-all ${location.pathname === "/admin/audit-logs"
-                ? "bg-blue-500/10 text-blue-400 shadow-sm"
-                : "text-slate-400 hover:bg-slate-800/50 hover:text-blue-400"
-                }`}
-            >
-              <History className={`h-4.5 w-4.5 ${location.pathname === "/admin/audit-logs" ? "text-blue-400" : "text-slate-500"}`} />
-              Audit Logs
-            </Link>
-
-            <Link
-              to="/admin/sewak-incentives"
-              onClick={() => setIsOpen(false)}
-              className={`flex items-center gap-3 rounded-xl px-4 py-2.5 text-sm font-black transition-all ${location.pathname === "/admin/sewak-incentives"
-                ? "bg-emerald-500/10 text-emerald-400 shadow-sm"
-                : "text-slate-400 hover:bg-slate-800/50 hover:text-emerald-400"
-                }`}
-            >
-              <Zap className={`h-4.5 w-4.5 ${location.pathname === "/admin/sewak-incentives" ? "text-emerald-400" : "text-slate-500"}`} />
-              Sewak Incentives
-            </Link>
-
-            <Link
-              to="/admin/night-charge"
-              onClick={() => setIsOpen(false)}
-              className={`flex items-center gap-3 rounded-xl px-4 py-2.5 text-sm font-black transition-all ${location.pathname === "/admin/night-charge"
-                ? "bg-indigo-500/10 text-indigo-400 shadow-sm"
-                : "text-slate-400 hover:bg-slate-800/50 hover:text-indigo-400"
-                }`}
-            >
-              <Moon className={`h-4.5 w-4.5 ${location.pathname === "/admin/night-charge" ? "text-indigo-400" : "text-slate-500"}`} />
-              Night Charges
-            </Link>
+            {[
+              { path: "/admin/audit-logs", label: "Audit Logs", icon: History },
+              { path: "/admin/sewak-incentives", label: "Sewak Incentives", icon: Zap },
+              { path: "/admin/night-charge", label: "Night Charges", icon: Moon },
+            ].map((link) => (
+              <Link key={link.path} to={link.path} onClick={() => setIsOpen(false)} className={menuItem(location.pathname === link.path)}>
+                <link.icon className={`h-[18px] w-[18px] shrink-0 ${location.pathname === link.path ? "text-blue-600" : "text-slate-400"}`} strokeWidth={1.75} />
+                <span className="flex-1">{link.label}</span>
+              </Link>
+            ))}
           </div>
         )}
-      </div>
+      </nav>
 
-      <div className="px-6 mt-auto pt-4 border-t border-slate-800">
+      <div className="mt-auto border-t border-slate-200 px-5 py-3">
         <div className="flex items-center gap-3">
-          <div className={`flex h-9 w-9 items-center justify-center rounded-full font-bold text-sm overflow-hidden shrink-0 ${user?.role === 'superadmin' ? 'bg-amber-500/20 text-amber-500' : 'bg-blue-500/20 text-blue-400'
+          <div className={`flex h-9 w-9 items-center justify-center rounded-full font-bold text-sm overflow-hidden shrink-0 ${user?.role === 'superadmin' ? 'bg-amber-100 text-amber-700' : 'bg-blue-600 text-white'
             }`}>
             {user?.avatar || user?.profileImage ? (
               <img
@@ -253,8 +240,8 @@ const AdminSidebar = ({ isOpen, setIsOpen }) => {
             </span>
           </div>
           <div>
-            <p className="text-xs font-black text-white">{user?.name || 'Admin'}</p>
-            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-tight">
+            <p className="truncate text-[14px] font-semibold text-slate-900">{user?.name || 'Admin'}</p>
+            <p className="text-[12.5px] text-slate-500">
               {user?.role === 'superadmin' ? 'Super Administrator' : 
                user?.role === 'supervisor' ? 'Supervisor' : 
                user?.role === 'employee' ? 'Employee' : 'Administrator'}
@@ -267,10 +254,11 @@ const AdminSidebar = ({ isOpen, setIsOpen }) => {
                 window.location.replace("/admin/login");
               }
             }}
-            className="ml-auto p-2 text-slate-500 hover:text-red-400 hover:bg-red-400/10 rounded-lg transition-all"
+            className="ml-auto rounded-full p-2 text-slate-500 transition-colors hover:bg-rose-50 hover:text-rose-600"
             title="Logout"
+            aria-label="Logout"
           >
-            <LogOut className="h-4.5 w-4.5" />
+            <LogOut className="h-[18px] w-[18px]" />
           </button>
         </div>
       </div>
