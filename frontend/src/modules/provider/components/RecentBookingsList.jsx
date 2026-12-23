@@ -1,6 +1,7 @@
 import { motion, AnimatePresence } from "framer-motion";
-import { Check, X, Clock, MapPin, AlertTriangle, Navigation, ImagePlus, Plus, Map as MapIcon, MessageCircle, CalendarDays, Search } from "lucide-react";
+import { Check, X, Clock, MapPin, AlertTriangle, Navigation, Plus, Map as MapIcon, MessageCircle, CalendarDays, Search } from "lucide-react";
 import LiveTrackingView from "./LiveTrackingView";
+import WorkPhotoButton from "./WorkPhotoButton";
 import InstaJobCard, { INSTA_NEW, INSTA_ACTIVE } from "./InstaJobCard";
 import { useState, useEffect, useRef } from "react";
 import { useToast } from "@/components/ui/use-toast";
@@ -1184,22 +1185,8 @@ const RecentBookingsList = ({ hideCompletedAndCancelled = false, surface = 'book
                         </div>
                       ) : (
                         <div className="flex flex-col items-center">
-                          <label className={`w-full h-24 rounded-xl border-2 border-dashed border-border bg-muted/50 hover:bg-muted transition-all cursor-pointer flex flex-col items-center justify-center gap-2 overflow-hidden relative ${isUploading ? 'opacity-50 pointer-events-none' : ''}`}>
-                            {beforeWorkPhoto ? (
-                              <>
-                                <img src={beforeWorkPhoto} className="w-full h-full object-cover" />
-                                <div className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity">
-                                  <p className="text-[13px] font-medium text-white">Click to Change</p>
-                                </div>
-                              </>
-                            ) : (
-                              <>
-                                <ImagePlus className="h-6 w-6 text-muted-foreground" />
-                                <span className="text-[12.5px] text-muted-foreground">{isUploading ? 'Uploading...' : 'Tap to Upload Before Photo'}</span>
-                              </>
-                            )}
-                            <input type="file" accept="image/*" className="hidden" onChange={async (e) => {
-                              const url = await handleImageUpload(e.target.files[0]);
+                          <WorkPhotoButton photo={beforeWorkPhoto} uploading={isUploading} label="Take the before photo" onPhoto={async (file) => {
+                              const url = await handleImageUpload(file);
                               if (url) {
                                 setBeforeWorkPhoto(url);
                                 await API.patch(`/bookings/${req._id}/status`, { beforeImage: url });
@@ -1207,7 +1194,6 @@ const RecentBookingsList = ({ hideCompletedAndCancelled = false, surface = 'book
                                 fetchBookings();
                               }
                             }} />
-                          </label>
                         </div>
                       )}
                     </div>
@@ -1312,25 +1298,10 @@ const RecentBookingsList = ({ hideCompletedAndCancelled = false, surface = 'book
                     <div className="space-y-2">
                       <p className="text-[12.5px] text-muted-foreground">After Work Photo (Evidence)</p>
                       <div className="flex flex-col items-center">
-                        <label className={`w-full h-24 rounded-xl border-2 border-dashed border-border bg-muted/50 hover:bg-muted transition-all cursor-pointer flex flex-col items-center justify-center gap-2 overflow-hidden relative ${isUploading ? 'opacity-50 pointer-events-none' : ''}`}>
-                          {afterWorkPhoto ? (
-                            <>
-                              <img src={afterWorkPhoto} className="w-full h-full object-cover" />
-                              <div className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity">
-                                <p className="text-[13px] font-medium text-white">Change</p>
-                              </div>
-                            </>
-                          ) : (
-                            <>
-                              <ImagePlus className="h-5 w-5 text-muted-foreground" />
-                              <span className="text-[12.5px] text-muted-foreground">{isUploading ? 'Uploading...' : 'Upload Completion Photo'}</span>
-                            </>
-                          )}
-                          <input type="file" accept="image/*" className="hidden" onChange={async (e) => {
-                            const url = await handleImageUpload(e.target.files[0]);
+                        <WorkPhotoButton photo={afterWorkPhoto} uploading={isUploading} label="Take the completion photo" onPhoto={async (file) => {
+                            const url = await handleImageUpload(file);
                             if (url) setAfterWorkPhoto(url);
                           }} />
-                        </label>
                       </div>
                     </div>
 
@@ -1350,7 +1321,7 @@ const RecentBookingsList = ({ hideCompletedAndCancelled = false, surface = 'book
                         disabled={!afterWorkPhoto || isUploading}
                         className={PRIMARY}
                       >
-                        {!afterWorkPhoto ? "Upload Photo to Complete" : "Generate Completion OTP"}
+                        {!afterWorkPhoto ? "Take Photo to Complete" : "Generate Completion OTP"}
                       </button>
                     ) : (
                       <button
@@ -1499,25 +1470,10 @@ const RecentBookingsList = ({ hideCompletedAndCancelled = false, surface = 'book
                 <div className="mb-8 space-y-3">
                   <p className="text-[12.5px] text-muted-foreground text-center">Before Work Photo (Mandatory)</p>
                   <div className="flex flex-col items-center">
-                    <label className={`w-full h-32 rounded-2xl border-2 border-dashed border-border bg-muted/50 hover:bg-muted transition-all cursor-pointer flex flex-col items-center justify-center gap-2 overflow-hidden relative ${isUploading ? 'opacity-50 pointer-events-none' : ''}`}>
-                      {beforeWorkPhoto ? (
-                        <>
-                          <img src={beforeWorkPhoto} className="w-full h-full object-cover" />
-                          <div className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity">
-                            <p className="text-[11px] font-bold text-white">Click to Change</p>
-                          </div>
-                        </>
-                      ) : (
-                        <>
-                          <ImagePlus className="h-6 w-6 text-muted-foreground" />
-                          <span className="text-[12.5px] text-muted-foreground">{isUploading ? 'Uploading...' : 'Tap to Upload Photo'}</span>
-                        </>
-                      )}
-                      <input type="file" accept="image/*" className="hidden" onChange={async (e) => {
-                        const url = await handleImageUpload(e.target.files[0]);
+                    <WorkPhotoButton photo={beforeWorkPhoto} uploading={isUploading} label="Take the before photo" onPhoto={async (file) => {
+                        const url = await handleImageUpload(file);
                         if (url) setBeforeWorkPhoto(url);
                       }} />
-                    </label>
                   </div>
                 </div>
               )}
@@ -1525,7 +1481,7 @@ const RecentBookingsList = ({ hideCompletedAndCancelled = false, surface = 'book
               <div className="flex gap-3">
                 <button onClick={() => setOtpBooking(null)} className="flex-1 py-3 text-xs font-bold text-muted-foreground">Cancel</button>
                 <button onClick={handleOtpVerify} disabled={isVerifyingOtp || (otpType === 'start' && !beforeWorkPhoto)} className={`flex-1 py-3 rounded-xl text-xs font-semibold shadow-lg transition-all ${((otpType === 'start' && !beforeWorkPhoto) || isVerifyingOtp) ? 'bg-muted text-muted-foreground cursor-not-allowed' : 'bg-primary text-white hover:bg-primary/90'}`}>
-                  {(otpType === 'start' && !beforeWorkPhoto) ? "Upload Photo to Start" : (isVerifyingOtp ? "Verifying..." : OTP_TEXT[otpType]?.verify || "Verify")}
+                  {(otpType === 'start' && !beforeWorkPhoto) ? "Take Photo to Start" : (isVerifyingOtp ? "Verifying..." : OTP_TEXT[otpType]?.verify || "Verify")}
                 </button>
               </div>
             </motion.div>

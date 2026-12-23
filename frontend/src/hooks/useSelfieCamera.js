@@ -15,7 +15,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
  */
 const MAX_SIDE = 1024;
 
-export default function useSelfieCamera({ onUnavailable } = {}) {
+export default function useSelfieCamera({ onUnavailable, facing = "user" } = {}) {
   const [isCameraOpen, setIsCameraOpen] = useState(false);
   const [cameraReady, setCameraReady] = useState(false);
   const streamRef = useRef(null);
@@ -58,7 +58,7 @@ export default function useSelfieCamera({ onUnavailable } = {}) {
     }
     try {
       const stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: "user", width: { ideal: 1280 }, height: { ideal: 960 } },
+        video: { facingMode: facing, width: { ideal: 1280 }, height: { ideal: 960 } },
         audio: false,
       });
       streamRef.current = stream;
@@ -77,7 +77,7 @@ export default function useSelfieCamera({ onUnavailable } = {}) {
       onUnavailableRef.current?.(reason);
       return false;
     }
-  }, [attach]);
+  }, [attach, facing]);
 
   /** Takes the picture and closes the camera. Resolves to a File, or null if no frame was ready. */
   const takePhoto = useCallback(async () => {
@@ -93,7 +93,7 @@ export default function useSelfieCamera({ onUnavailable } = {}) {
     const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.9));
     if (!blob || blob.size < 1000) return null; // an all-black or empty frame
     release();
-    return new File([blob], "selfie.jpg", { type: "image/jpeg" });
+    return new File([blob], facing === "user" ? "selfie.jpg" : "work.jpg", { type: "image/jpeg" });
   }, [release]);
 
   return { videoRef: attach, isCameraOpen, cameraReady, startCamera, stopCamera: release, takePhoto };

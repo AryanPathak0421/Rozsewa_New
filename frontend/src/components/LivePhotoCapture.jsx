@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
 import { Camera, X, Loader2 } from "lucide-react";
 import useSelfieCamera from "@/hooks/useSelfieCamera";
 import { useToast } from "@/components/ui/use-toast";
@@ -12,11 +13,13 @@ import { useToast } from "@/components/ui/use-toast";
 const isTouchDevice = () =>
   typeof window !== "undefined" && (window.matchMedia?.("(pointer: coarse)").matches || "ontouchstart" in window);
 
-const LivePhotoCapture = ({ open, onClose, onCapture, title = "Take a live photo" }) => {
+const LivePhotoCapture = ({ open, onClose, onCapture, title = "Take a live photo", facing = "user" }) => {
+  const selfie = facing === "user";
   const { toast } = useToast();
   const fallbackRef = useRef(null);
 
   const { videoRef, cameraReady, startCamera, stopCamera, takePhoto } = useSelfieCamera({
+    facing,
     onUnavailable: (reason) => {
       if (isTouchDevice() && fallbackRef.current) {
         // The camera only: `capture` makes the phone open it, not the gallery.
@@ -39,20 +42,22 @@ const LivePhotoCapture = ({ open, onClose, onCapture, title = "Take a live photo
   const shoot = async () => {
     const file = await takePhoto();
     if (!file) {
-      toast({ title: "Photo not captured", description: "Wait until your face shows on screen, then tap again.", variant: "destructive" });
+      toast({ title: "Photo not captured", description: selfie ? "Wait until your face shows on screen, then tap again." : "Wait until the picture shows on screen, then tap again.", variant: "destructive" });
       return;
     }
     onClose?.();
     onCapture?.(file);
   };
 
-  return (
-    <>
+  // Over everything, also when opened from inside another window. Taps in it
+  // are not passed to what is behind.
+  return createPortal(
+    <div onClick={(e) => e.stopPropagation()}>
       <input
         ref={fallbackRef}
         type="file"
         accept="image/*"
-        capture="user"
+        capture={facing}
         className="hidden"
         data-live-fallback
         onChange={(e) => {
@@ -71,14 +76,14 @@ const LivePhotoCapture = ({ open, onClose, onCapture, title = "Take a live photo
               </button>
             </div>
             <div className="relative mx-5 aspect-square overflow-hidden rounded-2xl bg-black">
-              <video ref={videoRef} autoPlay playsInline muted className="h-full w-full -scale-x-100 object-cover" />
+              <video ref={videoRef} autoPlay playsInline muted className={`h-full w-full object-cover ${selfie ? "-scale-x-100" : ""}`} />
               {!cameraReady && (
                 <div className="absolute inset-0 flex items-center justify-center text-white/80">
                   <Loader2 className="h-7 w-7 animate-spin" />
                 </div>
               )}
             </div>
-            <p className="px-5 pt-3 text-center text-xs font-medium text-muted-foreground">Look at the camera. Photos from the gallery are not accepted.</p>
+            <p className="px-5 pt-3 text-center text-xs font-medium text-muted-foreground">{selfie ? "Look at the camera." : "Show the work clearly."} Photos from the gallery are not accepted.</p>
             <div className="p-5">
               <button
                 type="button"
@@ -93,7 +98,8 @@ const LivePhotoCapture = ({ open, onClose, onCapture, title = "Take a live photo
           </div>
         </div>
       )}
-    </>
+    </div>,
+    document.body
   );
 };
 
