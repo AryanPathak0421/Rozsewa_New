@@ -3,6 +3,7 @@ const Combo = require('../models/Combo');
 const Category = require('../models/Category');
 const Provider = require('../models/Provider');
 const SkillSession = require('../models/SkillSession');
+const { subcategoryLookup } = require('../utils/serviceSubcategories');
 const { releaseServiceImage } = require('../utils/serviceImageCleanup');
 
 const normalizeKey = (v) => (typeof v === 'string' ? v.trim().toLowerCase() : '');
@@ -82,6 +83,9 @@ const getMyServices = async (req, res) => {
         const categoryCombos = provider?.vendorType?.combos || [];
         const categoryName = provider?.vendorType?.name || 'Your Category';
 
+        // A Sewak's list comes from the category, which has no subcategory of its own.
+        const subcategoryOf = isSewak && provider.vendorType?._id ? await subcategoryLookup([provider.vendorType._id]) : () => '';
+
         // Latest non-cancelled session per service, for the Skill Session badges.
         const sessionsByKey = new Map();
         if (isSewak) {
@@ -113,6 +117,7 @@ const getMyServices = async (req, res) => {
                 duration: "1 hour",
                 visible: true,
                 category: categoryName,
+                subcategory: subcategoryOf(provider.vendorType._id, catSvc),
                 price: Number(catSvc.basePrice),
                 ...skillStateFor(catSvc, provider, sessionsByKey)
             }));
@@ -134,6 +139,7 @@ const getMyServices = async (req, res) => {
         const annotatedCategoryServices = isSewak
             ? categoryServices.map(cs => ({
                 ...(cs.toObject ? cs.toObject() : cs),
+                subcategory: subcategoryOf(provider.vendorType._id, cs),
                 ...skillStateFor(cs, provider, sessionsByKey)
             }))
             : categoryServices;

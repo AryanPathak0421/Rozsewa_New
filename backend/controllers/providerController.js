@@ -395,7 +395,7 @@ const registerSewak = async (req, res) => {
             const ids = instaServices.map(String).filter(id => /^[a-f\d]{24}$/i.test(id));
             // Only services offered in the Sewak's city (the form lists just those).
             const offered = (await InstaService.find({ _id: { $in: ids }, isActive: true, availableFor: 'sewak' }))
-                .filter(svc => svc.servesCity(city));
+                .filter(svc => svc.servesCity(city) && svc.fitsCategory(vendorType));
             const services = offered.map(svc => ({
                 serviceId: svc._id,
                 serviceName: svc.name,
@@ -1235,49 +1235,12 @@ const verifyProviderCredentials = async (req, res) => {
     }
 };
 
+const { plansFor } = require('../utils/partnerPlans');
 const getSubscriptionPlans = async (req, res) => {
     try {
-        const SubscriptionPlan = require('../models/SubscriptionPlan');
-        const Provider = require('../models/Provider');
-
         const provider = await Provider.findById(req.user._id);
         if (!provider) return res.status(404).json({ message: 'Provider not found' });
-
-        const Category = require('../models/Category');
-
-        const mongoose = require('mongoose');
-        let catId = null;
-        if (provider.vendorType) {
-            if (mongoose.Types.ObjectId.isValid(provider.vendorType)) {
-                catId = provider.vendorType;
-            } else {
-                const cat = await Category.findOne({ name: new RegExp('^' + provider.vendorType + '$', 'i') });
-                if (cat) catId = cat._id;
-            }
-        }
-
-        const queryOr = [
-            { category: { $exists: false } },
-            { category: null }
-        ];
-        if (catId) {
-            queryOr.push({ category: catId });
-        }
-
-        const userCategory = provider.providerCategory || 'partner';
-        const roleQueryOr = [
-            { providerCategory: { $exists: false } },
-            { providerCategory: null },
-            { providerCategory: 'all' },
-            { providerCategory: userCategory }
-        ];
-
-        const plans = await SubscriptionPlan.find({
-            status: 'active',
-            $or: queryOr,
-            $and: [{ $or: roleQueryOr }]
-        }).sort({ displayOrder: 1 });
-        res.json(plans);
+        res.json(await plansFor(provider));
     } catch (error) {
         res.status(500).json({ message: error.message });
     }

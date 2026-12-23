@@ -513,11 +513,13 @@ const SewakRegister = () => {
       .then(({ data }) => {
         if (cancelled) return;
         const list = data?.enabled ? (data.services || []) : [];
-        setInstaCatalog(list.filter(sv => Array.isArray(sv.availableFor) && sv.availableFor.includes("sewak")));
+        setInstaCatalog(list.filter(sv => Array.isArray(sv.availableFor) && sv.availableFor.includes("sewak")
+          // Only the chosen category's services, and those for every category.
+          && (!sv.categoryId || String(sv.categoryId) === String(formData.vendorType))));
       })
       .catch(() => { if (!cancelled) setInstaCatalog([]); });
     return () => { cancelled = true; };
-  }, [step, formData.city]);
+  }, [step, formData.city, formData.vendorType]);
 
   const toggleInstaService = (id) => setFormData(prev => {
     const current = Array.isArray(prev.instaServices) ? prev.instaServices : [];
@@ -751,7 +753,7 @@ const SewakRegister = () => {
                       key={c._id}
                       onClick={() => {
                         if (!c.isComingSoon) {
-                          setFormData({ ...formData, vendorType: c._id, subServices: [] });
+                          setFormData({ ...formData, vendorType: c._id, subServices: [], ...(formData.vendorType === c._id ? {} : { instaServices: [] }) });
                           setStep(4);
                         }
                       }}

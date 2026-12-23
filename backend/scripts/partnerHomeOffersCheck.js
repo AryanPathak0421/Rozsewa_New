@@ -16,6 +16,7 @@ require('../models/PartnerProgram').findOne = () => chain(rules);
 require('../models/Setting').findOne = () => chain(null);
 require('../models/CommissionSlab').find = () => chain([]);
 require('../models/CommissionSlab').findOne = () => chain(null);
+require('../models/SubscriptionPlan').find = () => chain([]);
 const Provider = require('../models/Provider');
 const { getCommissionPreview } = require('../controllers/v2CommissionController');
 const preview = (freeTrial) => new Promise((resolve) => {

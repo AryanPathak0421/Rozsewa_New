@@ -34,7 +34,7 @@ check('ticking Insta Work needs at least one service', () => {
 });
 check('the server saves only active, Sewak-offered services at the admin rate, with Insta Work on', () => {
     assert.ok(/InstaService\.find\(\{ _id: \{ \$in: ids \}, isActive: true, availableFor: 'sewak' \}\)/.test(registerSewak));
-    assert.ok(registerSewak.includes('.filter(svc => svc.servesCity(city));'), 'only services offered in the Sewak city');
+    assert.ok(registerSewak.includes('.filter(svc => svc.servesCity(city) && svc.fitsCategory(vendorType));'), 'only services offered in the Sewak city and category');
     assert.ok(/Pricing\.resolveProviderRate\(\{ service: svc, providerCategory: 'sewak' \}\)/.test(registerSewak));
     assert.ok(registerSewak.includes('if (services.length) instaWork = { enabled: true, services };'));
     assert.ok(registerSewak.includes('...(instaWork ? { instaWork } : {}),'));

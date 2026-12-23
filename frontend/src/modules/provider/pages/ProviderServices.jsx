@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useRef } from "react";
+import { Fragment, useState, useEffect, useMemo, useRef } from "react";
 import { useScrollLock } from "@/lib/scrollLock";
 import { useAuth } from "@/context/AuthContext";
 import { motion, AnimatePresence } from "framer-motion";
@@ -10,6 +10,8 @@ import { useToast } from "@/components/ui/use-toast";
 import API from "@/lib/api";
 import { useConfirm } from "@/hooks/useConfirm";
 import OwnServices from "@/modules/provider/components/OwnServices";
+import SubcategoryHeading from "@/modules/provider/components/SubcategoryHeading";
+import { groupBySubcategory } from "@/lib/groupBySubcategory";
 import HomeVisitNotice from "@/modules/provider/components/HomeVisitNotice";
 import ServiceVisual from "@/components/ServiceVisual";
 import { EmptyCard, MyComboCard, MyServiceCard, ServiceDetailSheet } from "@/modules/provider/components/MyServiceCards";
@@ -755,9 +757,14 @@ const ProviderServices = () => {
                 <EmptyCard icon={Wrench} title={listedServices.length ? "Nothing on sale" : "No services yet"}
                   text={listedServices.length ? "All your services are hidden. Show one so customers can book it." : "Add what you do, with your price, so customers can find and book you."} />
               )}
-              {activeTab === "services" && shownServices.map(s => (
-                <MyServiceCard key={s._id} s={s} categoryName={categoryName} leadBased={leadBased} canEdit={!isSewakUser} busy={togglingId === s._id}
-                  onOpen={() => setViewService(s)} onEdit={() => handleEdit(s)} onToggle={() => toggleVisibility(s)} onRemove={() => handleDelete(s._id)} />
+              {activeTab === "services" && groupBySubcategory(shownServices).map(group => (
+                <Fragment key={group.key}>
+                  <SubcategoryHeading group={group} className="col-span-full pt-2" />
+                  {group.items.map(s => (
+                    <MyServiceCard key={s._id} s={s} categoryName={categoryName} leadBased={leadBased} canEdit={!isSewakUser} busy={togglingId === s._id}
+                      onOpen={() => setViewService(s)} onEdit={() => handleEdit(s)} onToggle={() => toggleVisibility(s)} onRemove={() => handleDelete(s._id)} />
+                  ))}
+                </Fragment>
               ))}
               {activeTab === "combos" && combos.length === 0 && (
                 <EmptyCard icon={Gift} title="No combos yet" text={isSewakUser ? "RozSewa has not made a combo for your category yet." : "Put two or more services together at a lower price. Customers often book more this way."} />
@@ -1339,7 +1346,10 @@ const ProviderServices = () => {
                       <CheckCircle2 className="mx-auto h-8 w-8 text-emerald-500/60 mb-2" />
                       <p className="text-sm font-semibold text-muted-foreground">You already offer every service in {categoryName}.</p>
                     </div>
-                  ) : sewakAddable.map(c => {
+                  ) : groupBySubcategory(sewakAddable).map(group => (
+                    <div key={group.key} className="space-y-2">
+                      <SubcategoryHeading group={group} className="pt-2" />
+                      {group.items.map(c => {
                     const picked = sewakPicks.includes(c.name);
                     return (
                       <button key={c._id || c.name} type="button" onClick={() => toggleSewakPick(c.name)} data-sewak-add-option
@@ -1356,7 +1366,9 @@ const ProviderServices = () => {
                         </span>
                       </button>
                     );
-                  })}
+                      })}
+                    </div>
+                  ))}
                 </div>
                 {sewakAddable.length > 0 && (
                   <div className="border-t border-border p-4 shrink-0">

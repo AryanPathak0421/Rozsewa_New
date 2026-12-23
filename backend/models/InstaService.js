@@ -80,6 +80,11 @@ const instaServiceSchema = new mongoose.Schema({
 
 instaServiceSchema.index({ isActive: 1, name: 1 });
 
+/** For this category, or (with none set) for every category. */
+instaServiceSchema.methods.fitsCategory = function (category) {
+    return !this.categoryId || String(this.categoryId) === String(category?._id || category || '');
+};
+
 /** True when this service is offered in the given city. */
 instaServiceSchema.methods.servesCity = function (city) {
     if (!this.cities || this.cities.length === 0) return true;

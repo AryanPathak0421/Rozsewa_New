@@ -12,6 +12,7 @@ const CommissionService = require('../services/CommissionService');
 const CommissionSlab = require('../models/CommissionSlab');
 const CategorySlabStrategy = require('../services/strategies/CategorySlabStrategy');
 const GlobalFallbackStrategy = require('../services/strategies/GlobalFallbackStrategy');
+const { plansFor, planRate, reducedOffer } = require('../utils/partnerPlans');
 const mongoose = require('mongoose');
 const SubscriptionPlan = require('../models/SubscriptionPlan');
 const { Wallet, Transaction } = require('../models/Wallet');
@@ -375,11 +376,13 @@ const buildCommissionPreview = async (provider, amount) => {
     // Active subscription plan benefits
     let subscriptionBenefits = [];
     let planId = null;
+    let activePlan = null;
     if (provider.isSubscribed) {
         const activeSub = await ProviderSubscription.findOne({ provider: provider._id, status: 'active' }).populate('subscription');
         if (activeSub && activeSub.subscription) {
             subscriptionBenefits = activeSub.subscription.features || [];
             planId = activeSub.subscription._id;
+            activePlan = activeSub.subscription;
         }
     }
 
@@ -404,7 +407,17 @@ const buildCommissionPreview = async (provider, amount) => {
     const categoryMatch = (categoryId && await new CategorySlabStrategy().evaluate(amount, provider, category))
         || await new GlobalFallbackStrategy().evaluate(amount, provider, category);
 
+    // Commission is a partner's per-job cost. A lead-based partner pays to
+    // unlock leads instead, and a Sewak works at RozSewa's fixed rate.
+    const paysPerJob = role !== 'sewak' && category?.businessModel !== 'lead';
+    // What a plan would really save: billing puts a special rate before any
+    // plan, and a member already has theirs.
+    const reduced = paysPerJob && !provider.isSubscribed && !provider.commissionOverride?.enabled
+        ? reducedOffer(await plansFor(provider), categoryMatch.rate) : null;
+
     return {
+        paysPerJob,
+        reducedOffer: reduced,
         currentRule: calculation.ruleApplied,
         appliedSource: calculation.source, // 'FREE_TRIAL', 'WAIVER', 'PROVIDER_OVERRIDE', 'SUBSCRIPTION', 'CATEGORY_SLAB', 'GLOBAL_DEFAULT'
         currentCommissionPercentage: calculation.commissionRate,
@@ -415,9 +428,9 @@ const buildCommissionPreview = async (provider, amount) => {
         sampleBookingAmount: amount,
         activeSubscription: provider.isSubscribed ? {
             planId: planId,
-            planName: provider.planType || 'Elite Pro',
+            planName: activePlan?.name || provider.planType || 'Elite Pro',
             expiry: provider.subscriptionExpiry,
-            rate: provider.subscriptionRate,
+            rate: planRate(activePlan) ?? provider.subscriptionRate,
             daysRemaining,
             benefits: subscriptionBenefits
         } : null,

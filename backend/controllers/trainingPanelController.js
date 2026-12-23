@@ -822,6 +822,7 @@ const reopenTraining = async (req, res) => {
 // @desc    My own training status — what is blocking me
 // @route   GET /api/kit-store/training-status
 // @access  Private (Sewak)
+const { trainerFor } = require('../utils/sewakTrainer');
 const getMyTrainingStatus = async (req, res) => {
     try {
         const provider = await Provider.findById(req.user._id).lean();
@@ -830,10 +831,16 @@ const getMyTrainingStatus = async (req, res) => {
             return res.json({ applicable: false });
         }
 
-        const record = await TrainingRecord.findOne({ sewakId: provider._id }).lean();
+        const [record, trainer, bookedSkillSessions] = await Promise.all([
+            TrainingRecord.findOne({ sewakId: provider._id }).lean(),
+            trainerFor(provider),
+            require('../models/SkillSession').distinct('serviceName', { sewakId: provider._id, status: { $in: ['pending', 'scheduled'] } })
+        ]);
         if (!record) {
             const preGate = await checkSkillSessionGate(provider);
             return res.json({
+                trainer,
+                bookedSkillSessions,
                 applicable: true,
                 status: provider.kycVerified ? 'pending' : 'awaiting_kyc',
                 missingItems: [],
@@ -850,6 +857,8 @@ const getMyTrainingStatus = async (req, res) => {
         const skillGate = await checkSkillSessionGate(provider);
 
         res.json({
+            trainer,
+            bookedSkillSessions,
             applicable: true,
             status: record.status,
             holdReason: record.holdReason,

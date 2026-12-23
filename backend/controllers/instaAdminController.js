@@ -123,10 +123,19 @@ const validateServicePayload = (body) => {
     };
 };
 
+/** The category's name always comes from the category itself. */
+const withCategory = async (fields) => {
+    if (!fields.categoryId) return { ...fields, categoryId: null, categoryName: '' };
+    const valid = /^[a-f\d]{24}$/i.test(String(fields.categoryId));
+    const category = valid ? await require('../models/Category').findById(fields.categoryId).select('name').lean() : null;
+    if (!category) throw new Error('Choose a category from the list.');
+    return { ...fields, categoryId: category._id, categoryName: category.name };
+};
+
 // @route   POST /api/admin/insta/services
 const createService = async (req, res) => {
     try {
-        const fields = validateServicePayload(req.body);
+        const fields = await withCategory(validateServicePayload(req.body));
         const service = await InstaService.create({ ...fields, createdBy: req.user._id });
         await logAction(req, 'INSTA_SERVICE_CREATED', service._id, service.name, {
             pricingType: service.pricingType, sewakRate: service.sewakRate,
@@ -144,7 +153,7 @@ const updateService = async (req, res) => {
         const service = await InstaService.findById(req.params.id);
         if (!service) return res.status(404).json({ message: 'Service not found.' });
 
-        const fields = validateServicePayload({ ...service.toObject(), ...req.body });
+        const fields = await withCategory(validateServicePayload({ ...service.toObject(), ...req.body }));
         Object.assign(service, fields);
         await service.save();
 

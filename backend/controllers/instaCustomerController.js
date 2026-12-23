@@ -98,6 +98,7 @@ const getServices = async (req, res) => {
                 name: s.name,
                 description: s.description,
                 icon: s.icon,
+                categoryId: s.categoryId || null,
                 categoryName: s.categoryName,
                 pricingType: s.pricingType,
                 unitLabel: Pricing.UNIT_LABELS[s.pricingType],

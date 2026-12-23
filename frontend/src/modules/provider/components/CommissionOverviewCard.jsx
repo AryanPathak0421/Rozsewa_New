@@ -22,7 +22,8 @@ const prettyRange = (range) => {
 };
 
 const CommissionOverviewCard = ({ preview }) => {
-  if (!preview) return null;
+  // A Sewak or a lead-based partner pays no commission per job of their own.
+  if (!preview || preview.paysPerJob === false) return null;
 
   const source = preview.appliedSource;
   const sub = preview.activeSubscription;
@@ -66,11 +67,13 @@ const CommissionOverviewCard = ({ preview }) => {
           { label: "Applies to bookings", value: prettyRange(preview.categoryCommission?.activeSlabRange) },
         ];
 
+  // A lower rate is promised only when a plan on sale really gives one.
+  const offer = preview.reducedOffer;
   const cta = isMember
     ? { to: "/provider/subscriptions", text: "Manage plan" }
-    : isTrial
-      ? { to: "/provider/subscriptions", text: "Upgrade early" }
-      : { to: "/provider/subscriptions", text: "Get a lower rate" };
+    : offer
+      ? { to: "/provider/subscriptions", text: `Get ${offer.toRate}% with ${offer.name}` }
+      : null;
 
   return (
     <section className="text-left" data-commission-overview>
@@ -126,13 +129,15 @@ const CommissionOverviewCard = ({ preview }) => {
           {stats.map((s) => <Stat key={s.label} label={s.label} value={s.value} />)}
         </div>
 
-        <Link
-          to={cta.to}
-          className="mt-4 flex items-center justify-between border-t border-border px-5 py-3 text-xs font-semibold text-primary transition-colors hover:bg-muted/50"
-        >
-          {cta.text}
-          <ArrowRight className="h-4 w-4" />
-        </Link>
+        {cta ? (
+          <Link
+            to={cta.to}
+            className="mt-4 flex items-center justify-between border-t border-border px-5 py-3 text-xs font-semibold text-primary transition-colors hover:bg-muted/50"
+          >
+            {cta.text}
+            <ArrowRight className="h-4 w-4" />
+          </Link>
+        ) : <div className="h-5" />}
       </div>
     </section>
   );

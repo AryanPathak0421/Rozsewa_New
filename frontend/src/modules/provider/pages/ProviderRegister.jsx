@@ -19,6 +19,8 @@ import useSelfieCamera from "@/hooks/useSelfieCamera";
 import { validateEmail, sanitizeEmail } from "@/lib/emailValidation";
 import { validatePhone, sanitizePhone } from "@/lib/phoneValidation";
 import { validateName, sanitizeName, sanitizeNameOnChange } from "@/lib/nameValidation";
+import SubcategoryHeading from "../components/SubcategoryHeading";
+import { groupBySubcategory } from "@/lib/groupBySubcategory";
 import { ACCOUNT_TYPES, partnerModelsFor, isModelFor, categoryFitsModel } from "../data/partnerModels";
 
 
@@ -1091,7 +1093,10 @@ const ProviderRegister = () => {
                 </div>
 
                 <div className="grid grid-cols-1 gap-3 max-h-[400px] overflow-y-auto pr-2 custom-scrollbar">
-                  {partnerVisibleServices.map(s => (
+                  {groupBySubcategory(partnerVisibleServices).map(group => (
+                    <div key={group.key} className="grid grid-cols-1 gap-3">
+                    <SubcategoryHeading group={group} className="pt-1" />
+                    {group.items.map(s => (
                     <button
                       key={s.name}
                       onClick={() => toggleSubService(s.name)}
@@ -1117,6 +1122,8 @@ const ProviderRegister = () => {
                         {formData.subServices.includes(s.name) ? <CheckCircle className="h-5 w-5" /> : <div className="h-1.5 w-1.5 rounded-full bg-slate-200" />}
                       </div>
                     </button>
+                    ))}
+                    </div>
                   ))}
                   {partnerVisibleServices.length === 0 && (
                     <div className="py-20 text-center space-y-4">

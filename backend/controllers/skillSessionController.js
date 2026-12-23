@@ -106,12 +106,17 @@ const getEligibility = async (req, res) => {
         // Only what the skill matrix reads off each session, and capped: this
         // builds a row per service, not a list of every session ever held.
         const sessions = await SkillSession.find({ sewakId: provider._id })
-            .select('serviceKey serviceName status mode scheduledDate isReSession createdAt')
+            .select('serviceKey serviceName status mode durationMinutes scheduledDate isReSession createdAt')
             .sort({ createdAt: -1 })
             .limit(1000)
             .lean();
 
-        const rows = (provider.subServices || []).map(name => {
+        // Nothing picked yet: the whole category is what they offer (as on the
+        // Services page), so its sessions are listed instead of "none needed".
+        const offered = provider.subServices?.length ? provider.subServices : catalog
+            .filter(s => (!s.visibleTo || s.visibleTo === 'both' || s.visibleTo === provider.providerCategory) && Number(s.basePrice) > 0)
+            .map(s => s.name);
+        const rows = offered.map(name => {
             const key = normalizeKey(name);
             const entry = catalog.find(s => normalizeKey(s.name) === key);
 
@@ -150,6 +155,19 @@ const getEligibility = async (req, res) => {
                 sessionId: latest?._id || null
             };
         });
+
+        // A booked session is always shown, also when its service was since
+        // dropped from the list or no longer needs training.
+        const shown = new Set(rows.map(r => String(r.sessionId || '')));
+        for (const s of sessions) {
+            if (!ACTIVE_STATUSES.includes(s.status) || shown.has(String(s._id))) continue;
+            const row = {
+                serviceName: s.serviceName, required: true, mode: s.mode || 'offline',
+                durationMinutes: Number(s.durationMinutes) || 60, sessionStatus: s.status, sessionId: s._id
+            };
+            const at = rows.findIndex(r => normalizeKey(r.serviceName) === s.serviceKey);
+            if (at >= 0) rows[at] = row; else rows.push(row);
+        }
 
         res.json(rows);
     } catch (error) {

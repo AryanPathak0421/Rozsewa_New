@@ -3344,6 +3344,8 @@ const createSubscriptionPlan = async (req, res) => {
         if (data.category === "" || data.category === "undefined") {
             data.category = null;
         }
+        // One rate per plan: the older field must not keep showing another one.
+        if (data.commissionRate !== undefined) data.offeredCommissionRate = data.commissionRate;
         const plan = await SubscriptionPlan.create(data);
         res.status(201).json(plan);
     } catch (error) {
@@ -3361,6 +3363,7 @@ const updateSubscriptionPlan = async (req, res) => {
         if (data.category === "" || data.category === "undefined") {
             data.category = null;
         }
+        if (data.commissionRate !== undefined) data.offeredCommissionRate = data.commissionRate;
         const plan = await SubscriptionPlan.findByIdAndUpdate(req.params.id, data, { new: true });
         if (!plan) return res.status(404).json({ message: 'Plan not found' });
         res.json(plan);

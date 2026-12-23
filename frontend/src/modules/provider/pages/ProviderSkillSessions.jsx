@@ -509,6 +509,11 @@ const SessionCard = ({ row, session, onCancel }) => {
           {prettyDate(session.scheduledDate)} at {prettyTime(session.scheduledTime)}
         </Detail>
         <Detail icon={User} label="Trainer">{session.trainerId?.name || "To be announced"}</Detail>
+        {session.trainerId?.mobile && (
+          <Detail icon={Phone} label="Trainer's phone">
+            <a href={`tel:${session.trainerId.mobile}`} className="text-blue-600 font-bold">{session.trainerId.mobile}</a>
+          </Detail>
+        )}
 
         {!online && session.centerId && (
           <>

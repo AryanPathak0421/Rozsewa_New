@@ -236,7 +236,7 @@ const AdminSubscriptions = () => {
                     ) : (
                       <>
                         <p className="text-[10px] font-black text-slate-400 uppercase tracking-tighter">Commission</p>
-                        <p className="text-lg font-black text-emerald-600">{plan.offeredCommissionRate}%</p>
+                        <p className="text-lg font-black text-emerald-600">{(plan.commissionRate ?? plan.offeredCommissionRate ?? null) === null ? "Not set" : `${plan.commissionRate ?? plan.offeredCommissionRate}%`}</p>
                       </>
                     )}
                   </div>

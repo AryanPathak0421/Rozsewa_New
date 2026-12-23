@@ -26,6 +26,8 @@ const { getProviderCommissionPreview } = require('../controllers/v2CommissionCon
 ProviderSubscription.findOne = () => { const p = Promise.resolve(null); p.populate = async () => null; p.session = () => p; return p; };
 ProviderSubscription.find = () => { const p = Promise.resolve([]); p.populate = async () => []; p.session = () => p; return p; };
 ProviderSubscription.updateMany = async () => ({});
+// No plan on sale.
+require('../models/SubscriptionPlan').find = () => ({ sort: async () => [] });
 const CAT = new mongoose.Types.ObjectId();
 const PID = new mongoose.Types.ObjectId();
 

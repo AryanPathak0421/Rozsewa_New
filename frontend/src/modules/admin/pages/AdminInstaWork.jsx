@@ -34,6 +34,7 @@ const emptyService = {
   name: "",
   description: "",
   icon: "Zap",
+  categoryId: "",
   pricingType: "per_hour",
   sewakRate: "",
   minRate: "",
@@ -83,6 +84,7 @@ const AdminInstaWork = () => {
   const [showModal, setShowModal] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [form, setForm] = useState(emptyService);
+  const [categories, setCategories] = useState([]);
 
   useEffect(() => setTitle("Insta Work"), [setTitle]);
 
@@ -126,6 +128,7 @@ const AdminInstaWork = () => {
 
   useEffect(() => {
     load();
+    API.get("/provider/categories").then(({ data }) => setCategories(Array.isArray(data) ? data : [])).catch(() => {});
   }, [load]);
 
   useEffect(() => {
@@ -148,6 +151,7 @@ const AdminInstaWork = () => {
       name: svc.name,
       description: svc.description || "",
       icon: svc.icon || "Zap",
+      categoryId: svc.categoryId || "",
       pricingType: svc.pricingType,
       sewakRate: String(svc.sewakRate ?? ""),
       minRate: String(svc.minRate ?? ""),
@@ -385,6 +389,9 @@ const AdminInstaWork = () => {
                       <td className="px-6 py-4">
                         <p className="font-bold text-gray-900">{s.name}</p>
                         <p className="mt-0.5 text-xs text-gray-400">{s.description}</p>
+                        <p className={`mt-0.5 text-xs font-semibold ${!s.categoryId && s.availableFor?.includes("sewak") ? "text-amber-700" : "text-gray-600"}`}>
+                          {s.categoryId ? s.categoryName || "Category set" : s.availableFor?.includes("sewak") ? "Every category: all Sewaks see this" : "Every category"}
+                        </p>
                       </td>
                       <td className="px-6 py-4 text-xs font-black uppercase text-gray-600">
                         {PRICING_LABELS[s.pricingType]}
@@ -733,6 +740,15 @@ const AdminInstaWork = () => {
                   </select>
                 </Field>
               </div>
+
+              <Field label="Category" hint="Only Sewaks of this category see the service. With none, every Sewak does.">
+                <select value={form.categoryId} onChange={(e) => setForm({ ...form, categoryId: e.target.value })} className={inputCls} data-insta-category>
+                  <option value="">Every category</option>
+                  {/* A category switched off since still shows as chosen. */}
+                  {form.categoryId && !categories.some((c) => c._id === form.categoryId) && <option value={form.categoryId}>Current category</option>}
+                  {categories.map((c) => <option key={c._id} value={c._id}>{c.name}</option>)}
+                </select>
+              </Field>
 
               <Field label="Description">
                 <input

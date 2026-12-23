@@ -230,7 +230,7 @@ const ProviderSubscriptions = () => {
     const plan =
       plans.find(
         (p) =>
-          (p.commissionRate || p.offeredCommissionRate) === activePlan.rate,
+          String(p._id) === String(activePlan.planId),
       ) || plans[0];
     if (!plan) return;
 
@@ -342,10 +342,11 @@ const ProviderSubscriptions = () => {
                               /{plan.duration} Days
                             </span>
                           </div>
-                          <div className="text-xs font-semibold text-blue-600">
-                            Commission drops to{" "}
-                            {plan.commissionRate || plan.offeredCommissionRate}%
-                          </div>
+                          {(plan.commissionRate ?? plan.offeredCommissionRate ?? null) !== null && (
+                            <div className="text-xs font-semibold text-blue-600">
+                              Commission {plan.commissionRate ?? plan.offeredCommissionRate}%
+                            </div>
+                          )}
                         </div>
 
                         {plan.features && plan.features.length > 0 && (

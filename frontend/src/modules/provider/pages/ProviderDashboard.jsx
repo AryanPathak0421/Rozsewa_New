@@ -1,9 +1,12 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import ProviderTopNav from "@/modules/provider/components/ProviderTopNav";
 import DocumentStatusCard from "@/modules/provider/components/DocumentStatusCard";
 import ProviderBottomNav from "@/modules/provider/components/ProviderBottomNav";
 import EarningsWidget from "@/modules/provider/components/EarningsWidget";
 import RecentBookingsList from "@/modules/provider/components/RecentBookingsList";
+import TrainerCard from "@/modules/provider/components/TrainerCard";
+import SubcategoryHeading from "@/modules/provider/components/SubcategoryHeading";
+import { groupBySubcategory } from "@/lib/groupBySubcategory";
 import CommissionOverviewCard from "@/modules/provider/components/CommissionOverviewCard";
 import useProviderAutoLocation from "@/hooks/useProviderAutoLocation";
 import LeadsHomeSection from "@/modules/provider/components/LeadsHomeSection";
@@ -44,22 +47,20 @@ const ProviderDashboard = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [isSyncingLocation, setIsSyncingLocation] = useState(false);
   const [supportNum, setSupportNum] = useState("91XXXXXXXXXX");
-  const [plans, setPlans] = useState([]);
   const [trainingStatus, setTrainingStatus] = useState(null);
   const [trainingStatusLoading, setTrainingStatusLoading] = useState(true);
   // A Sewak waiting to go live needs a starter kit; their latest kit order
   // (or none) decides what the activation screen offers.
   const [latestKitOrder, setLatestKitOrder] = useState(undefined);
   const [catalogServices, setCatalogServices] = useState([]);
-  const [loadingCatalog, setLoadingCatalog] = useState(false);
   const [selectedServices, setSelectedServices] = useState([]);
   const [savingServices, setSavingServices] = useState(false);
   const isSubscribed = user?.isSubscribed || false;
   const [commissionPreview, setCommissionPreview] = useState(null);
   const [commissionFailed, setCommissionFailed] = useState(false);
-  // The cheapest plan admin has on sale; with none, no plan is advertised.
-  const homePlan = [...plans].filter(p => p.isActive !== false && Number(p.price) > 0).sort((a, b) => a.price - b.price)[0];
-  const homePlanRate = homePlan?.offeredCommissionRate ?? homePlan?.commissionRate;
+  // The cheapest plan that really lowers this partner's commission, worked out
+  // by the server with the rates billing uses; null when there is none.
+  const homePlan = commissionPreview?.reducedOffer || null;
   const [estimateAmount, setEstimateAmount] = useState("1000");
   const [estimation, setEstimation] = useState(null);
 
@@ -74,20 +75,24 @@ const ProviderDashboard = () => {
     }
   };
 
-  const needsServiceSelection = user?.providerCategory === 'sewak' && user?.kycVerified && (!user?.subServices || user.subServices.length === 0);
+  // A category with no services yet has nothing to pick: the Sewak goes on to
+  // their trainer and training instead of being held on an empty list.
+  const [catalogState, setCatalogState] = useState("loading"); // loading | ready | empty | failed
+  const hasNotPicked = user?.providerCategory === 'sewak' && user?.kycVerified && (!user?.subServices || user.subServices.length === 0);
+  const needsServiceSelection = hasNotPicked && catalogState !== "empty";
 
-  useEffect(() => {
-    if (!needsServiceSelection || !user?.vendorType) return;
-    setLoadingCatalog(true);
-    API.get("/provider/categories")
+  const loadCatalog = useCallback(() => {
+    setCatalogState("loading");
+    // This Sewak's own category, with only the services Sewaks can take.
+    API.get("/services")
       .then(({ data }) => {
-        const cat = (data || []).find(c => c._id === user.vendorType);
-        const sewakVisible = (cat?.services || []).filter(s => !s.visibleTo || s.visibleTo === 'both' || s.visibleTo === 'sewak');
-        setCatalogServices(sewakVisible);
+        const list = data?.categoryServices || [];
+        setCatalogServices(list);
+        setCatalogState(list.length ? "ready" : "empty");
       })
-      .catch(() => setCatalogServices([]))
-      .finally(() => setLoadingCatalog(false));
-  }, [needsServiceSelection, user?.vendorType]);
+      .catch(() => setCatalogState("failed"));
+  }, []);
+  useEffect(() => { if (hasNotPicked) loadCatalog(); }, [hasNotPicked, loadCatalog]);
 
   const toggleServiceSelection = (name) => {
     setSelectedServices(prev => prev.includes(name) ? prev.filter(n => n !== name) : [...prev, name]);
@@ -131,13 +136,6 @@ const ProviderDashboard = () => {
   }, []);
   
 
-  const fetchPlans = async () => {
-    try {
-      const { data } = await API.get("/provider/subscription-plans");
-      setPlans(Array.isArray(data) ? data : []);
-    } catch (err) { }
-  };
-
   useEffect(() => {
     const fetchConfig = async () => {
       try {
@@ -154,16 +152,6 @@ const ProviderDashboard = () => {
       }
     };
 
-    const fetchTrainingStatus = async () => {
-      try {
-        const { data } = await API.get("/kit-store/training-status");
-        if (data?.applicable) setTrainingStatus(data);
-      } catch (err) {
-      } finally {
-        setTrainingStatusLoading(false);
-      }
-    };
-
     const fetchLatestKitOrder = async () => {
       if (user?.providerCategory !== 'sewak') return;
       try {
@@ -176,12 +164,21 @@ const ProviderDashboard = () => {
     };
 
     fetchConfig();
-    fetchPlans();
-    fetchTrainingStatus();
     fetchLatestKitOrder();
     loadRazorpay();
     fetchCommissionPreview();
   }, []);
+
+  // Which skill sessions are needed follows from the services picked, so this
+  // is read again after picking: read once, "Book Skill Session" never came.
+  const skillToBook = (trainingStatus?.pendingSkillSessions || []).filter(n => !(trainingStatus.bookedSkillSessions || []).includes(n));
+  const pickedServices = (user?.subServices || []).join("|");
+  useEffect(() => {
+    API.get("/kit-store/training-status")
+      .then(({ data }) => { if (data?.applicable) setTrainingStatus(data); })
+      .catch(() => {})
+      .finally(() => setTrainingStatusLoading(false));
+  }, [pickedServices, user?.kycVerified]);
 
   const handleUpgrade = () => {
     window.location.href = "/provider/subscriptions";
@@ -489,13 +486,19 @@ const ProviderDashboard = () => {
             Your KYC is approved. Pick the services you'll offer to get started — some may require a quick Skill Session before they go live.
           </p>
 
-          {loadingCatalog ? (
+          {catalogState === "loading" ? (
             <div className="flex justify-center py-10"><Loader2 className="h-8 w-8 animate-spin text-blue-500" /></div>
-          ) : catalogServices.length === 0 ? (
-            <p className="text-center text-xs text-slate-400 py-10">No services configured for your category yet. Please contact support.</p>
+          ) : catalogState === "failed" ? (
+            <div className="space-y-3 py-8 text-center">
+              <p className="text-[13.5px] text-slate-500 dark:text-slate-400">The services could not be loaded.</p>
+              <button type="button" onClick={loadCatalog} className="h-11 rounded-xl border border-slate-200 px-5 text-[14px] font-semibold text-slate-900 dark:border-white/15 dark:text-white">Try again</button>
+            </div>
           ) : (
             <div className="space-y-2 max-h-[360px] overflow-y-auto pr-1 mb-6">
-              {catalogServices.map(s => (
+              {groupBySubcategory(catalogServices).map(group => (
+                <div key={group.key} className="space-y-2">
+                <SubcategoryHeading group={group} className="pt-2" />
+                {group.items.map(s => (
                 <button
                   key={s._id || s.name}
                   type="button"
@@ -520,6 +523,8 @@ const ProviderDashboard = () => {
                     {selectedServices.includes(s.name) && <CheckCircle className="h-3.5 w-3.5 text-white" />}
                   </span>
                 </button>
+                ))}
+                </div>
               ))}
             </div>
           )}
@@ -578,6 +583,8 @@ const ProviderDashboard = () => {
             </div>
           </div>
 
+          {!trainingStatusLoading && trainingStatus && <TrainerCard trainer={trainingStatus.trainer} />}
+
           <div className="grid grid-cols-1 gap-3 w-full">
             <div className="bg-muted p-4 rounded-2xl flex items-center gap-4 text-left">
               <div className="h-10 w-10 bg-background rounded-xl flex items-center justify-center shrink-0"><CheckCircle className="h-5 w-5 text-emerald-600" /></div>
@@ -595,7 +602,7 @@ const ProviderDashboard = () => {
             {!trainingStatusLoading && trainingStatus?.pendingSkillSessions?.length > 0 && (
               <div className="bg-muted p-4 rounded-2xl flex items-center gap-4 text-left">
                 <div className="h-10 w-10 bg-background rounded-xl flex items-center justify-center shrink-0"><Lock className="h-5 w-5 text-amber-600" /></div>
-                <div><p className="text-xs font-semibold">Skill Session</p><p className="text-[11px] text-muted-foreground">Pending for: {trainingStatus.pendingSkillSessions.join(", ")}</p></div>
+                <div><p className="text-xs font-semibold">Skill Session</p><p className="text-[11px] text-muted-foreground">{skillToBook.length ? `Pending for: ${skillToBook.join(", ")}` : `Booked for: ${trainingStatus.pendingSkillSessions.join(", ")}`}</p></div>
               </div>
             )}
             {!trainingStatusLoading && trainingStatus?.missingItems?.length > 0 && (
@@ -645,7 +652,7 @@ const ProviderDashboard = () => {
           <div className="grid grid-cols-1 gap-3 w-full">
             {trainingStatus?.pendingSkillSessions?.length > 0 && (
               <Link to="/provider/skill-sessions" className="w-full py-4 bg-sky-600 hover:bg-sky-700 text-white rounded-xl font-semibold text-[14.5px] shadow-xl transition-colors">
-                Book Skill Session
+                {skillToBook.length ? "Book Skill Session" : "View Skill Sessions"}
               </Link>
             )}
             {trainingStatus?.missingItems?.length > 0 && !latestKitOrder ? (
@@ -899,7 +906,7 @@ const ProviderDashboard = () => {
         </section>
 
         {/* Commission Status / Partner Program Card */}
-        {!commissionPreview && commissionFailed && (
+        {!commissionPreview && commissionFailed && user?.providerCategory !== "sewak" && (
           <div className="flex items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-4 dark:border-white/10 dark:bg-white/[0.04]">
             <p className="text-[13.5px] text-slate-600 dark:text-slate-300">Your commission could not be loaded.</p>
             <button type="button" onClick={fetchCommissionPreview} className="h-10 shrink-0 rounded-xl border border-slate-200 px-3.5 text-[13.5px] font-semibold dark:border-white/15">Try again</button>
@@ -928,12 +935,10 @@ const ProviderDashboard = () => {
                         <span className="text-[10.5px] font-semibold text-amber-200">Registration Hub</span>
                       </div>
                       <h2 className="text-base md:text-2xl font-semibold leading-tight">
-                        {homePlanRate === undefined || homePlanRate === null
-                          ? homePlan.name
-                          : <>Reduce Commission to <span className="text-amber-400">{homePlan.offeredCommissionType === "fixed" ? `₹${homePlanRate}` : `${homePlanRate}%`}</span></>}
+                        Reduce Commission to <span className="text-amber-400">{homePlan.toRate}%</span>
                       </h2>
-                      <p className="text-[11px] md:text-xs font-bold text-blue-100/70 hidden sm:block">
-                        Keep more earnings on every booking.
+                      <p className="text-[12.5px] text-blue-100" data-reduced-from>
+                        {homePlan.name}: {homePlan.toRate}% instead of {homePlan.fromRate}% on each job
                       </p>
                     </div>
                   </div>
@@ -960,7 +965,8 @@ const ProviderDashboard = () => {
 
         {/* Onboarding training status — shown until the profile goes live */}
         {trainingStatus && !trainingStatus.isLive && (
-          <section>
+          <section className="space-y-3">
+            {user?.kycVerified && <TrainerCard trainer={trainingStatus.trainer} />}
             <Link
               to={trainingStatus.missingItems?.length > 0 ? "/provider/kit-store" : "/provider"}
               className={`block rounded-2xl border p-6 transition-all ${

@@ -18,7 +18,8 @@ const check = (l, f) => { f(); passed += 1; console.log(`  ok  ${l}`); };
 check('the latest kit order (cancelled ones ignored) is loaded for a Sewak', () => {
     assert.ok(/API\.get\("\/kit-store\/orders", \{ params: \{ limit: 5 \} \}\)/.test(dash));
     assert.ok(/\.find\(o => o\.status !== 'cancelled'\) \|\| null\)/.test(dash));
-    assert.ok(/fetchTrainingStatus\(\);\s*fetchLatestKitOrder\(\);/.test(dash));
+    assert.ok(/^\s*fetchLatestKitOrder\(\);/m.test(dash));
+    assert.ok(/API\.get\("\/kit-store\/training-status"\)/.test(dash));
 });
 check('activation screen: Starter Kit step shown from the start, with the order state', () => {
     assert.ok(/!\(trainingStatus\?\.missingItems\?\.length > 0\) && latestKitOrder !== undefined && \(/.test(dash));

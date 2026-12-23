@@ -112,14 +112,16 @@ const getInstaProfile = async (req, res) => {
         const category = provider.providerCategory === 'sewak' ? 'sewak' : 'partner';
         const config = await InstaConfig.getConfig();
 
-        const services = await InstaService.find({
-            isActive: true,
-            availableFor: category
-        }).sort({ name: 1 }).lean();
-
         const selected = new Map(
             (provider.instaWork?.services || []).map(s => [String(s.serviceId), s])
         );
+
+        // A Sewak works in one category. One picked earlier from another
+        // category stays listed, so it can be seen and unticked.
+        const services = (await InstaService.find({
+            isActive: true,
+            availableFor: category
+        }).sort({ name: 1 })).filter(s => category !== 'sewak' || s.fitsCategory(provider.vendorType) || selected.has(String(s._id)));
 
         res.json({
             enabled: !!provider.instaWork?.enabled,
@@ -211,6 +213,8 @@ const setInstaServices = async (req, res) => {
             const service = await InstaService.findById(item.serviceId);
             if (!service || !service.isActive) continue;
             if (!service.availableFor.includes(category)) continue;
+            if (category === 'sewak' && !service.fitsCategory(provider.vendorType)
+                && !(provider.instaWork?.services || []).some(s => String(s.serviceId) === String(service._id))) continue;
 
             // The guardrail is enforced here, at the point the worker saves a
             // rate — not at checkout. A Sewak's requested rate is ignored
