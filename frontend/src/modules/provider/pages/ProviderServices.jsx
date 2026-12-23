@@ -2,13 +2,15 @@ import { useState, useEffect, useMemo, useRef } from "react";
 import { useScrollLock } from "@/lib/scrollLock";
 import { useAuth } from "@/context/AuthContext";
 import { motion, AnimatePresence } from "framer-motion";
-import { Plus, Edit3, Trash2, X, Save, Loader2, Gift, Camera, Zap, CheckCircle2, Wrench } from "lucide-react";
+import { Plus, Edit3, Trash2, X, Save, Loader2, Gift, Camera, Zap, CheckCircle2, Wrench, Search } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import ProviderTopNav from "@/modules/provider/components/ProviderTopNav";
 import ProviderBottomNav from "@/modules/provider/components/ProviderBottomNav";
 import { useToast } from "@/components/ui/use-toast";
 import API from "@/lib/api";
 import { useConfirm } from "@/hooks/useConfirm";
+import OwnServices from "@/modules/provider/components/OwnServices";
+import HomeVisitNotice from "@/modules/provider/components/HomeVisitNotice";
 import ServiceVisual from "@/components/ServiceVisual";
 import { EmptyCard, MyComboCard, MyServiceCard, ServiceDetailSheet } from "@/modules/provider/components/MyServiceCards";
 
@@ -262,6 +264,14 @@ const ProviderServices = () => {
   // they enter its price and duration first. It used to be added on the spot
   // at the catalog price, or ₹299, for "1 hour".
   const [comboPending, setComboPending] = useState(null);
+  const [comboSearch, setComboSearch] = useState("");
+  // Every word typed is in the service's name or subcategory.
+  const matchesComboSearch = (s) => {
+    const inText = nameKey(`${s.name} ${s.subcategory || ""}`);
+    return nameKey(comboSearch).split(/\s+/).every(word => inText.includes(word));
+  };
+  const comboChoices = comboCatalog.filter(c => (isSewakUser || c.visibleTo !== "sewak") && matchesComboSearch(c));
+  const comboOwnChoices = services.filter(s => !comboCatalog.some(c => nameKey(c.name) === nameKey(s.name)) && matchesComboSearch(s));
   const addPendingToCombo = async () => {
     const { item, price, duration } = comboPending;
     const p = Number(price);
@@ -473,7 +483,7 @@ const ProviderServices = () => {
   };
 
   const resetForm = () => { setForm({ name: "", customName: "", description: "", price: "", discountPercent: "", duration: "", visible: true, image: "", amenities: [], serviceDetails: [], subcategory: "" }); setShowForm(false); setEditId(null); setNewAmenity(""); setNewServiceDetail(""); clearDraft(); setErrors({}); };
-  const resetComboForm = () => { setComboForm({ name: "", description: "", services: [], price: "", image: "", serviceType: ["home"] }); setComboPending(null); setShowComboForm(false); setEditId(null); clearDraft(); setErrors({}); };
+  const resetComboForm = () => { setComboForm({ name: "", description: "", services: [], price: "", image: "", serviceType: ["home"] }); setComboPending(null); setComboSearch(""); setShowComboForm(false); setEditId(null); clearDraft(); setErrors({}); };
 
   const handleEdit = (s) => {
     const isCustom = !categoryServices.some(cat => cat.name === s.name) && !catalog.some(cat => nameKey(cat.name) === nameKey(s.name));
@@ -716,6 +726,12 @@ const ProviderServices = () => {
                   </div>
                 ))}
               </section>
+            )}
+
+            {!isSewakUser && <HomeVisitNotice services={services} />}
+
+            {activeTab === "services" && !isSewakUser && (
+              <OwnServices leadBased={leadBased} subcategories={subcategories} durations={DURATION_OPTIONS} typeOptions={SERVICE_TYPE_OPTIONS} />
             )}
 
             {/* Hidden ones are still sold inside combos. The switch is only worth
@@ -1166,8 +1182,18 @@ const ProviderServices = () => {
 
                 <div className="text-left">
                   <label className="block text-[12.5px] mb-2 text-muted-foreground">Included Services * (Select Multiple)</label>
+                  <div className="relative mb-2">
+                    <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                    <input type="text" inputMode="search" value={comboSearch} onChange={e => setComboSearch(e.target.value)} data-combo-search
+                      onKeyDown={e => { if (e.key === "Enter") e.preventDefault(); }}
+                      placeholder="Search services" aria-label="Search services"
+                      className="h-11 w-full rounded-xl border border-border bg-background pl-10 pr-10 text-[14px] focus:border-blue-500 focus:outline-none" />
+                    {comboSearch && (
+                      <button type="button" onClick={() => setComboSearch("")} aria-label="Clear search" className="absolute right-1.5 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full text-slate-400 hover:bg-muted"><X className="h-4 w-4" /></button>
+                    )}
+                  </div>
                   <div className="flex flex-wrap gap-2 max-h-56 overflow-y-auto p-4 bg-slate-50 dark:bg-slate-900 rounded-2xl border border-slate-100 dark:border-slate-800 min-h-[100px]">
-                    {comboCatalog.filter(c => isSewakUser || c.visibleTo !== "sewak").map((catSvc, i) => {
+                    {comboChoices.map((catSvc, i) => {
                       const existingSvc = ownedService(catSvc.name);
                       const isSelected = existingSvc && comboForm.services.includes(existingSvc._id);
                       const isAdded = !!existingSvc;
@@ -1203,7 +1229,7 @@ const ProviderServices = () => {
                       );
                     })}
                     {/* Render Custom Services */}
-                    {services.filter(s => !comboCatalog.some(catSvc => nameKey(catSvc.name) === nameKey(s.name))).map((customSvc, i) => {
+                    {comboOwnChoices.map((customSvc, i) => {
                       const isSelected = comboForm.services.includes(customSvc._id);
                       return (
                         <button
@@ -1226,10 +1252,18 @@ const ProviderServices = () => {
                         </button>
                       );
                     })}
+                    {comboSearch.trim() && comboChoices.length === 0 && comboOwnChoices.length === 0 && (
+                      <p className="w-full py-4 text-center text-[13px] text-slate-500" data-combo-no-match>No service matches “{comboSearch.trim()}”.</p>
+                    )}
                     {comboCatalog.length === 0 && services.length === 0 && (
                       <p className="text-[11px] font-bold text-slate-400 text-center w-full py-4">Loading catalog...</p>
                     )}
                   </div>
+                  {comboForm.services.length > 0 && (
+                    <p className="mt-2 text-[12.5px] text-muted-foreground" data-combo-selected>
+                      Selected ({comboForm.services.length}): {comboForm.services.map(id => services.find(s => s._id === id)?.name).filter(Boolean).join(", ")}
+                    </p>
+                  )}
                   {comboPending && (
                     <div className="mt-3 rounded-2xl border border-amber-300 bg-amber-50/60 dark:bg-amber-950/20 p-4 space-y-3">
                       <p className="text-[11px] font-semibold text-foreground">

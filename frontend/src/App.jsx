@@ -122,6 +122,7 @@ import AdminActivityLog from "./modules/admin/pages/AdminActivityLog";
 import AdminProviderSubscriptions from "./modules/admin/pages/AdminProviderSubscriptions";
 import AdminSubscriptions from "./modules/admin/pages/AdminSubscriptions";
 import AdminKYC from "./modules/admin/pages/AdminKYC";
+import AdminServiceRequests from "./modules/admin/pages/AdminServiceRequests";
 import Admin99Card from "./modules/admin/pages/Admin99Card";
 import AdminCommission from "./modules/admin/pages/AdminCommission";
 import AdminWithdrawals from "./modules/admin/pages/AdminWithdrawals";
@@ -345,6 +346,7 @@ const App = () => (
                         <Route path="notifications" element={<AdminNotifications />} />
                         <Route path="activity-log" element={<AdminActivityLog />} />
                         <Route path="kyc" element={<AdminKYC />} />
+                        <Route path="service-requests" element={<AdminServiceRequests />} />
                         <Route path="99cards" element={<Admin99Card />} />
                         <Route path="commission" element={<AdminCommission />} />
                         <Route path="audit-logs" element={<AdminAuditLogs />} />

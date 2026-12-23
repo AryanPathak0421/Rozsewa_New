@@ -521,7 +521,11 @@ const deleteCombo = async (req, res) => {
     }
 };
 
+// Shared with a partner's own-service requests (serviceRequestController).
+const serviceRules = { normalizeKey, categoryCatalogFor, findInCatalog, validImage, servicePriceError, cleanServiceTypes };
+
 module.exports = {
+    serviceRules,
     categoryCatalogFor,
     getMyServices,
     createService,

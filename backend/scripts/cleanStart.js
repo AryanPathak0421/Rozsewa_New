@@ -51,7 +51,7 @@ const DATA = [
     'coinwallets', 'coinlots', 'coinledgers', 'coinredemptions',
     'kitorders', 'kitdues', 'kitstockledgers',
     'notifications', 'notificationlogs', 'broadcasts', 'auditlogs', 'loginlogs',
-    'otps', 'authhandoffs', 'requestlocks'
+    'otps', 'authhandoffs', 'requestlocks', 'servicerequests', 'kycchecks'
 ];
 
 const args = process.argv.slice(2);

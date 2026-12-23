@@ -2807,6 +2807,7 @@ const deleteProvider = async (req, res) => {
         // Clean up services and combos
         await Service.deleteMany({ providerId: req.params.id });
         await Combo.deleteMany({ providerId: req.params.id });
+        await require('../models/ServiceRequest').deleteMany({ providerId: req.params.id });
 
         res.json({ message: 'Provider and associated data removed' });
     } catch (error) {

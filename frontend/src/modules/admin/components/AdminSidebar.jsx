@@ -50,6 +50,7 @@ export const adminSidebarLinks = [
   { path: "/admin/user-feedback", label: "User Feedback", icon: MessageSquareHeart },
   { path: "/admin/support", label: "Support Tickets", icon: HelpCircle },
   { path: "/admin/services", label: "Services Catalog", icon: Briefcase },
+  { path: "/admin/service-requests", label: "Partner Services", icon: Briefcase },
   { path: "/admin/skill-sessions", label: "Skill Sessions", icon: GraduationCap },
   { path: "/admin/training-centers", label: "Training Centers", icon: Building2 },
   { path: "/admin/trainers", label: "Trainers", icon: UserCog },

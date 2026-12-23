@@ -200,6 +200,9 @@ router.post('/banners/upload-video', protect, admin, (req, res, next) => {
 
 // General user feedback from the home page form
 const appFeedbackController = require('../controllers/appFeedbackController');
+const serviceRequestController = require('../controllers/serviceRequestController');
+router.get('/service-requests', protect, admin, serviceRequestController.listServiceRequests);
+router.patch('/service-requests/:id', protect, admin, serviceRequestController.reviewServiceRequest);
 router.get('/app-feedback', protect, admin, appFeedbackController.listAppFeedback);
 router.patch('/app-feedback/:id', protect, admin, appFeedbackController.updateAppFeedbackStatus);
 

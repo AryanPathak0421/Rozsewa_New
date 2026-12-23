@@ -102,6 +102,11 @@ const lean = (value) => ({ select: () => ({ lean: async () => value }), lean: as
         assert.ok(/serviceLocation === 'home' && targetCategory !== 'sewak'\s*\? \{ isHomeVisitAvailable: \{ \$ne: false \} \}/.test(src), 'no-location fallback dispatch');
     });
 
+    await check('a partner selling home services with Home Visit off is told, and can turn it on', async () => {
+        const page = fs.readFileSync(path.join(__dirname, '..', '..', 'frontend', 'src', 'modules', 'provider', 'pages', 'ProviderServices.jsx'), 'utf8');
+        assert.ok(/!isSewakUser && <HomeVisitNotice services=/.test(page));
+    });
+
     console.log(`\n${passed} home visit (partner side) checks passed.`);
     process.exit(0);
 })().catch((e) => { console.error(e); process.exit(1); });
