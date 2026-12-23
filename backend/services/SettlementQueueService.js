@@ -58,6 +58,8 @@ const bookingProjection = () => ({
     providerPayout: { $add: ['$providerPayout', { $ifNull: ['$extrasPayout', 0] }] },
     commissionStatus: { $ifNull: ['$commissionStatus', 'free'] },
     paymentStatus: 1,
+    extras: { $ifNull: ['$extrasPayout', 0] },
+    appliedRate: '$commissionSnapshot.commissionPercentage',
     paymentMode: { $ifNull: ['$paymentMode', 'now'] },
     bookingDate: 1,
     bookingTime: 1,
@@ -165,7 +167,11 @@ const getPage = async ({ page = 1, limit = 25, type } = {}) => {
         bookingTime: r.bookingTime,
         jobV: r.totalAmount,
         com: r.adminCommission,
-        comRate: r.totalAmount > 0 ? ((r.adminCommission / r.totalAmount) * 100).toFixed(1) : '0',
+        // The rate billing applied. Commission over job value came out lower or
+        // higher than any real rate, as travel and extras carry no commission.
+        comRate: Number.isFinite(r.appliedRate) ? r.appliedRate.toFixed(1)
+            : r.totalAmount > 0 ? ((r.adminCommission / r.totalAmount) * 100).toFixed(1) : '0',
+        extras: r.extras || 0,
         pay: r.payout,
         commissionStatus: r.commissionStatus,
         paymentMode: r.paymentMode,

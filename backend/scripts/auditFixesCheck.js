@@ -1562,6 +1562,61 @@ const tests = {
         assert.deepStrictEqual(charged.queueCounts, { charged: 1, free: 1 });
         assert.strictEqual(charged.stats.totalJobValue, 1500, 'the cards describe all work');
         assert.strictEqual(charged.stats.avgCommission, 10, 'over the jobs that were charged');
+    }],
+    F3: ['a commission charged by mistake is given back once, wherever the money sits', async () => {
+        const a = await user('admin'), c = await user();
+        await model('PartnerProgram').deleteMany({});
+        const undo = (id, who = a) => http('POST', `/admin/bookings/${id}/waive-commission`, { token: who.token, body: { reason: 'was a free service' } });
+        const done = async (p, extra = {}, paid = true) => {
+            const id = await book(c, p, await service(p), extra);
+            await patch(p, id, { status: 'confirmed' });
+            if (extra.paymentMode === 'now' && paid) await pay(id, (await get(id)).totalAmount);
+            await patch(p, id, { status: 'on_the_way' });
+            await otpStart(p, id, (await get(id)).startOTP);
+            assert.strictEqual((await finish(p, id)).code, 200);
+            return id;
+        };
+        const used = async (p) => (await model('Provider').findById(p.id).lean()).freeTrial.usedServices;
+
+        // Cash: the dues come down. The special rate made it charge with free jobs used up.
+        const cash = await partner(), one = await done(cash), before = await get(one), owed = (await wallet(cash.id)).balance;
+        assert.ok(before.adminCommission > 0);
+        refused(await undo(one, c), 'a customer');
+        refused(await undo(one, cash), 'the partner');
+        await model('Provider').updateOne({ _id: cash.id }, { $set: { 'freeTrial.usedServices': 2 } });
+        const both = await Promise.all([undo(one), undo(one)]);
+        assert.deepStrictEqual(both.map(r => r.code).sort(), [200, 400], JSON.stringify(both.map(r => r.body)));
+        const after = await get(one);
+        assert.deepStrictEqual([after.adminCommission, after.commissionStatus], [0, 'free_trial']);
+        assert.strictEqual(after.providerPayout, Math.round((before.providerPayout + before.adminCommission) * 100) / 100);
+        assert.strictEqual(after.commissionSnapshot.commissionSource, 'FREE_TRIAL');
+        assert.strictEqual(Math.round(((await wallet(cash.id)).balance - owed) * 100) / 100, before.adminCommission, 'once, though asked twice');
+        assert.strictEqual(await used(cash), 3, 'it was a free service, so it uses one');
+
+        // Paid online: to withdrawable earnings. No free service left, so it is a waiver.
+        const online = await partner(), two = await done(online, { paymentMode: 'now' }), b2 = await get(two), had = (await wallet(online.id)).availableBalance;
+        assert.strictEqual((await undo(two)).code, 200);
+        assert.strictEqual(Math.round(((await wallet(online.id)).availableBalance - had) * 100) / 100, b2.adminCommission);
+        assert.strictEqual((await get(two)).commissionStatus, 'waiver');
+        assert.strictEqual(await used(online), 9);
+
+        // Bill not paid yet: nothing moves now, the full payout comes with the payment.
+        const held = await partner(), three = await done(held, { paymentMode: 'now' }, false), b3 = await get(three);
+        assert.strictEqual(b3.onlinePayoutHeld, true);
+        assert.strictEqual((await undo(three)).code, 200);
+        assert.strictEqual((await wallet(held.id)).availableBalance || 0, 0);
+        await pay(three, b3.totalAmount);
+        await wait(300);
+        assert.strictEqual((await wallet(held.id)).availableBalance, b3.providerPayout + b3.adminCommission);
+
+        // Settlements: it moves to the free list; the rate shown is the one that was applied.
+        const four = await done(await partner());
+        await model('Booking').updateOne({ _id: four }, { $set: { extrasPayout: 1, 'commissionSnapshot.commissionPercentage': 43 } });
+        const list = async (t) => (await http('GET', `/admin/commission?type=${t}&limit=100`, { token: a.token })).body.queue;
+        const row = (await list('charged')).find(r => r._id === four);
+        assert.deepStrictEqual([row.comRate, row.extras], ['43.0', 1]);
+        const free = await list('free');
+        for (const id of [one, two, three]) assert.ok(free.some(r => r._id === id), 'listed as free');
     }]
 };
 

@@ -3,6 +3,7 @@ import { useScrollLock } from "@/lib/scrollLock";
 import { useOutletContext } from "react-router-dom";
 import { Landmark, ArrowRightLeft, CalendarCheck, TrendingUp, IndianRupee, Percent, CreditCard, AlertTriangle, CheckCircle, Clock, XCircle, ShieldAlert, ArrowDownToLine, RefreshCw } from "lucide-react";
 import API from "@/lib/api";
+import { useConfirm } from "@/hooks/useConfirm";
 import { useToast } from "@/components/ui/use-toast";
 
 const STATUS_LABELS = {
@@ -41,6 +42,7 @@ const STATUS_COLORS = {
 const AdminCommission = () => {
     const { setTitle } = useOutletContext();
     const { toast } = useToast();
+    const confirm = useConfirm();
     const [activeTab, setActiveTab] = useState('commission');
     const [stats, setStats] = useState({ platformRevenue: 0, totalJobValue: 0, totalProviderPayout: 0, totalCompleted: 0, pendingPayouts: 0, processedToday: 0, disputedHold: 0, avgCommission: 0 });
     // Free services are not commission, so they have a list of their own.
@@ -115,6 +117,24 @@ const AdminCommission = () => {
             setPendingWithdrawalsCount(Number(res.headers['x-pending-count']) || 0);
         } catch (error) {
             console.error('Failed to fetch withdrawals', error);
+        }
+    };
+
+    const giveBack = async (row) => {
+        const ok = await confirm(`₹${row.com} goes back to ${row.vendor} for booking #${row.bookingId}. If they have a free service left, this uses one. This cannot be undone here.`, { title: 'Give this commission back?', confirmLabel: 'Give back' });
+        if (!ok) return;
+        setProcessing(prev => ({ ...prev, [row._id]: true }));
+        try {
+            const { data } = await API.post(`/admin/bookings/${row._id}/waive-commission`, { reason: 'Free service' });
+            toast({
+                title: 'Commission returned',
+                description: `₹${data.amount} ${data.payoutStillHeld ? 'will be paid to the partner once the customer pays the bill' : "added to the partner's wallet"}.`
+            });
+            fetchData(commissionPage, settlementPage);
+        } catch (error) {
+            toast({ title: 'Not returned', description: error.response?.data?.message || 'Please try again.', variant: 'destructive' });
+        } finally {
+            setProcessing(prev => ({ ...prev, [row._id]: false }));
         }
     };
 
@@ -323,11 +343,22 @@ const AdminCommission = () => {
                                         </td>
                                         <td className="px-4 py-3 text-right">
                                             <span className="text-xs font-bold text-gray-800">₹{row.jobV?.toLocaleString()}</span>
+                                            {row.extras > 0 && <p className="text-[10px] text-gray-400">incl. ₹{row.extras.toLocaleString()} extra charges</p>}
                                         </td>
                                         <td className="px-4 py-3 text-right">
                                             <span className={`text-xs font-black ${row.com > 0 ? 'text-red-600' : 'text-gray-400'}`}>
                                                 {row.com > 0 ? `-₹${row.com.toLocaleString()}` : '₹0'}
                                             </span>
+                                            {row.com > 0 && row.source === 'booking' && (
+                                                <button
+                                                    type="button"
+                                                    disabled={processing[row._id]}
+                                                    onClick={() => giveBack(row)}
+                                                    className="mt-1 block ml-auto text-[11px] font-bold text-emerald-700 hover:underline disabled:opacity-50"
+                                                >
+                                                    {processing[row._id] ? 'Returning...' : 'Give back'}
+                                                </button>
+                                            )}
                                         </td>
                                         <td className="px-4 py-3 text-right">
                                             <span className={`text-xs font-bold ${parseFloat(row.comRate) > 0 ? 'text-orange-600' : 'text-gray-400'}`}>

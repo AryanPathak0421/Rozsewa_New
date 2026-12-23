@@ -306,6 +306,14 @@ const bookingSchema = new mongoose.Schema({
     extrasPayout: { type: Number, default: 0 },
     employeeCommission: { type: Number, default: 0 },
     commissionStatus: { type: String, default: 'free' },
+    // Set when admin gave the commission on this booking back to the partner.
+    commissionWaived: {
+        amount: { type: Number },
+        at: { type: Date },
+        by: { type: mongoose.Schema.Types.ObjectId },
+        reason: { type: String },
+        previousStatus: { type: String }
+    },
     // Set when a partner turned an unlocked lead into this booking. The lead
     // was already paid for, so the booking carries no commission.
     leadId: { type: mongoose.Schema.Types.ObjectId, ref: 'Lead', default: null, index: true },

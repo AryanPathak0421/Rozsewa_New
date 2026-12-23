@@ -126,7 +126,7 @@ const {
 } = require('../controllers/benefitRequestController');
 
 const { getWithdrawals, updateWithdrawalStatus } = require('../controllers/withdrawalController');
-const { getCommissionData, getFinanceData, getEarningsData, getIncentives, updateIncentiveSettings, settleCodBooking, updateGstRate } = require('../controllers/commissionController');
+const { getCommissionData, getFinanceData, getEarningsData, getIncentives, updateIncentiveSettings, settleCodBooking, waiveBookingCommission, updateGstRate } = require('../controllers/commissionController');
 
 const { getEnquiries, updateEnquiryStatus, deleteEnquiry } = require('../controllers/sewakEnquiryController');
 
@@ -327,6 +327,7 @@ router.patch('/withdrawals/:id', protect, admin, updateWithdrawalStatus);
 
 // Commission Management
 router.get('/commission', protect, admin, getCommissionData);
+router.post('/bookings/:id/waive-commission', protect, admin, waiveBookingCommission);
 router.get('/finance', protect, admin, getFinanceData);
 router.post('/finance/gst-rate', protect, admin, updateGstRate);
 router.post('/finance/settle/:id', protect, admin, settleCodBooking);

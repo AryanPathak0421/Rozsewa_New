@@ -320,6 +320,38 @@ const getFinanceData = async (req, res) => {
     }
 };
 
+// @desc    Give the commission on one finished booking back to the partner
+// @route   POST /api/admin/bookings/:id/waive-commission
+// @access  Private (Admin)
+const waiveBookingCommission = async (req, res) => {
+    try {
+        if (!mongoose.isValidObjectId(req.params.id)) return res.status(400).json({ message: 'Invalid booking.' });
+        const reason = String(req.body?.reason || '').trim().slice(0, 300) || 'Free service';
+        const done = await require('../services/CommissionWaiverService').waiveCommission(req.params.id, { by: req.user._id, reason });
+        if (!done) return res.status(400).json({ message: 'There is no commission to give back on this booking.' });
+
+        const ref = `#${String(done.booking._id).slice(-6).toUpperCase()}`;
+        await AuditLog.create({
+            actionType: 'COMMISSION_RETURNED', entityType: 'BOOKING', entityId: done.booking._id,
+            entityName: `Commission returned: ${done.booking.serviceName}`,
+            verifiedBy: req.user._id, verifiedByName: req.user.name || 'Admin', verifiedByRole: req.user.role || 'admin',
+            details: { amount: done.amount, usedFreeService: done.free, payoutStillHeld: done.held }, reason
+        }).catch(e => console.error('Commission return audit log failed:', e.message));
+        try {
+            if (done.balance !== undefined) require('../config/socket').emitToProvider(done.providerId, 'WALLET_UPDATED', { balance: done.balance });
+            await require('../config/notificationService').notifyUser({
+                userId: done.providerId, userRole: 'provider', title: 'Commission returned', type: 'wallet',
+                message: `₹${done.amount} commission on booking ${ref} has been returned to you.`
+            });
+        } catch (e) { console.error('Commission return notice failed:', e.message); }
+
+        res.json({ message: 'Commission returned', amount: done.amount, usedFreeService: done.free, payoutStillHeld: done.held });
+    } catch (error) {
+        console.error('waiveBookingCommission error:', error);
+        res.status(500).json({ message: error.message });
+    }
+};
+
 // @desc    Settle a Cash on Delivery booking payment
 // @route   POST /api/admin/finance/settle/:id
 // @access  Private (Admin)
@@ -874,6 +906,7 @@ module.exports = {
     getEarningsData,
     getIncentives,
     updateIncentiveSettings,
+    waiveBookingCommission,
     settleCodBooking,
     updateGstRate
 };
