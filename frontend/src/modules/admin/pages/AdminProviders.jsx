@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 
 import API from "@/lib/api";
+import BusinessDetails from "@/modules/admin/components/BusinessDetails";
 import KycCheckNote from "@/modules/admin/components/KycCheckNote";
 import ServiceVisual from "@/components/ServiceVisual";
 import VerificationStatus, { canApprove, documentVerification } from "@/modules/admin/components/VerificationStatus";
@@ -348,7 +349,7 @@ const AdminProviders = () => {
                     rejectionReason: rejectionReason.trim()
                 });
                 setSelectedProvider(data.provider);
-                setProviders((prev) => prev.map((p) => p._id === providerId ? { ...p, status: data.provider.status } : p));
+                setProviders((prev) => prev.map((p) => p._id === providerId ? { ...p, status: data.provider.status, documents: data.provider.documents } : p));
                 toast({ title: "Document Rejected", description: `${docId.toUpperCase().replace(/_/g, ' ')} was rejected.` });
             } else {
                 const { data } = await API.put(`/admin/providers/${providerId}/status`, {
@@ -380,7 +381,7 @@ const AdminProviders = () => {
         try {
             const { data } = await API.put(`/admin/providers/${providerId}/documents/${docId}/status`, { status: "verified" });
             setSelectedProvider(data.provider);
-            setProviders((prev) => prev.map((p) => p._id === providerId ? { ...p, status: data.provider.status } : p));
+            setProviders((prev) => prev.map((p) => p._id === providerId ? { ...p, status: data.provider.status, documents: data.provider.documents } : p));
             toast({ title: "Document Approved", description: `${docId.toUpperCase().replace(/_/g, ' ')} was approved.` });
         } catch (err) {
             toast({ title: "Action Failed", description: err.response?.data?.message, variant: "destructive" });
@@ -857,6 +858,8 @@ const AdminProviders = () => {
                                         </div>
                                     </div>
                                 </div>
+
+                                <BusinessDetails provider={selectedProvider} />
 
                                 <div className="space-y-3">
                                     <div className="flex items-center justify-between gap-2">

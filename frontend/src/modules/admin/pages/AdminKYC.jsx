@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { useToast } from "@/components/ui/use-toast";
 import API from "@/lib/api";
+import BusinessDetails from "@/modules/admin/components/BusinessDetails";
 import KycCheckNote from "@/modules/admin/components/KycCheckNote";
 import VerificationStatus, { canApprove, documentVerification } from "@/modules/admin/components/VerificationStatus";
 
@@ -437,6 +438,8 @@ const AdminKYC = () => {
                                         </div>
                                     </div>
                                 </div>
+
+                                <BusinessDetails provider={selectedProvider} />
 
                                 {/* Bank Details */}
                                 <div className="space-y-3">

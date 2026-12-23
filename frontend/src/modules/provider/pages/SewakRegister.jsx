@@ -12,6 +12,7 @@ import logoImg from "@/assets/RozSewa.png";
 import { useToast } from "@/components/ui/use-toast";
 import { useAuth } from "@/context/AuthContext";
 import API from "@/lib/api";
+import AddressLocator from "@/modules/provider/components/AddressLocator";
 import KycBadge from "@/modules/provider/components/KycBadge";
 import useSelfieCamera from "@/hooks/useSelfieCamera";
 import { validateEmail, sanitizeEmail } from "@/lib/emailValidation";
@@ -52,7 +53,6 @@ const SewakRegister = () => {
   // Insta Work services a Sewak can take (admin-fixed Sewak rate). Empty when
   // Insta Work is off or nothing is offered to Sewaks, and then it isn't asked.
   const [instaCatalog, setInstaCatalog] = useState([]);
-  const [isFetchingLocation, setIsFetchingLocation] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [uploadingDoc, setUploadingDoc] = useState(null);
   const [otpSent, setOtpSent] = useState(false);
@@ -175,42 +175,10 @@ const SewakRegister = () => {
     }
   };
 
-  const fetchLocation = () => {
-    if ("geolocation" in navigator) {
-      setIsFetchingLocation(true);
-      navigator.geolocation.getCurrentPosition(
-        async (position) => {
-          try {
-            const { latitude, longitude } = position.coords;
-            const response = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}`);
-            const data = await response.json();
-            if (data && data.address) {
-              const addr = data.address || {};
-              const fullAddress = data.display_name;
-
-              setCoords([longitude, latitude]);
-              setFormData(prev => ({
-                ...prev,
-                address: fullAddress,
-                city: addr.city || addr.town || addr.village || addr.county || "",
-                state: addr.state || "",
-                // The PIN comes with the address; kept to its 6 digits.
-                pincode: (String(addr.postcode || "").match(/\d{6}/) || [""])[0]
-              }));
-            }
-          } catch (err) {
-            console.error("Error fetching address:", err);
-          } finally {
-            setIsFetchingLocation(false);
-          }
-        },
-        () => {
-          setIsFetchingLocation(false);
-          toast({ title: "Location Error", description: "Enable location permissions.", variant: "destructive" });
-        },
-        { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
-      );
-    }
+  // From Auto-locate, the search box or the map pin.
+  const handlePlace = ({ coords: at, address, city, state, pincode }) => {
+    setCoords(at);
+    if (address) setFormData(prev => ({ ...prev, address, city, state, pincode }));
   };
 
   const handleFileUpload = async (e, type) => {
@@ -1075,11 +1043,8 @@ const SewakRegister = () => {
                   <div className="pt-4 border-t border-slate-100 space-y-4">
                     <div className="flex items-center justify-between px-1">
                       <label className="text-[11px] font-bold text-slate-400">Business Address</label>
-                      <button type="button" disabled={isFetchingLocation} onClick={fetchLocation} className="text-[11px] font-bold text-blue-600 hover:underline flex items-center gap-1 disabled:opacity-50 disabled:hover:no-underline cursor-pointer">
-                        {isFetchingLocation ? <Loader2 className="h-3 w-3 animate-spin" /> : <MapPin className="h-3 w-3" />}
-                        {isFetchingLocation ? "Locating..." : "Auto-Locate"}
-                      </button>
                     </div>
+                    <AddressLocator coords={coords} onPlace={handlePlace} />
 
                     <div className="grid grid-cols-2 gap-4">
                       <input

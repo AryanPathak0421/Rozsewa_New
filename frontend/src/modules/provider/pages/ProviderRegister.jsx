@@ -12,13 +12,28 @@ import logoImg from "@/assets/RozSewa.png";
 import { useToast } from "@/components/ui/use-toast";
 import { useAuth } from "@/context/AuthContext";
 import API from "@/lib/api";
+import AddressLocator from "@/modules/provider/components/AddressLocator";
 import KycBadge from "@/modules/provider/components/KycBadge";
+import { loadRazorpay } from "@/lib/loadRazorpay";
 import useSelfieCamera from "@/hooks/useSelfieCamera";
 import { validateEmail, sanitizeEmail } from "@/lib/emailValidation";
 import { validatePhone, sanitizePhone } from "@/lib/phoneValidation";
 import { validateName, sanitizeName, sanitizeNameOnChange } from "@/lib/nameValidation";
 import { ACCOUNT_TYPES, partnerModelsFor, isModelFor, categoryFitsModel } from "../data/partnerModels";
 
+
+const DESIGNATIONS = ["Owner", "Partner", "Director", "Manager", "Other"];
+const UDYAM = /^UDYAM-[A-Z]{2}-\d{2}-\d{7}$/;
+
+// What is sent to create the account.
+const signupPayload = (form, coordinates) => ({
+  ...form,
+  accountType: form.type,
+  ...(form.type === "business" ? {
+    businessDetails: { staffCount: form.staffCount, designation: form.designation, shopPhoto: form.shopPhoto, udyam: form.udyam || "" }
+  } : {}),
+  location: { type: "Point", coordinates }
+});
 
 const ProviderRegister = () => {
   const navigate = useNavigate();
@@ -56,7 +71,6 @@ const ProviderRegister = () => {
     } catch { /* an unreadable draft just starts again */ }
     return [0, 0];
   });
-  const [isFetchingLocation, setIsFetchingLocation] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [uploadingDoc, setUploadingDoc] = useState(null);
   const [otpSent, setOtpSent] = useState(false);
@@ -94,6 +108,10 @@ const ProviderRegister = () => {
       email: "",
       shopName: "",
       gst: "",
+      staffCount: "",
+      designation: "",
+      shopPhoto: "",
+      udyam: "",
       kycAadhaar: "",
       kycAadhaarPhoto: "",
       kycAadhaarBackPhoto: "",
@@ -211,12 +229,7 @@ const ProviderRegister = () => {
   }, []);
 
   useEffect(() => {
-    if (!window.Razorpay) {
-      const script = document.createElement("script");
-      script.src = "https://checkout.razorpay.com/v1/checkout.js";
-      script.async = true;
-      document.body.appendChild(script);
-    }
+    loadRazorpay(); // ready by step 9; asked for again there if it failed
     fetchCategories();
   }, []);
 
@@ -232,42 +245,10 @@ const ProviderRegister = () => {
     }
   };
 
-  const fetchLocation = () => {
-    if ("geolocation" in navigator) {
-      setIsFetchingLocation(true);
-      navigator.geolocation.getCurrentPosition(
-        async (position) => {
-          try {
-            const { latitude, longitude } = position.coords;
-            const response = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}`);
-            const data = await response.json();
-            if (data && data.address) {
-              const addr = data.address || {};
-              const fullAddress = data.display_name;
-
-              setCoords([longitude, latitude]);
-              setFormData(prev => ({
-                ...prev,
-                address: fullAddress,
-                city: addr.city || addr.town || addr.village || addr.county || "",
-                state: addr.state || "",
-                // The PIN comes with the address; kept to its 6 digits.
-                pincode: (String(addr.postcode || "").match(/\d{6}/) || [""])[0]
-              }));
-            }
-          } catch (err) {
-            console.error("Error fetching address:", err);
-          } finally {
-            setIsFetchingLocation(false);
-          }
-        },
-        () => {
-          setIsFetchingLocation(false);
-          toast({ title: "Location Error", description: "Enable location permissions.", variant: "destructive" });
-        },
-        { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
-      );
-    }
+  // From Auto-locate, the search box or the map pin.
+  const handlePlace = ({ coords: at, address, city, state, pincode }) => {
+    setCoords(at);
+    if (address) setFormData(prev => ({ ...prev, address, city, state, pincode }));
   };
 
   const handleFileUpload = async (e, type) => {
@@ -653,7 +634,7 @@ const ProviderRegister = () => {
 
   // After the final submit: success shows the partner code; a number that
   // belongs to someone else's account is sent to log in.
-  const handleSignupResult = (signupRes) => {
+  const handleSignupResult = (signupRes, paid = false) => {
     if (signupRes.success) {
       setGeneratedCode(signupRes.data.vendorCode);
       setStep(10);
@@ -665,7 +646,11 @@ const ProviderRegister = () => {
       navigate("/provider/login");
       return;
     }
-    toast({ title: "Signup Failed", description: signupRes.error, variant: "destructive" });
+    toast({
+      title: "Signup Failed",
+      description: paid ? `${String(signupRes.error).replace(/\.$/, "")}. Your payment is safe: fix this and tap the button again, you won't be charged twice.` : signupRes.error,
+      variant: "destructive"
+    });
   };
 
   const handleSignupComplete = async (response) => {
@@ -675,36 +660,30 @@ const ProviderRegister = () => {
       setIsLoading(true);
       const { data: verifyRes } = await API.post("/payment/verify", response);
       if (verifyRes.success) {
-        const finalData = {
-          ...formDataRef.current,
-          accountType: formDataRef.current.type,
-          location: { type: 'Point', coordinates: coordsRef.current }
-        };
-        const signupRes = await signup(finalData, 'provider');
-        handleSignupResult(signupRes);
+        const signupRes = await signup(signupPayload(formDataRef.current, coordsRef.current), 'provider');
+        handleSignupResult(signupRes, true);
       } else {
         toast({ title: "Payment Failed", description: "Verification mismatch.", variant: "destructive" });
       }
     } catch (err) {
-      toast({ title: "Error", description: err.message, variant: "destructive" });
+      toast({
+        title: "Payment not confirmed yet",
+        description: `${(err.response?.data?.message || "The connection dropped").replace(/\.$/, "")}. If money was taken, tap the button again: you won't be charged twice.`,
+        variant: "destructive"
+      });
     } finally {
       setIsLoading(false);
       submittingRef.current = false;
     }
   };
 
-  const finalizeSignupDirectly = async () => {
+  const finalizeSignupDirectly = async (paid = false) => {
     if (submittingRef.current) return;
     submittingRef.current = true;
     setIsLoading(true);
     try {
-      const finalData = {
-        ...formDataRef.current,
-        accountType: formDataRef.current.type,
-        location: { type: 'Point', coordinates: coordsRef.current }
-      };
-      const signupRes = await signup(finalData, 'provider');
-      handleSignupResult(signupRes);
+      const signupRes = await signup(signupPayload(formDataRef.current, coordsRef.current), 'provider');
+      handleSignupResult(signupRes, paid);
     } catch (err) {
       toast({ title: "Error", description: err.message, variant: "destructive" });
     } finally {
@@ -738,7 +717,7 @@ const ProviderRegister = () => {
 
   const handlePayment = async (e) => {
     e.preventDefault();
-    if (!window.Razorpay) return;
+    if (isLoading) return;
 
     // Last minute validation
     if (!formData.city || !formData.state || !formData.address) {
@@ -749,7 +728,17 @@ const ProviderRegister = () => {
 
     setIsLoading(true);
     try {
-      const { data: order } = await API.post("/payment/order", { amount: cardConfig.price });
+      const { data: order } = await API.post("/payment/order", { purpose: "registration", mobile: formData.mobile, amount: cardConfig.price });
+      // The fee is off, or this number paid it before and signup did not finish.
+      if (order.notRequired || order.alreadyPaid) {
+        await finalizeSignupDirectly(!!order.alreadyPaid);
+        return;
+      }
+      if (!await loadRazorpay()) {
+        toast({ title: "Payment page did not open", description: "Check your internet and tap again. No money was taken.", variant: "destructive" });
+        setIsLoading(false);
+        return;
+      }
       const options = {
         key: order.key || import.meta.env.VITE_RAZORPAY_KEY_ID,
         amount: order.amount,
@@ -764,7 +753,11 @@ const ProviderRegister = () => {
       const rzp = new window.Razorpay(options);
       rzp.open();
     } catch (err) {
-      toast({ title: "Payment Error", variant: "destructive" });
+      if (err.response?.data?.code === "MOBILE_REGISTERED") {
+        handleSignupResult({ success: false, code: "MOBILE_REGISTERED" });
+      } else {
+        toast({ title: "Payment could not start", description: err.response?.data?.message || "Check your internet and try again. No money was taken.", variant: "destructive" });
+      }
       setIsLoading(false);
     }
   };
@@ -1130,7 +1123,7 @@ const ProviderRegister = () => {
                       <div className="p-4 bg-slate-50 border border-slate-100 rounded-2xl inline-block">
                         <Star className="h-8 w-8 text-slate-200" />
                       </div>
-                      <p className="text-sm font-medium text-slate-400">No services listed for this category yet.</p>
+                      <p className="text-sm font-medium text-slate-400">No services listed for this category yet. You can add your own services after registration.</p>
                     </div>
                   )}
                 </div>
@@ -1138,13 +1131,15 @@ const ProviderRegister = () => {
                 <div className="pt-4">
                   <button
                     onClick={() => setStep(5)}
-                    disabled={formData.subServices.length === 0}
+                    disabled={partnerVisibleServices.length > 0 && formData.subServices.length === 0}
                     className="w-full h-12 rounded-lg bg-blue-600 text-white font-bold transition-all hover:bg-blue-700 active:scale-[0.98] disabled:opacity-20 flex items-center justify-center gap-3 shadow-sm"
                   >
                     Continue to Profile
                     <ArrowRight className="h-4 w-4" />
                   </button>
-                  <p className="text-center text-[11px] font-medium text-slate-400 mt-4">Select at least one expertise</p>
+                  {partnerVisibleServices.length > 0 && (
+                    <p className="text-center text-[11px] font-medium text-slate-400 mt-4">Select at least one expertise</p>
+                  )}
                 </div>
               </motion.div>
             )}
@@ -1175,6 +1170,12 @@ const ProviderRegister = () => {
                   if (formData.kycAadhaar && !/^\d{12}$/.test(formData.kycAadhaar)) return toast({ title: "Invalid Aadhaar", description: "Aadhaar number must be exactly 12 digits.", variant: "destructive" });
                   if (formData.kycPanNumber && !/^[A-Z]{5}[0-9]{4}[A-Z]{1}$/.test(formData.kycPanNumber)) return toast({ title: "Invalid PAN", description: "Please enter a valid PAN number format.", variant: "destructive" });
                   if (isBusiness && formData.gst && !/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/.test(formData.gst) && formData.gst.length !== 15) return toast({ title: "Invalid GST", description: "Please enter a valid 15-character GST number.", variant: "destructive" });
+                  if (isBusiness) {
+                    if (!/^\d{1,5}$/.test(formData.staffCount || "")) return toast({ title: "Staff count required", description: "Enter how many staff you have. Write 0 if you work alone.", variant: "destructive" });
+                    if (!formData.designation) return toast({ title: "Your post is required", description: "Choose your post in the business.", variant: "destructive" });
+                    if (formData.udyam && !UDYAM.test(formData.udyam)) return toast({ title: "Invalid Udyam number", description: "It looks like UDYAM-UP-01-0001234. Leave it empty if you don't have one.", variant: "destructive" });
+                    if (!formData.shopPhoto) return toast({ title: "Shop photo required", description: "Upload a photo of your shop under Document Evidence.", variant: "destructive" });
+                  }
                   if (formData.password.length < 6) return toast({ title: "Weak Password", description: "Password must be at least 6 characters long.", variant: "destructive" });
                   if (formData.password !== formData.confirmPassword) return toast({ title: "Password Mismatch", description: "Passwords do not match.", variant: "destructive" });
 
@@ -1308,6 +1309,26 @@ const ProviderRegister = () => {
                   </div>
                   )}
 
+                  {isBusiness && (
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-3" data-business-fields>
+                    <div className="space-y-1.5">
+                      <label htmlFor="staffCount" className="text-[10.5px] font-bold text-slate-400 ml-1">How many staff</label>
+                      <input id="staffCount" inputMode="numeric" maxLength="5" value={formData.staffCount || ""} onChange={e => setFormData({ ...formData, staffCount: e.target.value.replace(/\D/g, "") })} className="w-full rounded-lg border border-slate-200 bg-slate-50/50 p-2.5 font-semibold text-sm text-slate-900 focus:bg-white focus:border-blue-500 transition-all outline-none placeholder:text-slate-300" placeholder="e.g. 5" />
+                    </div>
+                    <div className="space-y-1.5">
+                      <label htmlFor="designation" className="text-[10.5px] font-bold text-slate-400 ml-1">Your post in the business</label>
+                      <select id="designation" value={formData.designation || ""} onChange={e => setFormData({ ...formData, designation: e.target.value })} className="w-full rounded-lg border border-slate-200 bg-slate-50/50 p-2.5 font-semibold text-sm text-slate-900 focus:bg-white focus:border-blue-500 transition-all outline-none placeholder:text-slate-300">
+                        <option value="">Choose</option>
+                        {DESIGNATIONS.map(d => <option key={d} value={d}>{d}</option>)}
+                      </select>
+                    </div>
+                    <div className="space-y-1.5">
+                      <label htmlFor="udyam" className="text-[10.5px] font-bold text-slate-400 ml-1">Udyam Number (Opt)</label>
+                      <input id="udyam" maxLength="19" value={formData.udyam || ""} onChange={e => setFormData({ ...formData, udyam: e.target.value.toUpperCase().replace(/[^A-Z0-9-]/g, "") })} className="w-full rounded-lg border border-slate-200 bg-slate-50/50 p-2.5 font-semibold text-sm text-slate-900 focus:bg-white focus:border-blue-500 transition-all outline-none placeholder:text-slate-300" placeholder="UDYAM-UP-01-0001234" />
+                    </div>
+                  </div>
+                  )}
+
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
                     <label className="flex items-center gap-3 p-3 rounded-xl border border-slate-200 bg-slate-50/50 cursor-pointer hover:border-blue-500 transition-colors">
                       <input type="checkbox" checked={formData.serviceModes?.includes("home") || false} onChange={e => {
@@ -1388,7 +1409,7 @@ const ProviderRegister = () => {
                   <div className="pt-2 space-y-4">
                     <label className="text-[13px] font-medium text-slate-700">Document Evidence</label>
                     <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-                      {['kycAadhaarPhoto', 'kycAadhaarBackPhoto', 'kycPanPhoto'].map(type => (
+                      {['kycAadhaarPhoto', 'kycAadhaarBackPhoto', 'kycPanPhoto', ...(isBusiness ? ['shopPhoto'] : [])].map(type => (
                         <label key={type} className={`relative group flex flex-col items-center justify-center h-24 rounded-lg border-2 border-dashed transition-all cursor-pointer overflow-hidden ${formData[type] ? 'border-blue-500 bg-blue-50' : 'border-slate-200 hover:bg-slate-50 hover:border-blue-200'}`}>
                           <input type="file" accept="image/*" className="hidden" onChange={e => handleFileUpload(e, type)} />
                           {formData[type] ? (
@@ -1397,7 +1418,7 @@ const ProviderRegister = () => {
                             <div className="flex flex-col items-center space-y-2 text-center p-2">
                               {uploadingDoc === type ? <Loader2 className="h-6 w-6 animate-spin text-blue-500" /> : <Upload className="h-6 w-6 text-slate-300 group-hover:text-blue-500 transition-colors" />}
                               <span className="text-[10.5px] font-bold text-slate-400 group-hover:text-blue-600 transition-colors">
-                                {type === 'kycAadhaarPhoto' ? 'Aadh-Front' : type === 'kycAadhaarBackPhoto' ? 'Aadh-Back' : 'PAN Card'}
+                                {type === 'kycAadhaarPhoto' ? 'Aadh-Front' : type === 'kycAadhaarBackPhoto' ? 'Aadh-Back' : type === 'shopPhoto' ? 'Shop Photo' : 'PAN Card'}
                               </span>
                             </div>
                           )}
@@ -1425,11 +1446,8 @@ const ProviderRegister = () => {
                   <div className="pt-4 border-t border-slate-100 space-y-4">
                     <div className="flex items-center justify-between px-1">
                       <label className="text-[11px] font-bold text-slate-400">Business Address</label>
-                      <button type="button" disabled={isFetchingLocation} onClick={fetchLocation} className="text-[11px] font-bold text-blue-600 hover:underline flex items-center gap-1 disabled:opacity-50 disabled:hover:no-underline cursor-pointer">
-                        {isFetchingLocation ? <Loader2 className="h-3 w-3 animate-spin" /> : <MapPin className="h-3 w-3" />}
-                        {isFetchingLocation ? "Locating..." : "Auto-Locate"}
-                      </button>
                     </div>
+                    <AddressLocator coords={coords} onPlace={handlePlace} />
 
                     <div className="grid grid-cols-2 gap-4">
                       <input

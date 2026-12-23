@@ -133,6 +133,51 @@ const createRecordedOrder = async ({ amount, purpose, providerId, userId, meta }
     return { ...order, key: process.env.RAZORPAY_KEY_ID };
 };
 
+/**
+ * Has this number already paid the registration fee without getting an
+ * account? Looks at what was confirmed, then asks Razorpay about recent orders
+ * the app never confirmed (it closed, or the network dropped, after paying).
+ */
+const registrationIsPaid = async (mobile) => {
+    const open = { purpose: 'registration', 'meta.mobile': mobile, providerId: null };
+    if (await PaymentOrder.exists({ ...open, consumedBy: { $ne: null } })) return true;
+
+    const since = new Date(Date.now() - 3 * 24 * 60 * 60 * 1000);
+    const unconfirmed = await PaymentOrder.find({ ...open, consumedBy: null, createdAt: { $gte: since } })
+        .sort({ createdAt: -1 }).limit(5).lean();
+    for (const o of unconfirmed) {
+        // A lookup that fails stops here: better "try again" than a second charge.
+        const payments = await withTimeout(razorpay.orders.fetchPayments(o.orderId), 8000, 'Razorpay payments lookup');
+        const paid = (payments?.items || []).find(p => p.status === 'captured');
+        if (paid) {
+            await PaymentOrder.consume(o.orderId, paid.id);
+            return true;
+        }
+    }
+    return false;
+};
+
+/**
+ * What a partner registering with this number owes: { amount, mobile }, or
+ * { status, reply } when nothing is to be charged.
+ */
+const registrationFeeFor = async (mobile) => {
+    if (!/^\d{10}$/.test(mobile)) return { status: 400, reply: { message: 'Valid 10-digit mobile number is required' } };
+
+    const Setting = require('../models/Setting');
+    const rows = await Setting.find({ key: { $in: ['vendorCardEnabled', 'vendorCardPrice'] } }).lean();
+    const setting = Object.fromEntries(rows.map(r => [r.key, r.value]));
+    if (String(setting.vendorCardEnabled) === 'false') return { reply: { notRequired: true } };
+
+    const mobileProof = require('../utils/mobileProof');
+    if (!await mobileProof.isProved(mobile)) return { status: 403, reply: mobileProof.NOT_PROVED };
+    if (await require('../models/Provider').exists({ mobile })) {
+        return { status: 400, reply: { code: 'MOBILE_REGISTERED', message: 'This mobile number is already registered. Please log in.' } };
+    }
+    if (await registrationIsPaid(mobile)) return { reply: { alreadyPaid: true } };
+    return { amount: Number(setting.vendorCardPrice) > 0 ? Number(setting.vendorCardPrice) : 99, mobile };
+};
+
 // @desc    Create Razorpay Order
 // @route   POST /api/payment/order
 // @access  Public (for registration) / Private (for bookings)
@@ -140,6 +185,14 @@ const createOrder = async (req, res) => {
     const { currency, purpose, bookingId } = req.body;
 
     try {
+        // The partner registration fee has its own rules: priced here, off when
+        // admin turned it off, and never taken twice.
+        let registration = null;
+        if (purpose === 'registration') {
+            registration = await registrationFeeFor(String(req.body.mobile || ''));
+            if (!registration.amount) return res.status(registration.status || 200).json(registration.reply);
+        }
+
         // Razorpay is switched off for specific partner accounts. Checked before
         // any order exists, so the checkout window never opens for them.
         if (req.user && (req.user.role === 'provider' || req.user.role === 'sewak')) {
@@ -154,7 +207,7 @@ const createOrder = async (req, res) => {
         // the signature Razorpay returns later says nothing about the amount.
         // For a booking the figure comes off the booking itself, so the caller
         // cannot name their own price for work already quoted.
-        let amount = Number(req.body.amount);
+        let amount = registration ? registration.amount : Number(req.body.amount);
         let booking = null;
 
         if (bookingId) {
@@ -269,7 +322,7 @@ const createOrder = async (req, res) => {
             currency: options.currency,
             purpose: PURPOSES.includes(purpose) ? purpose : (bookingId ? 'booking' : 'other'),
             bookingId: booking?._id,
-            meta: leadMeta || (tipAmount ? { tipAmount } : undefined),
+            meta: registration ? { mobile: registration.mobile } : leadMeta || (tipAmount ? { tipAmount } : undefined),
             // `protect` does not run on this route — registration pays before
             // there is an account — so this is recorded only when known.
             userId: req.user?.role === 'customer' ? req.user._id : undefined,
@@ -417,6 +470,13 @@ const verifyPayment = async (req, res) => {
     try {
         const claim = await claimPayment(req);
         if (claim.error) {
+            // This very registration payment is already recorded (the app asked
+            // twice, or it was found at Razorpay first): that is a success.
+            if (claim.status === 409 && !bookingId && await PaymentOrder.exists({
+                orderId: String(razorpay_order_id), consumedBy: String(razorpay_payment_id), purpose: 'registration'
+            })) {
+                return res.json({ message: "Payment verified successfully", success: true });
+            }
             // The webhook may have settled this very payment first: that is a
             // success for the customer. (409 is only reached with a valid signature.)
             if (claim.status === 409 && bookingId && mongoose.Types.ObjectId.isValid(String(bookingId))) {

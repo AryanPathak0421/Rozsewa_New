@@ -68,7 +68,8 @@ check('the partner home offers Insta Work jobs and leads to accept or reject', (
 
 check('registration fills the PIN code box on Auto-Locate and shows the live camera', () => {
     const reg = src('modules/provider/pages/ProviderRegister.jsx');
-    assert.ok(reg.includes('pincode: (String(addr.postcode') && reg.includes('data-pincode'));
+    assert.ok(src('lib/reverseGeocode.js').includes('pincode: (String(addr.postcode'));
+    assert.ok(reg.includes('<AddressLocator') && reg.includes('data-pincode'));
     assert.ok(reg.includes('<video ref={videoRef} autoPlay playsInline muted'));
 });
 

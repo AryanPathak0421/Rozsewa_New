@@ -137,6 +137,11 @@ const verifyDoc = (docId, status = 'verified') => call(verifyProviderDocument, {
         }
     });
 
+    await check('approving or rejecting a document updates the list row too, so Approve opens without a reload', async () => {
+        const page = read('frontend', 'src', 'modules', 'admin', 'pages', 'AdminProviders.jsx');
+        assert.strictEqual((page.match(/status: data\.provider\.status, documents: data\.provider\.documents/g) || []).length, 2);
+    });
+
     console.log(`\n${passed} partner approval checks passed.`);
     process.exit(0);
 })().catch((e) => { console.error(e); process.exit(1); });

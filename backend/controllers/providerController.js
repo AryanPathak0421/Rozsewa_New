@@ -48,6 +48,23 @@ const sameRegistration = async (existing, password) =>
     && !!password
     && await existing.matchPassword(password).catch(() => false);
 
+/**
+ * What a business says about itself in step 5: { value } to save, or { error }.
+ * Older app builds send nothing, which is fine.
+ */
+const DESIGNATIONS = ['Owner', 'Partner', 'Director', 'Manager', 'Other'];
+const businessDetailsFrom = (sent) => {
+    if (!sent || typeof sent !== 'object') return {};
+    const staffCount = String(sent.staffCount ?? '').trim();
+    const shopPhoto = String(sent.shopPhoto || '');
+    const udyam = String(sent.udyam || '').trim().toUpperCase();
+    if (!/^\d{1,5}$/.test(staffCount)) return { error: 'Enter how many staff you have (0 if none).' };
+    if (!DESIGNATIONS.includes(sent.designation)) return { error: 'Choose your post in the business.' };
+    if (!/^https?:\/\/\S{1,990}$/i.test(shopPhoto)) return { error: 'Add a photo of your shop.' };
+    if (udyam && !/^UDYAM-[A-Z]{2}-\d{2}-\d{7}$/.test(udyam)) return { error: 'Udyam number looks like UDYAM-UP-01-0001234.' };
+    return { value: { staffCount: Number(staffCount), designation: sent.designation, shopPhoto, udyam } };
+};
+
 const ALREADY_REGISTERED = {
     code: 'MOBILE_REGISTERED',
     message: 'This mobile number is already registered. Please log in.'
@@ -90,6 +107,8 @@ const registerProvider = async (req, res) => {
             ? (String(shopName || '').trim() || ownerName)
             : shopName;
         const finalGst = accountType === 'individual' ? undefined : gst;
+        const business = accountType === 'business' ? businessDetailsFrom(req.body.businessDetails) : {};
+        if (business.error) return res.status(400).json({ message: business.error });
 
         // Check for duplicates across unique fields
         const existingChecks = [];
@@ -187,6 +206,7 @@ const registerProvider = async (req, res) => {
                 password,
                 businessType,
                 ...(accountType ? { accountType } : {}),
+                ...(business.value ? { businessDetails: business.value } : {}),
                 vendorType,
                 subServices,
                 profileImage,
@@ -226,6 +246,12 @@ const registerProvider = async (req, res) => {
             }
             throw createErr;
         }
+
+        // Their registration fee, if they paid one, is now spent on this account.
+        require('../models/PaymentOrder').updateMany(
+            { purpose: 'registration', 'meta.mobile': mobile, consumedBy: { $ne: null }, providerId: null },
+            { providerId: provider._id }
+        ).catch(err => console.error('Could not link the registration payment:', err.message));
 
         // Push Notification for Admins (New KYC Request). Not awaited: the
         // partner's reply used to wait on every admin push, and a slow reply

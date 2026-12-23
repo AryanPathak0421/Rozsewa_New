@@ -88,11 +88,19 @@ const register = (body) => new Promise((resolve) => {
         assert.ok(/partnerModelsFor\(formData\.type\)\.map/.test(page));
         assert.ok(/categories\.filter\(c => categoryFitsModel\(c, formData\.businessType\)\)/.test(page));
         assert.ok(/API\.get\("\/provider\/categories\?providerType=partner"\)/.test(page), 'the partner category endpoint reads providerType');
-        assert.ok(/accountType: formDataRef\.current\.type/.test(page));
+        assert.ok(/accountType: form\.type/.test(page) && (page.match(/signup\(signupPayload\(formDataRef\.current/g) || []).length === 2);
         assert.ok(/\{isBusiness && \(\s*<div className="space-y-1\.5 md:col-span-2">\s*<label[^>]*>Business Name/.test(page));
         // Every card id on the page is one the server accepts.
         const ids = [...data.matchAll(/id: "([a-z_]+)",\s*icon:/g)].map(m => m[1]);
         assert.deepStrictEqual(ids.sort(), Object.keys(PARTNER_MODELS).sort());
+    });
+
+    await check('a category with no listed services does not stop registration', async () => {
+        await register({ type: 'business', businessType: 'shop', shopName: 'Empty Category Shop', subServices: [] });
+        assert.strictEqual(created.shopName, 'Empty Category Shop');
+        const page = read('frontend', 'src', 'modules', 'provider', 'pages', 'ProviderRegister.jsx');
+        assert.ok(/disabled=\{partnerVisibleServices\.length > 0 && formData\.subServices\.length === 0\}/.test(page));
+        assert.ok(/You can add your own services after registration/.test(page));
     });
 
     console.log(`\n${passed} partner account-type checks passed.`);

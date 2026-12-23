@@ -6,9 +6,10 @@ const { protect } = require('../middleware/authMiddleware');
 // Provider registration raises an order before there is an account, so this
 // cannot demand a session. It does read one when it is offered, so the order
 // can be stamped with whose it is and later refuse to be claimed by anyone
-// else.
+// else. A registration fee belongs to the number being registered, never to
+// another partner whose login is still on that phone.
 const noteWhoIfSignedIn = (req, res, next) =>
-    req.headers.authorization ? protect(req, res, (err) => err ? next(err) : next()) : next();
+    req.headers.authorization && req.body?.purpose !== 'registration' ? protect(req, res, (err) => err ? next(err) : next()) : next();
 
 router.post('/order', noteWhoIfSignedIn, createOrder);
 // Where Razorpay sends the browser after paying when the checkout cannot call

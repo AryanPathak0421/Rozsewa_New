@@ -40,6 +40,13 @@ const providerSchema = mongoose.Schema({
         }
     },
     gst: { type: String, unique: true, sparse: true, set: v => v === "" ? undefined : v },
+    // What a business tells us when it registers (accountType 'business').
+    businessDetails: {
+        staffCount: { type: Number },
+        designation: { type: String }, // post of the person registering
+        shopPhoto: { type: String },
+        udyam: { type: String }
+    },
     kycAadhaar: { type: String, unique: true, sparse: true, set: v => v === "" ? undefined : v },
     kycAadhaarPhoto: { type: String },
     kycAadhaarBackPhoto: { type: String },
