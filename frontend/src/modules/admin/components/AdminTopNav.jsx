@@ -1,9 +1,10 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Bell, Search, Menu, X, User, UserCheck, Briefcase, ShoppingBag, Shield, Clock, ChevronRight, Loader2, AlertCircle, Landmark } from "lucide-react";
+import { Bell, Search, Menu, X, User, UserCheck, Briefcase, ShoppingBag, Shield, Clock, ChevronRight, Loader2, AlertCircle, Landmark, Moon, Sun } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import API from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
+import { useTheme } from "@/context/ThemeContext";
 
 // ─── Helpers ────────────────────────────────────────────────────────────────
 const timeAgo = (date) => {
@@ -34,6 +35,7 @@ const searchIcon = (type) => {
 const AdminTopNav = ({ title = "Dashboard", toggleMenu }) => {
   const navigate = useNavigate();
   const { user } = useAuth();
+  const { isDark, toggleTheme } = useTheme();
 
   // Search state
   const [searchOpen, setSearchOpen] = useState(false);
@@ -165,7 +167,7 @@ const AdminTopNav = ({ title = "Dashboard", toggleMenu }) => {
   );
 
   return (
-    <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between border-b border-slate-200 bg-white/95 backdrop-blur px-4 md:px-8">
+    <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between gap-2 border-b border-slate-200 bg-white/95 backdrop-blur px-4 md:px-8">
       {/* Left: hamburger + title */}
       <div className="flex min-w-0 items-center gap-3">
         <button
@@ -365,6 +367,16 @@ const AdminTopNav = ({ title = "Dashboard", toggleMenu }) => {
             )}
           </AnimatePresence>
         </div>
+
+        <button
+          type="button"
+          onClick={toggleTheme}
+          aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
+          title={isDark ? "Light mode" : "Dark mode"}
+          className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 transition-colors hover:bg-slate-50"
+        >
+          {isDark ? <Sun className="h-5 w-5 text-amber-400" /> : <Moon className="h-5 w-5" />}
+        </button>
 
         {/* ── Notification Bell ─────────────────────────────────────────── */}
         <div className="relative" ref={notifRef}>

@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useEffect } from "react";
+import { createContext, useContext, useState, useLayoutEffect } from "react";
 
 const ThemeContext = createContext({
   theme: "light",
@@ -22,7 +22,8 @@ export function ThemeProvider({ children, defaultTheme = "light" }) {
     return defaultTheme;
   });
 
-  useEffect(() => {
+  // Before the first paint, so a dark page does not flash white on refresh.
+  useLayoutEffect(() => {
     const root = document.documentElement;
     root.classList.remove("light", "dark");
     root.classList.add(theme);

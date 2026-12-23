@@ -1,5 +1,6 @@
 import tailwindcssAnimate from "tailwindcss-animate";
 import { createRequire } from 'module';
+import { adminDarkColors, adminDarkPlugin } from "./tailwind.adminDark.js";
 
 const require = createRequire(import.meta.url);
 
@@ -19,6 +20,7 @@ export default {
       },
     },
     extend: {
+      ...adminDarkColors,
       fontFamily: {
         outfit: ['Outfit', 'sans-serif'],
       },
@@ -103,5 +105,5 @@ export default {
       },
     },
   },
-  plugins: [tailwindcssAnimate],
+  plugins: [tailwindcssAnimate, adminDarkPlugin],
 };

@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useEffect } from "react";
+import { createContext, useContext, useState, useEffect, useLayoutEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { isStaffRole } from "@/lib/staffRoles";
 import API from "@/lib/api";
@@ -179,8 +179,8 @@ export const AuthProvider = ({ children }) => {
     });
   };
 
-  // Sync panel body classes when path changes
-  useEffect(() => {
+  // Sync panel body classes when path changes; before paint, as they set colours.
+  useLayoutEffect(() => {
     const isPageProvider = location.pathname.startsWith("/provider");
     if (isPageProvider) {
       document.body.classList.add('provider-panel');

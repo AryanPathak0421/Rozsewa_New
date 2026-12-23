@@ -216,6 +216,41 @@
 .admin-panel ::placeholder {
   font-weight: 400;
 }
+/* Admin dark mode. The Tailwind colours themselves turn dark in
+   tailwind.adminDark.js; this is what is not a Tailwind colour. */
+.dark .admin-panel {
+  color-scheme: dark;
+  --background: 218 28% 8%;
+  --foreground: 210 40% 98%;
+  --card: 219 25% 11%;
+  --popover: 219 25% 11%;
+  --muted: 218 24% 18%;
+  --muted-foreground: 215 20% 70%;
+  --border: 219 22% 23%;
+  --input: 219 22% 23%;
+}
+.dark .admin-panel thead th {
+  color: #a3afc2;
+}
+.dark .admin-panel * {
+  scrollbar-color: #424d62 transparent;
+}
+/* Switch knobs stay white. */
+.dark .admin-panel .bg-white.rounded-full:is(.pointer-events-none, .transform, [class*="translate-x-"]),
+.dark .admin-panel [class*="after:bg-white"]::after {
+  background-color: #fff;
+}
+/* The logo is drawn for a white tile. */
+.dark .admin-panel .bg-white:has(> img[src*="logo-mark"], > img[src*="RozSewa.png"]) {
+  background-color: #fff;
+}
+.dark .admin-panel .recharts-cartesian-grid line {
+  stroke: #262e3d;
+}
+.dark .admin-panel .recharts-default-tooltip {
+  background-color: #151a23 !important;
+  border-color: #2f384a !important;
+}
 
 @layer base {
   * {

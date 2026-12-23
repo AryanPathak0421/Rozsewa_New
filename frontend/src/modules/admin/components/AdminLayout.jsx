@@ -40,19 +40,16 @@ const AdminLayout = () => {
         navigate("/admin"); // Redirect to dashboard
       }
     }
-
-    // Force light mode for admin module
-    document.documentElement.classList.remove("dark");
   }, [navigate, user, role, loading, location.pathname]);
 
   if (loading) return (
-    <div className="flex h-screen items-center justify-center bg-white">
+    <div className="flex h-screen items-center justify-center bg-white dark:bg-[#0e1219]">
       <div className="h-10 w-10 animate-spin rounded-full border-4 border-blue-600 border-t-transparent" />
     </div>
   );
 
   return (
-    <div className="flex h-screen overflow-hidden bg-white text-slate-900 light selection:bg-blue-200">
+    <div className="flex h-screen overflow-hidden bg-white text-slate-900 selection:bg-blue-200 dark:bg-[#0e1219]">
       <AdminSidebar isOpen={isMobileMenuOpen} setIsOpen={setIsMobileMenuOpen} />
       <div className="flex flex-1 flex-col overflow-hidden">
         <AdminTopNav title={title} toggleMenu={() => setIsMobileMenuOpen(!isMobileMenuOpen)} />
