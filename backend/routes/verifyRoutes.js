@@ -19,8 +19,8 @@ const { protect } = require('../middleware/authMiddleware');
  * identity lookups, billed to us. Each handler's own docblock already said
  * Private.
  *
- * Two of them are only ever used by signed-in staff and partners, so they are
- * simply protected. The other five are also used during provider registration,
+ * One of them is only ever used by signed-in staff and partners, so it is
+ * simply protected. The other six are also used during provider registration,
  * which happens before there is an account to sign in to; those take whichever
  * door the caller can open.
  */
@@ -74,6 +74,6 @@ router.post('/okyc/verify', signedInOrRationed, verifyOKYC);
 
 // Only ever called from screens you must already be signed in to reach.
 router.post('/criminal_verification', protect, verifyCriminal);
-router.post('/driving_licence', protect, verifyDrivingLicence);
+router.post('/driving_licence', signedInOrRationed, verifyDrivingLicence);
 
 module.exports = router;

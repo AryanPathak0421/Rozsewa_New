@@ -290,12 +290,15 @@ const registerProvider = async (req, res) => {
 // @desc    Register a new Sewak (same flow as Partner registration)
 // @route   POST /api/provider/register-sewak
 // @access  Public
+const cleanLicence = (v) => String(v || '').toUpperCase().replace(/[\s-]/g, '');
+
 const registerSewak = async (req, res) => {
     const {
         mobile, ownerName, email, shopName, password, businessType, vendorType, subServices, profileImage, address, city, state, pincode,
         gst, kycAadhaar, kycAadhaarPhoto, kycAadhaarBackPhoto, kycPanNumber, kycPanPhoto, referralCode, employeeCode, registrationType, referredBy,
-        bankDetails, isHomeVisitAvailable, is24x7, instaServices
+        bankDetails, isHomeVisitAvailable, is24x7, instaServices, kycLicencePhoto
     } = req.body;
+    const kycLicence = cleanLicence(req.body.kycLicence);
 
     try {
         if (!mobile || !/^\d{10}$/.test(mobile)) {
@@ -303,6 +306,10 @@ const registerSewak = async (req, res) => {
         }
         const weak = mobileProof.passwordProblem(password);
         if (weak) return res.status(400).json({ message: weak });
+
+        if (kycLicence && !/^[A-Z]{2}[A-Z0-9]{8,16}$/.test(kycLicence)) {
+            return res.status(400).json({ message: 'Enter a valid driving licence number.' });
+        }
 
         // PIN code is optional for older app builds; when sent it must be 6 digits.
         if (pincode && !/^\d{6}$/.test(String(pincode).trim())) {
@@ -344,6 +351,10 @@ const registerSewak = async (req, res) => {
 
         if (!await mobileProof.isProved(mobile)) return res.status(403).json(mobileProof.NOT_PROVED);
 
+        if (kycLicence && await Provider.exists({ kycLicence })) {
+            return res.status(400).json({ message: 'Driving licence is already registered with another account' });
+        }
+
         // Generate a vendor code for Sewak (sequential, same pattern as admin-created Sewaks)
         const lastSewak = await Provider.findOne({ vendorCode: /^RSSEW\d+$/ }).sort({ vendorCode: -1 }).lean();
         let nextSewakNum = 1;
@@ -381,6 +392,8 @@ const registerSewak = async (req, res) => {
         if (kycAadhaarPhoto) initialDocs.push({ id: 'aadhaar_front', url: kycAadhaarPhoto, status: 'pending', fileName: 'Aadhaar_Front.jpg' });
         if (kycAadhaarBackPhoto) initialDocs.push({ id: 'aadhaar_back', url: kycAadhaarBackPhoto, status: 'pending', fileName: 'Aadhaar_Back.jpg' });
         if (kycPanPhoto) initialDocs.push({ id: 'pan', url: kycPanPhoto, status: 'pending', fileName: 'PAN_Registration.jpg' });
+        // No photo: the review screen shows the number instead.
+        if (kycLicence) initialDocs.push({ id: 'license', url: kycLicencePhoto || 'API_Verified', status: 'pending', fileName: 'Driving_Licence.jpg' });
         if (gst) initialDocs.push({ id: 'gst', url: gst, status: 'pending', fileName: 'GST_Registration.jpg' });
 
         const vendorCardExpiry = await computeVendorCardExpiry();
@@ -425,6 +438,7 @@ const registerSewak = async (req, res) => {
             kycAadhaarBackPhoto,
             kycPanNumber,
             kycPanPhoto,
+            ...(kycLicence ? { kycLicence } : {}),
             referralCode,
             employeeCode,
             registrationType: registrationType || 'individual',
@@ -1159,6 +1173,7 @@ const uploadDocument = async (req, res) => {
         if (docId === 'aadhaar' && docNumber) provider.kycAadhaar = docNumber;
         if (docId === 'pan' && docNumber) provider.kycPanNumber = docNumber.toUpperCase();
         if (docId === 'gst' && docNumber) provider.gst = docNumber.toUpperCase();
+        if (docId === 'license' && docNumber) provider.kycLicence = cleanLicence(docNumber);
         if (docId === 'police' && docNumber) provider.kycPoliceVerification = docNumber.toUpperCase();
 
         // Check if document of this type already exists

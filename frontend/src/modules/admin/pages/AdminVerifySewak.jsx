@@ -165,8 +165,9 @@ const AdminVerifySewak = () => {
         : [{ id: 'aadhaar_front', label: 'Aadhaar (Front)', required: true }, { id: 'aadhaar_back', label: 'Aadhaar (Back)', required: hasDoc('aadhaar_back') }]),
       { id: 'pan', label: 'PAN Card', required: true },
       { id: 'live_video', label: 'Live Video Verification', required: true },
-      { id: 'gst', label: 'GST Certificate', required: false },
-      { id: 'license', label: 'Business License', required: false },
+      // Sewaks are not asked for GST; an older upload can still be reviewed.
+      ...(hasDoc('gst') ? [{ id: 'gst', label: 'GST Certificate', required: false }] : []),
+      { id: 'license', label: 'Driving Licence', required: false },
       { id: 'certification', label: 'Skill Certification', required: false },
       { id: 'police', label: 'Police Verification', required: false },
     ];
@@ -913,6 +914,14 @@ const AdminVerifySewak = () => {
                                             <p className="text-[9px] font-bold text-slate-400 uppercase tracking-wider mb-0.5">PAN Number</p>
                                             <p className="text-sm font-black text-slate-800 font-mono tracking-widest">
                                               {activeSewak.kycPanNumber}
+                                            </p>
+                                          </div>
+                                        )}
+                                        {activeReviewItem.id === 'license' && activeSewak?.kycLicence && (
+                                          <div className="bg-white rounded-xl border border-emerald-100 px-4 py-2 shadow-sm">
+                                            <p className="text-[9px] font-bold text-slate-400 uppercase tracking-wider mb-0.5">Driving Licence Number</p>
+                                            <p className="text-sm font-black text-slate-800 font-mono tracking-widest">
+                                              {activeSewak.kycLicence}
                                             </p>
                                           </div>
                                         )}

@@ -50,6 +50,7 @@ const providerSchema = mongoose.Schema({
     kycAadhaar: { type: String, unique: true, sparse: true, set: v => v === "" ? undefined : v },
     kycAadhaarPhoto: { type: String },
     kycAadhaarBackPhoto: { type: String },
+    kycLicence: { type: String }, // Driving licence number (Sewak, optional)
     kycPanNumber: { type: String, unique: true, sparse: true, set: v => v === "" ? undefined : v },
     kycPanPhoto: { type: String },
     kycPoliceVerification: { type: String, unique: true, sparse: true, set: v => v === "" ? undefined : v },

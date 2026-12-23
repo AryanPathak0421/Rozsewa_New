@@ -121,12 +121,12 @@ console.log('\nIdentity lookups');
 
 check('the ones only staff use need a session', () => {
     const verifyRoutes = read('routes/verifyRoutes.js');
-    for (const p of ['/criminal_verification', '/driving_licence']) {
+    for (const p of ['/criminal_verification']) {
         assert.ok(new RegExp(`'${p}', protect`).test(verifyRoutes), `${p} is behind protect`);
     }
     // The rest are reachable during registration, before an account exists,
     // but not without limit.
-    for (const p of ['/bank', '/pan', '/gst', '/okyc/initiate', '/okyc/verify']) {
+    for (const p of ['/bank', '/pan', '/gst', '/okyc/initiate', '/okyc/verify', '/driving_licence']) {
         assert.ok(new RegExp(`'${p}', signedInOrRationed`).test(verifyRoutes),
             `${p} is signed in or rationed`);
     }

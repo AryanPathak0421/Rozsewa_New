@@ -19,34 +19,26 @@ import { validateEmail, sanitizeEmail } from "@/lib/emailValidation";
 import { validatePhone, sanitizePhone } from "@/lib/phoneValidation";
 import { validateName, sanitizeName, sanitizeNameOnChange } from "@/lib/nameValidation";
 
-const businessModels = [
-  { id: 'shop', label: 'Retail & Shops', icon: Store, description: 'Traditional brick & mortar outlets' },
-  { id: 'service_provider', label: 'Service Expert', icon: Sparkles, description: 'Independent professionals' },
-  { id: 'taxi', label: 'Logistics / Taxi', icon: Car, description: 'Fleet and transport services' },
-  { id: 'hotel', label: 'Hospitality', icon: Building, description: 'Hotels, PG and long stays' },
-  { id: 'tutor_doc', label: 'Medical / Tutor', icon: GraduationCap, description: 'Professional consultations' },
-  { id: 'property_dealer', label: 'Real Estate', icon: Home, description: 'Brokers and dealers' },
-  { id: 'food', label: 'Dining / Food', icon: Utensils, description: 'Cafes and home kitchens' },
-  { id: 'labour', label: 'Skilled Labour', icon: HardHat, description: 'Contractors and teams' },
-  { id: 'delivery', label: 'Direct Delivery', icon: Truck, description: 'Local courier experts' },
-];
+// The steps were renumbered: a number saved by the older form is not read.
+const STEP_KEY = "sewakRegStep2";
+const LAST_STEP = 6; // success
 
 const SewakRegister = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
   const { signup } = useAuth();
   const [step, setStep] = useState(() => {
-    const saved = sessionStorage.getItem("sewakRegStep");
+    const saved = sessionStorage.getItem(STEP_KEY);
     return saved ? parseInt(saved, 10) : 1;
   });
 
   useEffect(() => {
-    if (step === 7) {
-      sessionStorage.removeItem("sewakRegStep");
+    if (step === LAST_STEP) {
+      sessionStorage.removeItem(STEP_KEY);
       sessionStorage.removeItem("sewakRegData");
       sessionStorage.removeItem("sewakRegStatus");
     } else {
-      sessionStorage.setItem("sewakRegStep", step.toString());
+      sessionStorage.setItem(STEP_KEY, step.toString());
     }
   }, [step]);
   const [coords, setCoords] = useState([0, 0]);
@@ -82,18 +74,20 @@ const SewakRegister = () => {
     return {
       mobile: "",
       otp: "",
-      businessType: "",
+      businessType: "service_provider",
       vendorType: "", // Category ID
       subServices: [],
       ownerName: "",
       email: "",
       shopName: "",
-      gst: "",
       kycAadhaar: "",
       kycAadhaarPhoto: "",
       kycAadhaarBackPhoto: "",
       kycPanNumber: "",
       kycPanPhoto: "",
+      kycLicence: "",
+      licenceDob: "",
+      kycLicencePhoto: "",
       profileImage: "",
       type: "individual",
       serviceRadius: "5",
@@ -116,7 +110,7 @@ const SewakRegister = () => {
   });
 
   useEffect(() => {
-    if (step !== 7) {
+    if (step !== LAST_STEP) {
       sessionStorage.setItem("sewakRegData", JSON.stringify(formData));
     }
   }, [formData, step]);
@@ -129,20 +123,19 @@ const SewakRegister = () => {
     return {
       aadhaar: false,
       pan: false,
-      gst: false,
       bank: false,
       email: false
     };
   });
 
   useEffect(() => {
-    if (step !== 7) {
+    if (step !== LAST_STEP) {
       sessionStorage.setItem("sewakRegStatus", JSON.stringify(verificationStatus));
     }
   }, [verificationStatus, step]);
   const [emailOtp, setEmailOtp] = useState("");
   const [showEmailOtpField, setShowEmailOtpField] = useState(false);
-  const [verifying, setVerifying] = useState({ aadhaar: false, pan: false, gst: false, bank: false, email: false });
+  const [verifying, setVerifying] = useState({ aadhaar: false, pan: false, licence: false, bank: false, email: false });
   const [aadhaarSessionId, setAadhaarSessionId] = useState("");
   const [aadhaarOtp, setAadhaarOtp] = useState("");
 
@@ -280,7 +273,7 @@ const SewakRegister = () => {
 
       if (data.success) {
         setStep(2);
-        toast({ title: "Mobile Verified", description: "You can now proceed with business details." });
+        toast({ title: "Mobile Verified", description: "Now choose the work you do." });
       }
     } catch (err) {
       toast({ title: "Invalid OTP", description: "Please enter the correct verification code.", variant: "destructive" });
@@ -355,6 +348,30 @@ const SewakRegister = () => {
       toast({ title: "Verification Error", description: err.response?.data?.message || err.message, variant: "destructive" });
     } finally {
       setVerifying(prev => ({ ...prev, pan: false }));
+    }
+  };
+
+  const licenceTyped = !!(formData.kycLicence || "").trim();
+
+  const handleVerifyLicence = async () => {
+    if (!/^[A-Z]{2}[A-Z0-9]{8,16}$/.test(formData.kycLicence || "")) {
+      return toast({ title: "Invalid licence number", description: "Enter it as printed on the card, like MH1420110012345.", variant: "destructive" });
+    }
+    if (!formData.licenceDob) {
+      return toast({ title: "Date of birth needed", description: "Enter the date of birth on your licence.", variant: "destructive" });
+    }
+    setVerifying(prev => ({ ...prev, licence: true }));
+    try {
+      const { data } = await API.post("/verify/driving_licence", { licence_number: formData.kycLicence, dob: formData.licenceDob });
+      if (data.manualReview) markManual("licence", data.message);
+      else {
+        setVerificationStatus(prev => ({ ...prev, licence: true }));
+        toast({ title: "Licence Verified", description: "Driving licence verified successfully." });
+      }
+    } catch (err) {
+      toast({ title: "Verification Failed", description: err.response?.data?.message || err.message, variant: "destructive" });
+    } finally {
+      setVerifying(prev => ({ ...prev, licence: false }));
     }
   };
 
@@ -464,10 +481,11 @@ const SewakRegister = () => {
         location: { type: 'Point', coordinates: coordsRef.current },
         ...overrides
       };
+      delete finalData.licenceDob;
       const signupRes = await signup(finalData, 'sewak');
       if (signupRes.success) {
         setGeneratedCode(signupRes.data.vendorCode);
-        setStep(7);
+        setStep(LAST_STEP);
       } else {
         toast({
           title: "Signup Failed",
@@ -507,15 +525,15 @@ const SewakRegister = () => {
   };
 
   useEffect(() => {
-    if (step !== 4) return;
+    if (step !== 3) return;
     let cancelled = false;
     API.get("/insta/services", { params: formData.city ? { city: formData.city } : {} })
       .then(({ data }) => {
         if (cancelled) return;
         const list = data?.enabled ? (data.services || []) : [];
         setInstaCatalog(list.filter(sv => Array.isArray(sv.availableFor) && sv.availableFor.includes("sewak")
-          // Only the chosen category's services, and those for every category.
-          && (!sv.categoryId || String(sv.categoryId) === String(formData.vendorType))));
+          // Only the chosen category's services.
+          && !!sv.categoryId && String(sv.categoryId) === String(formData.vendorType)));
       })
       .catch(() => { if (!cancelled) setInstaCatalog([]); });
     return () => { cancelled = true; };
@@ -527,8 +545,7 @@ const SewakRegister = () => {
   });
 
   const stepTitles = [
-    "Verify Mobile", "Business Type", "Select Industry",
-    "Sewak Profile", "Identity Photo", "Bank Details", "Success"
+    "Verify Mobile", "Your Work", "Sewak Profile", "Identity Photo", "Bank Details", "Success"
   ];
 
   return (
@@ -555,7 +572,7 @@ const SewakRegister = () => {
             <h2 className="text-3xl font-bold tracking-tight text-slate-900">{stepTitles[step - 1]}</h2>
             <div className="flex items-center justify-center gap-2">
               <span className="text-[11px] font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full">
-                {step < 7 ? `Step ${step} of 6` : 'Completed'}
+                {step < LAST_STEP ? `Step ${step} of ${LAST_STEP - 1}` : 'Completed'}
               </span>
             </div>
           </div>
@@ -564,7 +581,7 @@ const SewakRegister = () => {
           <div className="max-w-[240px] mx-auto h-1.5 bg-slate-100 rounded-full overflow-hidden">
             <motion.div
               initial={{ width: 0 }}
-              animate={{ width: `${(step / 7) * 100}%` }}
+              animate={{ width: `${(step / LAST_STEP) * 100}%` }}
               className="h-full bg-blue-500 rounded-full"
             />
           </div>
@@ -683,62 +700,13 @@ const SewakRegister = () => {
                 exit={{ opacity: 0, x: -20 }}
                 className="space-y-6"
               >
-                <div className="space-y-2">
-                  <h3 className="text-lg font-semibold text-slate-800">Business Model</h3>
-                  <p className="text-sm text-slate-500">Choose the category you'll be working in.</p>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {businessModels.map(m => (
-                    <button
-                      type="button"
-                      key={m.id}
-                      onClick={() => {
-                        setFormData({ ...formData, businessType: m.id });
-                        setStep(3);
-                      }}
-                      className="flex items-center gap-4 p-4 rounded-2xl border border-slate-100 bg-slate-50/30 hover:bg-white hover:border-blue-500 hover:shadow-md hover:shadow-blue-500/5 transition-all text-left group"
-                    >
-                      <div className="h-12 w-12 bg-white border border-slate-100 rounded-xl flex items-center justify-center text-slate-400 group-hover:text-blue-600 group-hover:bg-blue-50 group-hover:border-blue-100 transition-all shadow-sm">
-                        <m.icon className="h-6 w-6" />
-                      </div>
-                      <div className="flex-1">
-                        <p className="text-sm font-bold text-slate-800 tracking-tight">{m.label}</p>
-                        <p className="text-[12.5px] text-slate-500 group-hover:text-blue-700/70 transition-colors mt-0.5">{m.description}</p>
-                      </div>
-                    </button>
-                  ))}
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    setStep(1);
-                    setOtpSent(false);
-                    setFormData({ ...formData, otp: "" });
-                  }}
-                  className="w-full py-4 text-xs font-bold text-slate-400 hover:text-slate-600 transition-colors"
-                >
-                  Back to Identification
-                </button>
-              </motion.div>
-            )}
-
-            {step === 3 && (
-              <motion.div
-                key="s3"
-                initial={{ opacity: 0, x: 20 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -20 }}
-                className="space-y-6"
-              >
                 <div className="flex items-center gap-3">
-                  <button type="button" onClick={() => setStep(2)} className="p-3 bg-slate-50 border border-slate-100 rounded-lg hover:bg-white hover:border-blue-500 transition-all text-slate-500">
+                  <button type="button" onClick={() => { setStep(1); setOtpSent(false); setFormData({ ...formData, otp: "" }); }} className="p-3 bg-slate-50 border border-slate-100 rounded-lg hover:bg-white hover:border-blue-500 transition-all text-slate-500">
                     <ArrowLeft className="h-4 w-4" />
                   </button>
                   <div className="space-y-0.5">
-                    <h3 className="text-lg font-semibold text-slate-800 tracking-tight">Select Industry</h3>
-                    <p className="text-[11px] font-bold text-blue-600">Target Market</p>
+                    <h3 className="text-lg font-semibold text-slate-800 tracking-tight">Choose your category</h3>
+                    <p className="text-[13px] text-slate-500">The work you do. Jobs come to you from this category.</p>
                   </div>
                 </div>
 
@@ -746,15 +714,21 @@ const SewakRegister = () => {
                   {fetchingCats ? (
                     <div className="col-span-full py-20 flex flex-col items-center justify-center space-y-3">
                       <Loader2 className="h-8 w-8 animate-spin text-blue-500 opacity-20" />
-                      <p className="text-xs font-bold text-slate-400 animate-pulse">Synchronizing Markets...</p>
+                      <p className="text-xs font-bold text-slate-400 animate-pulse">Loading categories...</p>
+                    </div>
+                  ) : categories.length === 0 ? (
+                    <div className="col-span-full space-y-3 py-14 text-center">
+                      <p className="text-[13.5px] text-slate-500">The categories could not be loaded.</p>
+                      <button type="button" onClick={fetchCategories} className="h-11 rounded-xl border border-slate-200 px-5 text-[14px] font-semibold text-slate-900">Try again</button>
                     </div>
                   ) : categories.map(c => (
                     <button
                       key={c._id}
+                      type="button"
                       onClick={() => {
                         if (!c.isComingSoon) {
-                          setFormData({ ...formData, vendorType: c._id, subServices: [], ...(formData.vendorType === c._id ? {} : { instaServices: [] }) });
-                          setStep(4);
+                          setFormData({ ...formData, businessType: "service_provider", vendorType: c._id, subServices: [], ...(formData.vendorType === c._id ? {} : { instaServices: [] }) });
+                          setStep(3);
                         }
                       }}
                       className={`flex flex-col items-center p-4 rounded-2xl border transition-all group relative overflow-hidden h-full ${c.isComingSoon ? 'border-slate-100 bg-slate-50 cursor-not-allowed opacity-60 grayscale' : 'border-slate-100 bg-slate-50/50 hover:bg-white hover:border-blue-500 hover:shadow-md hover:shadow-blue-500/5'}`}
@@ -782,9 +756,9 @@ const SewakRegister = () => {
               </motion.div>
             )}
 
-            {step === 4 && (
+            {step === 3 && (
               <motion.form
-                key="s4"
+                key="s3"
                 initial={{ opacity: 0, x: 20 }}
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: -20 }}
@@ -812,6 +786,11 @@ const SewakRegister = () => {
                     return toast({ title: "Verification Required", description: "Please check either your Aadhaar or your PAN.", variant: "destructive" });
                   }
 
+                  // Optional, but a number that is given must be checked.
+                  if (licenceTyped && !verificationStatus.licence) {
+                    return toast({ title: "Check your driving licence", description: "Tap Verify Licence, or clear the number to go on without it.", variant: "destructive" });
+                  }
+
                   let hasPhotos = false;
                   if (verificationStatus.aadhaar && formData.kycAadhaarPhoto && formData.kycAadhaarBackPhoto) {
                       hasPhotos = true;
@@ -820,7 +799,7 @@ const SewakRegister = () => {
                       hasPhotos = true;
                   }
 
-                  if (hasPhotos) setStep(5);
+                  if (hasPhotos) setStep(4);
                   else toast({ title: "Documents Required", description: "Please upload photos of the same card you checked: Aadhaar (front and back) or PAN.", variant: "destructive" });
                 }}
                 className="space-y-6"
@@ -864,6 +843,53 @@ const SewakRegister = () => {
                       )}
                     </div>
                   </div>
+                  <div className="rounded-2xl border border-slate-200 p-3.5 space-y-4" data-register-address>
+                    <div className="flex items-center justify-between px-1">
+                      <label className="text-[11px] font-bold text-slate-400">Your Address</label>
+                    </div>
+                    <AddressLocator coords={coords} onPlace={handlePlace} />
+
+                    <div className="grid grid-cols-2 gap-4">
+                      <input
+                        type="text"
+                        placeholder="State"
+                        value={formData.state}
+                        onKeyDown={e => { if (!/[a-zA-Z\s]/.test(e.key) && !['Backspace','Delete','ArrowLeft','ArrowRight','Tab'].includes(e.key)) e.preventDefault(); }}
+                        onChange={e => { const v = e.target.value.replace(/[^a-zA-Z\s]/g, ''); setFormData(prev => ({ ...prev, state: v })); }}
+                        className="w-full rounded-lg border border-slate-200 bg-slate-50/50 p-2.5 font-semibold text-xs text-slate-900 placeholder:text-slate-300"
+                      />
+                      <input
+                        type="text"
+                        placeholder="City"
+                        value={formData.city}
+                        onKeyDown={e => { if (!/[a-zA-Z\s]/.test(e.key) && !['Backspace','Delete','ArrowLeft','ArrowRight','Tab'].includes(e.key)) e.preventDefault(); }}
+                        onChange={e => { const v = e.target.value.replace(/[^a-zA-Z\s]/g, ''); setFormData(prev => ({ ...prev, city: v })); }}
+                        className="w-full rounded-lg border border-slate-200 bg-slate-50/50 p-2.5 font-semibold text-xs text-slate-900 placeholder:text-slate-300"
+                      />
+                    </div>
+                    <div>
+                      <label className="mb-1 block px-1 text-[11px] font-bold text-slate-400">PIN Code</label>
+                      <input
+                        type="text"
+                        inputMode="numeric"
+                        autoComplete="postal-code"
+                        maxLength={6}
+                        data-pincode
+                        placeholder="6-digit PIN code"
+                        value={formData.pincode || ""}
+                        onChange={e => { const v = e.target.value.replace(/\D/g, "").slice(0, 6); setFormData(prev => ({ ...prev, pincode: v })); }}
+                        className="w-full rounded-lg border border-slate-200 bg-slate-50/50 p-2.5 font-semibold text-xs text-slate-900 placeholder:text-slate-300 placeholder:tracking-normal outline-none focus:bg-white focus:border-blue-500"
+                      />
+                    </div>
+                    <textarea
+                      required
+                      value={formData.address}
+                      onChange={e => setFormData(prev => ({ ...prev, address: e.target.value }))}
+                      className="w-full rounded-lg border border-slate-200 bg-slate-50/50 p-2.5 font-semibold text-xs text-slate-900 min-h-[80px] outline-none focus:bg-white focus:border-blue-500 transition-all placeholder:text-slate-300"
+                      placeholder="Full physical address..."
+                    />
+                  </div>
+
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                     <div className="space-y-1.5">
                       <div className="flex items-center justify-between ml-1">
@@ -911,6 +937,27 @@ const SewakRegister = () => {
                         <KycBadge state={verificationStatus.pan} />
                       </div>
                       <input maxLength="10" disabled={verificationStatus.pan === true} value={formData.kycPanNumber} onChange={e => { setFormData({ ...formData, kycPanNumber: e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '') }); setVerificationStatus(prev => ({ ...prev, pan: false })); }} className="w-full rounded-lg border border-slate-200 bg-slate-50/50 p-2.5 font-semibold text-sm text-slate-900 focus:bg-white focus:border-blue-500 transition-all outline-none uppercase placeholder:text-slate-300 disabled:opacity-70" placeholder="PAN Number" />
+                    </div>
+                  </div>
+
+                  <div className="space-y-1.5" data-licence>
+                    <div className="flex items-center justify-between ml-1">
+                      <label className="text-[10.5px] font-bold text-slate-400">Driving Licence (Optional)</label>
+                      {licenceTyped && !verificationStatus.licence && (
+                        <button type="button" onClick={handleVerifyLicence} disabled={verifying.licence || formData.kycLicence.length < 10 || !formData.licenceDob} className="text-[11px] font-semibold text-blue-700 bg-blue-50 px-2 py-1 rounded-md hover:bg-blue-100 transition-colors flex items-center gap-1 shadow-sm disabled:opacity-50">
+                          {verifying.licence ? <Loader2 className="h-3 w-3 animate-spin" /> : "Verify Licence"}
+                        </button>
+                      )}
+                      <KycBadge state={verificationStatus.licence} />
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                      <input maxLength="18" aria-label="Driving licence number" disabled={verificationStatus.licence === true} value={formData.kycLicence || ""} onChange={e => { const v = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); setFormData(prev => ({ ...prev, kycLicence: v })); setVerificationStatus(prev => ({ ...prev, licence: false })); }} className="w-full rounded-lg border border-slate-200 bg-slate-50/50 p-2.5 font-semibold text-sm text-slate-900 focus:bg-white focus:border-blue-500 transition-all outline-none uppercase placeholder:normal-case placeholder:text-slate-300 disabled:opacity-70" placeholder="Licence number" />
+                      {licenceTyped && (
+                        <label className="block">
+                          <span className="mb-1 ml-1 block text-[10.5px] font-bold text-slate-400 md:hidden">Date of birth on the licence</span>
+                          <input type="date" aria-label="Date of birth on the licence" max={new Date().toISOString().slice(0, 10)} disabled={verificationStatus.licence === true} value={formData.licenceDob || ""} onChange={e => { const v = e.target.value; setFormData(prev => ({ ...prev, licenceDob: v })); setVerificationStatus(prev => ({ ...prev, licence: false })); }} className="w-full rounded-lg border border-slate-200 bg-slate-50/50 p-2.5 font-semibold text-sm text-slate-900 focus:bg-white focus:border-blue-500 transition-all outline-none disabled:opacity-70" />
+                        </label>
+                      )}
                     </div>
                   </div>
 
@@ -1008,7 +1055,7 @@ const SewakRegister = () => {
                   <div className="pt-2 space-y-4">
                     <label className="text-[13px] font-medium text-slate-700">Document Evidence</label>
                     <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-                      {['kycAadhaarPhoto', 'kycAadhaarBackPhoto', 'kycPanPhoto'].map(type => (
+                      {['kycAadhaarPhoto', 'kycAadhaarBackPhoto', 'kycPanPhoto', ...(licenceTyped ? ['kycLicencePhoto'] : [])].map(type => (
                         <label key={type} className={`relative group flex flex-col items-center justify-center h-24 rounded-lg border-2 border-dashed transition-all cursor-pointer overflow-hidden ${formData[type] ? 'border-blue-500 bg-blue-50' : 'border-slate-200 hover:bg-slate-50 hover:border-blue-200'}`}>
                           <input type="file" accept="image/*" className="hidden" onChange={e => handleFileUpload(e, type)} />
                           {formData[type] ? (
@@ -1017,7 +1064,7 @@ const SewakRegister = () => {
                             <div className="flex flex-col items-center space-y-2 text-center p-2">
                               {uploadingDoc === type ? <Loader2 className="h-6 w-6 animate-spin text-blue-500" /> : <Upload className="h-6 w-6 text-slate-300 group-hover:text-blue-500 transition-colors" />}
                               <span className="text-[10.5px] font-bold text-slate-400 group-hover:text-blue-600 transition-colors">
-                                {type === 'kycAadhaarPhoto' ? 'Aadh-Front' : type === 'kycAadhaarBackPhoto' ? 'Aadh-Back' : 'PAN Card'}
+                                {type === 'kycAadhaarPhoto' ? 'Aadh-Front' : type === 'kycAadhaarBackPhoto' ? 'Aadh-Back' : type === 'kycPanPhoto' ? 'PAN Card' : 'Licence'}
                               </span>
                             </div>
                           )}
@@ -1042,66 +1089,20 @@ const SewakRegister = () => {
                     </div>
                   </div>
 
-                  <div className="pt-4 border-t border-slate-100 space-y-4">
-                    <div className="flex items-center justify-between px-1">
-                      <label className="text-[11px] font-bold text-slate-400">Business Address</label>
-                    </div>
-                    <AddressLocator coords={coords} onPlace={handlePlace} />
-
-                    <div className="grid grid-cols-2 gap-4">
-                      <input
-                        type="text"
-                        placeholder="State"
-                        value={formData.state}
-                        onKeyDown={e => { if (!/[a-zA-Z\s]/.test(e.key) && !['Backspace','Delete','ArrowLeft','ArrowRight','Tab'].includes(e.key)) e.preventDefault(); }}
-                        onChange={e => { const v = e.target.value.replace(/[^a-zA-Z\s]/g, ''); setFormData(prev => ({ ...prev, state: v })); }}
-                        className="w-full rounded-lg border border-slate-200 bg-slate-50/50 p-2.5 font-semibold text-xs text-slate-900 placeholder:text-slate-300"
-                      />
-                      <input
-                        type="text"
-                        placeholder="City"
-                        value={formData.city}
-                        onKeyDown={e => { if (!/[a-zA-Z\s]/.test(e.key) && !['Backspace','Delete','ArrowLeft','ArrowRight','Tab'].includes(e.key)) e.preventDefault(); }}
-                        onChange={e => { const v = e.target.value.replace(/[^a-zA-Z\s]/g, ''); setFormData(prev => ({ ...prev, city: v })); }}
-                        className="w-full rounded-lg border border-slate-200 bg-slate-50/50 p-2.5 font-semibold text-xs text-slate-900 placeholder:text-slate-300"
-                      />
-                    </div>
-                    <div>
-                      <label className="mb-1 block px-1 text-[11px] font-bold text-slate-400">PIN Code</label>
-                      <input
-                        type="text"
-                        inputMode="numeric"
-                        autoComplete="postal-code"
-                        maxLength={6}
-                        data-pincode
-                        placeholder="6-digit PIN code"
-                        value={formData.pincode || ""}
-                        onChange={e => { const v = e.target.value.replace(/\D/g, "").slice(0, 6); setFormData(prev => ({ ...prev, pincode: v })); }}
-                        className="w-full rounded-lg border border-slate-200 bg-slate-50/50 p-2.5 font-semibold text-xs text-slate-900 placeholder:text-slate-300 placeholder:tracking-normal outline-none focus:bg-white focus:border-blue-500"
-                      />
-                    </div>
-                    <textarea
-                      required
-                      value={formData.address}
-                      onChange={e => setFormData(prev => ({ ...prev, address: e.target.value }))}
-                      className="w-full rounded-lg border border-slate-200 bg-slate-50/50 p-2.5 font-semibold text-xs text-slate-900 min-h-[80px] outline-none focus:bg-white focus:border-blue-500 transition-all placeholder:text-slate-300"
-                      placeholder="Full physical address..."
-                    />
-                  </div>
                 </div>
 
                 <div className="space-y-4">
                   <button type="submit" disabled={!!uploadingDoc} className="w-full h-12 rounded-lg bg-blue-600 text-white font-bold transition-all hover:bg-blue-700 active:scale-[0.98] disabled:opacity-50 shadow-sm text-xs">
                     {uploadingDoc ? 'Securing Media...' : 'Finalize Profile'}
                   </button>
-                  <button type="button" onClick={() => setStep(3)} className="w-full text-xs font-bold text-slate-400 hover:text-slate-600 transition-colors">Previous Step</button>
+                  <button type="button" onClick={() => setStep(2)} className="w-full text-xs font-bold text-slate-400 hover:text-slate-600 transition-colors">Previous Step</button>
                 </div>
               </motion.form>
             )}
 
-            {step === 5 && (
+            {step === 4 && (
               <motion.div
-                key="s5"
+                key="s4"
                 initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.95 }}
@@ -1157,20 +1158,20 @@ const SewakRegister = () => {
 
                 <div className="space-y-4 pt-6">
                   <button
-                    onClick={() => setStep(6)}
+                    onClick={() => setStep(5)}
                     disabled={!formData.profileImage}
                     className="w-full h-12 rounded-lg bg-blue-600 text-white font-bold transition-all hover:bg-blue-700 active:scale-[0.98] disabled:opacity-50 shadow-sm text-xs"
                   >
                     Save & Continue
                   </button>
-                  <button onClick={() => setStep(4)} className="text-xs font-bold text-slate-400 hover:text-slate-600 transition-colors">Information Review</button>
+                  <button onClick={() => setStep(3)} className="text-xs font-bold text-slate-400 hover:text-slate-600 transition-colors">Information Review</button>
                 </div>
               </motion.div>
             )}
 
-            {step === 6 && (
+            {step === 5 && (
               <motion.div
-                key="s6"
+                key="s5"
                 initial={{ opacity: 0, x: 20 }}
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: -20 }}
@@ -1240,15 +1241,15 @@ const SewakRegister = () => {
                     >
                       Skip for now
                     </button>
-                    <button type="button" onClick={() => setStep(5)} className="text-[12.5px] text-slate-300 hover:text-slate-500 transition-colors">Previous</button>
+                    <button type="button" onClick={() => setStep(4)} className="text-[12.5px] text-slate-300 hover:text-slate-500 transition-colors">Previous</button>
                   </div>
                 </form>
               </motion.div>
             )}
 
-            {step === 7 && (
+            {step === LAST_STEP && (
               <motion.div
-                key="s7"
+                key="s6"
                 initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
                 className="space-y-8 py-6 text-center"

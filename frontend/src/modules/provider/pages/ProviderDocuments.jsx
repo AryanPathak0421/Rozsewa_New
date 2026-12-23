@@ -40,8 +40,8 @@ const ProviderDocuments = () => {
   const { toast } = useToast();
   const [loading, setLoading] = useState(true);
   const [provider, setProvider] = useState(null);
-  // An individual partner has no business, so no GST certificate to add.
-  const docTypes = provider?.accountType === "individual"
+  // An individual partner or a Sewak has no business, so no GST certificate to add.
+  const docTypes = provider?.accountType === "individual" || provider?.providerCategory === "sewak"
     ? allDocTypes.filter(d => !d.businessOnly)
     : allDocTypes;
   // Documents given at registration (Aadhaar, PAN, ...) are listed with
@@ -118,6 +118,9 @@ const ProviderDocuments = () => {
     } else if (docId === 'gst') {
       setDocNumberInput(provider?.gst || "");
       setIsVerified(provider?.gst ? "manual" : false);
+    } else if (docId === 'license') {
+      setDocNumberInput(provider?.kycLicence || "");
+      setIsVerified(provider?.kycLicence ? "manual" : false);
     } else if (docId === 'aadhaar_front' || docId === 'aadhaar_back') {
       // A new photo of the Aadhaar given at registration.
       setDocNumberInput(provider?.kycAadhaar || "");

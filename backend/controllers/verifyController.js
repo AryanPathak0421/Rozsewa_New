@@ -207,7 +207,8 @@ const verifyCriminal = async (req, res) => {
 // @route   POST /api/v1/verify/driving_licence
 // @access  Private
 const verifyDrivingLicence = async (req, res) => {
-    const { licence_number, dob } = req.body;
+    const { dob } = req.body;
+    const licence_number = String(req.body.licence_number || '').toUpperCase().replace(/[\s-]/g, '');
 
     if (!licence_number) {
         return res.status(400).json({ success: false, message: 'Driving licence number is required' });
@@ -217,7 +218,7 @@ const verifyDrivingLicence = async (req, res) => {
     }
 
     try {
-        await askService(res, { path: 'driving_licence', body: { licence_number, dob }, label: 'Driving licence', failed: 'Driving licence could not be verified. Please check the details.' });
+        await askService(res, { path: 'driving_licence', body: { licence_number, dob }, label: 'Driving licence', failed: 'Driving licence could not be verified. Please check the details.', kind: 'license', number: licence_number });
     } catch (error) {
         console.error('Driving licence verification error:', error.message);
         res.status(500).json({ success: false, message: 'Driving licence verification failed. Please try again.' });

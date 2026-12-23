@@ -70,9 +70,18 @@ const AddressLocator = ({ coords, onPlace }) => {
   return (
     <div className="space-y-3" data-address-locator>
       <button type="button" disabled={locating} onClick={locate}
-        className="flex h-11 w-full items-center justify-center gap-2 rounded-lg border border-blue-200 bg-blue-50 text-[13px] font-semibold text-blue-700 transition-colors hover:bg-blue-100 disabled:opacity-60">
-        {locating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Crosshair className="h-4 w-4" />}
-        {locating ? "Finding your location…" : "Auto-locate my address"}
+        className="flex min-h-[60px] w-full items-center gap-3 rounded-xl bg-blue-600 px-4 py-2.5 text-left text-white shadow-sm transition-colors hover:bg-blue-700 active:scale-[0.99] disabled:opacity-80">
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/15">
+          {locating ? <Loader2 className="h-5 w-5 animate-spin" /> : <Crosshair className="h-5 w-5" />}
+        </span>
+        <span className="min-w-0">
+          <span className="block text-[15px] font-semibold leading-tight">
+            {locating ? "Finding your location…" : hasPin ? "Locate again" : "Auto-locate my address"}
+          </span>
+          <span className="mt-0.5 block text-[12.5px] text-blue-100">
+            {hasPin && !locating ? "Address filled below. Check it once." : "Fills address, city, state and PIN code"}
+          </span>
+        </span>
       </button>
 
       {isLoaded && (

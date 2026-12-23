@@ -1,7 +1,7 @@
 const crypto = require('crypto');
 const KycCheck = require('../models/KycCheck');
 
-const FIELDS = { pan: 'kycPanNumber', aadhaar: 'kycAadhaar', gst: 'gst' };
+const FIELDS = { pan: 'kycPanNumber', aadhaar: 'kycAadhaar', gst: 'gst', license: 'kycLicence' };
 
 const keyFor = (kind, number) => crypto
     .createHmac('sha256', String(process.env.JWT_SECRET || ''))
