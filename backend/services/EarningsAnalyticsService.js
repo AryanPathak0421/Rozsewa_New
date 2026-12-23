@@ -26,7 +26,42 @@ class EarningsAnalyticsService {
      */
     static grossValue(b) {
         // walletPaid: the part of the bill the customer paid from their wallet.
-        return (b.totalAmount || 0) + (b.walletPaid || 0) + this.platformSubsidy(b);
+        // extrasPayout: extras paid online on top of the bill.
+        return (b.totalAmount || 0) + (b.walletPaid || 0) + (b.extrasPayout || 0) + this.platformSubsidy(b);
+    }
+
+    /**
+     * Whether the booking is a sale: not cancelled, and not a finished job
+     * whose online bill is still unpaid (it counts once the bill is paid).
+     */
+    static isSale(b) {
+        return b.status !== 'cancelled' && !b.onlinePayoutHeld;
+    }
+
+    /** What really went back to the customer: online money, and wallet money. */
+    static refundValue(b) {
+        return (b.paymentStatus === 'refunded' ? (b.totalAmount || 0) : 0)
+            + (b.status === 'cancelled' && b.walletReturned ? (b.walletPaid || 0) : 0);
+    }
+
+    /** Travel that was billed. An estimate never was. */
+    static travelValue(b) {
+        return b.travelCharge?.status === 'estimated' ? 0 : (b.travelCharge?.amount || 0);
+    }
+
+    /** The three rules above as MongoDB expressions. */
+    static moneyRuleExprs() {
+        const cancelled = { $eq: ['$status', 'cancelled'] };
+        return {
+            sale: { $and: [{ $ne: ['$status', 'cancelled'] }, { $ne: ['$onlinePayoutHeld', true] }] },
+            refund: {
+                $add: [
+                    { $cond: [{ $eq: ['$paymentStatus', 'refunded'] }, { $ifNull: ['$totalAmount', 0] }, 0] },
+                    { $cond: [{ $and: [cancelled, { $eq: ['$walletReturned', true] }] }, { $ifNull: ['$walletPaid', 0] }, 0] }
+                ]
+            },
+            travel: { $cond: [{ $eq: ['$travelCharge.status', 'estimated'] }, 0, { $ifNull: ['$travelCharge.amount', 0] }] }
+        };
     }
 
     /**
@@ -44,6 +79,7 @@ class EarningsAnalyticsService {
             $add: [
                 { $ifNull: ["$totalAmount", 0] },
                 { $ifNull: ["$walletPaid", 0] },
+                { $ifNull: ["$extrasPayout", 0] },
                 subsidy('coinSubsidy', 'coinDiscount'),
                 subsidy('offerSubsidy', 'offerSubsidy')
             ]
@@ -295,7 +331,7 @@ class EarningsAnalyticsService {
             } else if (w.status === 'pending') {
                 pending += w.amount || 0;
                 if (w.providerId) {
-                    pendingPartners.add(w.providerId.toString());
+                    pendingPartners.add(String(w.providerId._id || w.providerId));
                 }
             } else if (w.status === 'processing') {
                 processing += w.amount || 0;
@@ -306,7 +342,7 @@ class EarningsAnalyticsService {
 
         const avgSettlementTime = countDuration > 0
             ? `${(durationSumMs / (1000 * 60 * 60 * countDuration)).toFixed(1)} hours`
-            : '4.0 hours';
+            : 'N/A';
 
         return {
             paidToday: Math.round(paidToday * 100) / 100,
@@ -411,8 +447,10 @@ class EarningsAnalyticsService {
                 hour12: true
             });
 
-            // Commission transaction
-            if (b.adminCommission > 0 || b.totalAmount > 0) {
+            // Commission transaction; a refund or a cancellation instead, if it was one.
+            const refund = this.refundValue(b);
+            const type = refund > 0 ? 'Refund' : b.status === 'cancelled' ? 'Cancelled' : 'Commission';
+            if (b.adminCommission > 0 || b.totalAmount > 0 || refund > 0) {
                 txns.push({
                     id: `TXN-${b._id.toString().slice(-6).toUpperCase()}`,
                     bookingId: `BK-${b._id.toString().slice(-6).toUpperCase()}`,
@@ -421,21 +459,22 @@ class EarningsAnalyticsService {
                     category,
                     city: b.providerId?.city || '',
                     paymentMethod: method,
-                    transactionType: (b.paymentStatus === 'refunded' || b.status === 'cancelled') ? 'Refund' : 'Commission',
-                    amount: Math.round(b.adminCommission * 100) / 100,
+                    transactionType: type,
+                    amount: Math.round((type === 'Commission' ? b.adminCommission || 0 : refund) * 100) / 100,
                     // Coin discount RozSewa funded on this booking, and the
                     // commission net of it — so a row whose commission was
                     // wholly eaten by a discount is visible as such.
                     coinSubsidy: Math.round((b.commissionSnapshot?.coinSubsidy ?? (b.coinDiscount || 0)) * 100) / 100,
                     netAmount: Math.round(((b.adminCommission || 0) - (b.commissionSnapshot?.coinSubsidy ?? (b.coinDiscount || 0))) * 100) / 100,
-                    status: (b.paymentStatus === 'refunded' || b.status === 'cancelled') ? 'failed' : b.paymentStatus === 'paid' ? 'success' : 'pending',
+                    status: type === 'Refund' ? 'success' : type === 'Cancelled' ? 'cancelled' : b.paymentStatus === 'paid' ? 'success' : 'pending',
                     date: dateStr,
                     rawDate: b.createdAt
                 });
             }
 
             // Travel charge transaction if present
-            if (b.travelCharge?.amount > 0) {
+            const travel = b.status === 'cancelled' ? 0 : this.travelValue(b);
+            if (travel > 0) {
                 txns.push({
                     id: `TVL-${b._id.toString().slice(-6).toUpperCase()}`,
                     bookingId: `BK-${b._id.toString().slice(-6).toUpperCase()}`,
@@ -445,7 +484,7 @@ class EarningsAnalyticsService {
                     city: b.providerId?.city || '',
                     paymentMethod: method,
                     transactionType: 'Travel Charge',
-                    amount: Math.round(b.travelCharge.amount * 100) / 100,
+                    amount: Math.round(travel * 100) / 100,
                     status: b.paymentStatus === 'paid' ? 'success' : 'pending',
                     date: dateStr,
                     rawDate: b.createdAt
@@ -530,19 +569,6 @@ class EarningsAnalyticsService {
             sparkline: this.binFromRollup(curr.byBin, currentStart, currentEnd, interval, field).map(p => p.value)
         });
 
-        // A sparkline built from two rollup fields subtracted per bin, rather
-        // than one — used below for Total Profit, which has no single stored
-        // field of its own.
-        const diffCard = (currValue, prevValue, fieldA, fieldB) => ({
-            value: round(currValue),
-            prevValue: round(prevValue),
-            percentageChange: pct(currValue, prevValue),
-            sparkline: this.binSeries(currentStart, currentEnd, interval).map(({ key }) => {
-                const bin = curr.byBin[key] || {};
-                return Math.round((((bin[fieldA] || 0) - (bin[fieldB] || 0))) * 100) / 100;
-            })
-        });
-
         const pendingNow = pending(currentWithdrawals);
         return {
             grossSales: card('gross', curr.totals.gross, prev.totals.gross),
@@ -561,13 +587,10 @@ class EarningsAnalyticsService {
             // period. Same underlying number as partnerPayout, framed as an
             // expense rather than a payout.
             totalExpense: card('payout', curr.totals.payout, prev.totals.payout),
-            // Net Revenue minus what was paid out to partners — what's left
-            // after the platform's one real cost.
-            totalProfit: diffCard(
-                curr.totals.netRevenue - curr.totals.payout,
-                prev.totals.netRevenue - prev.totals.payout,
-                'netRevenue', 'payout'
-            ),
+            // Gross sales less payouts and discounts, which is Net Revenue: the
+            // commission is what is left after the partner's share, so taking
+            // the payout off it again counted that cost twice.
+            totalProfit: card('netRevenue', curr.totals.netRevenue, prev.totals.netRevenue),
             pendingSettlement: {
                 value: round(pendingNow),
                 prevValue: round(prevPendingTotal),
@@ -651,7 +674,7 @@ class EarningsAnalyticsService {
             avatar: p.avatar || '',
             revenue: Math.round(p.revenue * 100) / 100,
             bookings: p.bookings,
-            rating: p.ratingCount > 0 ? Math.round((p.ratingSum / p.ratingCount) * 10) / 10 : 4.5
+            rating: p.ratingCount > 0 ? Math.round((p.ratingSum / p.ratingCount) * 10) / 10 : null
         }))
             // Partners tie on revenue often enough to matter, and a tie with no
             // second key reorders itself between one request and the next — the
@@ -663,15 +686,15 @@ class EarningsAnalyticsService {
     /**
      * How many rows the ledger holds, by type, without building them.
      *
-     * A booking contributes a Commission row (or a Refund row, if it was
-     * cancelled or refunded) and a second Travel Charge row if it carried one;
+     * A booking contributes a Commission row (or a Refund or Cancelled row, if
+     * it was one) and a second Travel Charge row if it carried one;
      * a withdrawal contributes a Partner Payout. Counted in the database so the
      * figure under a table showing the newest fifty still describes the period.
      */
     static async ledgerRowCounts(Booking, match, instaRows, withdrawals) {
-        const isRefund = {
-            $or: [{ $eq: ['$paymentStatus', 'refunded'] }, { $eq: ['$status', 'cancelled'] }]
-        };
+        const rule = this.moneyRuleExprs();
+        const isRefund = { $gt: [rule.refund, 0] };
+        const isCancelled = { $eq: ['$status', 'cancelled'] };
         const hasLedgerRow = {
             $or: [
                 { $gt: [{ $ifNull: ['$adminCommission', 0] }, 0] },
@@ -684,9 +707,10 @@ class EarningsAnalyticsService {
             {
                 $group: {
                     _id: null,
-                    commission: { $sum: { $cond: [{ $and: [hasLedgerRow, { $not: isRefund }] }, 1, 0] } },
-                    refund: { $sum: { $cond: [{ $and: [hasLedgerRow, isRefund] }, 1, 0] } },
-                    travel: { $sum: { $cond: [{ $gt: [{ $ifNull: ['$travelCharge.amount', 0] }, 0] }, 1, 0] } }
+                    commission: { $sum: { $cond: [{ $and: [hasLedgerRow, { $not: isRefund }, { $not: isCancelled }] }, 1, 0] } },
+                    refund: { $sum: { $cond: [isRefund, 1, 0] } },
+                    cancelled: { $sum: { $cond: [{ $and: [hasLedgerRow, { $not: isRefund }, isCancelled] }, 1, 0] } },
+                    travel: { $sum: { $cond: [{ $and: [{ $not: isCancelled }, { $gt: [rule.travel, 0] }] }, 1, 0] } }
                 }
             }
         ]);
@@ -694,18 +718,20 @@ class EarningsAnalyticsService {
         const counts = {
             commission: row?.commission || 0,
             refund: row?.refund || 0,
+            cancelled: row?.cancelled || 0,
             'travel charge': row?.travel || 0,
             'partner payout': withdrawals.length
         };
 
         // Insta rows are already in hand, so they are counted the same way here.
         (instaRows || []).forEach(b => {
-            const refund = b.paymentStatus === 'refunded' || b.status === 'cancelled';
-            if (b.adminCommission > 0 || b.totalAmount > 0) counts[refund ? 'refund' : 'commission'] += 1;
-            if (b.travelCharge?.amount > 0) counts['travel charge'] += 1;
+            const refund = this.refundValue(b) > 0;
+            const kind = refund ? 'refund' : b.status === 'cancelled' ? 'cancelled' : 'commission';
+            if (refund || b.adminCommission > 0 || b.totalAmount > 0) counts[kind] += 1;
+            if (b.status !== 'cancelled' && this.travelValue(b) > 0) counts['travel charge'] += 1;
         });
 
-        counts.total = counts.commission + counts.refund + counts['travel charge'] + counts['partner payout'];
+        counts.total = counts.commission + counts.refund + counts.cancelled + counts['travel charge'] + counts['partner payout'];
         return counts;
     }
 

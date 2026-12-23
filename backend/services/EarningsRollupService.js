@@ -44,6 +44,9 @@ const EXTRA_BUCKETS = [
     ['travel', 'travel']
 ];
 
+/** Lines that are already part of the bill; any other approved extra is on top of it. */
+const IN_BILL = ['Night Charge', 'Travel Charge'];
+
 const classifyExtra = (item) => {
     const lower = (item || '').toLowerCase();
     const hit = EXTRA_BUCKETS.find(([needle]) => lower.includes(needle));
@@ -73,28 +76,32 @@ const foldRows = (rows, { interval = 'month', startOfToday, last7DaysStart } = {
     const today = startOfToday || (() => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; })();
 
     rows.forEach(b => {
+        const refund = EarningsAnalyticsService.refundValue(b);
+        r.totals.refunds += refund;
+        r.totals.count += 1;
+        add(r.byBin, binKey(b.createdAt, interval), { refunds: refund });
+        if (!EarningsAnalyticsService.isSale(b)) return;
+
+        const extrasPaid = b.extrasPayout || 0;
         const gross = EarningsAnalyticsService.grossValue(b);
         const commission = b.adminCommission || 0;
         const coin = b.commissionSnapshot?.coinSubsidy ?? (b.coinDiscount || 0);
         const offer = b.commissionSnapshot?.offerSubsidy ?? (b.offerSubsidy || 0);
         const subsidy = coin + offer;
-        const payout = b.providerPayout > 0 ? b.providerPayout : (gross - commission);
-        const travelAmt = b.travelCharge?.amount || 0;
-        const refund = (b.paymentStatus === 'refunded' || b.status === 'cancelled') ? (b.totalAmount || 0) : 0;
+        const payout = b.providerPayout > 0 ? b.providerPayout + extrasPaid : (gross - commission);
+        const travelAmt = EarningsAnalyticsService.travelValue(b);
         const net = commission - subsidy;
 
         r.totals.gross += gross;
         r.totals.commission += commission;
         r.totals.payout += payout;
         r.totals.travel += travelAmt;
-        r.totals.refunds += refund;
         r.totals.coinSubsidy += coin;
         r.totals.offerSubsidy += offer;
         r.totals.netRevenue += net;
-        r.totals.count += 1;
 
         add(r.byBin, binKey(b.createdAt, interval), {
-            gross, commission, payout, travel: travelAmt, refunds: refund,
+            gross, commission, payout, travel: travelAmt,
             coinSubsidy: coin, offerSubsidy: offer, netRevenue: net
         });
 
@@ -132,13 +139,21 @@ const foldRows = (rows, { interval = 'month', startOfToday, last7DaysStart } = {
         }
 
         // Revenue sources: the extras are split out and whatever is left of the
-        // gross is the service itself.
+        // gross is the service itself. A line the customer did not agree to is
+        // no charge, the travel line repeats travelCharge, and extras on top of
+        // the bill count only as far as they were paid online (so are in gross).
+        const lines = (b.extraCharges || []).filter(ec => ec.status !== 'declined' && ec.status !== 'pending');
+        const inBill = (ec) => IN_BILL.some(name => (ec.item || '').includes(name));
+        const onTop = lines.filter(ec => !inBill(ec)).reduce((sum, ec) => sum + (ec.amount || 0), 0);
+        const share = onTop > 0 ? extrasPaid / onTop : 0;
         let bTravel = travelAmt;
         const extras = { visit: 0, night: 0, holiday: 0, urgent: 0, other: 0 };
-        (b.extraCharges || []).forEach(ec => {
+        lines.forEach(ec => {
+            if (travelAmt > 0 && (ec.item || '').includes('Travel Charge')) return;
             const bucket = classifyExtra(ec.item);
-            if (bucket === 'travel') bTravel += ec.amount || 0;
-            else extras[bucket] += ec.amount || 0;
+            const amount = (ec.amount || 0) * (inBill(ec) ? 1 : share);
+            if (bucket === 'travel') bTravel += amount;
+            else extras[bucket] += amount;
         });
 
         const totalExtras = bTravel + extras.visit + extras.night + extras.holiday + extras.urgent + extras.other;
@@ -183,9 +198,12 @@ const exprs = () => {
     const offer = { $ifNull: ['$commissionSnapshot.offerSubsidy', { $ifNull: ['$offerSubsidy', 0] }] };
     const gross = EarningsAnalyticsService.grossAggregationExpr();
     const commission = { $ifNull: ['$adminCommission', 0] };
-    const travel = { $ifNull: ['$travelCharge.amount', 0] };
+    const extrasPaid = { $ifNull: ['$extrasPayout', 0] };
+    const rule = EarningsAnalyticsService.moneyRuleExprs();
+    const travel = rule.travel;
 
     return {
+        sale: rule.sale,
         coin,
         offer,
         gross,
@@ -197,17 +215,11 @@ const exprs = () => {
         payout: {
             $cond: [
                 { $gt: [{ $ifNull: ['$providerPayout', 0] }, 0] },
-                '$providerPayout',
+                { $add: ['$providerPayout', extrasPaid] },
                 { $subtract: [gross, commission] }
             ]
         },
-        refund: {
-            $cond: [
-                { $or: [{ $eq: ['$paymentStatus', 'refunded'] }, { $eq: ['$status', 'cancelled'] }] },
-                { $ifNull: ['$totalAmount', 0] },
-                0
-            ]
-        },
+        refund: rule.refund,
         category: {
             $ifNull: [
                 '$commissionSnapshot.bookingCategorySnapshot.name',
@@ -220,26 +232,22 @@ const exprs = () => {
     };
 };
 
-/** One extra charge classified the same way classifyExtra does. */
-const extraBucketExpr = () => ({
-    $let: {
-        vars: { lower: { $toLower: { $ifNull: ['$$ec.item', ''] } } },
-        in: {
-            $switch: {
-                branches: EXTRA_BUCKETS.map(([needle, bucket]) => ({
-                    case: { $gte: [{ $indexOfCP: ['$$lower', needle] }, 0] },
-                    then: bucket
-                })),
-                default: 'other'
-            }
-        }
-    }
+/** Whether an extra line is one the bill already holds, as foldRows decides it. */
+const lineHas = (line, name) => ({ $gte: [{ $indexOfCP: [{ $ifNull: [`${line}.item`, ''] }, name] }, 0] });
+const inBillExpr = (line) => ({ $or: IN_BILL.map(name => lineHas(line, name)) });
+
+/** The lines that count, and how much of the on-top ones was paid online. */
+const linesExpr = () => ({
+    $filter: { input: { $ifNull: ['$extraCharges', []] }, as: 'l', cond: { $not: { $in: ['$$l.status', ['declined', 'pending']] } } }
+});
+const onTopExpr = () => ({
+    $sum: { $map: { input: '$_lines', as: 'l', in: { $cond: [inBillExpr('$$l'), 0, { $ifNull: ['$$l.amount', 0] }] } } }
 });
 
 /** Per-booking extras, folded into one object of sums. */
 const extrasExpr = () => ({
     $reduce: {
-        input: { $ifNull: ['$extraCharges', []] },
+        input: '$_lines',
         initialValue: { visit: 0, night: 0, holiday: 0, urgent: 0, travel: 0, other: 0 },
         in: {
             $let: {
@@ -261,7 +269,13 @@ const extrasExpr = () => ({
                                     }
                                 }
                             },
-                            amt: { $ifNull: ['$$this.amount', 0] }
+                            amt: {
+                                $cond: [
+                                    { $and: [{ $gt: ['$_travel', 0] }, lineHas('$$this', 'Travel Charge')] },
+                                    0,
+                                    { $multiply: [{ $ifNull: ['$$this.amount', 0] }, { $cond: [inBillExpr('$$this'), 1, '$_share'] }] }
+                                ]
+                            }
                         },
                         in: {
                             visit: { $add: ['$$value.visit', { $cond: [{ $eq: ['$$b', 'visit'] }, '$$amt', 0] }] },
@@ -298,6 +312,9 @@ const fromDatabase = async (match, { interval = 'month', last7DaysStart, model =
     // Everything each branch below needs, worked out once per booking.
     const base = [
         { $match: match },
+        { $addFields: { _sale: e.sale, _travel: e.travel, _lines: linesExpr() } },
+        { $addFields: { _onTop: onTopExpr() } },
+        { $addFields: { _share: { $cond: [{ $gt: ['$_onTop', 0] }, { $divide: [{ $ifNull: ['$extrasPayout', 0] }, '$_onTop'] }, 0] } } },
         {
             $addFields: {
                 _gross: e.gross,
@@ -305,7 +322,6 @@ const fromDatabase = async (match, { interval = 'month', last7DaysStart, model =
                 _coin: e.coin,
                 _offer: e.offer,
                 _payout: e.payout,
-                _travel: e.travel,
                 _refund: e.refund,
                 _category: e.category,
                 _distance: e.distance,
@@ -354,7 +370,7 @@ const fromDatabase = async (match, { interval = 'month', last7DaysStart, model =
             // reached it at forty thousand rows. Nothing past this point needs
             // them: the values have already been worked out.
             $project: {
-                _id: 0,
+                _id: 0, _sale: 1,
                 _gross: 1, _commission: 1, _coin: 1, _offer: 1, _payout: 1,
                 _travel: 1, _refund: 1, _category: 1, _distance: 1,
                 _bin: 1, _day: 1, _net: 1, _sourceTravel: 1, _service: 1, _other: 1,
@@ -370,12 +386,15 @@ const fromDatabase = async (match, { interval = 'month', last7DaysStart, model =
         }
     ];
 
+    // Refunds come from every row; every other figure only from sales.
+    const sales = { $match: { _sale: true } };
+    const refunds = (key) => [{ $group: { _id: key, refunds: { $sum: '$_refund' }, count: { $sum: 1 } } }];
+
     const sums = {
         gross: { $sum: '$_gross' },
         commission: { $sum: '$_commission' },
         payout: { $sum: '$_payout' },
         travel: { $sum: '$_travel' },
-        refunds: { $sum: '$_refund' },
         coinSubsidy: { $sum: '$_coin' },
         offerSubsidy: { $sum: '$_offer' },
         netRevenue: { $sum: '$_net' }
@@ -385,9 +404,11 @@ const fromDatabase = async (match, { interval = 'month', last7DaysStart, model =
         ...base,
         {
             $facet: {
-                totals: [{ $group: { _id: null, ...sums, count: { $sum: 1 } } }],
-                byBin: [{ $group: { _id: '$_bin', ...sums } }],
-                byCategory: [{
+                totals: [sales, { $group: { _id: null, ...sums } }],
+                byBin: [sales, { $group: { _id: '$_bin', ...sums } }],
+                refundTotals: refunds(null),
+                refundBins: refunds('$_bin'),
+                byCategory: [sales, {
                     $group: {
                         _id: '$_category',
                         revenue: { $sum: '$_gross' },
@@ -396,7 +417,7 @@ const fromDatabase = async (match, { interval = 'month', last7DaysStart, model =
                     }
                 }],
                 byPartner: [
-                    { $match: { providerId: { $ne: null } } },
+                    { $match: { _sale: true, providerId: { $ne: null } } },
                     {
                         $group: {
                             _id: '$providerId',
@@ -407,7 +428,7 @@ const fromDatabase = async (match, { interval = 'month', last7DaysStart, model =
                         }
                     }
                 ],
-                byPayment: [{
+                byPayment: [sales, {
                     $group: {
                         _id: { $cond: [{ $eq: ['$paymentMode', 'after'] }, 'Cash on Completion', 'Paid Online'] },
                         value: { $sum: '$_gross' },
@@ -415,7 +436,7 @@ const fromDatabase = async (match, { interval = 'month', last7DaysStart, model =
                     }
                 }],
                 travel: [
-                    { $match: { _travel: { $gt: 0 } } },
+                    { $match: { _sale: true, _travel: { $gt: 0 } } },
                     {
                         $group: {
                             _id: null,
@@ -429,11 +450,11 @@ const fromDatabase = async (match, { interval = 'month', last7DaysStart, model =
                 ],
                 travelByDay: last7DaysStart
                     ? [
-                        { $match: { createdAt: { $gte: last7DaysStart } } },
+                        { $match: { _sale: true, createdAt: { $gte: last7DaysStart } } },
                         { $group: { _id: '$_day', value: { $sum: '$_travel' } } }
                     ]
                     : [],
-                sources: [{
+                sources: [sales, {
                     $group: {
                         _id: null,
                         service: { $sum: '$_service' },
@@ -452,7 +473,7 @@ const fromDatabase = async (match, { interval = 'month', last7DaysStart, model =
     const r = emptyRollup();
     const one = (arr, fallback) => (arr && arr[0]) || fallback;
 
-    const t = one(facet.totals, {});
+    const t = { ...one(facet.totals, {}), ...one(facet.refundTotals, {}) };
     Object.keys(r.totals).forEach(k => { r.totals[k] = t[k] || 0; });
 
     // The database keys bins as zero-padded strings; the in-memory path keys
@@ -469,9 +490,13 @@ const fromDatabase = async (match, { interval = 'month', last7DaysStart, model =
         if (k === null) return;
         r.byBin[k] = {
             gross: row.gross, commission: row.commission, payout: row.payout,
-            travel: row.travel, refunds: row.refunds, coinSubsidy: row.coinSubsidy,
+            travel: row.travel, coinSubsidy: row.coinSubsidy,
             offerSubsidy: row.offerSubsidy, netRevenue: row.netRevenue
         };
+    });
+    facet.refundBins.forEach(row => {
+        const k = normaliseBin(row._id);
+        if (k !== null) r.byBin[k] = { ...r.byBin[k], refunds: row.refunds };
     });
 
     facet.byCategory.forEach(row => {

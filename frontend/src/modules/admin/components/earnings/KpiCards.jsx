@@ -1,5 +1,5 @@
 import React from "react";
-import { TrendingUp, IndianRupee, CreditCard, Users, Truck, Undo2, ArrowUpRight, ArrowDownRight, Info, Coins, Wallet, Receipt, PiggyBank } from "lucide-react";
+import { TrendingUp, IndianRupee, CreditCard, Users, Truck, Undo2, ArrowUpRight, ArrowDownRight, Info, Coins, Wallet, Receipt, PiggyBank, Tag } from "lucide-react";
 import { LineChart, Line, ResponsiveContainer } from "recharts";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider } from "@/components/ui/tooltip";
@@ -20,7 +20,7 @@ const KpiCards = ({ data, isLoading }) => {
             icon: TrendingUp,
             color: "text-blue-600 bg-blue-50 border-blue-100",
             stroke: "#2563eb",
-            tooltip: "Total booking transaction volume processed on the platform before payouts and fees."
+            tooltip: "Value of completed bookings in this period, by the date they were booked. Cancelled bookings, and finished jobs whose online bill is still unpaid, are not counted."
         },
         {
             key: "companyRevenue",
@@ -28,7 +28,7 @@ const KpiCards = ({ data, isLoading }) => {
             icon: IndianRupee,
             color: "text-emerald-600 bg-emerald-50 border-emerald-100",
             stroke: "#059669",
-            tooltip: "Total platform commission earned on completed bookings, before the cost of RozSewa Coins discounts. See Net Revenue for the figure after that cost."
+            tooltip: "Total platform commission earned on completed bookings, before the cost of coin and offer discounts. See Net Revenue for the figure after that cost."
         },
         {
             key: "coinSubsidy",
@@ -39,12 +39,20 @@ const KpiCards = ({ data, isLoading }) => {
             tooltip: "RozSewa Coins redeemed by customers. The platform funds these in full — partners are always paid on the pre-discount value of the order."
         },
         {
+            key: "offerSubsidy",
+            label: "Offer Discounts Funded",
+            icon: Tag,
+            color: "text-amber-600 bg-amber-50 border-amber-100",
+            stroke: "#f59e0b",
+            tooltip: "Offer discounts given to customers. The platform funds these in full, like coins."
+        },
+        {
             key: "netRevenue",
             label: "Net Revenue",
             icon: Wallet,
             color: "text-teal-600 bg-teal-50 border-teal-100",
             stroke: "#0d9488",
-            tooltip: "Company Revenue minus the coin discounts the platform funded. This is what actually lands after the loyalty programme is paid for."
+            tooltip: "Company Revenue minus the coin and offer discounts the platform funded."
         },
         {
             key: "partnerPayout",
@@ -52,7 +60,7 @@ const KpiCards = ({ data, isLoading }) => {
             icon: Users,
             color: "text-purple-600 bg-purple-50 border-purple-100",
             stroke: "#7c3aed",
-            tooltip: "Total earnings distributed to service partners (completed bookings volume minus commissions)."
+            tooltip: "Total earnings distributed to service partners (completed bookings volume minus commissions). Cash jobs count too: there the partner collects the money directly."
         },
         {
             key: "totalExpense",
@@ -68,7 +76,7 @@ const KpiCards = ({ data, isLoading }) => {
             icon: PiggyBank,
             color: "text-lime-600 bg-lime-50 border-lime-100",
             stroke: "#65a30d",
-            tooltip: "Net Revenue minus Total Expense (partner payouts) — what's left over after the platform's one real cost."
+            tooltip: "What booking work left RozSewa: Gross Sales minus partner payouts and minus coin and offer discounts. Subscriptions, registrations, leads, kits and banners are not included."
         },
         {
             key: "pendingSettlement",
@@ -76,7 +84,7 @@ const KpiCards = ({ data, isLoading }) => {
             icon: CreditCard,
             color: "text-amber-600 bg-amber-50 border-amber-100",
             stroke: "#d97706",
-            tooltip: "Dues accumulated in partner wallets awaiting withdrawal reconciliation."
+            tooltip: "Withdrawal requests waiting for approval right now, however old. This does not follow the date range."
         },
         {
             key: "travelCharges",
@@ -84,7 +92,7 @@ const KpiCards = ({ data, isLoading }) => {
             icon: Truck,
             color: "text-cyan-600 bg-cyan-50 border-cyan-100",
             stroke: "#0891b2",
-            tooltip: "Total distance fees collected from customers, which are 100% paid out to partners."
+            tooltip: "Distance fees on completed bookings, which are 100% paid out to partners."
         },
         {
             key: "refunds",
@@ -92,7 +100,7 @@ const KpiCards = ({ data, isLoading }) => {
             icon: Undo2,
             color: "text-rose-600 bg-rose-50 border-rose-100",
             stroke: "#e11d48",
-            tooltip: "Total amounts returned to customers due to booking cancellations or pricing modifications."
+            tooltip: "Money actually given back to customers, to their bank or their RozSewa wallet. A booking cancelled before anyone paid is not a refund."
         }
     ];
 
@@ -183,6 +191,9 @@ const KpiCards = ({ data, isLoading }) => {
 
                             {/* Trend Indicator & Previous Period Comparison */}
                             <div className="mt-3.5 flex flex-wrap items-center gap-1.5">
+                                {stats.asOfNow ? (
+                                    <span className="text-[10px] font-bold text-gray-400">As of now, all dates</span>
+                                ) : (<>
                                 {stats.percentageChange !== 0 ? (
                                     <span
                                         className={`inline-flex items-center gap-0.5 rounded-lg px-2 py-0.5 text-[10px] font-black tracking-wider uppercase ${
@@ -206,6 +217,7 @@ const KpiCards = ({ data, isLoading }) => {
                                 <span className="text-[10px] font-bold text-gray-400">
                                     vs {formatValue(stats.prevValue)} prev
                                 </span>
+                                </>)}
                             </div>
                         </div>
                     );

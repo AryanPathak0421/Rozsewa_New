@@ -147,31 +147,37 @@ const AdminEarnings = () => {
             rows.push([]);
             rows.push(["--- SUMMARY ---"]);
             rows.push(["Metric", "Value"]);
-            rows.push(["Total Revenue (₹)", analyticsData.totalRevenue ?? ""]);
-            rows.push(["Total Commission (₹)", analyticsData.totalCommission ?? ""]);
-            rows.push(["Total Settlements (₹)", analyticsData.totalSettlements ?? ""]);
-            rows.push(["Total Bookings", analyticsData.totalBookings ?? ""]);
+            const o = analyticsData.overview || {};
+            [
+                ["Gross Sales (₹)", "grossSales"], ["Company Revenue (₹)", "companyRevenue"],
+                ["Coin Discounts Funded (₹)", "coinSubsidy"], ["Offer Discounts Funded (₹)", "offerSubsidy"],
+                ["Net Revenue (₹)", "netRevenue"], ["Partner Payouts (₹)", "partnerPayout"],
+                ["Total Expense (₹)", "totalExpense"], ["Total Profit (₹)", "totalProfit"],
+                ["Pending Settlements, as of now (₹)", "pendingSettlement"], ["Travel Charges (₹)", "travelCharges"],
+                ["Refunds (₹)", "refunds"]
+            ].forEach(([label, key]) => rows.push([label, o[key]?.value ?? 0]));
+            rows.push(["Banner Promotions Revenue (₹)", analyticsData.promotions?.bannerRevenue ?? 0]);
+            rows.push(["Completed Bookings", (analyticsData.categories || []).reduce((sum, c) => sum + c.bookings, 0)]);
             rows.push([]);
 
-            // Transactions section
-            if (Array.isArray(analyticsData.transactions) && analyticsData.transactions.length > 0) {
-                rows.push(["--- TRANSACTIONS ---"]);
-                const txKeys = Object.keys(analyticsData.transactions[0]);
-                rows.push(txKeys);
-                analyticsData.transactions.forEach(tx => {
-                    rows.push(txKeys.map(k => tx[k] ?? ""));
-                });
+            // Transactions section: the newest rows, as the table shows them
+            const txns = analyticsData.transactions || [];
+            if (txns.length > 0) {
+                rows.push(["--- TRANSACTIONS ---", `${txns.length} of ${analyticsData.transactionsTotal ?? txns.length}`]);
+                rows.push(["Transaction ID", "Booking ID", "Date", "Customer", "Partner", "City", "Category", "Payment Method", "Type", "Amount (₹)", "Status"]);
+                txns.forEach(t => rows.push([
+                    t.id, t.bookingId, t.date, t.customer?.name, t.partner?.name, t.city, t.category,
+                    t.paymentMethod, t.transactionType, t.amount, t.status
+                ].map(v => v ?? "")));
                 rows.push([]);
             }
 
             // Settlements section
-            if (Array.isArray(analyticsData.settlements) && analyticsData.settlements.length > 0) {
+            const st = analyticsData.settlements;
+            if (st) {
                 rows.push(["--- SETTLEMENTS ---"]);
-                const sKeys = Object.keys(analyticsData.settlements[0]);
-                rows.push(sKeys);
-                analyticsData.settlements.forEach(s => {
-                    rows.push(sKeys.map(k => s[k] ?? ""));
-                });
+                rows.push(["Paid Today (₹)", st.paidToday], ["Pending (₹)", st.pending], ["Rejected (₹)", st.failed],
+                    ["Partners Waiting", st.pendingPartnersCount], ["Average Settlement Time", st.avgSettlementTime]);
                 rows.push([]);
             }
 
@@ -180,7 +186,7 @@ const AdminEarnings = () => {
                 row.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(",")
             ).join("\n");
 
-            const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+            const blob = new Blob(["\uFEFF" + csvContent], { type: "text/csv;charset=utf-8;" });
             const url = URL.createObjectURL(blob);
             const downloadAnchorNode = document.createElement("a");
             downloadAnchorNode.setAttribute("href", url);

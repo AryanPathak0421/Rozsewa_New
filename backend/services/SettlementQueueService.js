@@ -53,7 +53,9 @@ const bookingProjection = () => ({
     // commission and payout would not add up to its own job value.
     totalAmount: EarningsAnalyticsService.grossAggregationExpr(),
     adminCommission: { $ifNull: ['$adminCommission', 0] },
-    providerPayout: 1,
+    // Extras paid online are in the job value above and went to the partner.
+    // Null stays null, for payoutExpr.
+    providerPayout: { $add: ['$providerPayout', { $ifNull: ['$extrasPayout', 0] }] },
     commissionStatus: { $ifNull: ['$commissionStatus', 'free'] },
     paymentStatus: 1,
     paymentMode: { $ifNull: ['$paymentMode', 'now'] },

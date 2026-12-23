@@ -416,7 +416,7 @@ const updateGstRate = async (req, res) => {
  */
 const EARNINGS_FIELDS = 'totalAmount adminCommission providerPayout coinDiscount walletPaid offerSubsidy'
     + ' commissionSnapshot travelCharge paymentMode paymentStatus status createdAt'
-    + ' serviceName extraCharges rating providerId userId';
+    + ' serviceName extraCharges rating providerId userId extrasPayout onlinePayoutHeld walletReturned';
 const EARNINGS_PROVIDER_FIELDS = 'shopName ownerName profileImage city';
 const EARNINGS_CUSTOMER_FIELDS = 'name profileImage';
 /** How many ledger rows the table ever shows at once. */
@@ -452,7 +452,8 @@ const getEarningsData = async (req, res) => {
         let targetProviderId = null;
         if (partnerId) {
             if (mongoose.Types.ObjectId.isValid(partnerId)) {
-                targetProviderId = partnerId;
+                // An aggregation does not turn a string into an id, so a string matched nothing.
+                targetProviderId = new mongoose.Types.ObjectId(String(partnerId));
             } else {
                 const Provider = require('../models/Provider');
                 const matchedProvider = await Provider.findOne({
@@ -568,8 +569,8 @@ const getEarningsData = async (req, res) => {
         const withdrawalMatch = {
             createdAt: { $gte: currentStart, $lte: currentEnd }
         };
-        if (targetProviderId) {
-            withdrawalMatch.providerId = targetProviderId;
+        if (currentMatch.providerId) {
+            withdrawalMatch.providerId = currentMatch.providerId;
         }
         // Populating the whole provider document per withdrawal pulled KYC
         // documents and push tokens into an analytics query. Only the partner's
@@ -578,35 +579,35 @@ const getEarningsData = async (req, res) => {
             .populate('providerId', 'ownerName shopName city vendorCode')
             .lean();
 
-        const prevWithdrawalMatch = {
-            createdAt: { $gte: prevStart, $lte: prevEnd }
-        };
-        if (targetProviderId) {
-            prevWithdrawalMatch.providerId = targetProviderId;
-        }
-        // The previous period is only ever compared against as one number, so
-        // it is summed in the database and the rows never travel.
-        const [prevPendingRow] = await Withdrawal.aggregate([
-            { $match: { ...prevWithdrawalMatch, status: 'pending' } },
-            { $group: { _id: null, amount: { $sum: '$amount' } } }
-        ]);
-        const prevPendingTotal = prevPendingRow?.amount || 0;
+        // What is waiting is waiting whenever it was asked for, and an old
+        // request paid today was paid today, so neither follows the date range.
+        const startOfToday = new Date();
+        startOfToday.setHours(0, 0, 0, 0);
+        const openWithdrawals = await Withdrawal.find({
+            ...(currentMatch.providerId ? { providerId: currentMatch.providerId } : {}),
+            $or: [{ status: 'pending' }, { status: 'approved', updatedAt: { $gte: startOfToday } }]
+        }).select('providerId amount status createdAt updatedAt').lean();
+        const seen = new Set(currentWithdrawals.map(w => String(w._id)));
+        const settlementRows = currentWithdrawals.concat(openWithdrawals.filter(w => !seen.has(String(w._id))));
 
         // Fetch Banner Promotions Revenue
         // One number and one count, so neither needs the banners themselves.
-        // pricePaid stores the base price, so we multiply by 1.18 to get exact Total Payload collected
+        // pricePaid is the whole amount, GST included. Requests from before
+        // gstAmount was stored hold the base price, so GST is added to those.
+        // Refunded banners, and payments that could not be verified, earned nothing.
         const bannerMatch = {
             createdAt: { $gte: currentStart, $lte: currentEnd },
-            paymentId: { $ne: null }
+            paymentId: { $ne: null },
+            'refund.status': { $nin: ['refunded', 'manual'] }
         };
         const [bannerTotals] = await ProviderBanner.aggregate([
             { $match: bannerMatch },
-            { $group: { _id: null, count: { $sum: 1 }, paid: { $sum: { $ifNull: ['$pricePaid', 0] } } } }
+            { $group: { _id: null, count: { $sum: 1 }, paid: { $sum: { $multiply: [{ $ifNull: ['$pricePaid', 0] }, { $cond: [{ $gt: ['$gstAmount', null] }, 1, 1.18] }] } } } }
         ]);
         const bannerCount = bannerTotals?.count || 0;
-        const bannerRevenue = Math.round((bannerTotals?.paid || 0) * 1.18);
+        const bannerRevenue = Math.round(bannerTotals?.paid || 0);
 
-        const hasHistoricalData = rollup.totals.count > 0 || currentWithdrawals.length > 0 || bannerCount > 0;
+        const hasHistoricalData = rollup.totals.count > 0 || settlementRows.length > 0 || bannerCount > 0;
 
         if (!hasHistoricalData) {
             return res.json({
@@ -614,6 +615,9 @@ const getEarningsData = async (req, res) => {
                 overview: {
                     grossSales: { value: 0, prevValue: 0, percentageChange: 0, sparkline: [] },
                     companyRevenue: { value: 0, prevValue: 0, percentageChange: 0, sparkline: [] },
+                    coinSubsidy: { value: 0, prevValue: 0, percentageChange: 0, sparkline: [] },
+                    offerSubsidy: { value: 0, prevValue: 0, percentageChange: 0, sparkline: [] },
+                    netRevenue: { value: 0, prevValue: 0, percentageChange: 0, sparkline: [] },
                     partnerPayout: { value: 0, prevValue: 0, percentageChange: 0, sparkline: [] },
                     totalExpense: { value: 0, prevValue: 0, percentageChange: 0, sparkline: [] },
                     totalProfit: { value: 0, prevValue: 0, percentageChange: 0, sparkline: [] },
@@ -658,12 +662,14 @@ const getEarningsData = async (req, res) => {
         const overview = EarningsAnalyticsService.overviewFromRollup(
             rollup,
             prevRollup,
-            currentWithdrawals,
-            prevPendingTotal,
+            settlementRows,
+            0,
             currentStart,
             currentEnd,
             interval
         );
+        // A balance as of now has no earlier period to be compared with.
+        overview.pendingSettlement.asOfNow = true;
 
         // The two series the screen draws, at whatever interval the period
         // resolved to.
@@ -693,7 +699,7 @@ const getEarningsData = async (req, res) => {
         const categories = EarningsAnalyticsService.categoryBreakdownFromRollup(rollup);
         const revenueSources = EarningsAnalyticsService.revenueSourcesFromRollup(rollup);
         const travel = EarningsAnalyticsService.travelAnalyticsFromRollup(rollup, currentEnd);
-        const settlements = EarningsAnalyticsService.getSettlementAnalytics(currentWithdrawals);
+        const settlements = EarningsAnalyticsService.getSettlementAnalytics(settlementRows);
         const payments = EarningsAnalyticsService.paymentAnalyticsFromRollup(rollup);
         const topPartners = EarningsAnalyticsService.topPartnersFromRollup(rollup);
         const topCategories = EarningsAnalyticsService.topCategoriesFromRollup(rollup, prevRollup);

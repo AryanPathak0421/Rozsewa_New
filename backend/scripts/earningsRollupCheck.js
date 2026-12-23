@@ -52,9 +52,11 @@ check('a platform-funded discount counts toward gross, not against it', () => {
     assert.strictEqual(r.totals.netRevenue, 60);
 });
 
-check('a cancelled booking is a refund, whatever it was paid with', () => {
-    const r = R.foldRows([booking({ status: 'cancelled' })]);
-    assert.strictEqual(r.totals.refunds, 1000);
+check('a cancelled booking is no sale, and a refund only if money went back', () => {
+    const r = R.foldRows([booking({ status: 'cancelled', paymentStatus: 'pending' })]);
+    assert.deepStrictEqual([r.totals.gross, r.totals.payout, r.totals.refunds], [0, 0, 0]);
+    const back = R.foldRows([booking({ status: 'cancelled', paymentStatus: 'refunded', walletPaid: 50, walletReturned: true })]);
+    assert.deepStrictEqual([back.totals.gross, back.totals.refunds], [0, 1050]);
 });
 
 check('payout falls back to gross less commission, not to the paid price', () => {
@@ -70,6 +72,7 @@ check('payout falls back to gross less commission, not to the paid price', () =>
 
 check('an extra charge lands in the bucket its wording points at', () => {
     const r = R.foldRows([booking({
+        extrasPayout: 100,
         extraCharges: [
             { item: 'Night Visit Charge', amount: 50 },
             { item: 'Holiday surcharge', amount: 30 },
@@ -81,13 +84,13 @@ check('an extra charge lands in the bucket its wording points at', () => {
     assert.strictEqual(r.sources.visit, 50);
     assert.strictEqual(r.sources.holiday, 30);
     assert.strictEqual(r.sources.other, 20);
-    assert.strictEqual(r.sources.service, 900);
+    assert.strictEqual(r.sources.service, 1000, 'paid on top of the bill, not out of it');
 });
 
 check('the extras never add up to more than the job was worth', () => {
     const r = R.foldRows([booking({
         totalAmount: 100,
-        extraCharges: [{ item: 'Urgent', amount: 500 }]
+        extraCharges: [{ item: 'Night Charge (₹500)', amount: 500 }]
     })]);
     assert.strictEqual(r.sources.service, 0);
     // The overshoot moves to "other" rather than making service negative.
@@ -213,8 +216,8 @@ check('every breakdown accounts for the same money as the headline', () => {
     );
 
     // Counts too, not just amounts.
-    assert.strictEqual(add(r.byCategory, c => c.bookings), rows.length, 'category counts');
-    assert.strictEqual(add(r.byPayment, p => p.count), rows.length, 'payment counts');
+    assert.strictEqual(add(r.byCategory, c => c.bookings), rows.length - 1, 'category counts, the cancelled one aside');
+    assert.strictEqual(add(r.byPayment, p => p.count), rows.length - 1, 'payment counts, the cancelled one aside');
 });
 
 check('a booking with no partner still counts toward the money', () => {
@@ -302,7 +305,7 @@ const withDatabase = async () => {
     const match = {};
     const rows = await Booking.find(match)
         .select('totalAmount adminCommission providerPayout coinDiscount offerSubsidy commissionSnapshot'
-            + ' travelCharge paymentMode paymentStatus status createdAt serviceName extraCharges rating providerId')
+            + ' travelCharge paymentMode paymentStatus status createdAt serviceName extraCharges rating providerId walletPaid walletReturned extrasPayout onlinePayoutHeld')
         .lean();
 
     console.log(`\nAgainst ${rows.length} real bookings`);

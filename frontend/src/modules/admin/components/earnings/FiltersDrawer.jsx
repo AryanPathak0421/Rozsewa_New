@@ -124,11 +124,8 @@ const FiltersDrawer = ({
                                     className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-xs font-bold text-gray-700 outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
                                 >
                                     <option value="">All Payment Modes</option>
-                                    <option value="UPI">UPI</option>
-                                    <option value="Cash">Cash</option>
-                                    <option value="Wallet">Wallet</option>
-                                    <option value="Card">Card</option>
-                                    <option value="Net Banking">Net Banking</option>
+                                    <option value="Paid Online">Paid Online</option>
+                                    <option value="Cash on Completion">Cash on Completion</option>
                                 </select>
                             </div>
 
@@ -163,6 +160,7 @@ const FiltersDrawer = ({
                                     <option value="Partner Payout">Partner Payout</option>
                                     <option value="Travel Charge">Travel Charge</option>
                                     <option value="Refund">Refund</option>
+                                    <option value="Cancelled">Cancelled</option>
                                 </select>
                             </div>
                         </div>

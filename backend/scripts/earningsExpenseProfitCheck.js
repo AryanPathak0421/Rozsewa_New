@@ -3,13 +3,8 @@
  * screen, but there was no "Total Expense" or "Total Profit" figure — the
  * screen only ever went as far as Net Revenue (Company Revenue minus coin
  * discounts). The user confirmed Total Expense means Partner Payouts (the
- * platform's one real cash outflow), so Total Profit is Net Revenue minus
- * that.
- *
- * These pin: overviewFromRollup returns both new fields, totalProfit's
- * sparkline is genuinely computed per-bin (netRevenue - payout for that
- * bin, not just a flat repeat of the total), the no-historical-data branch
- * stays in sync with the two new keys, and the KPI card grid renders both.
+ * platform's one real cash outflow). Net Revenue is already what is left after
+ * that, so Total Profit is Net Revenue, not Net Revenue less the payout again.
  *
  *   node scripts/earningsExpenseProfitCheck.js
  */
@@ -42,15 +37,14 @@ check('totalExpense is the same underlying figure as partnerPayout, per the conf
     assert.ok(/totalExpense: card\('payout', curr\.totals\.payout, prev\.totals\.payout\)/.test(fn));
 });
 
-check('totalProfit is Net Revenue minus payout, not a static or repeated figure', () => {
-    const fn = sliceFn(service, 'static overviewFromRollup');
-    assert.ok(/totalProfit: diffCard\(\s*curr\.totals\.netRevenue - curr\.totals\.payout,\s*prev\.totals\.netRevenue - prev\.totals\.payout,\s*'netRevenue', 'payout'\s*\)/.test(fn));
-});
-
-check("totalProfit's sparkline is built per-bin from the same two rollup fields, so a bin with heavy payouts actually dips", () => {
-    const fn = sliceFn(service, 'const diffCard');
-    assert.ok(/bin\[fieldA\] \|\| 0\) - \(bin\[fieldB\] \|\| 0\)/.test(fn),
-        'a flat repeat of the period total would defeat the point of a trend line');
+check('totalProfit is Net Revenue: the payout is not taken off a second time', () => {
+    const S = require('../services/EarningsAnalyticsService');
+    const now = new Date(), start = new Date(now - 864e5);
+    const o = S.getOverviewStats([{ totalAmount: 677, adminCommission: 41, providerPayout: 636, status: 'completed', createdAt: now }],
+        [], [], [], start, now, start, start, 'day');
+    assert.strictEqual(o.totalProfit.value, 41);
+    assert.strictEqual(o.grossSales.value - o.totalExpense.value, o.totalProfit.value);
+    assert.strictEqual(o.totalProfit.sparkline.reduce((a, v) => a + v, 0), 41, 'drawn per bin');
 });
 
 console.log('\nThe no-historical-data branch stays in sync with the two new keys');

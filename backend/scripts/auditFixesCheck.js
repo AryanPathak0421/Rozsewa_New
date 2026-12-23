@@ -1396,6 +1396,98 @@ const tests = {
         const imageOnly = await add({ title: 'Image H5', imageUrl: img });
         refused(await put(imageOnly.body._id, { imageUrl: '' }), 'the image is all it has');
         assert.strictEqual((await put(imageOnly.body._id, { title: 'Image H5 b' })).code, 200, 'other edits still save');
+    }],
+    E1: ['admin earnings: every card follows the money that really moved', async () => {
+        const a = await user('admin');
+        const p = await partner({ city: 'Earnpur', shopName: 'Earn Shop' });
+        const q = await partner({ city: 'Other', shopName: 'Other Shop' });
+        const pid = new mongoose.Types.ObjectId(p.id);
+        const now = new Date(), ago = (d) => new Date(Date.now() - d * 864e5);
+        const Withdrawal = model('Withdrawal'), Banner = model('ProviderBanner');
+        const rows = async (...list) => {
+            await model('Booking').collection.deleteMany({ serviceName: 'Earn' });
+            if (list.length) await model('Booking').collection.insertMany(list.map(o => ({
+                providerId: pid, serviceName: 'Earn', status: 'completed', paymentMode: 'after', paymentStatus: 'paid',
+                totalAmount: 0, adminCommission: 0, providerPayout: 0, createdAt: now, ...o
+            })));
+        };
+        const read = async (extra = '') => {
+            const r = await http('GET', `/admin/earnings?range=30d&partnerId=${p.id}${extra}`, { token: a.token });
+            assert.strictEqual(r.code, 200, JSON.stringify(r.body));
+            return r.body;
+        };
+        const cards = async (want, extra) => {
+            const body = await read(extra);
+            const got = Object.fromEntries(Object.keys(want).map(k => [k, body.overview[k]?.value]));
+            assert.deepStrictEqual(got, want);
+            return body;
+        };
+        const sum = (list, k) => list.reduce((t, x) => t + x[k], 0);
+        const source = (b, name) => b.revenueSources.find(s => s.name === name).amount;
+        const done = { totalAmount: 677, adminCommission: 41, providerPayout: 636 };
+        const travel = { amount: 500, distanceKm: 9, status: 'final' };
+
+        // A cancelled booking nobody paid for is no sale, payout, travel or refund.
+        await rows(done, { status: 'cancelled', paymentStatus: 'pending', paymentMode: 'now', totalAmount: 531, travelCharge: travel });
+        let b = await cards({
+            grossSales: 677, companyRevenue: 41, netRevenue: 41, partnerPayout: 636, totalExpense: 636,
+            totalProfit: 41, travelCharges: 0, refunds: 0
+        });
+        assert.strictEqual(sum(b.categories, 'revenue'), 677);
+        assert.strictEqual(sum(b.categories, 'bookings'), 1);
+        assert.strictEqual(sum(b.payments, 'value'), 677);
+        assert.strictEqual(b.partners.topPartners[0].revenue, 677);
+        assert.strictEqual(b.partners.topPartners[0].rating, null, 'no rating is made up');
+        assert.strictEqual(b.travel.totalTravelCharges, 0);
+        assert.strictEqual(sum(b.revenueSources, 'amount'), 677);
+        assert.strictEqual(sum(b.trends.activeTrendRevenue, 'revenue'), 677);
+        assert.deepStrictEqual(b.transactions.map(t => [t.transactionType, t.amount]).sort(), [['Cancelled', 0], ['Commission', 41]]);
+        assert.strictEqual(b.transactionsTotal, 2);
+
+        // Given back: the online part and the wallet part.
+        await rows({ status: 'cancelled', paymentStatus: 'refunded', paymentMode: 'now', totalAmount: 400, walletPaid: 100, walletReturned: true },
+            { status: 'cancelled', paymentStatus: 'paid', paymentMode: 'now', totalAmount: 0, walletPaid: 60, walletReturned: true });
+        b = await cards({ grossSales: 0, partnerPayout: 0, totalProfit: 0, refunds: 560 });
+        assert.deepStrictEqual(b.transactions.map(t => [t.transactionType, t.amount, t.status]).sort(), [['Refund', 500, 'success'], ['Refund', 60, 'success']]);
+
+        // Extras paid online went to the partner on top; a declined one never happened.
+        await rows({ totalAmount: 1000, adminCommission: 80, providerPayout: 920, paymentMode: 'now', extrasPayout: 300, travelCharge: { ...travel, amount: 200 },
+            extraCharges: [{ item: 'Pipe', amount: 300, status: 'approved' }, { item: 'Tap', amount: 70, status: 'declined' }, { item: 'Travel Charge (9 km)', amount: 200, status: 'approved' }] });
+        b = await cards({ grossSales: 1300, companyRevenue: 80, partnerPayout: 1220, totalProfit: 80, travelCharges: 200 });
+        assert.deepStrictEqual([source(b, 'Service Charges'), source(b, 'Travel Charges'), source(b, 'Other Charges')], [800, 200, 300]);
+
+        // Discounts are RozSewa's cost.
+        await rows({ totalAmount: 880, coinDiscount: 50, offerSubsidy: 70, adminCommission: 100, providerPayout: 900 });
+        await cards({ grossSales: 1000, coinSubsidy: 50, offerSubsidy: 70, netRevenue: -20, partnerPayout: 900, totalProfit: -20 });
+
+        // Finished, but the online bill is still unpaid: nothing has moved yet.
+        await rows({ paymentMode: 'now', paymentStatus: 'pending', onlinePayoutHeld: true, totalAmount: 1000, adminCommission: 100, providerPayout: 900 });
+        await cards({ grossSales: 0, companyRevenue: 0, partnerPayout: 0, totalProfit: 0 });
+
+        // Withdrawals: what is waiting now, however old, and what was paid today.
+        await rows();
+        await Withdrawal.collection.insertMany([
+            { providerId: pid, amount: 5000, status: 'pending', createdAt: ago(35), updatedAt: ago(35) },
+            { providerId: pid, amount: 10, status: 'pending', createdAt: now, updatedAt: now },
+            { providerId: pid, amount: 700, status: 'approved', createdAt: ago(33), updatedAt: now },
+            { providerId: new mongoose.Types.ObjectId(q.id), amount: 9, status: 'pending', createdAt: now, updatedAt: now }
+        ]);
+        b = await cards({ pendingSettlement: 5010 });
+        assert.deepStrictEqual([b.settlements.pending, b.settlements.paidToday, b.settlements.pendingPartnersCount], [5010, 700, 1]);
+        const town = (await http('GET', '/admin/earnings?range=30d&city=Earnpur', { token: a.token })).body;
+        assert.strictEqual(town.overview.pendingSettlement.value, 5010, 'one town only');
+        await Withdrawal.collection.deleteMany({ providerId: pid, status: 'approved' });
+        assert.strictEqual((await read()).settlements.avgSettlementTime, 'N/A', 'no time is made up');
+
+        // Banners: pricePaid has the GST in it, and refunded ones earned nothing.
+        await Banner.collection.deleteMany({});
+        await Banner.collection.insertMany([
+            { provider: pid, paymentId: 'e1', pricePaid: 1180, basePrice: 1000, gstAmount: 180, createdAt: now },
+            { provider: pid, paymentId: 'e2', pricePaid: 590, basePrice: 500, gstAmount: 90, refund: { status: 'refunded', amount: 590 }, createdAt: now }
+        ]);
+        assert.deepStrictEqual((await read()).promotions, { bannerRevenue: 1180, totalBanners: 1 });
+        await Banner.collection.deleteMany({ paymentId: { $in: ['e1', 'e2'] } });
+        await Withdrawal.collection.deleteMany({});
     }]
 };
 

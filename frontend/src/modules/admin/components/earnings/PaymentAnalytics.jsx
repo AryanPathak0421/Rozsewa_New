@@ -4,11 +4,8 @@ import { Wallet, FileClock } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 
 const PAYMENT_COLORS = {
-    "UPI": "#2563eb",         // Blue
-    "Cash": "#10b981",        // Emerald
-    "Wallet": "#7c3aed",      // Purple
-    "Card": "#d97706",        // Amber
-    "Net Banking": "#6366f1"  // Indigo
+    "Paid Online": "#2563eb",         // Blue
+    "Cash on Completion": "#10b981"   // Emerald
 };
 
 const PaymentAnalytics = ({ data, isLoading, hasData }) => {

@@ -45,7 +45,7 @@ const SettlementWidget = ({ data, isLoading }) => {
                                 <div>
                                     <span className="text-[10px] font-bold text-gray-400 block uppercase tracking-wider">Avg Settlement</span>
                                     <span className="text-sm font-black text-gray-800 mt-0.5 block">
-                                        {data?.avgSettlementTime || "4.0 hours"}
+                                        {data?.avgSettlementTime || "N/A"}
                                     </span>
                                 </div>
                             </div>

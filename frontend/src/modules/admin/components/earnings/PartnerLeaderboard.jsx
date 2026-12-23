@@ -86,7 +86,7 @@ const PartnerLeaderboard = ({ data, isLoading }) => {
                                                 <span className="text-gray-300">•</span>
                                                 <div className="flex items-center gap-0.5 text-yellow-500">
                                                     <Star className="h-2.5 w-2.5 fill-current" />
-                                                    <span className="text-[9px] font-black">{p.rating}</span>
+                                                    <span className="text-[9px] font-black">{p.rating ?? "New"}</span>
                                                 </div>
                                             </div>
                                         </div>
