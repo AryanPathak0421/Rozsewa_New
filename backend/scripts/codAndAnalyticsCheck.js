@@ -265,7 +265,7 @@ check('the totals describe the queue, not the page being viewed', () => {
     // They would otherwise change as the admin pages, which reads as a bug.
     const controller = read('controllers/commissionController.js');
     assert.ok(/queueTotals: \{/.test(controller), 'whole-queue totals must be sent');
-    assert.ok(/queueTotal: totals\.totalCompleted/.test(controller), 'as must the full count');
+    assert.ok(/queueTotal: listed\.totalCompleted/.test(controller), 'as must the full count');
     const ui = frontend('modules', 'admin', 'pages', 'AdminCommission.jsx');
     assert.ok(/queueTotals\.jobV/.test(ui), 'the totals row must use them');
     assert.ok(!/queue\.reduce\(\(s, r\) => s \+ \(r\.jobV/.test(ui),

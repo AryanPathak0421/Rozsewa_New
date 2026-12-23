@@ -1552,10 +1552,14 @@ const get99CardData = async (req, res) => {
             Provider.countDocuments({ ...query, vendorCardExpiry: { $lt: now } }),
             Provider.distinct('city'),
             Provider.find(query)
-                .select('ownerName shopName city joinedDate vendorCode employeeCode freeServicesLeft referredBy vendorCardExpiry')
+                .select('ownerName shopName city joinedDate vendorCode employeeCode freeTrial vendorType referredBy vendorCardExpiry')
                 .sort({ joinedDate: -1 })
                 .limit(10)
+                .lean()
         ]);
+        const FreeTrial = require('../services/strategies/FreeTrialStrategy');
+        const freeRules = await require('../models/PartnerProgram').findOne();
+        recentActivations.forEach(p => { p.freeServicesLeft = FreeTrial.standing(freeRules, p, p.vendorType).left; });
 
         res.json({
             totalSales,

@@ -1488,6 +1488,80 @@ const tests = {
         assert.deepStrictEqual((await read()).promotions, { bannerRevenue: 1180, totalBanners: 1 });
         await Banner.collection.deleteMany({ paymentId: { $in: ['e1', 'e2'] } });
         await Withdrawal.collection.deleteMany({});
+    }],
+    F1: ['free services: what the partner is told is what billing does', async () => {
+        const Program = model('PartnerProgram'), Provider = model('Provider');
+        const rules = async (set) => { await Program.deleteMany({}); await Program.create({ freeTrialEnabled: true, freeServiceCount: 3, applyTo: 'all', ...set }); };
+        const fresh = (used = 0, extra = {}) => partner({ commissionOverride: { enabled: false }, freeTrial: { usedServices: used }, ...extra });
+        const told = async (p) => (await http('GET', '/provider/profile', { token: p.token })).body.freeServicesLeft;
+        const c = await user();
+        const job = async (p) => {
+            const id = await book(c, p, await service(p));
+            await start(p, id);
+            const r = await finish(p, id);
+            assert.strictEqual(r.code, 200, JSON.stringify(r.body));
+            return get(id);
+        };
+
+        // Eligible: nothing is taken, one free job is spent.
+        await rules({});
+        const p = await fresh(2);
+        assert.strictEqual(await told(p), 1);
+        const free = await job(p);
+        assert.deepStrictEqual([free.adminCommission, free.commissionStatus], [0, 'free_trial']);
+        assert.strictEqual(await told(p), 0);
+        assert.ok((await job(p)).adminCommission > 0, 'the fourth job is charged');
+
+        // Switched off, a quota of 0, or another category: not free, and nobody is told it is.
+        for (const set of [{ freeTrialEnabled: false }, { freeServiceCount: 0 }, { applyTo: 'selected', selectedCategories: [new mongoose.Types.ObjectId()] }]) {
+            await rules(set);
+            assert.strictEqual(await told(await fresh()), 0, JSON.stringify(set));
+        }
+
+        // A bigger quota: free leads must not end the trial at three.
+        await rules({ freeServiceCount: 5 });
+        const five = await fresh(3, { freeTrial: { usedServices: 3, trialCompletedAt: new Date() } });
+        assert.strictEqual(await told(five), 2);
+        assert.strictEqual((await job(five)).adminCommission, 0, 'told 2 left, so not charged');
+
+        // Admin sees why a partner is or is not free.
+        const a = await user('admin');
+        const why = async (q) => (await http('GET', `/v2/admin/providers/${q.id}/commission-preview`, { token: a.token })).body.freeServices;
+        assert.deepStrictEqual(await why(five), { reason: 'active', total: 5, used: 4, left: 1 });
+        await rules({ freeTrialEnabled: false });
+        assert.strictEqual((await why(five)).reason, 'off');
+
+        // A referred partner joins: the one who referred gets three free jobs.
+        await rules({});
+        const old = await fresh(3, { freeTrial: { usedServices: 3, trialCompletedAt: new Date() } });
+        const code = (await Provider.findById(old.id).lean()).vendorCode;
+        const join = { ownerName: 'New One', mobile: mob().padEnd(10, '0').slice(0, 10), password: 'Secret12', shopName: 'New Shop', vendorType: String(cat._id), address: 'A', city: 'Indore', state: 'MP', referredBy: code, registrationType: 'vendor_referral' };
+        await require('../utils/mobileProof').remember(join.mobile);
+        const r = await http('POST', '/provider/register', { body: join });
+        assert.strictEqual(r.code, 201, JSON.stringify(r.body));
+        assert.strictEqual(r.body.freeServicesLeft, 3);
+        assert.strictEqual(await told(old), 3, 'the promised three');
+        await http('POST', '/provider/register', { body: join });
+        assert.strictEqual(await told(old), 3, 'a repeat of the same registration adds nothing');
+        await Program.deleteMany({});
+    }],
+    F2: ['settlements: free jobs are kept apart from the ones charged commission', async () => {
+        const a = await user('admin'), p = await partner();
+        const Booking = model('Booking');
+        await Booking.deleteMany({}); await model('InstaJob').deleteMany({});
+        const row = (extra) => ({ providerId: new mongoose.Types.ObjectId(p.id), serviceName: 'X', status: 'completed', paymentStatus: 'paid', createdAt: new Date(), ...extra });
+        await Booking.collection.insertMany([
+            row({ totalAmount: 1000, adminCommission: 100, providerPayout: 900, commissionStatus: 'global_default' }),
+            row({ totalAmount: 500, adminCommission: 0, providerPayout: 500, commissionStatus: 'free_trial' })
+        ]);
+        const list = async (q) => (await http('GET', `/admin/commission${q}`, { token: a.token })).body;
+        const charged = await list('?type=charged'), none = await list('?type=free'), all = await list('');
+        assert.deepStrictEqual([charged.queue.length, charged.queueTotal, charged.queueTotals], [1, 1, { jobV: 1000, com: 100, pay: 900 }]);
+        assert.deepStrictEqual([none.queue.length, none.queueTotal, none.queueTotals], [1, 1, { jobV: 500, com: 0, pay: 500 }]);
+        assert.deepStrictEqual([all.queue.length, all.queueTotal], [2, 2]);
+        assert.deepStrictEqual(charged.queueCounts, { charged: 1, free: 1 });
+        assert.strictEqual(charged.stats.totalJobValue, 1500, 'the cards describe all work');
+        assert.strictEqual(charged.stats.avgCommission, 10, 'over the jobs that were charged');
     }]
 };
 

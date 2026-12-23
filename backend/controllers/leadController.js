@@ -1103,7 +1103,7 @@ const unlockLead = async (req, res) => {
                 return res.status(409).json({ message: 'Your free services were just used. Please try again.' });
             }
             freeUsedAfter = claimed.freeTrial.usedServices;
-            if (freeLeftOf(claimed) === 0 && !claimed.freeTrial.trialCompletedAt) {
+            if (freeLeftOf(claimed, freeBase) === 0 && !claimed.freeTrial.trialCompletedAt) {
                 await Provider.updateOne({ _id: req.user._id }, { $set: { 'freeTrial.trialCompletedAt': new Date() } }, { session });
             }
             unlockedVia = 'free_trial';
@@ -1504,7 +1504,7 @@ const resolveDispute = async (req, res) => {
                 if (tx) {
                     // A refunded free unlock gives the free service back.
                     if (tx.freeServiceUsed) {
-                        await Provider.updateOne({ _id: dispute.provider, 'freeTrial.usedServices': { $gt: 0 } }, { $inc: { 'freeTrial.usedServices': -1 } }, { session });
+                        await Provider.updateOne({ _id: dispute.provider, 'freeTrial.usedServices': { $gt: 0 } }, { $inc: { 'freeTrial.usedServices': -1 }, $set: { 'freeTrial.trialCompletedAt': null } }, { session });
                     }
                     if (tx.creditUsed) {
                         const sub = await ProviderSubscription.findOne({ provider: dispute.provider, status: 'active' }).session(session);

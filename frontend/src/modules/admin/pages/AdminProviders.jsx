@@ -981,6 +981,16 @@ const AdminProviders = () => {
                                             <p className="text-[10px] text-gray-400 font-bold">
                                                 Used Services: {selectedProvider.freeTrial?.usedServices || 0} | Extra Free: {selectedProvider.freeTrial?.extraFreeServices || 0}
                                             </p>
+                                            {commissionPreview?.freeServices && (
+                                                <p data-free-standing className={`rounded-lg px-2.5 py-2 text-[11px] font-bold ${commissionPreview.freeServices.reason === 'active' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-800'}`}>
+                                                    {{
+                                                        active: `${commissionPreview.freeServices.left} free ${commissionPreview.freeServices.left === 1 ? 'service' : 'services'} left. No commission on the next job.`,
+                                                        used: `All ${commissionPreview.freeServices.total} free services are used. Commission is charged. Use Grant to give more.`,
+                                                        off: 'Free services are off, or set to 0, in Partner Program, so commission is charged.',
+                                                        category: "This partner's category is not in the free services list in Partner Program, so commission is charged."
+                                                    }[commissionPreview.freeServices.reason]}
+                                                </p>
+                                            )}
                                             <form onSubmit={handleAdjustTrial} className="grid grid-cols-3 gap-2 mt-2">
                                                 <select value={trialAction} onChange={e => setTrialAction(e.target.value)} className="border p-1.5 rounded-lg text-xs bg-white text-slate-600">
                                                     <option value="grant">Grant</option>

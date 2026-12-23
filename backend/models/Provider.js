@@ -300,11 +300,8 @@ const providerSchema = mongoose.Schema({
     toObject: { virtuals: true }
 });
 
-providerSchema.virtual('freeServicesLeft').get(function() {
-    const extra = this.freeTrial?.extraFreeServices || 0;
-    const used = this.freeTrial?.usedServices || 0;
-    return Math.max(0, 3 + extra - used);
-});
+// Free services left are worked out by FreeTrialStrategy.standing, from the
+// admin's rules. A virtual here assumed three for everyone.
 
 // Password comparison
 providerSchema.methods.matchPassword = async function (enteredPassword) {

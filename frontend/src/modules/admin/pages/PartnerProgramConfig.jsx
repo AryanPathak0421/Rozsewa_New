@@ -120,7 +120,7 @@ export default function PartnerProgramConfig() {
       const { data } = await API.get('/admin/partner-program-config');
       setConfig({
         freeTrialEnabled: data.freeTrialEnabled !== undefined ? data.freeTrialEnabled : true,
-        freeServiceCount: data.freeServiceCount || 3,
+        freeServiceCount: data.freeServiceCount ?? 3,
         applyTo: data.applyTo || 'all',
         selectedCategories: data.selectedCategories || [],
         trialStarts: data.trialStarts || 'immediately_after_approval',
@@ -150,6 +150,15 @@ export default function PartnerProgramConfig() {
         toast({ title: 'Validation Error', description: 'Please fill in Min, Max and Rate for every commission slab.', variant: 'destructive' });
         return;
       }
+    }
+
+    if (config.freeTrialEnabled && String(config.freeServiceCount).trim() === '') {
+      toast({ title: 'Free Service Quota is empty', description: 'Enter how many free services each partner gets. To give none, switch Free Trial off.', variant: 'destructive' });
+      return;
+    }
+    if (config.freeTrialEnabled && config.applyTo === 'selected' && config.selectedCategories.length === 0) {
+      toast({ title: 'No category chosen', description: 'Choose at least one category for free services, or pick All Categories.', variant: 'destructive' });
+      return;
     }
 
     const slabsByCategory = {};
@@ -415,6 +424,11 @@ export default function PartnerProgramConfig() {
                     className="w-full border p-2.5 rounded-lg mt-1 outline-emerald-500 text-sm"
                   />
                 </div>
+              )}
+              {(!config.freeTrialEnabled || String(config.freeServiceCount) === '0') && (
+                <p className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs font-medium text-amber-800">
+                  Free services are off. Commission is charged from every partner's first job.
+                </p>
               )}
 
               <div>

@@ -357,6 +357,7 @@ exports.getCommissionAnalytics = async (req, res) => {
 const buildCommissionPreview = async (provider, amount) => {
     const matchedRule = await CommissionRuleEngine.selectRule(amount, provider, provider.vendorType);
     const calculation = CommissionService.calculate(amount, matchedRule);
+    const free = await require('../services/strategies/FreeTrialStrategy').of(provider);
 
     // Fetch active slab range if category slab is evaluated
     let activeSlabRange = "N/A";
@@ -422,7 +423,9 @@ const buildCommissionPreview = async (provider, amount) => {
         appliedSource: calculation.source, // 'FREE_TRIAL', 'WAIVER', 'PROVIDER_OVERRIDE', 'SUBSCRIPTION', 'CATEGORY_SLAB', 'GLOBAL_DEFAULT'
         currentCommissionPercentage: calculation.commissionRate,
         // During the trial, by the number of free jobs admin set.
-        remainingFreeServices: matchedRule.metadata?.remainingServices ?? provider.freeServicesLeft,
+        remainingFreeServices: free.left,
+        // Why the next job is free, or is not: active, off, category or used.
+        freeServices: { reason: free.reason, total: free.total, used: free.used, left: free.left },
         totalFreeServices: matchedRule.ruleId === 'FREE_TRIAL'
             ? matchedRule.metadata.totalServices + matchedRule.metadata.extraFreeServices : null,
         sampleBookingAmount: amount,

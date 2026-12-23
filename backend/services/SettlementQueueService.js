@@ -98,11 +98,11 @@ const payoutExpr = () => ({
  * not the page being viewed — it would otherwise change as the admin paged.
  */
 const getTotals = async () => {
-    const [row] = await Booking.aggregate([
+    const rows = await Booking.aggregate([
         ...unionStages(),
         {
             $group: {
-                _id: null,
+                _id: { $gt: ['$adminCommission', 0] },
                 platformRevenue: { $sum: '$adminCommission' },
                 totalJobValue: { $sum: '$totalAmount' },
                 totalProviderPayout: { $sum: payoutExpr() },
@@ -111,21 +111,30 @@ const getTotals = async () => {
         }
     ]);
 
-    return {
-        platformRevenue: row?.platformRevenue || 0,
-        totalJobValue: row?.totalJobValue || 0,
-        totalProviderPayout: row?.totalProviderPayout || 0,
-        totalCompleted: row?.totalCompleted || 0
+    // Jobs that were charged and jobs that were not, and the two together.
+    const pick = (group) => {
+        const row = rows.find(r => r._id === group);
+        return {
+            platformRevenue: row?.platformRevenue || 0,
+            totalJobValue: row?.totalJobValue || 0,
+            totalProviderPayout: row?.totalProviderPayout || 0,
+            totalCompleted: row?.totalCompleted || 0
+        };
     };
+    const charged = pick(true), free = pick(false);
+    const all = Object.fromEntries(Object.keys(charged).map(k => [k, charged[k] + free[k]]));
+    return { ...all, charged, free };
 };
 
 /** One screenful of the queue, newest first, across both collections. */
-const getPage = async ({ page = 1, limit = 25 } = {}) => {
+const getPage = async ({ page = 1, limit = 25, type } = {}) => {
     const safeLimit = Math.min(Math.max(1, Number(limit) || 25), 200);
     const safePage = Math.max(1, Number(page) || 1);
 
     const rows = await Booking.aggregate([
         ...unionStages(),
+        ...(type === 'charged' ? [{ $match: { adminCommission: { $gt: 0 } } }] : []),
+        ...(type === 'free' ? [{ $match: { adminCommission: { $lte: 0 } } }] : []),
         { $sort: { createdAt: -1, _id: -1 } },
         { $skip: (safePage - 1) * safeLimit },
         { $limit: safeLimit },

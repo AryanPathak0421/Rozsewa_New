@@ -15,6 +15,13 @@ const STATUS_LABELS = {
     sewak_revenue: 'Sewak (100%)',
     commissioned: 'Commissioned',
     lead: 'Lead (No Commission)',
+    // What the billing rules save today; the ones above are on older bookings.
+    free_trial: 'Free Service',
+    waiver: 'Commission Waived',
+    provider_override: 'Special Rate',
+    subscription: 'Subscription Plan',
+    category_slab: 'Category Slab',
+    global_default: 'Default Rate',
 };
 
 const STATUS_COLORS = {
@@ -27,13 +34,18 @@ const STATUS_COLORS = {
     sewak_revenue: 'bg-rose-100 text-rose-700',
     commissioned: 'bg-emerald-100 text-emerald-700',
     lead: 'bg-violet-100 text-violet-700',
+    free_trial: 'bg-emerald-100 text-emerald-700',
+    waiver: 'bg-emerald-100 text-emerald-700',
 };
 
 const AdminCommission = () => {
     const { setTitle } = useOutletContext();
     const { toast } = useToast();
     const [activeTab, setActiveTab] = useState('commission');
-    const [stats, setStats] = useState({ platformRevenue: 0, totalJobValue: 0, totalProviderPayout: 0, totalCompleted: 0, pendingPayouts: 0, processedToday: 0, disputedHold: 0 });
+    const [stats, setStats] = useState({ platformRevenue: 0, totalJobValue: 0, totalProviderPayout: 0, totalCompleted: 0, pendingPayouts: 0, processedToday: 0, disputedHold: 0, avgCommission: 0 });
+    // Free services are not commission, so they have a list of their own.
+    const [jobType, setJobType] = useState('charged');
+    const [queueCounts, setQueueCounts] = useState({ charged: 0, free: 0 });
     const [queue, setQueue] = useState([]);
     // The commission table is paged by the server, so the page holds only one
     // screenful. Its record count and the totals row describe the whole queue,
@@ -69,7 +81,7 @@ const AdminCommission = () => {
     useEffect(() => {
         fetchData(commissionPage, settlementPage);
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [commissionPage, settlementPage]);
+    }, [commissionPage, settlementPage, jobType]);
 
     useEffect(() => {
         fetchWithdrawals(withdrawalPage);
@@ -79,10 +91,11 @@ const AdminCommission = () => {
     const fetchData = async (page = 1, sPage = 1) => {
         setLoading(true);
         try {
-            const { data } = await API.get('/admin/commission', { params: { page, limit: itemsPerPage, settlementPage: sPage } });
+            const { data } = await API.get('/admin/commission', { params: { page, limit: itemsPerPage, settlementPage: sPage, type: jobType } });
             setStats(data.stats);
             setQueue(data.queue);
             setQueueTotal(data.queueTotal ?? data.queue.length);
+            setQueueCounts(data.queueCounts || { charged: 0, free: 0 });
             setQueueTotals(data.queueTotals || { jobV: 0, com: 0, pay: 0 });
             setSettlements(data.settlements || []);
             setSettlementsTotal(data.settlementsTotal ?? (data.settlements || []).length);
@@ -120,7 +133,8 @@ const AdminCommission = () => {
         }
     };
 
-    const avgRate = stats.totalJobValue > 0 ? ((stats.platformRevenue / stats.totalJobValue) * 100).toFixed(1) : '0';
+    const avgRate = Number(stats.avgCommission || 0).toFixed(1);
+    const listRate = queueTotals.jobV > 0 ? ((queueTotals.com / queueTotals.jobV) * 100).toFixed(1) : '0.0';
 
     const totalCommissionPages = Math.ceil(queueTotal / itemsPerPage);
     const totalSettlementPages = Math.ceil(settlementsTotal / itemsPerPage);
@@ -249,6 +263,19 @@ const AdminCommission = () => {
                         <h3 className="font-bold text-gray-900 flex items-center gap-2"><ArrowRightLeft className="h-4 w-4 text-emerald-600"/> Booking-wise Commission Breakdown</h3>
                         <span className="text-xs font-bold text-gray-400 uppercase">{queueTotal} Records</span>
                     </div>
+                    <div className="flex flex-wrap gap-2 px-6 py-3 border-b border-gray-100" role="group" aria-label="Which jobs to list">
+                        {[['charged', 'Commission charged', queueCounts.charged], ['free', 'No commission (free)', queueCounts.free]].map(([id, label, count]) => (
+                            <button
+                                key={id}
+                                type="button"
+                                aria-pressed={jobType === id}
+                                onClick={() => { setJobType(id); setCommissionPage(1); }}
+                                className={`rounded-full border px-3 py-1.5 text-xs font-bold transition-colors ${jobType === id ? 'border-emerald-600 bg-emerald-50 text-emerald-700' : 'border-gray-200 text-gray-500 hover:text-gray-700'}`}
+                            >
+                                {label} ({count})
+                            </button>
+                        ))}
+                    </div>
                     <div className="overflow-x-auto">
                         <table className="w-full text-left text-sm whitespace-nowrap">
                             <thead className="bg-gray-50 text-[10px] uppercase text-gray-500 border-b border-gray-100">
@@ -274,7 +301,7 @@ const AdminCommission = () => {
                                     </tr>
                                 ) : queueTotal === 0 ? (
                                     <tr>
-                                        <td colSpan="10" className="px-4 py-8 text-center text-gray-400">No completed bookings found.</td>
+                                        <td colSpan="10" className="px-4 py-8 text-center text-gray-400">{jobType === 'free' ? 'No free jobs yet.' : 'No commission charged yet.'}</td>
                                     </tr>
                                 ) : paginatedQueue.map((row) => (
                                     <tr key={row._id} className="hover:bg-gray-50/80 transition group">
@@ -331,10 +358,10 @@ const AdminCommission = () => {
                                             ₹{queueTotals.jobV.toLocaleString()}
                                         </td>
                                         <td className="px-4 py-3 text-right text-xs font-black text-red-600">
-                                            -₹{queueTotals.com.toLocaleString()}
+                                            {queueTotals.com > 0 ? `-₹${queueTotals.com.toLocaleString()}` : '₹0'}
                                         </td>
                                         <td className="px-4 py-3 text-right text-xs font-bold text-orange-600">
-                                            {avgRate}%
+                                            {listRate}%
                                         </td>
                                         <td className="px-4 py-3 text-right text-xs font-black text-emerald-700">
                                             ₹{queueTotals.pay.toLocaleString()}

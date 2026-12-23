@@ -545,7 +545,11 @@ const getPublicConfig = async (req, res) => {
         const config = {};
         settings.forEach(s => config[s.key] = s.value);
 
+        const freeRules = await require('../models/PartnerProgram').findOne().lean();
+
         res.json({
+            // Commission-free jobs a new partner gets; 0 when admin switched them off.
+            freeServices: !freeRules ? 3 : freeRules.freeTrialEnabled ? Number(freeRules.freeServiceCount) || 0 : 0,
             registrationEnabled: config.vendorCardEnabled !== undefined ? config.vendorCardEnabled : true,
             registrationPrice: config.vendorCardPrice || 99,
             currency: "INR",

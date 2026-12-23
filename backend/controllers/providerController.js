@@ -1,6 +1,7 @@
 const kitGate = require('../utils/kitGate');
 const otpGuard = require('../utils/otpGuard');
 const mobileProof = require('../utils/mobileProof');
+const FreeTrial = require('../services/strategies/FreeTrialStrategy');
 const Provider = require('../models/Provider');
 const { isModelFor } = require('../config/partnerModels');
 const generateToken = require('../utils/generateToken');
@@ -17,9 +18,22 @@ const computeVendorCardExpiry = async () => {
     return new Date(Date.now() + validDays * 24 * 60 * 60 * 1000);
 };
 
+/**
+ * "Refer another vendor and earn 3 commission-free bookings", as the partner
+ * app promises. Only for a partner's own code; a staff code pays the employee.
+ */
+const REFERRAL_FREE_SERVICES = 3;
+const rewardReferrer = async (joined) => {
+    if (joined.registrationType !== 'vendor_referral' || !joined.referredBy) return;
+    await Provider.updateOne(
+        { vendorCode: joined.referredBy, _id: { $ne: joined._id } },
+        { $inc: { 'freeTrial.extraFreeServices': REFERRAL_FREE_SERVICES }, $set: { 'freeTrial.trialCompletedAt': null } }
+    ).catch(e => console.error('Referral reward failed:', e.message));
+};
+
 // What partner registration answers with: the new account, or the one an
 // earlier, identical submission already created.
-const registrationResponse = (provider, extra = {}) => ({
+const registrationResponse = async (provider, extra = {}) => ({
     _id: provider._id,
     ownerName: provider.ownerName,
     mobile: provider.mobile,
@@ -29,7 +43,7 @@ const registrationResponse = (provider, extra = {}) => ({
     vendorType: provider.vendorType,
     businessType: provider.businessType,
     accountType: provider.accountType,
-    freeServicesLeft: provider.freeServicesLeft,
+    freeServicesLeft: (await FreeTrial.of(provider)).left,
     isSubscribed: provider.isSubscribed,
     planType: provider.planType,
     token: generateToken(provider._id),
@@ -125,7 +139,7 @@ const registerProvider = async (req, res) => {
         const sameMobile = await Provider.findOne({ mobile });
         if (sameMobile) {
             if (await sameRegistration(sameMobile, password)) {
-                return res.status(200).json(registrationResponse(sameMobile, { alreadyRegistered: true }));
+                return res.status(200).json(await registrationResponse(sameMobile, { alreadyRegistered: true }));
             }
             return res.status(400).json(ALREADY_REGISTERED);
         }
@@ -159,9 +173,6 @@ const registerProvider = async (req, res) => {
         // Generate a random vendor code RSVND + 5 digits
         const vendorCode = "RSVND" + Math.floor(10000 + Math.random() * 90000);
 
-        // Core dynamic logic for First 3 Free services & Payouts
-        let freeServicesLeft = 3; // Always 3 free for new vendors per request
-
         // Handle referral and onboarding logic
         let onboardedByStaff = null;
         if (referredBy) {
@@ -177,12 +188,7 @@ const registerProvider = async (req, res) => {
                 await employee.save();
                 console.log(`Bonus: Commission added to ${employee.role} ${employee.ownCode}`);
             } else if (registrationType === 'vendor_referral') {
-                // Existing vendor referral logic
-                const referringVendor = await Provider.findOne({ vendorCode: referredBy });
-                if (referringVendor) {
-                    referringVendor.freeServicesLeft = (referringVendor.freeServicesLeft || 0) + 3;
-                    await referringVendor.save();
-                }
+                // Rewarded below, once the new account exists.
             } else {
                 return res.status(400).json({ message: 'Invalid referral or staff code' });
             }
@@ -228,7 +234,6 @@ const registerProvider = async (req, res) => {
                 referredBy: referredBy || null,
                 onboardedByStaff: onboardedByStaff,
                 bankDetails: bankDetails || null,
-                freeServicesLeft,
                 documents: initialDocs,
                 location: req.body.location,
                 isHomeVisitAvailable: isHomeVisitAvailable || false,
@@ -241,12 +246,13 @@ const registerProvider = async (req, res) => {
             if (createErr && createErr.code === 11000 && createErr.keyPattern && createErr.keyPattern.mobile) {
                 const existing = await Provider.findOne({ mobile });
                 if (await sameRegistration(existing, password)) {
-                    return res.status(200).json(registrationResponse(existing, { alreadyRegistered: true }));
+                    return res.status(200).json(await registrationResponse(existing, { alreadyRegistered: true }));
                 }
                 return res.status(400).json(ALREADY_REGISTERED);
             }
             throw createErr;
         }
+        await rewardReferrer(provider);
 
         // Their registration fee, if they paid one, is now spent on this account.
         require('../models/PaymentOrder').updateMany(
@@ -279,7 +285,7 @@ const registerProvider = async (req, res) => {
         } })();
 
         if (provider) {
-            res.status(201).json(registrationResponse(provider));
+            res.status(201).json(await registrationResponse(provider));
         } else {
             res.status(400).json({ message: 'Invalid provider data' });
         }
@@ -378,11 +384,7 @@ const registerSewak = async (req, res) => {
                 employee.totalEarnings = (employee.totalEarnings || 0) + (employee.registrationCommission || 50);
                 await employee.save();
             } else if (registrationType === 'vendor_referral') {
-                const referringVendor = await Provider.findOne({ vendorCode: referredBy });
-                if (referringVendor) {
-                    referringVendor.freeServicesLeft = (referringVendor.freeServicesLeft || 0) + 3;
-                    await referringVendor.save();
-                }
+                // Rewarded below, once the new account exists.
             } else {
                 return res.status(400).json({ message: 'Invalid referral or staff code' });
             }
@@ -459,6 +461,7 @@ const registerSewak = async (req, res) => {
             status: 'pending', // Verification required by admin
             vendorCardExpiry
         });
+        await rewardReferrer(sewak);
 
         // Auto-assign category services/combos to the new Sewak (same as admin-created Sewaks)
         if (vendorType) {
@@ -589,7 +592,7 @@ const authProvider = async (req, res) => {
                         vendorType: provider.vendorType,
                         businessType: provider.businessType,
                         accountType: provider.accountType,
-                        freeServicesLeft: provider.freeServicesLeft,
+                        freeServicesLeft: (await FreeTrial.of(provider)).left,
                         isSubscribed: provider.isSubscribed,
                         planType: provider.planType,
                         providerCategory: provider.providerCategory || 'partner',
@@ -673,6 +676,7 @@ const getProviderProfile = async (req, res) => {
                 }
             }
 
+            provider.freeServicesLeft = (await FreeTrial.of(provider)).left;
             provider.debtLimitExceeded = debtLimitExceeded;
             provider.currentDebt = currentDebt;
             provider.allowedLimit = allowedLimit;

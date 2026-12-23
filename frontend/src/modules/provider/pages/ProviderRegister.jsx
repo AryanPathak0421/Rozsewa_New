@@ -213,7 +213,7 @@ const ProviderRegister = () => {
   }, [formData.referredBy]);
 
   const [generatedCode, setGeneratedCode] = useState("");
-  const [cardConfig, setCardConfig] = useState({ enabled: true, price: 99 });
+  const [cardConfig, setCardConfig] = useState({ enabled: true, price: 99, freeServices: 0 });
 
   useEffect(() => {
     const fetchConfig = async () => {
@@ -221,7 +221,8 @@ const ProviderRegister = () => {
         const { data } = await API.get("/public/config");
         setCardConfig({
           enabled: data.registrationEnabled !== undefined ? data.registrationEnabled : true,
-          price: data.registrationPrice || 99
+          price: data.registrationPrice || 99,
+          freeServices: Number(data.freeServices) || 0
         });
       } catch (err) {
         console.error("Failed to fetch register config:", err);
@@ -1654,10 +1655,10 @@ const ProviderRegister = () => {
                         </motion.div>
                       )}
 
-                      <div className="pt-2 flex items-center gap-2 opacity-60">
+                      {cardConfig.freeServices > 0 && <div className="pt-2 flex items-center gap-2 opacity-60">
                         <Gift className="h-3 w-3 text-blue-400" />
-                        <span className="text-[11px] font-bold">3 Services Commission-Free Applied</span>
-                      </div>
+                        <span className="text-[11px] font-bold">{cardConfig.freeServices} {cardConfig.freeServices === 1 ? "Service" : "Services"} Commission-Free Applied</span>
+                      </div>}
                     </motion.div>
                   )}
                 </AnimatePresence>

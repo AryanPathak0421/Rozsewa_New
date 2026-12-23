@@ -34,6 +34,7 @@ const existing = (minutesAgo, password = 'RegTest@123') => ({
 let stored = null;
 let creates = 0;
 Provider.findOne = async (q) => (stored && q && q.mobile === stored.mobile ? stored : null);
+require('../models/PartnerProgram').findOne = async () => null; // no rules saved: the default
 Provider.create = async (doc) => { creates += 1; return { ...doc, _id: 'p-new', status: 'pending' }; };
 
 const register = (body) => new Promise((resolve) => {

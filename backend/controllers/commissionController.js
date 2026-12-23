@@ -23,10 +23,14 @@ const getCommissionData = async (req, res) => {
         // job into memory — populated — to produce four numbers and one
         // screenful, which does not survive a real dataset.
         const { page, limit } = req.query;
+        // charged: jobs commission was taken on. free: jobs it was not (free
+        // services, waivers, leads). Neither: every job.
+        const type = ['charged', 'free'].includes(req.query.type) ? req.query.type : undefined;
         const [totals, formattedQueue] = await Promise.all([
             SettlementQueue.getTotals(),
-            SettlementQueue.getPage({ page, limit })
+            SettlementQueue.getPage({ page, limit, type })
         ]);
+        const listed = type ? totals[type] : totals;
         const { platformRevenue, totalJobValue, totalProviderPayout } = totals;
 
         const startOfToday = new Date();
@@ -146,6 +150,9 @@ const getCommissionData = async (req, res) => {
                 totalJobValue: Math.round(totalJobValue * 100) / 100,
                 totalProviderPayout: Math.round(totalProviderPayout * 100) / 100,
                 totalCompleted: totals.totalCompleted,
+                // Free jobs aside: they would make the rate look lower than it is.
+                avgCommission: totals.charged.totalJobValue > 0
+                    ? Math.round((totals.charged.platformRevenue / totals.charged.totalJobValue) * 1000) / 10 : 0,
                 pendingPayouts: Math.round(pendingPayouts * 100) / 100,
                 processedToday: Math.round(processedToday * 100) / 100,
                 disputedHold: 0
@@ -156,11 +163,12 @@ const getCommissionData = async (req, res) => {
             // describes the queue, not the page being looked at.
             queuePage: Math.max(1, Number(page) || 1),
             queueLimit: formattedQueue.length,
-            queueTotal: totals.totalCompleted,
+            queueTotal: listed.totalCompleted,
+            queueCounts: { charged: totals.charged.totalCompleted, free: totals.free.totalCompleted },
             queueTotals: {
-                jobV: Math.round(totalJobValue * 100) / 100,
-                com: Math.round(platformRevenue * 100) / 100,
-                pay: Math.round(totalProviderPayout * 100) / 100
+                jobV: Math.round(listed.totalJobValue * 100) / 100,
+                com: Math.round(listed.platformRevenue * 100) / 100,
+                pay: Math.round(listed.totalProviderPayout * 100) / 100
             },
             settlements,
             settlementsPage: settlementPage,

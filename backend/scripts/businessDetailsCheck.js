@@ -17,6 +17,7 @@ Object.assign(require('../utils/mobileProof'), { isProved: async () => true, use
 const { registerProvider } = require('../controllers/providerController');
 let made;
 Provider.findOne = async () => null;
+require('../models/PartnerProgram').findOne = async () => null; // no rules saved: the default
 Provider.create = async (doc) => { made = doc; return { ...doc, _id: 'p-new', status: 'pending' }; };
 const register = (body) => new Promise((resolve) => {
     made = null;
