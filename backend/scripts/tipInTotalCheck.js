@@ -90,8 +90,8 @@ Provider.findById = () => ({ select: () => ({ lean: async () => ({ razorpayDisab
     await check('the payment screen: tip in Total Payable, both buttons, one booking-tied order', async () => {
         const page = read('frontend', 'src', 'modules', 'user', 'pages', 'PostService.jsx');
         assert.ok(/const payableNow = finalTotal \+ \(tipChoice \|\| 0\)/.test(page));
-        assert.ok(/Pay Online ₹\{payableNow\}/.test(page) && /Confirm Cash Payment ₹\{payableNow\}/.test(page));
-        assert.ok(/bookingId: booking\._id,\s*tipAmount: tipChoice \|\| undefined/.test(page), 'order tied to the booking, with the tip');
+        assert.ok(/Pay Online ₹\{payableNow\}/.test(page) && /Confirm Cash Payment ₹\{payableNow - welfareGift\}/.test(page));
+        assert.ok(/bookingId: booking\._id,\s*(\/\/.*\s*)?tipAmount: paymentDone \? undefined : tipChoice \|\| undefined/.test(page), 'order tied to the booking, with the tip (once)');
         assert.ok(/API\.post\("\/tips\/cash"/.test(page), 'a cash tip is recorded');
         assert.ok(/selectOnly/.test(page));
         const partner = read('frontend', 'src', 'modules', 'provider', 'components', 'RecentBookingsList.jsx');
@@ -105,7 +105,7 @@ Provider.findById = () => ({ select: () => ({ lean: async () => ({ razorpayDisab
         const page = read('frontend', 'src', 'modules', 'user', 'pages', 'PostService.jsx');
         assert.ok(/const billTotal = paymentDone \? finalTotal \+ onlineTipped \+ cashTipped : payableNow;/.test(page));
         assert.ok(/billTipLines\.map/.test(page) && /data-total-payable=\{billTotal\}/.test(page));
-        assert.ok(/"Total Payable" : paidOnline \? "Total Paid" : "Total \(pay in cash\)"/.test(page));
+        assert.ok(/"Total Payable" : paidOnline \? \(booking\.payableOnline > 0 \? "Total Bill" : "Total Paid"\) : "Total \(pay in cash\)"/.test(page));
         assert.ok(/active\.cashTip > 0\) setTipChoice/.test(page), 'a cash tip chosen earlier is the tip on the bill (not added twice)');
         const ctrl = read('backend', 'controllers', 'tipController.js');
         assert.ok(/res\.json\(\{ tips, totalTipped, onlineTipped, cashTipped \}\)/.test(ctrl));

@@ -101,6 +101,53 @@ const settleHeldPayout = async (bookingId) => {
     }
 };
 
+/**
+ * Extras approved after the bill was paid, and paid once the job was already
+ * settled: that money is the partner's. Credited for what `extrasPayout` does
+ * not cover yet, in one transaction, so running it again adds nothing.
+ */
+const creditLateExtras = async (bookingId) => {
+    const { Wallet, Transaction } = require('../models/Wallet');
+    const FinancialLedger = require('../models/FinancialLedger');
+    const PaymentOrder = require('../models/PaymentOrder');
+
+    const settled = await Booking.findOne({ _id: bookingId, status: 'completed', onlinePayoutHeld: { $ne: true } }).lean();
+    if (!settled) return;
+    const orders = await PaymentOrder.find({ bookingId, 'meta.extrasOnly': true, consumedBy: { $ne: null } }).select('_id').lean();
+    const before = Number(settled.extrasPayout) || 0;
+    const extras = await require('../utils/bookingExtras').extrasPaidOnline(settled);
+    const change = Math.round((extras - before) * 100) / 100;
+
+    const session = await mongoose.startSession();
+    try {
+        await session.withTransaction(async () => {
+            if (change > 0) {
+                const mine = await Booking.updateOne(
+                    { _id: bookingId, extrasPayout: before || { $in: [0, null] } }, { $set: { extrasPayout: extras } }, { session });
+                if (!mine.modifiedCount) return;
+                const { providerId } = settled;
+                const ref = `#${String(bookingId).slice(-6)}`;
+                const wallet = await Wallet.findOneAndUpdate({ providerId },
+                    { $inc: { availableBalance: change }, $set: { updatedAt: new Date() } }, { new: true, upsert: true, session });
+                await FinancialLedger.create([{
+                    transactionId: `EXT-${bookingId}-${Math.round(extras * 100)}`,
+                    booking: bookingId, provider: providerId, ledgerType: 'WALLET_CREDIT', amount: change,
+                    previousBalance: wallet.availableBalance - change, newBalance: wallet.availableBalance,
+                    description: `Extra charges for booking ${ref} (paid after completion)`,
+                    metadata: { paymentMode: settled.paymentMode, extras: change }
+                }], { session });
+                await Transaction.create([{
+                    providerId, title: `Extra Charges: ${settled.serviceName}`, amount: change, type: 'credit',
+                    status: 'completed', bookingId, description: `Booking ID ${ref}`
+                }], { session });
+            }
+            await PaymentOrder.updateMany({ _id: { $in: orders.map(o => o._id) } }, { $set: { 'meta.credited': true } }, { session });
+        });
+    } finally {
+        await session.endSession();
+    }
+};
+
 /** Picks up any paid booking whose settlement failed at the time. */
 const sweepHeldPayouts = async () => {
     const due = await Booking.find({ onlinePayoutHeld: true, paymentStatus: 'paid', status: 'completed' })
@@ -113,7 +160,12 @@ const sweepHeldPayouts = async () => {
             console.error(`[Held payout] Booking ${b._id} could not be settled:`, err.message);
         }
     }
+    const late = await require('../models/PaymentOrder').distinct('bookingId',
+        { 'meta.extrasOnly': true, 'meta.credited': { $ne: true }, consumedBy: { $ne: null }, 'refund.status': null });
+    for (const id of late) {
+        await creditLateExtras(id).catch(err => console.error(`[Late extras] Booking ${id} could not be credited:`, err.message));
+    }
     return settled;
 };
 
-module.exports = { settleHeldPayout, sweepHeldPayouts };
+module.exports = { settleHeldPayout, creditLateExtras, sweepHeldPayouts };

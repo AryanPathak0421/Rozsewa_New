@@ -26,8 +26,7 @@ const PURPOSES = ['booking', 'wallet', 'subscription', 'lead', 'bazaar', 'kit', 
  * total, the welfare contribution, and the extra charges they approved
  * (night / travel charges are already inside the total).
  */
-const bookingPayable = (booking) =>
-    Number(booking.totalAmount) + Number(booking.welfareFundAmount || 0) + require('../utils/bookingExtras').approvedExtras(booking);
+const { bookingPayable, extrasDue } = require('../utils/bookingExtras');
 const MAX_TIP = 10000;
 
 /**
@@ -209,6 +208,7 @@ const createOrder = async (req, res) => {
         // cannot name their own price for work already quoted.
         let amount = registration ? registration.amount : Number(req.body.amount);
         let booking = null;
+        let extrasOnly = false;
 
         if (bookingId) {
             const Booking = require('../models/Booking');
@@ -219,7 +219,10 @@ const createOrder = async (req, res) => {
             if (booking.status === 'cancelled') {
                 return res.status(400).json({ message: 'This booking was cancelled, so there is nothing to pay.' });
             }
-            if (['paid', 'refunded'].includes(booking.paymentStatus)) {
+            // Paid already: only extras approved since then are left to pay.
+            const due = await extrasDue(booking);
+            extrasOnly = due > 0;
+            if (['paid', 'refunded'].includes(booking.paymentStatus) && !extrasOnly) {
                 return res.status(400).json({ message: 'This booking is already paid.' });
             }
             // Paying a provider who has online payment switched off never opens Razorpay.
@@ -234,6 +237,7 @@ const createOrder = async (req, res) => {
             // off totalAmount itself so it never inflates provider payout or
             // platform commission, both computed from that field elsewhere.
             amount = bookingPayable(booking);
+            if (extrasOnly) amount = due;
         }
 
         // A tip paid with the bill: the same payment, credited to the
@@ -322,7 +326,7 @@ const createOrder = async (req, res) => {
             currency: options.currency,
             purpose: PURPOSES.includes(purpose) ? purpose : (bookingId ? 'booking' : 'other'),
             bookingId: booking?._id,
-            meta: registration ? { mobile: registration.mobile } : leadMeta || (tipAmount ? { tipAmount } : undefined),
+            meta: registration ? { mobile: registration.mobile } : leadMeta || (tipAmount || extrasOnly ? { ...(tipAmount && { tipAmount }), ...(extrasOnly && { extrasOnly }) } : undefined),
             // `protect` does not run on this route — registration pays before
             // there is an account — so this is recorded only when known.
             userId: req.user?.role === 'customer' ? req.user._id : undefined,
@@ -356,6 +360,10 @@ const completeBookingPayment = async (order, paymentId) => {
         const prevPaymentStatus = booking.paymentStatus;
         const prevCollectionStatus = booking.collectionStatus;
 
+        // Extras approved after the bill was paid: the bill itself is settled already.
+        const extrasOnly = !!order.meta?.extrasOnly;
+        const paidAmount = extrasOnly ? order.amount - (order.meta.tipAmount || 0) : booking.totalAmount;
+
         booking.paymentStatus = 'paid';
         booking.collectionStatus = 'online_verified';
         booking.paymentCollectedBy = 'razorpay_auto';
@@ -380,11 +388,16 @@ const completeBookingPayment = async (order, paymentId) => {
                 .catch(err => console.error('[Held payout] Release failed, the sweep will retry:', err.message));
         }
 
+        if (extrasOnly) {
+            await require('../services/HeldPayoutService').creditLateExtras(booking._id)
+                .catch(err => console.error('[Late extras] Credit failed, the sweep will retry:', err.message));
+        }
+
         // Immutable audit record — Razorpay webhook is the sole authority for online payments
         await PaymentAudit.create({
             bookingId: booking._id,
             action: 'online_verified',
-            amount: booking.totalAmount,
+            amount: paidAmount,
             paymentMethod: 'razorpay',
             previousPaymentStatus: prevPaymentStatus,
             newPaymentStatus: 'paid',
@@ -435,7 +448,7 @@ const completeBookingPayment = async (order, paymentId) => {
             userId: booking.userId,
             userRole: 'user',
             title: 'Payment Successful',
-            message: `Payment of ₹${booking.totalAmount} for ${booking.serviceName} was successful.`,
+            message: `Payment of ₹${paidAmount} for ${booking.serviceName} was successful.`,
             type: 'payment',
             bookingId: booking._id
         }).catch(notiErr => console.error('[Notification Trigger Error] Failed to send payment success notification to customer:', notiErr));
@@ -450,7 +463,7 @@ const completeBookingPayment = async (order, paymentId) => {
                     userId: booking.providerId,
                     userRole: 'provider',
                     title: 'Payment Received',
-                    message: `Payment of ₹${booking.totalAmount} for ${booking.serviceName} has been received.`,
+                    message: `Payment of ₹${paidAmount} for ${booking.serviceName} has been received.`,
                     type: 'payment',
                     bookingId: booking._id
                 }).catch(notiErr => console.error('[Notification Trigger Error] Failed to send payment received notification to provider:', notiErr));

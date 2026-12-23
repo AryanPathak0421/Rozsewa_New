@@ -1196,11 +1196,15 @@ const getUserBookings = async (req, res) => {
         res.set('X-Total-Count', String(await Booking.countDocuments({ userId: req.user._id })));
         const bookings = await paginate(
             Booking.find({ userId: req.user._id })
-                .populate('providerId', 'shopName ownerName rating reviewCount completedBookingsCount mobile profileImage status planType address city state location')
+                .populate('providerId', 'shopName ownerName rating reviewCount completedBookingsCount mobile profileImage status planType address city state location razorpayDisabled')
                 .sort({ createdAt: -1 }),
             pageParams(req)
         );
-        res.json(bookings);
+        // What each one can be paid online now, by the rule the payment itself is priced by.
+        const { payableOnline } = require('../utils/bookingExtras');
+        res.json(await Promise.all(bookings.map(async (b) => ({
+            ...b.toJSON(), payableOnline: b.providerId?.razorpayDisabled ? 0 : await payableOnline(b)
+        }))));
     } catch (error) {
         res.status(500).json({ message: error.message });
     }
@@ -2465,14 +2469,16 @@ const updateBookingStatusByProvider = async (req, res) => {
                         const message = isOfferAccepted
                             ? `A partner has accepted your booking #${booking._id.toString().slice(-6)} for ${booking.serviceName} at ₹${booking.totalAmount}.`
                             : `A partner has accepted your booking #${booking._id.toString().slice(-6)} for ${booking.serviceName} at the fixed price of ₹${booking.totalAmount}.`;
+                        const toPay = req.user.razorpayDisabled ? 0 : await require('../utils/bookingExtras').payableOnline(booking);
 
                         await notifyUser({
                             userId: booking.userId,
                             userRole: 'user',
                             title: isOfferAccepted ? 'Booking Accepted!' : 'Booking Accepted at Fixed Price!',
-                            message: message,
+                            message: toPay > 0 ? `${message} Tap Pay Now to pay ₹${toPay} online.` : message,
                             type: 'booking',
-                            bookingId: booking._id
+                            bookingId: booking._id,
+                            ...(toPay > 0 && { data: { link: `/tracking?bookingId=${booking._id}` } })
                         });
                     } catch (err) {
                         console.log('User booking acceptance notification failed:', err.message);

@@ -137,17 +137,6 @@ const LiveTracking = () => {
     }
 
     try {
-      const finalAmount =
-        (bookingDetails.totalAmount || 0) +
-        (bookingDetails.extraCharges
-          ?.filter(
-            (c) =>
-              c.status !== "declined" &&
-              c.status !== "pending" &&
-              !c.item.includes("Night Charge") &&
-              !c.item.includes("Travel Charge"),
-          )
-          .reduce((sum, c) => sum + (c.amount || 0), 0) || 0);
       const { data: order } = await API.post("/payment/order", {
         currency: "INR",
         purpose: "booking",
@@ -191,7 +180,7 @@ const LiveTracking = () => {
     } catch (err) {
       toast({
         title: "Payment Failed",
-        description: err.message,
+        description: err.response?.data?.message || err.message,
         variant: "destructive",
       });
     } finally {
@@ -914,7 +903,37 @@ const LiveTracking = () => {
             </motion.div>
           )}
 
-        {/* Payment section removed as per requirement: provider will collect payment */}
+        {/* Online booking, accepted: pay here. The server says how much is due. */}
+        {bookingDetails?.payableOnline > 0 && (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="mb-4 rounded-[24px] border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-[0_8px_30px_rgba(0,0,0,0.04)]"
+          >
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <h3 className="text-base font-semibold text-slate-900 dark:text-white">
+                  {bookingDetails.paymentStatus === "paid" ? "Pay extra charges" : "Complete your payment"}
+                </h3>
+                <p className="mt-0.5 text-[12px] text-slate-500 dark:text-slate-400">
+                  {bookingDetails.paymentStatus === "paid"
+                    ? "Approved after you paid your bill"
+                    : "Your booking is accepted. Pay online now."}
+                </p>
+              </div>
+              <span className="text-xl font-semibold text-slate-900 dark:text-white">
+                ₹{bookingDetails.payableOnline}
+              </span>
+            </div>
+            <button
+              onClick={handleRazorpayPayment}
+              disabled={isPaying}
+              className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-full bg-blue-600 text-[14px] font-semibold text-white transition-colors hover:bg-blue-700 disabled:opacity-70"
+            >
+              <CreditCard className="h-4 w-4" /> {isPaying ? "Processing..." : "Pay Now"}
+            </button>
+          </motion.div>
+        )}
 
         {bookingDetails?.status !== "cancelled" && (
           <>

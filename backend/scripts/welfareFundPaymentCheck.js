@@ -97,7 +97,7 @@ check("the Razorpay order for a booking's payment adds welfareFundAmount on top 
     const fn = sliceFn(paymentController, 'const createOrder');
     // Priced by bookingPayable, which keeps welfare on top of totalAmount.
     assert.ok(/amount = bookingPayable\(booking\)/.test(fn));
-    assert.ok(/Number\(booking\.totalAmount\) \+ Number\(booking\.welfareFundAmount \|\| 0\)/.test(paymentController.slice(paymentController.indexOf('const bookingPayable'))));
+    assert.ok(/Number\(booking\.totalAmount\) \+ Number\(booking\.welfareFundAmount \|\| 0\)/.test(fs.readFileSync(path.join(__dirname, '../utils/bookingExtras.js'), 'utf8')));
 });
 
 check('a successful payment logs the contribution exactly once, tied to the booking', () => {

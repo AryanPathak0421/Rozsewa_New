@@ -38,7 +38,7 @@ check('the order is written down when it is created', () => {
 check("a booking's price comes off the booking, not the caller", () => {
     const fn = controller.slice(controller.indexOf('const createOrder'), controller.indexOf('// @desc    Verify Razorpay Payment'));
     // Priced by bookingPayable (the bill as the customer is shown it).
-    assert.ok(/amount = bookingPayable\(booking\)/.test(fn) && /Number\(booking\.totalAmount\)/.test(controller.slice(controller.indexOf('const bookingPayable'))),
+    assert.ok(/amount = bookingPayable\(booking\)/.test(fn) && /Number\(booking\.totalAmount\)/.test(fs.readFileSync(path.join(__dirname, '../utils/bookingExtras.js'), 'utf8')),
         'the figure is read from the booking being paid for');
 });
 

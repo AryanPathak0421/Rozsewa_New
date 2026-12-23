@@ -23,6 +23,12 @@ const sent = [];
 stub('../config/firebase', {});
 const told = [];
 stub('../config/notificationService', { notifyUser: async (m) => { told.push(m); }, sendNotificationToUser: async (id, role, m) => { sent.push(m); } });
+// Razorpay is out of reach here; a test that needs an order sets newOrder.
+let newOrder = null;
+const Gateway = require('razorpay');
+stub('razorpay', class extends Gateway {
+    constructor(keys) { super(keys); const { create } = this.orders; this.orders.create = (o) => (newOrder ? newOrder(o) : create(o)); }
+});
 stub('../utils/emailService', { sendEmail: async () => ({ success: true }) });
 const log = console.log;
 const err = console.error;
@@ -185,6 +191,61 @@ const tests = {
             assert.strictEqual((await wallet(p.id)).availableBalance, b.providerPayout + (paidWhen === 'after' ? 500 : 0),
                 paidWhen === 'after' ? 'extra credited' : 'an extra nobody paid for is not credited');
         }
+    }],
+    '3b': ['an online booking can be paid as soon as it is accepted, and extras approved later are paid on their own', async () => {
+        let k = 0;
+        newOrder = async (o) => ({ id: `order_pn${Date.now()}${k += 1}`, amount: o.amount, currency: o.currency });
+        try {
+            const due = async (c, id) => (await http('GET', '/bookings', { token: c.token })).body.find(b => b._id === id).payableOnline;
+            const payDue = async (c, id) => {
+                const o = await payOrder(c, id);
+                assert.strictEqual(o.code, 200, JSON.stringify(o.body));
+                const payId = `pay_${o.body.id}`;
+                const body = { razorpay_order_id: o.body.id, razorpay_payment_id: payId, bookingId: id, razorpay_signature: crypto.createHmac('sha256', 'dummy').update(`${o.body.id}|${payId}`).digest('hex') };
+                for (let i = 0; i < 2; i += 1) assert.strictEqual((await http('POST', '/payment/verify', { body })).code, 200);
+                return o.body.amount / 100;
+            };
+            const { sweepHeldPayouts } = require('../services/HeldPayoutService');
+            for (const when of ['before', 'after']) {
+                const c = await user(), p = await partner(), id = await book(c, p, await service(p), { paymentMode: 'now' });
+                assert.strictEqual(await due(c, id), 0, 'nothing to pay until it is accepted');
+                told.length = 0;
+                await patch(p, id, { status: 'confirmed' });
+                assert.ok(told.some(m => m.userRole === 'user' && /Pay Now/.test(m.message) && m.data?.link === `/tracking?bookingId=${id}`), 'told to pay, with the page to do it on');
+                const bill = (await get(id)).totalAmount;
+                assert.strictEqual(await due(c, id), bill);
+                assert.strictEqual(await payDue(c, id), bill);
+                assert.strictEqual(await due(c, id), 0);
+                refused(await payOrder(c, id), 'already paid');
+                await start(p, id);
+                await patch(p, id, { extraStatus: 'pending', extraCharges: [{ item: 'Part', amount: 500 }] });
+                assert.strictEqual(await due(c, id), 0, 'not before the customer approves');
+                await patch(c, id, { extraStatus: 'approved' });
+                assert.strictEqual(await due(c, id), 500);
+                if (when === 'before') assert.strictEqual(await payDue(c, id), 500);
+                assert.strictEqual((await finish(p, id)).code, 200);
+                const { providerPayout } = await get(id);
+                if (when === 'after') {
+                    assert.strictEqual((await wallet(p.id)).availableBalance, providerPayout);
+                    assert.strictEqual(await payDue(c, id), 500);
+                }
+                assert.strictEqual(await due(c, id), 0); refused(await payOrder(c, id), 'all paid');
+                await Promise.all([sweepHeldPayouts(), sweepHeldPayouts()]);
+                assert.strictEqual((await wallet(p.id)).availableBalance, providerPayout + 500, `${when}: the partner gets the extra once`);
+                const rows = await model('Wallet').Transaction.find({ providerId: p.id, title: /^Extra Charges/ }).lean();
+                assert.deepStrictEqual(rows.map(r => r.amount), [500]);
+            }
+            const c = await user(), p = await partner(), cash = await book(c, p, await service(p));
+            told.length = 0;
+            await patch(p, cash, { status: 'confirmed' });
+            assert.strictEqual(await due(c, cash), 0, 'a cash booking has nothing to pay online');
+            assert.ok(!told.some(m => /Pay Now/.test(m.message)));
+        } finally { newOrder = null; }
+    }],
+    '3c': ['the tracking page has a Pay Now button, and a cash bill offers no online payment', async () => {
+        const page = (f) => require('fs').readFileSync(require('path').join(__dirname, '../../frontend/src/modules/user/pages', f), 'utf8');
+        assert.match(page('LiveTracking.jsx'), /payableOnline > 0 && \([\s\S]{0,1800}onClick=\{handleRazorpayPayment\}[\s\S]{0,500}Pay Now/);
+        assert.match(page('PostService.jsx'), /payableOnline > 0 && \(\s*<motion\.button[\s\S]{0,120}onClick=\{handleRazorpayPayment\}/);
     }],
     4: ['an Insta Work job settles once', async () => {
         for (const mode of ['cash', 'online']) {

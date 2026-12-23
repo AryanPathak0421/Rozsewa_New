@@ -148,7 +148,8 @@ const PostService = () => {
         currency: "INR",
         purpose: "booking",
         bookingId: booking._id,
-        tipAmount: tipChoice || undefined,
+        // Extras left after the bill was paid are paid alone; that tip went with the bill.
+        tipAmount: paymentDone ? undefined : tipChoice || undefined,
       });
       const options = {
         key: order.key || import.meta.env.VITE_RAZORPAY_KEY_ID,
@@ -164,8 +165,8 @@ const PostService = () => {
               bookingId: booking._id,
             });
             if (verification.success) {
-              toast({ title: "Payment Successful!", description: tipChoice ? `Including your ₹${tipChoice} tip — thank you!` : undefined });
-              setBooking((b) => (b ? { ...b, paymentStatus: "paid" } : b));
+              toast({ title: "Payment Successful!", description: tipChoice && !paymentDone ? `Including your ₹${tipChoice} tip — thank you!` : undefined });
+              setBooking((b) => (b ? { ...b, paymentStatus: "paid", payableOnline: 0 } : b));
               fetchTips(booking._id);
               setPaymentDone(true);
               setShowConfetti(true);
@@ -212,7 +213,9 @@ const PostService = () => {
       )
       .reduce((sum, item) => sum + item.amount, 0) || 0;
   const baseAmount = booking?.totalAmount || 0;
-  const finalTotal = baseAmount + approvedExtraTotal;
+  // A Welfare Fund gift is part of the online bill only.
+  const welfareGift = booking?.paymentMode === "now" ? booking.welfareFundAmount || 0 : 0;
+  const finalTotal = baseAmount + approvedExtraTotal + welfareGift;
   // What the customer pays now: the bill plus the tip they chose.
   const payableNow = finalTotal + (tipChoice || 0);
 
@@ -230,7 +233,7 @@ const PostService = () => {
       ? [{ label: "Tip", amount: tipChoice }]
       : [];
   const billTotal = paymentDone ? finalTotal + onlineTipped + cashTipped : payableNow;
-  const billTotalLabel = !paymentDone ? "Total Payable" : paidOnline ? "Total Paid" : "Total (pay in cash)";
+  const billTotalLabel = !paymentDone ? "Total Payable" : paidOnline ? (booking.payableOnline > 0 ? "Total Bill" : "Total Paid") : "Total (pay in cash)";
 
   const handleExtraAction = async (status) => {
     try {
@@ -265,13 +268,14 @@ const PostService = () => {
           status: "completed",
         });
       }
+      if (method === "cod") setBooking((b) => (b ? { ...b, paymentMode: "after", payableOnline: 0 } : b));
       setPaymentDone(true);
       setShowConfetti(true);
       setTimeout(() => setShowConfetti(false), 3000);
       toast({
         title:
           method === "cod"
-            ? `Please pay the provider ₹${payableNow} in cash`
+            ? `Please pay the provider ₹${payableNow - welfareGift} in cash`
             : "Payment Successful!",
         description: method === "cod" && tipChoice ? `Includes your ₹${tipChoice} tip.` : undefined,
       });
@@ -484,6 +488,12 @@ const PostService = () => {
                 </span>
               </div>
             )}
+            {welfareGift > 0 && (
+              <div className="flex justify-between items-center">
+                <span className="text-[13px] text-slate-500 dark:text-slate-400">Welfare Fund</span>
+                <span className="text-[13px] font-bold text-slate-900 dark:text-white">+₹{welfareGift}</span>
+              </div>
+            )}
             {/* Tip lines: each one is inside the total below. */}
             {billTipLines.map((t) => (
               <div key={t.label} className="flex justify-between items-center">
@@ -522,9 +532,28 @@ const PostService = () => {
           />
         )}
 
+        {/* Extras approved after the bill was paid online */}
+        {paymentDone && booking.payableOnline > 0 && (
+          <section className="bg-white dark:bg-slate-900 rounded-[24px] p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+            <h3 className="text-[14px] font-semibold text-slate-900 dark:text-white">Extra charges not paid online yet</h3>
+            <p className="mt-0.5 mb-4 text-[12px] text-slate-500 dark:text-slate-400">
+              Skip this if you already paid the professional in cash.
+            </p>
+            <button
+              onClick={handleRazorpayPayment}
+              disabled={isPaying}
+              className="w-full flex items-center justify-center gap-2.5 py-3.5 rounded-[20px] bg-blue-600 hover:bg-blue-700 text-white text-[14px] font-semibold disabled:opacity-70"
+            >
+              <CreditCard className="h-5 w-5" /> {isPaying ? "Processing..." : `Pay ₹${booking.payableOnline}`}
+            </button>
+          </section>
+        )}
+
         {/* Payment Buttons */}
         {!paymentDone ? (
           <div className="flex flex-col gap-3">
+            {/* The server takes no online payment for a cash booking. */}
+            {booking.payableOnline > 0 && (
             <motion.button
               whileTap={{ scale: 0.98 }}
               onClick={handleRazorpayPayment}
@@ -542,12 +571,13 @@ const PostService = () => {
                 </>
               )}
             </motion.button>
+            )}
             <motion.button
               whileTap={{ scale: 0.98 }}
               onClick={() => handlePayment("cod")}
               className="w-full flex items-center justify-center gap-2.5 py-4 rounded-[20px] border-2 border-emerald-500 text-emerald-600 dark:text-emerald-400 text-[15px] font-semibold hover:bg-emerald-50 dark:hover:bg-emerald-900/10 transition-all"
             >
-              <Banknote className="h-5 w-5" /> Confirm Cash Payment ₹{payableNow}
+              <Banknote className="h-5 w-5" /> Confirm Cash Payment ₹{payableNow - welfareGift}
             </motion.button>
           </div>
         ) : (
