@@ -591,6 +591,33 @@ const tests = {
         const r = await patch(raw, spa, { status: 'confirmed' }); refused(r, 'untrained'); assert.ok(/Skill Session/.test(r.body.message));
         assert.strictEqual((await patch(ok, spa, { status: 'confirmed' })).code, 200); assert.strictEqual((await patch(raw, trim, { status: 'confirmed' })).code, 200);
     }],
+    C5b: ['a Sewak is offered, told of and takes jobs only for the services they chose', async () => {
+        const G = await model('Category').create({ name: 'Chosen', services: [{ name: 'Haircut', basePrice: 200 }, { name: 'Facial', basePrice: 300 }, { name: 'Spa', basePrice: 500, skillSessionRequired: true }],
+            combos: [{ name: 'Glow', services: ['Haircut', 'Facial'], sewakPrice: 450 }] });
+        const c = await user(), sw = { vendorType: G._id, is24x7: true, isOnline: true, providerCategory: 'sewak' };
+        const hair = await partner({ ...sw, subServices: ['Haircut'] }), both = await partner({ ...sw, subServices: ['haircut', 'Facial'] });
+        // Older accounts hold catalog ids, or nothing (which means the whole category).
+        const byId = await partner({ ...sw, subServices: [String(G.services[1]._id)] }), none = await partner(sw);
+        const all = { hair, both, byId, none };
+        const ask = async (item, serviceName) => { told.length = 0; const id = await book(c, null, item, { requiredProviderCategory: 'sewak', serviceName }); await wait(300); return id; };
+        const toldOf = (id) => Object.keys(all).filter(k => told.some(m => String(m.bookingId) === String(id) && m.userRole === 'provider' && String(m.userId) === all[k].id));
+        const seenBy = async (id) => { const out = []; for (const k of Object.keys(all)) if ((await offered(all[k])).some(b => b._id === id)) out.push(k); return out; };
+        for (const [item, name, want] of [
+            [G.services[0], 'Haircut (Standard Rate)', ['hair', 'both', 'none']],
+            [G.services[1], 'Facial (Standard Service)', ['both', 'byId', 'none']],
+            [G.services[0], 'Haircut (Standard Rate), Facial (Standard Rate)', ['both', 'none']],
+            [G.combos[0], 'Glow (Combo Offer)', ['both', 'none']],
+            [G.services[0], 'Haircut (Standard Rate), Spa (Standard Rate)', []]
+        ]) {
+            const id = await ask(item, name);
+            assert.deepStrictEqual(await seenBy(id), want, `${name}: on the list of ${await seenBy(id)}`);
+            assert.deepStrictEqual(toldOf(id), want, `${name}: told ${toldOf(id)}`);
+        }
+        const facial = await ask(G.services[1], 'Facial (Standard Rate)');
+        const r = await patch(hair, facial, { status: 'confirmed' }); refused(r, 'not chosen'); assert.ok(/Facial/.test(r.body.message), r.body.message);
+        refused(await http('PATCH', `/bookings/${facial}/propose-schedule`, { token: hair.token, body: { date: day(9), time: '10:00' } }), 'a new time for one not chosen');
+        assert.strictEqual((await patch(both, facial, { status: 'confirmed' })).code, 200);
+    }],
     C7: ['an account needs a password of its own and a verified number', async () => {
         const base = { ownerName: 'A', shopName: 'A Shop', vendorType: cat._id, address: 'A', city: 'Indore', state: 'MP' };
         const proveNumber = async (m) => { await model('OTP').create({ mobile: m, otp: '482913' }); assert.strictEqual((await http('POST', '/auth/verify-otp', { body: { mobile: m, otp: '482913' } })).code, 200); };

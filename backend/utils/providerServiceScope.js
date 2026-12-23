@@ -10,6 +10,9 @@
  * only that service shows on its shop page and only that service can be booked.
  */
 
+const Category = require('../models/Category');
+const { namesIn } = require('./skillGate');
+
 const key = (v) => String(v || '').trim().toLowerCase();
 
 /**
@@ -54,4 +57,29 @@ const serviceNameKey = (name) =>
 const comboInScope = (offers, combo) =>
     !offers || (combo.services || []).every(s => s && offers(s));
 
-module.exports = { serviceScopeFor, comboInScope, serviceNameKey };
+/** What notChosen() needs to know about a category. */
+const catalogOf = async (categoryId) => (categoryId
+    ? Category.findById(categoryId).select('services combos').lean() : null);
+
+/**
+ * The services of an open booking a Sewak has not chosen to offer. Only what a
+ * Sewak could choose counts: a service that is not in their catalog, or is for
+ * partners only, holds nobody back.
+ */
+const notChosen = (provider, booking, catalog) => {
+    if (provider?.providerCategory !== 'sewak' || !catalog) return [];
+    const services = catalog.services || [];
+    const offers = serviceScopeFor(provider, services);
+    if (!offers) return [];
+    const id = String(booking.serviceId || '');
+    const names = namesIn(booking);
+    const inCombos = (catalog.combos || [])
+        .filter(c => String(c._id) === id || names.includes(key(c.name))).flatMap(c => c.services || []);
+    const wanted = new Set([...names, ...inCombos.map(key)]);
+    return services
+        .filter(s => !s.visibleTo || s.visibleTo === 'both' || s.visibleTo === 'sewak')
+        .filter(s => (String(s._id) === id || wanted.has(key(s.name))) && !offers(s))
+        .map(s => s.name);
+};
+
+module.exports = { serviceScopeFor, comboInScope, serviceNameKey, catalogOf, notChosen };

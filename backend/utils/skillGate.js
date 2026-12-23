@@ -8,9 +8,10 @@ const Category = require('../models/Category');
 
 const key = (v) => String(v || '').trim().toLowerCase();
 
-// "Deep Clean (Standard Service), Sofa Clean (Standard Service)"
+// "Deep Clean (Standard Service), Sofa Clean (Standard Rate)": the Sewak
+// services page says Rate, the shop page Service.
 const namesIn = (booking) => String(booking.serviceName || '').split(', ')
-    .map(n => key(n.replace(/\s*\((Standard Service|Combo Offer)\)\s*$/i, '')));
+    .map(n => key(n.replace(/\s*\((Standard Service|Standard Rate|Combo Offer)\)\s*$/i, '')));
 
 const gatedServices = async (categoryId) => {
     if (!categoryId) return [];

@@ -22,7 +22,7 @@ const { gatedServices, missingSessions } = require('../utils/skillGate');
 const kitGate = require('../utils/kitGate');
 const otpGuard = require('../utils/otpGuard');
 const { bookingProblem, scheduleProblem } = require('../utils/bookingInput');
-const { serviceScopeFor, comboInScope } = require('../utils/providerServiceScope');
+const { serviceScopeFor, comboInScope, catalogOf, notChosen } = require('../utils/providerServiceScope');
 
 // How many workers one booking may be offered to at once. A dispatch is a
 // race to accept, not a broadcast to the whole platform, and the candidates
@@ -109,6 +109,19 @@ const categoryIdOf = async (itemId) => {
 /** Whether a partner works in the category an open booking is for. */
 const worksInCategory = (provider, booking) => !booking.requiredCategoryId
     || String(provider?.vendorType?._id || provider?.vendorType || '') === String(booking.requiredCategoryId);
+
+/** Why this Sewak may not take an open booking, or null: not a service they chose, its training, its kit. */
+const sewakRefusal = async (sewak, booking) => {
+    if (sewak.providerCategory !== 'sewak') return null;
+    const categoryId = sewak.vendorType?._id || sewak.vendorType;
+    const unchosen = notChosen(sewak, booking, await catalogOf(categoryId));
+    if (unchosen.length) return `This job is for ${unchosen.join(', ')}, which is not in your services.`;
+    const missing = missingSessions(sewak, booking, await gatedServices(categoryId));
+    if (missing.length) return `Complete the Skill Session for ${missing.join(', ')} before taking this job.`;
+    const kits = kitGate.missingKits(sewak, booking, await kitGate.kitServices(categoryId),
+        (await kitGate.approvedKits([sewak._id])).get(String(sewak._id)));
+    return kits.length ? `This job needs the ${kits.join(', ')}. Buy it and show it to your trainer first.` : null;
+};
 
 const hasOverlap = async (providerId, bookingDate, bookingTime) => {
     try {
@@ -924,7 +937,7 @@ const createBooking = async (req, res) => {
                             ? { isHomeVisitAvailable: { $ne: false } }
                             : {})
                     })
-                        .select('location serviceRadius serviceModes vendorType providerCategory skillCertifications status kitRule fcmTokens ownerName shopName mobile email')
+                        .select('location serviceRadius serviceModes vendorType providerCategory skillCertifications subServices status kitRule fcmTokens ownerName shopName mobile email')
                         .limit(DISPATCH_FANOUT_CAP)
                         .lean();
                 } else {
@@ -976,7 +989,7 @@ const createBooking = async (req, res) => {
                             }
                         }
                     })
-                        .select('location serviceRadius serviceModes vendorType providerCategory skillCertifications status kitRule fcmTokens ownerName shopName mobile email')
+                        .select('location serviceRadius serviceModes vendorType providerCategory skillCertifications subServices status kitRule fcmTokens ownerName shopName mobile email')
                         .limit(DISPATCH_FANOUT_CAP)
                         .lean();
 
@@ -1013,6 +1026,9 @@ const createBooking = async (req, res) => {
 
 
             if (!providerId && requiredProviderCategory === 'sewak') {
+                const catalog = await catalogOf(booking.requiredCategoryId);
+                providersToNotify = providersToNotify.filter(p => !notChosen(p, booking, catalog).length);
+
                 const gated = await gatedServices(booking.requiredCategoryId);
                 providersToNotify = providersToNotify.filter(p => !missingSessions(p, booking, gated).length);
 
@@ -1503,11 +1519,13 @@ const eligiblePendingFor = async (provider) => {
     const gated = provider.providerCategory === 'sewak'
         ? await gatedServices(provider.vendorType?._id || provider.vendorType)
         : [];
+    const catalog = provider.providerCategory === 'sewak' ? await catalogOf(provider.vendorType?._id || provider.vendorType) : null;
     const underKits = kitGate.underKitRule(provider);
     const kits = underKits ? await kitGate.kitServices(provider.vendorType?._id || provider.vendorType) : null;
     const approvedKits = underKits ? (await kitGate.approvedKits([provider._id])).get(String(provider._id)) : null;
 
     return pendingBookings.filter(b => {
+        if (notChosen(provider, b, catalog).length) return false;
         if (missingSessions(provider, b, gated).length) return false;
         if (kits && kitGate.missingKits(provider, b, kits, approvedKits || undefined).length) return false;
 
@@ -1744,16 +1762,9 @@ const updateBookingStatusByProvider = async (req, res) => {
             if (isAccepting && !booking.providerId && (booking.requiredProviderCategory || 'partner') !== (req.user.providerCategory || 'partner')) {
                 return res.status(403).json({ message: `This request is for a ${booking.requiredProviderCategory === 'sewak' ? 'Sewak' : 'Local Expert'}.` });
             }
-            if (isAccepting && !booking.providerId && req.user.providerCategory === 'sewak') {
-                const missing = missingSessions(req.user, booking, await gatedServices(req.user.vendorType?._id || req.user.vendorType));
-                if (missing.length) {
-                    return res.status(403).json({ message: `Complete the Skill Session for ${missing.join(', ')} before taking this job.` });
-                }
-                const kits = kitGate.missingKits(req.user, booking, await kitGate.kitServices(req.user.vendorType?._id || req.user.vendorType),
-                    (await kitGate.approvedKits([req.user._id])).get(String(req.user._id)));
-                if (kits.length) {
-                    return res.status(403).json({ message: `This job needs the ${kits.join(', ')}. Buy it and show it to your trainer first.` });
-                }
+            if (isAccepting && !booking.providerId) {
+                const refusal = await sewakRefusal(req.user, booking);
+                if (refusal) return res.status(403).json({ message: refusal });
             }
 
             if (isAccepting && !booking.providerId) {
@@ -3494,6 +3505,8 @@ const proposeSchedule = async (req, res) => {
         if (!booking.providerId && !worksInCategory(req.user, booking)) {
             return res.status(403).json({ message: 'This job is for a different service category.' });
         }
+        const refusal = booking.providerId ? null : await sewakRefusal(req.user, booking);
+        if (refusal) return res.status(403).json({ message: refusal });
 
         // Check overlap for the proposed schedule
         const overlap = await hasOverlap(providerId, date, time);
