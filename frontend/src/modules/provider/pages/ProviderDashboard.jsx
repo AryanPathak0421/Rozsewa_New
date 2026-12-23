@@ -57,7 +57,6 @@ const ProviderDashboard = () => {
   const [savingServices, setSavingServices] = useState(false);
   const isSubscribed = user?.isSubscribed || false;
   const [commissionPreview, setCommissionPreview] = useState(null);
-  const [commissionFailed, setCommissionFailed] = useState(false);
   // The cheapest plan that really lowers this partner's commission, worked out
   // by the server with the rates billing uses; null when there is none.
   const homePlan = commissionPreview?.reducedOffer || null;
@@ -69,9 +68,8 @@ const ProviderDashboard = () => {
       const { data } = await API.get("/v2/provider/commission-preview?bookingAmount=1000");
       setCommissionPreview(data);
       setEstimation(data);
-      setCommissionFailed(false);
-    } catch (err) {
-      setCommissionFailed(true);
+    } catch {
+      // Only the free-jobs card and the plan banner need it; both stay out.
     }
   };
 
@@ -881,7 +879,8 @@ const ProviderDashboard = () => {
           </div>
         </section>
 
-        {/* No commission right now: the first thing worth knowing. */}
+        {/* Free jobs are worth knowing. The commission charged after them is in
+            the Wallet only, not on the home page. */}
         {commissionPreview?.appliedSource === "FREE_TRIAL" && <CommissionOverviewCard preview={commissionPreview} />}
 
         {/* Insta Work: the way in used to be a small icon in the top bar only. */}
@@ -905,19 +904,6 @@ const ProviderDashboard = () => {
           <EarningsWidget />
         </section>
 
-        {/* Commission Status / Partner Program Card */}
-        {!commissionPreview && commissionFailed && user?.providerCategory !== "sewak" && (
-          <div className="flex items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-4 dark:border-white/10 dark:bg-white/[0.04]">
-            <p className="text-[13.5px] text-slate-600 dark:text-slate-300">Your commission could not be loaded.</p>
-            <button type="button" onClick={fetchCommissionPreview} className="h-10 shrink-0 rounded-xl border border-slate-200 px-3.5 text-[13.5px] font-semibold dark:border-white/15">Try again</button>
-          </div>
-        )}
-        {commissionPreview && commissionPreview.appliedSource !== "FREE_TRIAL" && (
-          <div className="animate-in fade-in duration-700">
-            <CommissionOverviewCard preview={commissionPreview} />
-          </div>
-        )}
-
         {/* Registration Status / Elite Banner */}
         {!isSubscribed && homePlan && (
           <section className="animate-in fade-in slide-in-from-bottom-4 duration-700">
@@ -935,10 +921,10 @@ const ProviderDashboard = () => {
                         <span className="text-[10.5px] font-semibold text-amber-200">Registration Hub</span>
                       </div>
                       <h2 className="text-base md:text-2xl font-semibold leading-tight">
-                        Reduce Commission to <span className="text-amber-400">{homePlan.toRate}%</span>
+                        Keep more from <span className="text-amber-400">every job</span>
                       </h2>
                       <p className="text-[12.5px] text-blue-100" data-reduced-from>
-                        {homePlan.name}: {homePlan.toRate}% instead of {homePlan.fromRate}% on each job
+                        With the {homePlan.name} plan
                       </p>
                     </div>
                   </div>

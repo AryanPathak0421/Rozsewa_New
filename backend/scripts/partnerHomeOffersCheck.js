@@ -40,12 +40,11 @@ const check = async (l, f) => { await f(); passed += 1; console.log(`  ok  ${l}`
         assert.ok(!/offeredCommissionRate \|\| 5/.test(page), 'no 5% fallback');
         assert.ok(/!isSubscribed && homePlan &&/.test(page));
     });
-    await check('the zero-commission benefit is named, and a failed load can be retried', async () => {
+    await check('the zero-commission benefit is named', async () => {
         const card = src('components/CommissionOverviewCard.jsx');
         assert.ok(/Zero commission/.test(card));
         assert.ok(!/FREE_JOBS = 3/.test(card) && !/ of 3`/.test(card));
         assert.ok(card.includes(String.raw`/^\s*([\d.]+)`), 'the slab range is read');
-        assert.ok(/commissionFailed/.test(src('pages/ProviderDashboard.jsx')));
     });
     await check('services can be searched while making a combo', async () => {
         const page = src('pages/ProviderServices.jsx');

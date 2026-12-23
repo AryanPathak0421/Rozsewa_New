@@ -941,7 +941,7 @@ const RecentBookingsList = ({ hideCompletedAndCancelled = false, surface = 'book
                     {req.status !== "cancelled" && req.providerPayout > 0 ? (
                       <p className="mt-0.5 text-[13px] text-slate-500 dark:text-slate-400">
                         <span className="font-medium text-emerald-700 dark:text-emerald-400">You get {inr(req.providerPayout)}</span>
-                        {req.adminCommission > 0 && ` after ${inr(req.adminCommission)} commission`}
+                        {surface !== "dashboard" && req.adminCommission > 0 && ` after ${inr(req.adminCommission)} commission`}
                       </p>
                     ) : (
                       <p className="mt-0.5 text-[13px] text-slate-500 dark:text-slate-400">

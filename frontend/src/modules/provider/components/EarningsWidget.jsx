@@ -46,7 +46,7 @@ const EarningsWidget = () => {
         ))}
       </div>
       {/* What the partner earned — not the customers' total bill. */}
-      <p className="mt-2 text-center text-[12px] text-slate-500 dark:text-slate-400">After commission, incl. tips</p>
+      <p className="mt-2 text-center text-[12px] text-slate-500 dark:text-slate-400">Your share, incl. tips</p>
     </div>
   );
 };
