@@ -147,12 +147,11 @@ const ProviderTopNav = ({ title, onBack }) => {
 
         <div className="flex shrink-0 items-center gap-2">
           {/* On phones these two are on the dashboard (and in Profile), so the
-              other screens keep their title readable. The theme button stays
-              for a partner not approved yet, who cannot open Profile. */}
+              other screens keep their title readable. */}
           <div className={isHome ? "" : "hidden md:block"}>
             <LanguageSwitcher className={iconBtn} />
           </div>
-          <motion.button onClick={toggleTheme} whileTap={{ scale: 0.9 }} className={`${iconBtn} ${isHome && !showFull ? "" : "!hidden md:!flex"}`} aria-label="Switch theme" title="Switch theme">
+          <motion.button onClick={toggleTheme} whileTap={{ scale: 0.9 }} className={`${iconBtn} ${isHome ? "" : "!hidden md:!flex"}`} aria-label="Switch theme" title="Switch theme">
             {theme === "dark" ? <Sun className="h-[18px] w-[18px] text-amber-400" /> : <Moon className="h-[18px] w-[18px]" />}
           </motion.button>
 

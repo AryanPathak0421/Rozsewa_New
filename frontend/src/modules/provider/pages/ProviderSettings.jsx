@@ -2,8 +2,9 @@ import { useState, useEffect } from "react";
 import ProviderTopNav from "@/modules/provider/components/ProviderTopNav";
 import ProviderBottomNav from "@/modules/provider/components/ProviderBottomNav";
 import { Link, useNavigate } from "react-router-dom";
-import { User, Building, Landmark, Lock, Bell, HelpCircle, FileText, ChevronRight, LogOut, Loader2, Power, Zap, ShieldCheck, Home } from "lucide-react";
+import { User, Building, Landmark, Lock, Bell, HelpCircle, FileText, ChevronRight, LogOut, Loader2, Power, Zap, ShieldCheck, Home, Moon } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
+import { useTheme } from "@/context/ThemeContext";
 import { useToast } from "@/components/ui/use-toast";
 import { useConfirm } from "@/hooks/useConfirm";
 import API from "@/lib/api";
@@ -11,6 +12,7 @@ import { motion } from "framer-motion";
 
 const ProviderSettings = () => {
   const { logout, updateUser } = useAuth();
+  const { theme, toggleTheme } = useTheme();
   const { toast } = useToast();
   const confirm = useConfirm();
   const navigate = useNavigate();
@@ -182,6 +184,18 @@ const ProviderSettings = () => {
                 </div>
                 <ChevronRight className="h-4 w-4 text-muted-foreground group-hover:text-blue-600 transition" />
               </Link>
+              <button type="button" role="switch" aria-checked={theme === "dark"} onClick={toggleTheme} className="w-full flex items-center justify-between p-5 hover:bg-muted/30 transition-colors">
+                <div className="flex items-center gap-4">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300"><Moon className="h-5 w-5" /></div>
+                  <div className="text-left">
+                    <h4 className="text-sm font-bold text-foreground">Dark mode</h4>
+                    <p className="text-[11px] text-muted-foreground font-medium">Turn off for a light screen</p>
+                  </div>
+                </div>
+                <span aria-hidden="true" className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${theme === "dark" ? "bg-blue-600" : "bg-slate-300"}`}>
+                  <span className={`inline-block h-5 w-5 rounded-full bg-white shadow transition-transform ${theme === "dark" ? "translate-x-[22px]" : "translate-x-0.5"}`} />
+                </span>
+              </button>
             </div>
           </div>
 
