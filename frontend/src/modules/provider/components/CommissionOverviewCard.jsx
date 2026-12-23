@@ -17,11 +17,9 @@ const rupees = (n) => `₹${Number(n).toLocaleString("en-IN", { maximumFractionD
 
 /** "21.41-13000" → "₹21 – ₹13,000"; anything else is shown as it came. */
 const prettyRange = (range) => {
-  const m = String(range || "").match(/^s*([d.]+)s*[-–]s*([d.]+)s*$/);
+  const m = String(range || "").match(/^\s*([\d.]+)\s*[-–]\s*([\d.]+)\s*$/);
   return m ? `${rupees(m[1])} – ${rupees(m[2])}` : range || "All";
 };
-
-const FREE_JOBS = 3;
 
 const CommissionOverviewCard = ({ preview }) => {
   if (!preview) return null;
@@ -29,6 +27,9 @@ const CommissionOverviewCard = ({ preview }) => {
   const source = preview.appliedSource;
   const sub = preview.activeSubscription;
   const isTrial = source === "FREE_TRIAL";
+  const freeLeft = Number(preview.remainingFreeServices ?? 0);
+  const freeTotal = Number(preview.totalFreeServices ?? freeLeft);
+  const freeUsed = Math.max(0, freeTotal - freeLeft);
   const isMember = source === "SUBSCRIPTION" && !!sub;
 
   const rate = isTrial ? 0 : Number(preview.currentCommissionPercentage ?? 0);
@@ -41,7 +42,7 @@ const CommissionOverviewCard = ({ preview }) => {
   const Icon = tone.icon;
 
   const chip = isTrial
-    ? "Free trial"
+    ? "Free jobs"
     : isMember
       ? `${sub.planName} member`
       : source === "PROVIDER_OVERRIDE"
@@ -52,8 +53,8 @@ const CommissionOverviewCard = ({ preview }) => {
 
   const stats = isTrial
     ? [
-        { label: "Free jobs left", value: `${preview.remainingFreeServices ?? 0} of 3` },
-        { label: "After the trial", value: "Category rate" },
+        { label: "Free jobs left", value: `${freeLeft} of ${freeTotal}` },
+        { label: "After these", value: "Category rate" },
       ]
     : isMember
       ? [
@@ -81,9 +82,9 @@ const CommissionOverviewCard = ({ preview }) => {
               <Percent className="h-5 w-5" />
             </span>
             <div className="min-w-0">
-              <h3 className="text-base font-semibold text-foreground">Your commission</h3>
+              <h3 className="text-base font-semibold text-foreground">{isTrial ? "Zero commission benefit" : "Your commission"}</h3>
               <p className="line-clamp-2 text-xs font-medium leading-snug text-muted-foreground">
-                {preview.currentRule || "Charged on each completed booking"}
+                {isTrial ? `You keep the full amount on your next ${freeLeft} ${freeLeft === 1 ? "job" : "jobs"}` : preview.currentRule || "Charged on each completed booking"}
               </p>
             </div>
           </div>
@@ -110,15 +111,14 @@ const CommissionOverviewCard = ({ preview }) => {
           <div className="mt-4 px-5" data-free-jobs-progress>
             <div className="mb-1 flex items-center justify-between text-[12.5px] text-muted-foreground">
               <span>Free jobs used</span>
-              <span>{Math.max(0, FREE_JOBS - Number(preview.remainingFreeServices ?? 0))} of {FREE_JOBS}</span>
+              <span>{freeUsed} of {freeTotal}</span>
             </div>
             <div className="h-2 overflow-hidden rounded-full bg-muted">
               <div
                 className="h-full rounded-full bg-gradient-to-r from-blue-400 to-indigo-500 transition-all"
-                style={{ width: `${Math.min(100, (Math.max(0, FREE_JOBS - Number(preview.remainingFreeServices ?? 0)) / FREE_JOBS) * 100)}%` }}
+                style={{ width: `${freeTotal ? Math.min(100, (freeUsed / freeTotal) * 100) : 0}%` }}
               />
             </div>
-            <p className="mt-1.5 text-[12.5px] text-muted-foreground">No commission on your first free jobs.</p>
           </div>
         )}
 

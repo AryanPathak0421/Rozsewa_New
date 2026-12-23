@@ -56,6 +56,10 @@ const ProviderDashboard = () => {
   const [savingServices, setSavingServices] = useState(false);
   const isSubscribed = user?.isSubscribed || false;
   const [commissionPreview, setCommissionPreview] = useState(null);
+  const [commissionFailed, setCommissionFailed] = useState(false);
+  // The cheapest plan admin has on sale; with none, no plan is advertised.
+  const homePlan = [...plans].filter(p => p.isActive !== false && Number(p.price) > 0).sort((a, b) => a.price - b.price)[0];
+  const homePlanRate = homePlan?.offeredCommissionRate ?? homePlan?.commissionRate;
   const [estimateAmount, setEstimateAmount] = useState("1000");
   const [estimation, setEstimation] = useState(null);
 
@@ -64,7 +68,10 @@ const ProviderDashboard = () => {
       const { data } = await API.get("/v2/provider/commission-preview?bookingAmount=1000");
       setCommissionPreview(data);
       setEstimation(data);
-    } catch (err) {}
+      setCommissionFailed(false);
+    } catch (err) {
+      setCommissionFailed(true);
+    }
   };
 
   const needsServiceSelection = user?.providerCategory === 'sewak' && user?.kycVerified && (!user?.subServices || user.subServices.length === 0);
@@ -127,7 +134,7 @@ const ProviderDashboard = () => {
   const fetchPlans = async () => {
     try {
       const { data } = await API.get("/provider/subscription-plans");
-      setPlans(data);
+      setPlans(Array.isArray(data) ? data : []);
     } catch (err) { }
   };
 
@@ -867,6 +874,9 @@ const ProviderDashboard = () => {
           </div>
         </section>
 
+        {/* No commission right now: the first thing worth knowing. */}
+        {commissionPreview?.appliedSource === "FREE_TRIAL" && <CommissionOverviewCard preview={commissionPreview} />}
+
         {/* Insta Work: the way in used to be a small icon in the top bar only. */}
         <section className="!mt-4">
           <InstaWorkHomeCard />
@@ -889,14 +899,20 @@ const ProviderDashboard = () => {
         </section>
 
         {/* Commission Status / Partner Program Card */}
-        {commissionPreview && (
+        {!commissionPreview && commissionFailed && (
+          <div className="flex items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-4 dark:border-white/10 dark:bg-white/[0.04]">
+            <p className="text-[13.5px] text-slate-600 dark:text-slate-300">Your commission could not be loaded.</p>
+            <button type="button" onClick={fetchCommissionPreview} className="h-10 shrink-0 rounded-xl border border-slate-200 px-3.5 text-[13.5px] font-semibold dark:border-white/15">Try again</button>
+          </div>
+        )}
+        {commissionPreview && commissionPreview.appliedSource !== "FREE_TRIAL" && (
           <div className="animate-in fade-in duration-700">
             <CommissionOverviewCard preview={commissionPreview} />
           </div>
         )}
 
         {/* Registration Status / Elite Banner */}
-        {!isSubscribed && (
+        {!isSubscribed && homePlan && (
           <section className="animate-in fade-in slide-in-from-bottom-4 duration-700">
               <div className="relative isolate overflow-hidden rounded-2xl bg-gradient-to-br from-blue-600 via-blue-700 to-indigo-900 p-4 md:p-6 text-white shadow-sm border border-white/10 group text-left">
                 <div className="absolute top-0 right-0 -mr-20 -mt-20 h-64 w-64 rounded-full bg-white/10 blur-3xl"></div>
@@ -912,7 +928,9 @@ const ProviderDashboard = () => {
                         <span className="text-[10.5px] font-semibold text-amber-200">Registration Hub</span>
                       </div>
                       <h2 className="text-base md:text-2xl font-semibold leading-tight">
-                        Reduce Commission to <span className="text-amber-400">{plans[0]?.offeredCommissionRate || 5}% Yearly</span>
+                        {homePlanRate === undefined || homePlanRate === null
+                          ? homePlan.name
+                          : <>Reduce Commission to <span className="text-amber-400">{homePlan.offeredCommissionType === "fixed" ? `₹${homePlanRate}` : `${homePlanRate}%`}</span></>}
                       </h2>
                       <p className="text-[11px] md:text-xs font-bold text-blue-100/70 hidden sm:block">
                         Keep more earnings on every booking.
@@ -923,7 +941,7 @@ const ProviderDashboard = () => {
                   <div className="flex items-center justify-between md:flex-col md:items-end gap-3 border-t border-white/10 pt-3 md:border-none md:pt-0">
                     <div className="text-left md:text-right">
                       <p className="text-[10.5px] font-semibold text-blue-300 leading-none">Starting At</p>
-                      <p className="text-xl md:text-3xl font-semibold mt-0.5">₹{plans[0]?.price || 999}<span className="text-xs opacity-60">/yr</span></p>
+                      <p className="text-xl md:text-3xl font-semibold mt-0.5">₹{homePlan.price}<span className="text-xs opacity-60">{homePlan.planType === "monthly" ? "/month" : "/yr"}</span></p>
                     </div>
                     <button
                       onClick={handleUpgrade}

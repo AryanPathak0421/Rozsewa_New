@@ -408,7 +408,10 @@ const buildCommissionPreview = async (provider, amount) => {
         currentRule: calculation.ruleApplied,
         appliedSource: calculation.source, // 'FREE_TRIAL', 'WAIVER', 'PROVIDER_OVERRIDE', 'SUBSCRIPTION', 'CATEGORY_SLAB', 'GLOBAL_DEFAULT'
         currentCommissionPercentage: calculation.commissionRate,
-        remainingFreeServices: provider.freeServicesLeft,
+        // During the trial, by the number of free jobs admin set.
+        remainingFreeServices: matchedRule.metadata?.remainingServices ?? provider.freeServicesLeft,
+        totalFreeServices: matchedRule.ruleId === 'FREE_TRIAL'
+            ? matchedRule.metadata.totalServices + matchedRule.metadata.extraFreeServices : null,
         sampleBookingAmount: amount,
         activeSubscription: provider.isSubscribed ? {
             planId: planId,
