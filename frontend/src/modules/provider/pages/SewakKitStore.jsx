@@ -327,6 +327,13 @@ const Row = ({ label, value, strong }) => (
   </div>
 );
 
+/** "Opens: Haircut, Fade cut" under a kit; nothing for a common item. */
+const Opens = ({ services = [] }) => services.length > 0 ? (
+  <p className="mt-1 text-[12.5px] text-slate-600 dark:text-slate-300" data-kit-opens>
+    <span className="font-semibold">Opens:</span> {services.slice(0, 6).join(", ")}{services.length > 6 ? ` +${services.length - 6} more` : ""}
+  </p>
+) : null;
+
 const StoreTab = ({ catalog, onBuy, blocking }) => {
   const empty = !catalog.items.length && !catalog.combos.length;
   const blockingNames = new Set((blocking?.missingItems || []).map((i) => i.itemName));
@@ -342,13 +349,18 @@ const StoreTab = ({ catalog, onBuy, blocking }) => {
 
   return (
     <div className="space-y-6">
+      {[...catalog.items, ...catalog.combos.flatMap((c) => c.items || [])].some((i) => i.services?.length) && (
+        <p className="text-[13.5px] leading-snug text-slate-600 dark:text-slate-300">
+          Each kit opens its own services. Once your kit is delivered, show it to your trainer to get it approved.
+        </p>
+      )}
       {blockingNames.size > 0 && (
         <div className="flex items-start gap-2 rounded-2xl border border-amber-200 dark:border-amber-900/50 bg-amber-50 dark:bg-amber-950/30 p-4">
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
           <div>
-            <p className="text-sm font-bold text-amber-700 dark:text-amber-400">Your training is on hold</p>
+            <p className="text-sm font-bold text-amber-700 dark:text-amber-400">{blocking?.status === "on_hold_item_missing" ? "Your training is on hold" : "Needed to finish your training"}</p>
             <p className="mt-0.5 text-xs text-amber-600 dark:text-amber-400">
-              These mandatory items are missing: {[...blockingNames].join(", ")}. Order them below and bring them to your training centre.
+              To go live you need: {blocking?.missingText || [...blockingNames].join(", ")}. Order below and bring it to your training centre.
             </p>
           </div>
         </div>
@@ -365,6 +377,7 @@ const StoreTab = ({ catalog, onBuy, blocking }) => {
                 <div className="min-w-0 flex-1">
                   <h3 className="font-bold text-slate-900 dark:text-white">{c.name}</h3>
                   {c.description && <p className="mt-0.5 text-xs text-slate-500">{c.description}</p>}
+                  <Opens services={[...new Set((c.items || []).flatMap((i) => i.services || []))]} />
                 </div>
               </div>
               <div className="rounded-xl bg-slate-50 dark:bg-slate-800/50 p-3 space-y-1">
@@ -405,6 +418,7 @@ const StoreTab = ({ catalog, onBuy, blocking }) => {
                     )}
                   </div>
                   <p className="mt-0.5 text-xs text-slate-500">Quantity ×{i.kitQuantity} per kit</p>
+                  <Opens services={i.services} />
                   <p className="mt-1 flex items-center text-base font-semibold text-blue-600 tabular-nums">
                     <IndianRupee className="h-3.5 w-3.5" />{i.price}
                   </p>

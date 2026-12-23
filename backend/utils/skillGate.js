@@ -30,4 +30,4 @@ const missingSessions = (provider, booking, gated) => {
         .map(s => s.name);
 };
 
-module.exports = { gatedServices, missingSessions };
+module.exports = { gatedServices, missingSessions, namesIn };

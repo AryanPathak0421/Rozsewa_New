@@ -8,6 +8,7 @@ const Setting = require('../models/Setting');
 const AuditLog = require('../models/AuditLog');
 const Trainer = require('../models/Trainer');
 const TrainingCenter = require('../models/TrainingCenter');
+const kitGate = require('../utils/kitGate');
 
 const DEFAULT_TOPICS = [
     { key: 'customer_talk', label: 'Customer se kaise baat karni hai' },
@@ -106,14 +107,29 @@ const assertInScope = (actor, provider) => {
  * Refreshing only happens while the record is still open — once training is done,
  * the snapshot is frozen so a newly-added mandatory item can't retroactively
  * knock a live Sewak offline. See D8.
+ *
+ * A kit that opens services is never mandatory for the training itself: without
+ * it only its own services stay closed (utils/kitGate.js). Those kits are also
+ * added to a finished checklist, so one bought later can be approved.
  */
-const syncItemVerifications = async (record) => {
-    if (record.status === 'training_done') return record;
+const syncItemVerifications = async (record, provider) => {
+    const done = record.status === 'training_done';
+    if (done && !kitGate.underKitRule(provider)) return record;
 
     const items = await StarterKitItem.find({
         categoryId: record.categoryId,
-        isActive: true
+        isActive: true,
+        ...(done ? { 'services.0': { $exists: true } } : {})
     }).lean();
+
+    if (done) {
+        for (const i of items) {
+            const line = record.itemVerifications.find(v => String(v.itemId) === String(i._id));
+            if (line) line.services = i.services;
+            else record.itemVerifications.push({ itemId: i._id, itemName: i.name, requiredQty: i.kitQuantity, isMandatory: false, services: i.services });
+        }
+        return record;
+    }
 
     const existing = new Map((record.itemVerifications || []).map(v => [String(v.itemId), v]));
 
@@ -123,7 +139,8 @@ const syncItemVerifications = async (record) => {
             itemId: i._id,
             itemName: i.name,
             requiredQty: i.kitQuantity,
-            isMandatory: i.isMandatory,
+            isMandatory: i.isMandatory && !(i.services || []).length,
+            services: i.services || [],
             // Preserve any tick already made.
             verified: prev ? prev.verified : false,
             verifiedAt: prev ? prev.verifiedAt : null,
@@ -172,14 +189,38 @@ const checkSkillSessionGate = async (provider) => {
 };
 
 /**
+ * The Sewak's services still waiting for a kit, and what holds the training up:
+ * mandatory common items, plus the kits when not one of the chosen services is
+ * open (one kit is enough to go live with its services).
+ */
+const checkKits = async (record, provider) => {
+    const gated = await kitGate.kitServices(provider.vendorType?._id || provider.vendorType);
+    const approved = new Set((record?.itemVerifications || []).filter(i => i.verified).map(i => String(i.itemId)));
+    const offered = provider.subServices || [];
+    const locked = kitGate.lockedServices(provider, offered, gated, approved);
+    const missing = (record?.itemVerifications || []).filter(i => i.isMandatory && !i.verified)
+        .map(i => ({ itemId: i.itemId, itemName: i.itemName, requiredQty: i.requiredQty }));
+    if (locked.length && new Set(offered).size <= locked.length) {
+        for (const l of locked) {
+            if (!missing.some(m => m.itemName === l.kit)) missing.push({ itemId: l.kitId, itemName: l.kit, requiredQty: 1, oneOf: true });
+        }
+    }
+    // For a sentence: any one of the kits will do, so they read "A or B".
+    const kits = missing.filter(m => m.oneOf).map(m => m.itemName);
+    const names = [...missing.filter(m => !m.oneOf).map(m => m.itemName), ...(kits.length ? [kits.join(' or ')] : [])];
+    return { locked, missing, names };
+};
+
+/**
  * The three gates that must all pass before a profile can go live:
  *   1. Skill Session passed for every gated service
- *   2. Every mandatory kit item physically verified
+ *   2. Every mandatory common item, and a kit for at least one chosen service, physically verified
  *   3. Every basic-training topic covered
  */
 const buildGates = async (record, provider) => {
     const skill = await checkSkillSessionGate(provider);
-    const allMandatoryVerified = record.allMandatoryVerified();
+    const { locked, missing, names } = await checkKits(record, provider);
+    const allMandatoryVerified = missing.length === 0;
     const allTopicsCovered = record.allTopicsCovered();
 
     return {
@@ -187,7 +228,8 @@ const buildGates = async (record, provider) => {
         pendingSkillSessions: skill.pending,
         requiredSkillSessions: skill.required,
         allMandatoryVerified,
-        missingMandatory: record.missingMandatory(),
+        missingMandatory: names,
+        lockedServices: locked,
         allTopicsCovered,
         canComplete: skill.satisfied && allMandatoryVerified && allTopicsCovered && !record.trainingCompleted
     };
@@ -205,7 +247,7 @@ const ensureRecord = async (provider) => {
             history: [{ action: 'record_created', byModel: 'System', byName: 'System', note: 'Created on first access' }]
         });
     }
-    await syncItemVerifications(record);
+    await syncItemVerifications(record, provider);
     await record.save();
     return record;
 };
@@ -397,12 +439,13 @@ const verifyItem = async (req, res) => {
         assertInScope(req.actor, provider);
 
         const record = await ensureRecord(provider);
-        if (record.status === 'training_done') {
-            return res.status(400).json({ message: 'Training is already complete. Reopen the record to make changes.' });
-        }
-
         const line = record.itemVerifications.find(v => String(v.itemId) === String(itemId));
         if (!line) return res.status(404).json({ message: 'That item is not part of this Sewak\'s checklist' });
+        // A kit bought later is approved here too: it opens its services.
+        const opensLater = record.status === 'training_done' && line.services.length > 0;
+        if (record.status === 'training_done' && !opensLater) {
+            return res.status(400).json({ message: 'Training is already complete. Reopen the record to make changes.' });
+        }
 
         line.verified = !!verified;
         line.verifiedAt = verified ? new Date() : null;
@@ -411,7 +454,7 @@ const verifyItem = async (req, res) => {
 
         if (record.status === 'pending') record.status = 'in_progress';
         // Clearing the last missing mandatory item lifts the hold automatically.
-        if (record.status === 'on_hold_item_missing' && record.allMandatoryVerified()) {
+        if (record.status === 'on_hold_item_missing' && !(await checkKits(record, provider)).missing.length) {
             record.status = 'in_progress';
             record.holdReason = '';
         }
@@ -425,6 +468,15 @@ const verifyItem = async (req, res) => {
         });
 
         await record.save();
+
+        if (opensLater && verified) {
+            await notify(
+                provider._id,
+                `${line.itemName} approved`,
+                `You can now take jobs for: ${line.services.join(', ')}. Add any you don't offer yet from My Services.`,
+                line.itemId
+            );
+        }
 
         res.json({ record, gates: await buildGates(record, provider) });
     } catch (error) {
@@ -446,7 +498,7 @@ const holdTraining = async (req, res) => {
             return res.status(400).json({ message: 'Training is already complete' });
         }
 
-        const missing = record.missingMandatory();
+        const missing = (await checkKits(record, provider)).names;
         if (missing.length === 0) {
             return res.status(400).json({ message: 'No mandatory items are missing — nothing to hold for' });
         }
@@ -539,7 +591,7 @@ const completeTraining = async (req, res) => {
             });
         }
 
-        const missing = record.missingMandatory();
+        const missing = (await checkKits(record, provider)).names;
         if (missing.length > 0) {
             return res.status(400).json({
                 message: `Cannot complete — mandatory item(s) not verified: ${missing.join(', ')}`
@@ -572,6 +624,7 @@ const completeTraining = async (req, res) => {
         // THE activation. Flipping `status` is what makes the Sewak discoverable —
         // every existing consumer already reads this field. See D2.
         provider.status = 'verified';
+        provider.kitRule = true;
         provider.isOnline = true;
         await provider.save();
 
@@ -782,7 +835,7 @@ const reopenTraining = async (req, res) => {
             note: reason
         });
         // Re-sync now that the record is open again, picking up any new items.
-        await syncItemVerifications(record);
+        await syncItemVerifications(record, provider);
         await record.save();
 
         provider.status = 'pending';
@@ -838,21 +891,22 @@ const getMyTrainingStatus = async (req, res) => {
         ]);
         if (!record) {
             const preGate = await checkSkillSessionGate(provider);
+            const preKits = await checkKits(null, provider);
             return res.json({
                 trainer,
                 bookedSkillSessions,
                 applicable: true,
                 status: provider.kycVerified ? 'pending' : 'awaiting_kyc',
-                missingItems: [],
+                missingItems: preKits.missing,
+                missingText: preKits.names.join(', '),
+                lockedServices: preKits.locked,
                 pendingSkillSessions: preGate.pending,
                 skillSessionPassed: preGate.satisfied,
                 isLive: provider.status === 'verified'
             });
         }
 
-        const missing = (record.itemVerifications || [])
-            .filter(i => i.isMandatory && !i.verified)
-            .map(i => ({ itemId: i.itemId, itemName: i.itemName, requiredQty: i.requiredQty }));
+        const { locked, missing, names } = await checkKits(record, provider);
 
         const skillGate = await checkSkillSessionGate(provider);
 
@@ -863,6 +917,8 @@ const getMyTrainingStatus = async (req, res) => {
             status: record.status,
             holdReason: record.holdReason,
             missingItems: missing,
+            missingText: names.join(', '),
+            lockedServices: locked,
             pendingSkillSessions: skillGate.pending,
             skillSessionPassed: skillGate.satisfied,
             topicsCovered: (record.trainingTopics || []).filter(t => t.covered).length,

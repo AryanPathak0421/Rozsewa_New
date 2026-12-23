@@ -85,7 +85,8 @@ const getCatalog = async (req, res) => {
                     name: i.name,
                     kitQuantity: i.kitQuantity,
                     image: i.image,
-                    isMandatory: i.isMandatory
+                    isMandatory: i.isMandatory,
+                    services: i.services || []
                 }));
             return { ...c, items: lines };
         }).filter(c => c.items.length > 0);
@@ -99,6 +100,7 @@ const getCatalog = async (req, res) => {
                 kitQuantity: i.kitQuantity,
                 price: i.price,
                 isMandatory: i.isMandatory,
+                services: i.services || [],
                 inStock: i.availableStock > 0
             })),
             combos: hydratedCombos

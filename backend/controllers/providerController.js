@@ -1,3 +1,4 @@
+const kitGate = require('../utils/kitGate');
 const otpGuard = require('../utils/otpGuard');
 const mobileProof = require('../utils/mobileProof');
 const Provider = require('../models/Provider');
@@ -777,6 +778,20 @@ const selectServices = async (req, res) => {
         const invalid = subServices.filter(name => !visibleNames.has(name));
         if (invalid.length > 0) {
             return res.status(400).json({ message: `Unknown or unavailable service(s): ${invalid.join(', ')}` });
+        }
+
+        // Once live, a service is added only with its starter kit approved.
+        // Before that any may be picked: that decides which kits are needed.
+        const adding = subServices.filter(name => !(provider.subServices || []).includes(name));
+        if (provider.status === 'verified' && adding.length && kitGate.underKitRule(provider)) {
+            const approved = (await kitGate.approvedKits([provider._id])).get(String(provider._id));
+            const locked = kitGate.lockedServices(provider, adding, await kitGate.kitServices(provider.vendorType), approved);
+            if (locked.length) {
+                return res.status(400).json({
+                    code: 'KIT_NEEDED',
+                    message: `${locked.map(l => `${l.service} needs the ${l.kit}`).join(', ')}. Buy it from Starter Kits and show it to your trainer first.`
+                });
+            }
         }
 
         provider.subServices = subServices;

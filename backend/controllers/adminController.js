@@ -1035,6 +1035,11 @@ const updateCategory = async (req, res) => {
                     { $set: { 'subServices.$[picked]': to } },
                     { arrayFilters: [{ picked: from }] }
                 );
+                await require('../models/StarterKitItem').updateMany(
+                    { categoryId: updated._id, services: from },
+                    { $set: { 'services.$[linked]': to } },
+                    { arrayFilters: [{ linked: from }] }
+                );
             } catch (err) {
                 console.error('[AdminController] Failed to rename provider service selection:', err);
             }

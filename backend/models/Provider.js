@@ -237,6 +237,10 @@ const providerSchema = mongoose.Schema({
         enum: ['home', 'shop'],
         default: ['home']
     },
+    // Set when training is completed: from then on a starter kit is needed for
+    // the services it is for. Absent on Sewaks live before that began.
+    kitRule: { type: Boolean },
+
     // Completed Skill Sessions. Written at exactly one place — markAttendance — so the
     // read paths (services list, activation check) never need a join. See D7.
     skillCertifications: [

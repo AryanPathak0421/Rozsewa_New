@@ -3,13 +3,14 @@ import { useScrollLock } from "@/lib/scrollLock";
 import { useAuth } from "@/context/AuthContext";
 import { motion, AnimatePresence } from "framer-motion";
 import { Plus, Edit3, Trash2, X, Save, Loader2, Gift, Camera, Zap, CheckCircle2, Wrench, Search } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import ProviderTopNav from "@/modules/provider/components/ProviderTopNav";
 import ProviderBottomNav from "@/modules/provider/components/ProviderBottomNav";
 import { useToast } from "@/components/ui/use-toast";
 import API from "@/lib/api";
 import { useConfirm } from "@/hooks/useConfirm";
 import OwnServices from "@/modules/provider/components/OwnServices";
+import ServiceSearch, { matchServices } from "@/modules/provider/components/ServiceSearch";
 import SubcategoryHeading from "@/modules/provider/components/SubcategoryHeading";
 import { groupBySubcategory } from "@/lib/groupBySubcategory";
 import HomeVisitNotice from "@/modules/provider/components/HomeVisitNotice";
@@ -81,6 +82,7 @@ const ProviderServices = () => {
   // A Sewak's Add Service: pick more of the category's services (Master Rate).
   const [showSewakAdd, setShowSewakAdd] = useState(false);
   const [sewakPicks, setSewakPicks] = useState([]);
+  const [sewakQuery, setSewakQuery] = useState("");
   const [sewakAdding, setSewakAdding] = useState(false);
 
   useScrollLock(showForm || showComboForm || !!viewService || showSewakAdd);
@@ -121,7 +123,10 @@ const ProviderServices = () => {
     ? categoryServices.filter(c => Number(c.basePrice) > 0 && !sewakPickedKeys.has(String(c.name).trim().toLowerCase()))
     : [];
 
-  const openSewakAdd = () => { setSewakPicks([]); setShowSewakAdd(true); };
+  // Offered, but closed until the trainer approves its starter kit.
+  const kitGated = listedServices.filter(s => s.kitNeeded);
+
+  const openSewakAdd = () => { setSewakPicks([]); setSewakQuery(""); setShowSewakAdd(true); };
   const toggleSewakPick = (name) =>
     setSewakPicks(prev => prev.includes(name) ? prev.filter(n => n !== name) : [...prev, name]);
 
@@ -668,6 +673,19 @@ const ProviderServices = () => {
                   Book
                 </span>
               </motion.button>
+            )}
+
+            {kitGated.length > 0 && !showForm && !showComboForm && (
+              <Link to="/provider/kit-store" data-kit-gated
+                className="mb-6 flex w-full items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4 text-left dark:border-white/10 dark:bg-white/[0.04]">
+                <div className="min-w-0 flex-1">
+                  <p className="text-[14.5px] font-semibold text-foreground">Starter kit needed</p>
+                  <p className="mt-0.5 text-[12.5px] text-muted-foreground">
+                    No jobs yet for {kitGated.map(s => `${s.name} (${s.kitNeeded})`).slice(0, 3).join(", ")}{kitGated.length > 3 ? ` +${kitGated.length - 3} more` : ""}
+                  </p>
+                </div>
+                <span className="shrink-0 rounded-lg bg-blue-600 px-3 py-1.5 text-[12.5px] font-semibold text-white">See kits</span>
+              </Link>
             )}
 
             {/* Catalog for this category, grouped by subcategory */}
@@ -1341,16 +1359,34 @@ const ProviderServices = () => {
                 </div>
                 <div className="flex-1 overflow-y-auto p-5 space-y-2">
                   <p className="text-[12.5px] text-muted-foreground">{categoryName} services · Master Rate</p>
+                  {sewakAddable.length > 6 && <ServiceSearch value={sewakQuery} onChange={setSewakQuery} />}
+                  {sewakAddable.length > 0 && matchServices(sewakAddable, sewakQuery).length === 0 && (
+                    <p className="py-6 text-center text-[13.5px] text-muted-foreground">No service matches "{sewakQuery.trim()}".</p>
+                  )}
                   {sewakAddable.length === 0 ? (
                     <div className="rounded-2xl border-2 border-dashed border-border p-8 text-center">
                       <CheckCircle2 className="mx-auto h-8 w-8 text-emerald-500/60 mb-2" />
                       <p className="text-sm font-semibold text-muted-foreground">You already offer every service in {categoryName}.</p>
                     </div>
-                  ) : groupBySubcategory(sewakAddable).map(group => (
+                  ) : groupBySubcategory(matchServices(sewakAddable, sewakQuery)).map(group => (
                     <div key={group.key} className="space-y-2">
                       <SubcategoryHeading group={group} className="pt-2" />
                       {group.items.map(c => {
                     const picked = sewakPicks.includes(c.name);
+                    // Live already: this one opens only with its starter kit.
+                    if (c.kitNeeded && user?.status === "verified") return (
+                      <Link key={c._id || c.name} to="/provider/kit-store" data-sewak-add-kit
+                        className="flex w-full items-center gap-3 rounded-2xl border border-border bg-muted/40 p-3 text-left">
+                        <span className="relative h-11 w-11 shrink-0 overflow-hidden rounded-xl bg-muted opacity-60">
+                          <ServiceVisual src={c.image} name={c.name} hint={c.description || ""} iconClassName="h-5 w-5" />
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <span className="block text-sm font-semibold text-foreground">{c.name}</span>
+                          <span className="block text-[12.5px] text-muted-foreground">Opens with the {c.kitNeeded}</span>
+                        </span>
+                        <span className="shrink-0 text-[12.5px] font-semibold text-blue-600 dark:text-blue-400">See kit</span>
+                      </Link>
+                    );
                     return (
                       <button key={c._id || c.name} type="button" onClick={() => toggleSewakPick(c.name)} data-sewak-add-option
                         className={`flex w-full items-center gap-3 rounded-2xl border p-3 text-left transition-colors ${picked ? "border-blue-500 bg-blue-50 dark:bg-blue-950/30" : "border-border hover:bg-muted"}`}>

@@ -16,6 +16,10 @@ const starterKitItemSchema = mongoose.Schema({
 
     price: { type: Number, required: true, min: 0 },
     isMandatory: { type: Boolean, default: false },
+
+    // The category's services (by name, as Sewaks pick them) this kit opens.
+    // Empty = a common item, like a T-shirt. See utils/kitGate.js.
+    services: { type: [String], default: [] },
     isActive: { type: Boolean, default: true },
     lowStockThreshold: { type: Number, default: 5 }
 }, {

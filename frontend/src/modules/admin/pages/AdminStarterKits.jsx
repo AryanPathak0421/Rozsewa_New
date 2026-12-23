@@ -17,6 +17,7 @@ const emptyForm = {
   kitQuantity: 1,
   price: 0,
   isMandatory: false,
+  services: [],
   isActive: true,
   lowStockThreshold: 5,
 };
@@ -45,6 +46,7 @@ const AdminStarterKits = () => {
   const [showModal, setShowModal] = useState(false);
   const [editing, setEditing] = useState(null);
   const [form, setForm] = useState(emptyForm);
+  const [serviceQuery, setServiceQuery] = useState("");
   const [search, setSearch] = useState("");
   const [catFilter, setCatFilter] = useState("");
   const [restockFor, setRestockFor] = useState(null);
@@ -72,14 +74,23 @@ const AdminStarterKits = () => {
 
   useEffect(() => { fetchAll(); }, [fetchAll]);
 
+  // Services of the chosen category; a kit opens the ones ticked here.
+  const categoryServices = [...new Set((categories.find((c) => c._id === form.categoryId)?.services || []).map((s) => s.name).filter(Boolean))];
+  const shownServices = categoryServices.filter((n) => n.toLowerCase().includes(serviceQuery.trim().toLowerCase()));
+  const toggleService = (name) => setForm((f) => ({
+    ...f, services: f.services.includes(name) ? f.services.filter((n) => n !== name) : [...f.services, name],
+  }));
+
   const openCreate = () => {
     setEditing(null);
+    setServiceQuery("");
     setForm({ ...emptyForm, categoryId: catFilter || categories[0]?._id || "" });
     setShowModal(true);
   };
 
   const openEdit = (item) => {
     setEditing(item);
+    setServiceQuery("");
     setForm({
       name: item.name || "",
       categoryId: item.categoryId?._id || item.categoryId || "",
@@ -88,6 +99,7 @@ const AdminStarterKits = () => {
       kitQuantity: item.kitQuantity ?? 1,
       price: item.price ?? 0,
       isMandatory: !!item.isMandatory,
+      services: item.services || [],
       isActive: item.isActive !== false,
       lowStockThreshold: item.lowStockThreshold ?? 5,
     });
@@ -211,6 +223,7 @@ const AdminStarterKits = () => {
                       )}
                     </div>
                     <p className="mt-0.5 text-xs text-slate-500">{item.categoryId?.name || "—"}</p>
+                    {item.services?.length > 0 && <p className="mt-0.5 text-xs text-slate-500" data-kit-opens>Opens: {item.services.join(", ")}</p>}
                   </div>
                   <div className="flex items-center gap-1 shrink-0">
                     <button onClick={() => openEdit(item)} className="rounded-lg px-2.5 py-1.5 text-xs font-bold text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/40">Edit</button>
@@ -271,10 +284,39 @@ const AdminStarterKits = () => {
 
               <div>
                 <label className={labelCls}>Category *</label>
-                <select value={form.categoryId} onChange={(e) => setForm({ ...form, categoryId: e.target.value })} className={inputCls} required>
+                <select value={form.categoryId} onChange={(e) => setForm({ ...form, categoryId: e.target.value, services: [] })} className={inputCls} required>
                   <option value="">— Select a category —</option>
                   {categories.map((c) => <option key={c._id} value={c._id}>{c.name}</option>)}
                 </select>
+              </div>
+
+              <div data-kit-services>
+                <label className={labelCls}>Services this kit opens</label>
+                {!form.categoryId ? (
+                  <p className="text-xs text-slate-400 italic">Select a category first.</p>
+                ) : categoryServices.length === 0 ? (
+                  <p className="text-xs text-amber-600">This category has no services yet.</p>
+                ) : (
+                  <>
+                    {categoryServices.length > 8 && (
+                      <input value={serviceQuery} onChange={(e) => setServiceQuery(e.target.value)} className={`${inputCls} mb-2`} placeholder="Search a service" aria-label="Search a service" />
+                    )}
+                    <div className="max-h-44 overflow-y-auto rounded-xl border border-slate-200 dark:border-slate-700 p-2">
+                      {shownServices.map((name) => (
+                        <label key={name} className="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 hover:bg-slate-50 dark:hover:bg-slate-800">
+                          <input type="checkbox" checked={form.services.includes(name)} onChange={() => toggleService(name)} className="h-4 w-4 accent-emerald-600" />
+                          <span className="text-sm text-slate-700 dark:text-slate-300">{name}</span>
+                        </label>
+                      ))}
+                      {shownServices.length === 0 && <p className="px-2 py-3 text-xs text-slate-400">No service matches.</p>}
+                    </div>
+                  </>
+                )}
+                <p className="mt-1.5 text-[11px] text-slate-400">
+                  {form.services.length
+                    ? `${form.services.length} chosen. A new Sewak gets jobs for these only after the trainer approves this kit.`
+                    : "None chosen: a common item, like a T-shirt, that opens no service."}
+                </p>
               </div>
 
               <div>
@@ -312,6 +354,9 @@ const AdminStarterKits = () => {
                   <input type="checkbox" checked={form.isMandatory} onChange={(e) => setForm({ ...form, isMandatory: e.target.checked })} className="h-4 w-4 accent-emerald-600" />
                   <span className="text-sm font-semibold text-slate-700 dark:text-slate-300">Mandatory item</span>
                 </label>
+                {form.isMandatory && form.services.length > 0 && (
+                  <p className="pl-6 text-[11px] text-slate-400">With services chosen, a Sewak without this kit can still go live with another kit. Only these services stay closed.</p>
+                )}
                 <label className="flex items-center gap-2 cursor-pointer">
                   <input type="checkbox" checked={form.isActive} onChange={(e) => setForm({ ...form, isActive: e.target.checked })} className="h-4 w-4 accent-emerald-600" />
                   <span className="text-sm font-semibold text-slate-700 dark:text-slate-300">Active — visible to Sewaks</span>

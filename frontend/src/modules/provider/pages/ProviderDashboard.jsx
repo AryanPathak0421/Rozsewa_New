@@ -7,6 +7,7 @@ import RecentBookingsList from "@/modules/provider/components/RecentBookingsList
 import TrainerCard from "@/modules/provider/components/TrainerCard";
 import SubcategoryHeading from "@/modules/provider/components/SubcategoryHeading";
 import { groupBySubcategory } from "@/lib/groupBySubcategory";
+import ServiceSearch, { matchServices } from "@/modules/provider/components/ServiceSearch";
 import CommissionOverviewCard from "@/modules/provider/components/CommissionOverviewCard";
 import useProviderAutoLocation from "@/hooks/useProviderAutoLocation";
 import LeadsHomeSection from "@/modules/provider/components/LeadsHomeSection";
@@ -55,6 +56,7 @@ const ProviderDashboard = () => {
   const [catalogServices, setCatalogServices] = useState([]);
   const [selectedServices, setSelectedServices] = useState([]);
   const [savingServices, setSavingServices] = useState(false);
+  const [serviceQuery, setServiceQuery] = useState("");
   const isSubscribed = user?.isSubscribed || false;
   const [commissionPreview, setCommissionPreview] = useState(null);
   // The cheapest plan that really lowers this partner's commission, worked out
@@ -492,8 +494,13 @@ const ProviderDashboard = () => {
               <button type="button" onClick={loadCatalog} className="h-11 rounded-xl border border-slate-200 px-5 text-[14px] font-semibold text-slate-900 dark:border-white/15 dark:text-white">Try again</button>
             </div>
           ) : (
+            <>
+            {catalogServices.length > 6 && <div className="mb-3"><ServiceSearch value={serviceQuery} onChange={setServiceQuery} /></div>}
             <div className="space-y-2 max-h-[360px] overflow-y-auto pr-1 mb-6">
-              {groupBySubcategory(catalogServices).map(group => (
+              {matchServices(catalogServices, serviceQuery).length === 0 && (
+                <p className="py-8 text-center text-[13.5px] text-slate-500 dark:text-slate-400">No service matches "{serviceQuery.trim()}".</p>
+              )}
+              {groupBySubcategory(matchServices(catalogServices, serviceQuery)).map(group => (
                 <div key={group.key} className="space-y-2">
                 <SubcategoryHeading group={group} className="pt-2" />
                 {group.items.map(s => (
@@ -515,6 +522,9 @@ const ProviderDashboard = () => {
                       {s.skillSessionRequired && s.skillSessionActive !== false && (
                         <span className="text-[10.5px] font-semibold text-amber-700 bg-amber-500/10 px-2 py-0.5 rounded-full">Skill Session</span>
                       )}
+                      {s.kitNeeded && (
+                        <span className="text-[10.5px] font-semibold text-blue-700 bg-blue-500/10 px-2 py-0.5 rounded-full dark:text-blue-300" data-kit-needed>Needs {s.kitNeeded}</span>
+                      )}
                     </span>
                   </span>
                   <span className={`h-5 w-5 shrink-0 rounded-full border-2 flex items-center justify-center ${selectedServices.includes(s.name) ? 'border-blue-600 bg-blue-600' : 'border-slate-300 dark:border-slate-600'}`}>
@@ -525,6 +535,7 @@ const ProviderDashboard = () => {
                 </div>
               ))}
             </div>
+            </>
           )}
 
           <button
@@ -532,7 +543,7 @@ const ProviderDashboard = () => {
             disabled={savingServices || selectedServices.length === 0}
             className="w-full h-14 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-xl shadow-sm active:scale-[0.98] transition-all flex items-center justify-center gap-3 text-sm disabled:opacity-50"
           >
-            {savingServices ? <Loader2 className="h-4.5 w-4.5 animate-spin" /> : <span>Save & Continue</span>}
+            {savingServices ? <Loader2 className="h-4.5 w-4.5 animate-spin" /> : <span>{selectedServices.length ? `Save & Continue (${selectedServices.length})` : "Save & Continue"}</span>}
           </button>
         </div>
 
@@ -608,13 +619,23 @@ const ProviderDashboard = () => {
                 <div className="h-10 w-10 bg-background rounded-xl flex items-center justify-center shrink-0"><Lock className="h-5 w-5 text-amber-600" /></div>
                 <div>
                   <p className="text-xs font-semibold">Starter Kit</p>
-                  <p className="text-[11px] text-muted-foreground">Missing: {trainingStatus.missingItems.map(i => i.itemName).join(", ")}</p>
+                  <p className="text-[11px] text-muted-foreground">Needed to go live: {trainingStatus.missingText || trainingStatus.missingItems.map(i => i.itemName).join(", ")}</p>
                   {/* Ordered already: say so, rather than invite a second purchase. */}
                   {latestKitOrder && (
                     <p className="text-[11px] font-bold text-amber-700" data-kit-ordered={latestKitOrder.status}>
                       Your order: {{ pending: "placed — waiting for confirmation", confirmed: "confirmed", dispatched: "on the way to you", delivered: "delivered — bring it to your training centre" }[latestKitOrder.status] || latestKitOrder.status}
                     </p>
                   )}
+                </div>
+              </div>
+            )}
+            {/* Going live needs one kit; the other chosen services open with theirs. */}
+            {!trainingStatusLoading && !(trainingStatus?.missingItems?.length > 0) && trainingStatus?.lockedServices?.length > 0 && (
+              <div className="bg-muted p-4 rounded-2xl flex items-center gap-4 text-left" data-kit-locked>
+                <div className="h-10 w-10 bg-background rounded-xl flex items-center justify-center shrink-0"><Lock className="h-5 w-5 text-amber-600" /></div>
+                <div>
+                  <p className="text-xs font-semibold">Opens with its own kit</p>
+                  <p className="text-[11px] text-muted-foreground">{trainingStatus.lockedServices.map(l => `${l.service} (${l.kit})`).join(", ")}</p>
                 </div>
               </div>
             )}
@@ -982,7 +1003,7 @@ const ProviderDashboard = () => {
                   </h3>
                   <p className="mt-1 text-xs font-medium text-slate-600 dark:text-slate-400 leading-relaxed">
                     {trainingStatus.status === "on_hold_item_missing"
-                      ? `Order these and bring them in: ${trainingStatus.missingItems.map(i => i.itemName).join(", ")}`
+                      ? `To go live you need: ${trainingStatus.missingText || trainingStatus.missingItems.map(i => i.itemName).join(", ")}`
                       : "Your trainer will verify your starter kit and give you basic training. Your profile activates right after."}
                   </p>
                   {trainingStatus.pendingSkillSessions?.length > 0 && (

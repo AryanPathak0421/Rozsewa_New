@@ -4,6 +4,7 @@ const Category = require('../models/Category');
 const Provider = require('../models/Provider');
 const SkillSession = require('../models/SkillSession');
 const { subcategoryLookup } = require('../utils/serviceSubcategories');
+const kitGate = require('../utils/kitGate');
 const { releaseServiceImage } = require('../utils/serviceImageCleanup');
 
 const normalizeKey = (v) => (typeof v === 'string' ? v.trim().toLowerCase() : '');
@@ -136,10 +137,19 @@ const getMyServices = async (req, res) => {
             }));
         }
 
+        // The starter kit each service still needs, by service name.
+        const kitNeeded = new Map();
+        if (isSewak && kitGate.underKitRule(provider)) {
+            const [gated, approved] = await Promise.all([kitGate.kitServices(provider.vendorType?._id), kitGate.approvedKits([provider._id])]);
+            for (const l of kitGate.lockedServices(provider, categoryServices.map(s => s.name), gated, approved.get(String(provider._id)))) kitNeeded.set(l.service, l.kit);
+            services = services.map(s => ({ ...s, kitNeeded: kitNeeded.get(s.name) || null }));
+        }
+
         const annotatedCategoryServices = isSewak
             ? categoryServices.map(cs => ({
                 ...(cs.toObject ? cs.toObject() : cs),
                 subcategory: subcategoryOf(provider.vendorType._id, cs),
+                kitNeeded: kitNeeded.get(cs.name) || null,
                 ...skillStateFor(cs, provider, sessionsByKey)
             }))
             : categoryServices;

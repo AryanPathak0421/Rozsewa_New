@@ -19,6 +19,7 @@ const { sendEmail } = require('../utils/emailService');
 const { adminRecipients } = require('../utils/adminRecipients');
 const { areaOf } = require('../utils/hideBookingOtps');
 const { gatedServices, missingSessions } = require('../utils/skillGate');
+const kitGate = require('../utils/kitGate');
 const otpGuard = require('../utils/otpGuard');
 const { bookingProblem, scheduleProblem } = require('../utils/bookingInput');
 const { serviceScopeFor, comboInScope } = require('../utils/providerServiceScope');
@@ -923,7 +924,7 @@ const createBooking = async (req, res) => {
                             ? { isHomeVisitAvailable: { $ne: false } }
                             : {})
                     })
-                        .select('location serviceRadius serviceModes vendorType providerCategory skillCertifications fcmTokens ownerName shopName mobile email')
+                        .select('location serviceRadius serviceModes vendorType providerCategory skillCertifications status kitRule fcmTokens ownerName shopName mobile email')
                         .limit(DISPATCH_FANOUT_CAP)
                         .lean();
                 } else {
@@ -975,7 +976,7 @@ const createBooking = async (req, res) => {
                             }
                         }
                     })
-                        .select('location serviceRadius serviceModes vendorType providerCategory skillCertifications fcmTokens ownerName shopName mobile email')
+                        .select('location serviceRadius serviceModes vendorType providerCategory skillCertifications status kitRule fcmTokens ownerName shopName mobile email')
                         .limit(DISPATCH_FANOUT_CAP)
                         .lean();
 
@@ -1014,6 +1015,12 @@ const createBooking = async (req, res) => {
             if (!providerId && requiredProviderCategory === 'sewak') {
                 const gated = await gatedServices(booking.requiredCategoryId);
                 providersToNotify = providersToNotify.filter(p => !missingSessions(p, booking, gated).length);
+
+                const kits = await kitGate.kitServices(booking.requiredCategoryId);
+                if (kits.services.length) {
+                    const approved = await kitGate.approvedKits(providersToNotify.map(p => p._id));
+                    providersToNotify = providersToNotify.filter(p => !kitGate.missingKits(p, booking, kits, approved.get(String(p._id))).length);
+                }
             }
             console.log(`Providers Found: ${providersToNotify.length}`);
 
@@ -1496,9 +1503,13 @@ const eligiblePendingFor = async (provider) => {
     const gated = provider.providerCategory === 'sewak'
         ? await gatedServices(provider.vendorType?._id || provider.vendorType)
         : [];
+    const underKits = kitGate.underKitRule(provider);
+    const kits = underKits ? await kitGate.kitServices(provider.vendorType?._id || provider.vendorType) : null;
+    const approvedKits = underKits ? (await kitGate.approvedKits([provider._id])).get(String(provider._id)) : null;
 
     return pendingBookings.filter(b => {
         if (missingSessions(provider, b, gated).length) return false;
+        if (kits && kitGate.missingKits(provider, b, kits, approvedKits || undefined).length) return false;
 
         // Debt limit check per booking
         let bookingLimit = catLimitOverride !== null ? catLimitOverride : defaultLimit;
@@ -1737,6 +1748,11 @@ const updateBookingStatusByProvider = async (req, res) => {
                 const missing = missingSessions(req.user, booking, await gatedServices(req.user.vendorType?._id || req.user.vendorType));
                 if (missing.length) {
                     return res.status(403).json({ message: `Complete the Skill Session for ${missing.join(', ')} before taking this job.` });
+                }
+                const kits = kitGate.missingKits(req.user, booking, await kitGate.kitServices(req.user.vendorType?._id || req.user.vendorType),
+                    (await kitGate.approvedKits([req.user._id])).get(String(req.user._id)));
+                if (kits.length) {
+                    return res.status(403).json({ message: `This job needs the ${kits.join(', ')}. Buy it and show it to your trainer first.` });
                 }
             }
 

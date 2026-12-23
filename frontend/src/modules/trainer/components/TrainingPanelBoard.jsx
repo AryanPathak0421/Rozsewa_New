@@ -318,7 +318,7 @@ const TrainingPanelBoard = ({ initialSewakId = null, onReopen = null, isAdmin = 
                 {[...mandatoryItems, ...optionalItems].map((item) => (
                   <button
                     key={String(item.itemId)}
-                    disabled={record.status === "training_done" || busy === String(item.itemId)}
+                    disabled={(record.status === "training_done" && !item.services?.length) || busy === String(item.itemId)}
                     onClick={() => toggleItem(String(item.itemId), !item.verified)}
                     className={`flex w-full items-center justify-between gap-3 rounded-xl border-2 p-3 text-left transition-colors disabled:opacity-60 ${item.verified
                       ? "border-emerald-500 bg-emerald-50/60 dark:bg-emerald-950/30"
@@ -339,6 +339,7 @@ const TrainingPanelBoard = ({ initialSewakId = null, onReopen = null, isAdmin = 
                         </span>
                         <span className="mt-0.5 flex flex-wrap items-center gap-2 text-[11px] text-slate-500">
                           <span>Required qty: <span className="font-bold tabular-nums">×{item.requiredQty}</span></span>
+                          {item.services?.length > 0 && <span data-kit-opens>Opens: <span className="font-bold">{item.services.join(", ")}</span></span>}
                           {item.orderContext && (
                             <span className="flex items-center gap-1 text-sky-600">
                               <Truck className="h-3 w-3" /> order {item.orderContext.status}
@@ -351,6 +352,12 @@ const TrainingPanelBoard = ({ initialSewakId = null, onReopen = null, isAdmin = 
                   </button>
                 ))}
               </div>
+            )}
+
+            {gates?.lockedServices?.length > 0 && (
+              <p className="mt-3 text-[11px] font-semibold text-amber-700 dark:text-amber-400" data-locked-services>
+                Closed until its kit is ticked: {gates.lockedServices.map((l) => `${l.service} (${l.kit})`).join(", ")}
+              </p>
             )}
 
             {gates && !gates.allMandatoryVerified && record.status !== "training_done" && (

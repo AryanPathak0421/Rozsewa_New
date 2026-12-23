@@ -12,6 +12,8 @@ const itemVerificationSchema = mongoose.Schema({
     itemName: { type: String },
     requiredQty: { type: Number, default: 1 },
     isMandatory: { type: Boolean, default: false },
+    // Services this kit opens; empty for a common item.
+    services: { type: [String], default: [] },
     verified: { type: Boolean, default: false },
     verifiedAt: { type: Date, default: null },
     verifiedByModel: { type: String, enum: ['User', 'Trainer', null], default: null },

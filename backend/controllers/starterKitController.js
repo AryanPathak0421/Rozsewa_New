@@ -30,6 +30,22 @@ const getStarterKitItems = async (req, res) => {
     }
 };
 
+/** The category's services this kit opens, or an error naming one that isn't in it. */
+const servicesOf = async (list, categoryId) => {
+    const names = [...new Set((Array.isArray(list) ? list : []).map(n => String(n).trim()).filter(Boolean))];
+    if (!names.length) return [];
+    const Category = require('../models/Category');
+    const Service = require('../models/Service');
+    const [category, rows] = await Promise.all([
+        Category.findById(categoryId).select('services.name').lean(),
+        Service.distinct('name', { categoryId, providerId: null })
+    ]);
+    const known = new Set([...(category?.services || []).map(s => s.name), ...rows]);
+    const unknown = names.filter(n => !known.has(n));
+    if (unknown.length) { const e = new Error(`Not a service of this category: ${unknown.join(', ')}`); e.status = 400; throw e; }
+    return names;
+};
+
 // @desc    Create starter kit item
 // @route   POST /api/admin/starter-kit-items
 // @access  Private/Admin
@@ -57,13 +73,14 @@ const createStarterKitItem = async (req, res) => {
             kitQuantity: Number(kitQuantity) > 0 ? Number(kitQuantity) : 1,
             price: Number(price),
             isMandatory: !!isMandatory,
+            services: await servicesOf(req.body.services, categoryId),
             isActive: isActive !== undefined ? isActive : true,
             lowStockThreshold: Number(lowStockThreshold) >= 0 ? Number(lowStockThreshold) : 5
         });
 
         res.status(201).json(item);
     } catch (error) {
-        res.status(500).json({ message: error.message });
+        res.status(error.status || 500).json({ message: error.message });
     }
 };
 
@@ -84,13 +101,14 @@ const updateStarterKitItem = async (req, res) => {
         if (f.kitQuantity !== undefined && Number(f.kitQuantity) >= 1) item.kitQuantity = Number(f.kitQuantity);
         if (f.price !== undefined && Number(f.price) >= 0) item.price = Number(f.price);
         if (f.isMandatory !== undefined) item.isMandatory = !!f.isMandatory;
+        if (f.services !== undefined) item.services = await servicesOf(f.services, item.categoryId);
         if (f.isActive !== undefined) item.isActive = f.isActive;
         if (f.lowStockThreshold !== undefined) item.lowStockThreshold = Number(f.lowStockThreshold);
 
         const updated = await item.save();
         res.json(updated);
     } catch (error) {
-        res.status(500).json({ message: error.message });
+        res.status(error.status || 500).json({ message: error.message });
     }
 };
 
