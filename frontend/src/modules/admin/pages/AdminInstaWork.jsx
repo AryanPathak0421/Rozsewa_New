@@ -181,6 +181,10 @@ const AdminInstaWork = () => {
     });
 
   const saveService = async () => {
+    if (!form.categoryId) {
+      toast({ title: "Choose a category", description: "Only Sewaks of that category will see this service.", variant: "destructive" });
+      return;
+    }
     setSaving(true);
     try {
       const payload = {
@@ -390,7 +394,7 @@ const AdminInstaWork = () => {
                         <p className="font-bold text-gray-900">{s.name}</p>
                         <p className="mt-0.5 text-xs text-gray-400">{s.description}</p>
                         <p className={`mt-0.5 text-xs font-semibold ${!s.categoryId && s.availableFor?.includes("sewak") ? "text-amber-700" : "text-gray-600"}`}>
-                          {s.categoryId ? s.categoryName || "Category set" : s.availableFor?.includes("sewak") ? "Every category: all Sewaks see this" : "Every category"}
+                          {s.categoryId ? s.categoryName || "Category set" : "No category: no Sewak sees this. Edit to set one"}
                         </p>
                       </td>
                       <td className="px-6 py-4 text-xs font-black uppercase text-gray-600">
@@ -741,9 +745,9 @@ const AdminInstaWork = () => {
                 </Field>
               </div>
 
-              <Field label="Category" hint="Only Sewaks of this category see the service. With none, every Sewak does.">
+              <Field label="Category *" hint="Only Sewaks of this category see the service and get its jobs.">
                 <select value={form.categoryId} onChange={(e) => setForm({ ...form, categoryId: e.target.value })} className={inputCls} data-insta-category>
-                  <option value="">Every category</option>
+                  <option value="" disabled>Choose a category</option>
                   {/* A category switched off since still shows as chosen. */}
                   {form.categoryId && !categories.some((c) => c._id === form.categoryId) && <option value={form.categoryId}>Current category</option>}
                   {categories.map((c) => <option key={c._id} value={c._id}>{c.name}</option>)}

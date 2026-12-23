@@ -125,7 +125,7 @@ const validateServicePayload = (body) => {
 
 /** The category's name always comes from the category itself. */
 const withCategory = async (fields) => {
-    if (!fields.categoryId) return { ...fields, categoryId: null, categoryName: '' };
+    if (!fields.categoryId) throw new Error('Choose a category for this service.');
     const valid = /^[a-f\d]{24}$/i.test(String(fields.categoryId));
     const category = valid ? await require('../models/Category').findById(fields.categoryId).select('name').lean() : null;
     if (!category) throw new Error('Choose a category from the list.');

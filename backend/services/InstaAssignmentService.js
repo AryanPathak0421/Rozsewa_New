@@ -85,7 +85,10 @@ const findCandidates = async ({ service, supplyModel, location, config, excludeI
         providerCategory: supplyModel,
         status: 'verified',
         'instaWork.enabled': true,
-        'instaWork.services.serviceId': service._id
+        'instaWork.services.serviceId': service._id,
+        // A Sewak works in one category; one who picked this before it had a
+        // category of its own is not sent its jobs.
+        ...(supplyModel === 'sewak' && service.categoryId ? { vendorType: service.categoryId } : {})
     };
     if (excludeIds.length) query._id = { $nin: excludeIds };
 

@@ -55,8 +55,8 @@ const check = async (l, f) => { try { await f(); passed += 1; console.log(`  ok 
         const own = await svc('Beard', salon); const other = await svc('Car wash', wash); const open = await svc('Helper', null);
         const listed = async () => (await call(insta.getInstaProfile, sewak)).body.services.map(s => s.name).filter(x => x.startsWith(tag)).map(x => x.slice(tag.length + 1)).sort();
 
-        await check("a Sewak's Insta Work list has their own category's services, and those for every category", async () => {
-            assert.deepStrictEqual(await listed(), ['Beard', 'Helper']);
+        await check("a Sewak's Insta Work list has their own category's services, none without a category", async () => {
+            assert.deepStrictEqual(await listed(), ['Beard']);
         });
         await check("another category's service cannot be saved either", async () => {
             const r = await call(insta.setInstaServices, sewak, { body: { services: [{ serviceId: other._id }, { serviceId: own._id }] } });
@@ -74,7 +74,7 @@ const check = async (l, f) => { try { await f(); passed += 1; console.log(`  ok 
             assert.strictEqual((await up({ categoryId: String(wash._id) })).body.service?.categoryName, wash.name);
             assert.strictEqual(String((await up({})).body.service?.categoryId), String(wash._id));
             assert.strictEqual((await up({ categoryId: String(new mongoose.Types.ObjectId()) })).code, 400);
-            assert.strictEqual((await up({ categoryId: '' })).body.service?.categoryId, null);
+            assert.strictEqual((await up({ categoryId: '' })).code, 400, 'a category is a must');
         });
 
         const preview = async (u) => (await call(commission.getCommissionPreview, u)).body;
