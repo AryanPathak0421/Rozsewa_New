@@ -45,12 +45,15 @@ const settleHeldPayout = async (bookingId) => {
             const subsidy = (Number(booking.coinDiscount) || 0) + (Number(booking.offerSubsidy) || 0);
             const online = booking.paymentMode === 'now';
             // Cash: same rule as completion — commission less what RozSewa funded.
-            const change = online ? payout + extras : subsidy + (Number(booking.walletPaid) || 0) - commission;
+            const cash = require('../utils/cashSettlement').cashSettlement({ commission, subsidy, walletPaid: Number(booking.walletPaid) || 0 });
+            const change = online ? payout + extras : cash.toBalance;
+            // Wallet money left after the commission is the partner's to withdraw.
+            const toEarnings = online ? 0 : cash.toEarnings;
             const field = online ? 'availableBalance' : 'balance';
 
             const wallet = await Wallet.findOneAndUpdate(
                 { providerId },
-                { $inc: { [field]: change }, $set: { updatedAt: new Date() } },
+                { $inc: { [field]: change, ...(toEarnings > 0 && { availableBalance: toEarnings }) }, $set: { updatedAt: new Date() } },
                 { new: true, upsert: true, session }
             );
             const after = wallet[field] || 0;
@@ -70,6 +73,16 @@ const settleHeldPayout = async (bookingId) => {
                 metadata: { paymentMode: booking.paymentMode, commission, platformSubsidy: subsidy, extras: online ? extras : 0 }
             }], { session });
 
+            if (toEarnings > 0) {
+                await FinancialLedger.create([{
+                    transactionId: `${booking.transactionId}-W`, commissionTransactionId: booking.commissionTransactionId,
+                    booking: booking._id, provider: providerId, ledgerType: 'WALLET_CREDIT', amount: toEarnings,
+                    previousBalance: wallet.availableBalance - toEarnings, newBalance: wallet.availableBalance,
+                    description: `Paid from the customer's wallet for booking ${ref}, less commission`,
+                    metadata: { paymentMode: booking.paymentMode, walletPaid: booking.walletPaid, commission }
+                }], { session });
+            }
+
             const rows = [];
             const row = (title, amount, type) => rows.push({
                 providerId, title, amount, type, status: 'completed',
@@ -81,9 +94,10 @@ const settleHeldPayout = async (bookingId) => {
                 row(`Service Earnings: ${booking.serviceName}`, payout - travel, 'credit');
                 if (extras > 0) row(`Extra Charges: ${booking.serviceName}`, extras, 'credit');
                 if (travel > 0) row(`Travel Charge: ${booking.serviceName}`, travel, 'credit');
-            } else if (change !== 0) {
-                row(change < 0 ? `Commission Deducted: ${booking.serviceName}` : `Platform Discount Reimbursed: ${booking.serviceName}`,
-                    Math.abs(change), change < 0 ? 'debit' : 'credit');
+            } else if (cash.owed !== 0) {
+                row(cash.owed < 0 ? `Commission Deducted: ${booking.serviceName}`
+                    : `${booking.walletPaid > 0 ? 'Wallet Payment Received' : 'Platform Discount Reimbursed'}: ${booking.serviceName}`,
+                    Math.abs(cash.owed), cash.owed < 0 ? 'debit' : 'credit');
             }
             if (rows.length) await Transaction.create(rows, { session, ordered: true });
 

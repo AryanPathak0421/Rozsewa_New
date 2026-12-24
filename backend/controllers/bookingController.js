@@ -1105,7 +1105,10 @@ const createBooking = async (req, res) => {
                     originalFixedPrice: booking.originalFixedPrice,
                     offerStatus: booking.offerStatus,
                     extraCharges: booking.extraCharges || [],
-                    serviceLocation: booking.serviceLocation
+                    serviceLocation: booking.serviceLocation,
+                    // Funded by RozSewa: the partner is paid these on top of `amount`.
+                    coinDiscount: booking.coinDiscount || 0,
+                    offerSubsidy: booking.offerSubsidy || 0
                 });
 
                 // Use unified notifyUser for persistence, socket, and push
@@ -2953,6 +2956,13 @@ const verifyEndOTP = async (req, res) => {
                     let transactionType = 'credit';
                     let transactionTitle = '';
 
+                    // The customer's wallet covered the whole bill of a cash job: there
+                    // is no cash to collect, so it is settled like one paid online.
+                    if (booking.paymentMode !== 'now' && walletPaid > 0 && booking.totalAmount <= 0
+                        && !(booking.cashTip > 0) && !require('../utils/bookingExtras').approvedExtras(booking)) {
+                        for (const b of [booking, bookingSession]) { b.paymentMode = 'now'; b.paymentStatus = 'paid'; }
+                    }
+
                     const payoutHeld = bookingSession.paymentMode === 'now' && bookingSession.paymentStatus !== 'paid';
                     const extrasPayout = payoutHeld ? 0 : await require('../utils/bookingExtras').extrasPaidOnline(bookingSession);
                     bookingSession.extrasPayout = extrasPayout;
@@ -2969,12 +2979,14 @@ const verifyEndOTP = async (req, res) => {
                         // A negative figure means the discounts exceeded the commission and
                         // RozSewa owes the partner — the wallet is credited instead.
                         // What was paid from the wallet is owed to them too.
-                        const settlementDue = adminCommission - platformSubsidy - walletPaid;
+                        const { owed, toBalance, toEarnings } = require('../utils/cashSettlement')
+                            .cashSettlement({ commission: adminCommission, subsidy: platformSubsidy, walletPaid });
 
-                        wallet.balance -= settlementDue;
-                        transactionAmount = Math.abs(settlementDue);
-                        transactionType = settlementDue >= 0 ? 'debit' : 'credit';
-                        transactionTitle = settlementDue >= 0
+                        wallet.balance += toBalance;
+                        wallet.availableBalance = prevAvailableBalance + toEarnings;
+                        transactionAmount = Math.abs(owed);
+                        transactionType = owed <= 0 ? 'debit' : 'credit';
+                        transactionTitle = owed <= 0
                             ? `Commission Deducted: ${booking.serviceName}`
                             : `${walletPaid > 0 ? 'Wallet Payment Received' : 'Platform Discount Reimbursed'}: ${booking.serviceName}`;
 
@@ -2984,7 +2996,7 @@ const verifyEndOTP = async (req, res) => {
                             booking: booking._id,
                             provider: provider._id,
                             ledgerType: 'COMMISSION',
-                            amount: -settlementDue,
+                            amount: toBalance,
                             previousBalance: prevDuesBalance,
                             newBalance: wallet.balance,
                             description: platformSubsidy > 0
@@ -2999,6 +3011,20 @@ const verifyEndOTP = async (req, res) => {
                                 platformSubsidy
                             }
                         }], { session });
+                        if (toEarnings > 0) {
+                            await FinancialLedger.create([{
+                                transactionId: `${txnId}-W`,
+                                commissionTransactionId: commTxnId,
+                                booking: booking._id,
+                                provider: provider._id,
+                                ledgerType: 'WALLET_CREDIT',
+                                amount: toEarnings,
+                                previousBalance: prevAvailableBalance,
+                                newBalance: wallet.availableBalance,
+                                description: `Paid from the customer's wallet for booking #${booking._id.toString().slice(-6)}, less commission`,
+                                metadata: { paymentMode: booking.paymentMode, walletPaid, commission: adminCommission }
+                            }], { session });
+                        }
                     } else if (payoutHeld) {
                         // Nobody has paid yet: no credit, no ledger row. Settled by
                         // HeldPayoutService once the bill is paid.

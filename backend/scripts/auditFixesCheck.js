@@ -703,7 +703,7 @@ const tests = {
         assert.strictEqual((await wallet(c.id)).balance, 150, 'back once');
         const two = await book(c, p, s, { useWallet: true }); await start(p, two); assert.strictEqual((await finish(p, two)).code, 200); b = await get(two);
         assert.strictEqual(b.adminCommission, 100); assert.strictEqual(b.providerPayout, full - 100);
-        assert.strictEqual((await wallet(p.id)).balance, 50, 'cash: 100 commission less the 150 RozSewa holds');
+        assert.deepStrictEqual([(await wallet(p.id)).balance, (await wallet(p.id)).availableBalance], [0, 50], 'cash: the 150 RozSewa holds less 100 commission, free to withdraw');
         assert.strictEqual((await wallet(c.id)).balance, 0);
         const q = await partner(), sq = await service(q); await give(c, 150); const on = await book(c, q, sq, { useWallet: true, paymentMode: 'now' }); await patch(q, on, { status: 'confirmed' });
         await pay(on, (await get(on)).totalAmount); await patch(q, on, { status: 'on_the_way' }); await otpStart(q, on, (await get(on)).startOTP); await finish(q, on);
@@ -714,6 +714,37 @@ const tests = {
         const bar = await user(); await give(bar, 60); const of = await book(bar, q, sq, { useWallet: true, customerOffer: 700 }); await patch(q, of, { offerDecision: 'counter', counterAmount: 800 });
         assert.strictEqual((await get(of)).partnerCounterTotal, 800 + b.travelCharge.amount - 60);
         await put(bar, of, { counterDecision: 'reject' }); await wait(500); assert.strictEqual((await wallet(bar.id)).balance, 60);
+    }],
+    C30: ['a job paid wholly from the customer\'s wallet: the partner can withdraw their share and has nothing to collect', async () => {
+        const give = (c, n) => model('Wallet').Wallet.updateOne({ userId: c.id }, { $set: { balance: n } }, { upsert: true });
+        const both = async (q) => { const w = await wallet(q.id); return [w.balance, w.availableBalance || 0]; };
+        const atShop = { useWallet: true, serviceLocation: 'shop' };
+        for (const paymentMode of ['after', 'now']) {
+            const c = await user(), p = await partner(), s = await service(p); await give(c, 5000);
+            let id; const out = await emitted(async () => { id = await book(c, p, s, { ...atShop, paymentMode }); });
+            let b = await get(id); assert.strictEqual(b.totalAmount, 0, paymentMode);
+            const d = out.find(e => e.name === 'NEW_BOOKING_REQUEST' && e.data).data;
+            assert.deepStrictEqual([d.amount, d.walletPaid, d.coinDiscount, d.offerSubsidy], [0, b.walletPaid, 0, 0]);
+            await start(p, id); assert.strictEqual((await finish(p, id)).code, 200); b = await get(id);
+            assert.strictEqual(b.paymentStatus, 'paid', `${paymentMode}: nothing to collect`);
+            assert.deepStrictEqual(await both(p), [0, b.providerPayout], paymentMode);
+        }
+        // Small wallet part: set against the commission first, the rest stays due.
+        const c = await user(), p = await partner(), s = await service(p); await give(c, 30);
+        const id = await book(c, p, s, atShop); await start(p, id); await finish(p, id);
+        assert.deepStrictEqual(await both(p), [-70, 0]); assert.strictEqual((await get(id)).paymentStatus, 'pending', 'cash is still to be collected');
+        // Extras are still collected in cash, so that job is not closed as paid.
+        const e = await user(), q = await partner(), sq = await service(q); await give(e, 5000);
+        const x = await book(e, q, sq, atShop); await start(q, x);
+        await model('Booking').updateOne({ _id: x }, { $set: { extraStatus: 'approved', extraCharges: [{ item: 'Pipe', amount: 200, status: 'approved' }] } });
+        await finish(q, x); const bx = await get(x);
+        assert.strictEqual(bx.paymentStatus, 'pending'); assert.deepStrictEqual(await both(q), [0, bx.providerPayout]);
+        // Meant to be online, collected in cash instead: the same split.
+        const r = await partner(), sr = await service(r); await give(e, 400);
+        const y = await book(e, r, sr, { ...atShop, paymentMode: 'now' }); await start(r, y); await finish(r, y);
+        await patch(r, y, { status: 'completed', paymentStatus: 'paid', paymentMode: 'after' }); await wait(400);
+        assert.deepStrictEqual(await both(r), [0, 300]);
+        const rows = await model('FinancialLedger').find({ booking: y }).lean(); assert.strictEqual(rows.reduce((n, l) => n + l.amount, 0), 300);
     }],
     C13: ['a verified partner does not change trade by themself', async () => {
         const other = await model('Category').create({ name: 'Other trade' }); const p = await partner({ subServices: ['Deep Clean'] });
