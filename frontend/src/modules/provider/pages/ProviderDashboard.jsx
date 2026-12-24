@@ -17,6 +17,7 @@ import InstaWorkHomeCard from "@/modules/provider/components/InstaWorkHomeCard";
 import WelfareFundCard from "@/modules/provider/components/WelfareFundCard";
 import { useIsMobile } from "@/hooks/use-mobile";
 import BusinessTiles from "@/modules/provider/components/BusinessTiles";
+import { pickHomePlan } from "@/lib/homePlan";
 import SewakBanners from "@/modules/provider/components/SewakBanners";
 import ServiceVisual from "@/components/ServiceVisual";
 import {
@@ -59,9 +60,10 @@ const ProviderDashboard = () => {
   const [serviceQuery, setServiceQuery] = useState("");
   const isSubscribed = user?.isSubscribed || false;
   const [commissionPreview, setCommissionPreview] = useState(null);
-  // The cheapest plan that really lowers this partner's commission, worked out
-  // by the server with the rates billing uses; null when there is none.
-  const homePlan = commissionPreview?.reducedOffer || null;
+  // Any plan admin has on sale for this partner's category; none, no banner.
+  // A Sewak works at RozSewa's fixed rate and is not sold one here.
+  const [plans, setPlans] = useState([]);
+  const homePlan = user?.providerCategory === 'sewak' ? null : pickHomePlan(plans, commissionPreview?.reducedOffer);
   const [estimateAmount, setEstimateAmount] = useState("1000");
   const [estimation, setEstimation] = useState(null);
 
@@ -71,7 +73,16 @@ const ProviderDashboard = () => {
       setCommissionPreview(data);
       setEstimation(data);
     } catch {
-      // Only the free-jobs card and the plan banner need it; both stay out.
+      // Only the free-jobs card needs it; it stays out.
+    }
+  };
+
+  const fetchPlans = async () => {
+    try {
+      const { data } = await API.get("/provider/subscription-plans");
+      setPlans(Array.isArray(data) ? data : []);
+    } catch {
+      // No banner without a real plan to show.
     }
   };
 
@@ -167,6 +178,7 @@ const ProviderDashboard = () => {
     fetchLatestKitOrder();
     loadRazorpay();
     fetchCommissionPreview();
+    fetchPlans();
   }, []);
 
   // Which skill sessions are needed follows from the services picked, so this
@@ -942,18 +954,22 @@ const ProviderDashboard = () => {
                         <span className="text-[10.5px] font-semibold text-amber-200">Registration Hub</span>
                       </div>
                       <h2 className="text-base md:text-2xl font-semibold leading-tight">
-                        Keep more from <span className="text-amber-400">every job</span>
+                        {homePlan.lowersCommission
+                          ? <>Keep more from <span className="text-amber-400">every job</span></>
+                          : homePlan.name}
                       </h2>
                       <p className="text-[12.5px] text-blue-100" data-reduced-from>
-                        With the {homePlan.name} plan
+                        {homePlan.lowersCommission
+                          ? <>With the {homePlan.name} plan</>
+                          : homePlan.leadCredits > 0 ? `${homePlan.leadCredits} lead credits included` : homePlan.features?.[0] || homePlan.description || "See what this plan gives you"}
                       </p>
                     </div>
                   </div>
 
                   <div className="flex items-center justify-between md:flex-col md:items-end gap-3 border-t border-white/10 pt-3 md:border-none md:pt-0">
                     <div className="text-left md:text-right">
-                      <p className="text-[10.5px] font-semibold text-blue-300 leading-none">Starting At</p>
-                      <p className="text-xl md:text-3xl font-semibold mt-0.5">₹{homePlan.price}<span className="text-xs opacity-60">{homePlan.planType === "monthly" ? "/month" : "/yr"}</span></p>
+                      <p className="text-[10.5px] font-semibold text-blue-300 leading-none">Price</p>
+                      <p className="text-xl md:text-3xl font-semibold mt-0.5">₹{Number(homePlan.price).toLocaleString("en-IN")}<span className="text-xs opacity-60">{homePlan.planType === "monthly" ? "/month" : "/yr"}</span></p>
                     </div>
                     <button
                       onClick={handleUpgrade}
