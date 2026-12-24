@@ -1,3 +1,4 @@
+import { useScrollLock } from "@/lib/scrollLock";
 import React, { useState, useEffect, useRef, useContext } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -20,16 +21,7 @@ const ChatModal = ({ isOpen, onClose, bookingId, userType, recipientName }) => {
     }, [bookingId]);
 
     // Lock body scroll when modal is open
-    useEffect(() => {
-        if (isOpen) {
-            document.body.style.overflow = 'hidden';
-        } else {
-            document.body.style.overflow = '';
-        }
-        return () => {
-            document.body.style.overflow = '';
-        };
-    }, [isOpen]);
+    useScrollLock(!!isOpen);
 
     const messagesEndRef = useRef(null);
     const { socket } = useSocket();

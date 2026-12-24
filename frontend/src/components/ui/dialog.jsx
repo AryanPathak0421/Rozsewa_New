@@ -2,7 +2,6 @@ import * as React from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { useScrollLock } from "@/lib/scrollLock";
 const Dialog = DialogPrimitive.Root;
 const DialogTrigger = DialogPrimitive.Trigger;
 const DialogPortal = DialogPrimitive.Portal;
@@ -17,7 +16,6 @@ const DialogOverlay = React.forwardRef(({ className, ...props }, ref) => <Dialog
 />);
 DialogOverlay.displayName = DialogPrimitive.Overlay.displayName;
 const DialogContent = React.forwardRef(({ className, children, ...props }, ref) => {
-  useScrollLock(true);
   return <DialogPortal><DialogOverlay /><DialogPrimitive.Content
     ref={ref}
     className={cn(

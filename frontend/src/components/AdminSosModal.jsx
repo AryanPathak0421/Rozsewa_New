@@ -1,3 +1,4 @@
+import { useScrollLock } from "@/lib/scrollLock";
 import React, { useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ShieldAlert, Phone, MapPin, Navigation, X, AlertTriangle } from 'lucide-react';
@@ -6,10 +7,9 @@ import { useSocket } from '@/context/SocketContext';
 const AdminSosModal = ({ alertData, onDismiss }) => {
     const { playAlarmSound, stopAlarmSound, alarmSoundPlaying } = useSocket();
 
-    useEffect(() => {
-        // Lock body scroll
-        document.body.style.overflow = 'hidden';
+    useScrollLock(!!alertData);
 
+    useEffect(() => {
         // Play alarm sound immediately
         playAlarmSound();
 
@@ -21,7 +21,6 @@ const AdminSosModal = ({ alertData, onDismiss }) => {
         }, 2000);
 
         return () => {
-            document.body.style.overflow = '';
             clearInterval(soundInterval);
             stopAlarmSound();
         };

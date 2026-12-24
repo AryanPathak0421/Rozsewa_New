@@ -1,3 +1,4 @@
+import { useScrollLock } from "@/lib/scrollLock";
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { MapPin, ChevronDown, Bell, User, Moon, Sun, Home, Store, ClipboardList, Heart, Maximize2, Minimize2, Wallet as WalletIcon, LocateFixed, Search, Check, X } from "lucide-react";
@@ -74,16 +75,7 @@ const libraries = ['places'];
       });
   };
 
-  useEffect(() => {
-    if (showLocationModal) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "";
-    }
-    return () => {
-      document.body.style.overflow = "";
-    };
-  }, [showLocationModal]);
+  useScrollLock(!!showLocationModal);
 
   // On opening: the saved point if there is one; otherwise the chosen city
   // (looked up by name), and the device's position if it is shared.

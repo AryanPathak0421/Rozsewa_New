@@ -7,9 +7,13 @@ import { useEffect } from 'react';
  * increment/decrement safely. The body scroll is only restored when
  * the last active modal closes.
  *
- * Saves and restores the exact overflow and paddingRight values that
- * were set before locking, so it is safe to use alongside any other
- * code that may touch body styles.
+ * Nothing else may set body's overflow: the last lock to go always frees the
+ * page. (It used to put back what it found, and what it found could be another
+ * popup's `hidden`, which left the page stuck.)
+ *
+ * The ui/ Dialog, AlertDialog and Sheet do not use this: Radix holds the page
+ * itself, and only while they are open. Their content component is mounted
+ * while closed too, so a lock in it never let go.
  *
  * On desktop, compensates for the scrollbar width disappearing by
  * adding equivalent paddingRight — preventing layout shift.
@@ -19,16 +23,12 @@ import { useEffect } from 'react';
  */
 
 let lockCount = 0;
-let savedOverflow = '';
-let savedPaddingRight = '';
 
 export function lockScroll() {
   lockCount++;
   if (lockCount === 1) {
     const scrollbarWidth =
       window.innerWidth - document.documentElement.clientWidth;
-    savedOverflow = document.body.style.overflow;
-    savedPaddingRight = document.body.style.paddingRight;
     document.body.style.overflow = 'hidden';
     if (scrollbarWidth > 0) {
       document.body.style.paddingRight = `${scrollbarWidth}px`;
@@ -40,10 +40,8 @@ export function unlockScroll() {
   if (lockCount <= 0) return;
   lockCount--;
   if (lockCount === 0) {
-    document.body.style.overflow = savedOverflow;
-    document.body.style.paddingRight = savedPaddingRight;
-    savedOverflow = '';
-    savedPaddingRight = '';
+    document.body.style.overflow = '';
+    document.body.style.paddingRight = '';
   }
 }
 

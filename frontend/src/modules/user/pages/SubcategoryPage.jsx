@@ -1,3 +1,4 @@
+import { useScrollLock } from "@/lib/scrollLock";
 import { useState, useEffect, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -30,16 +31,7 @@ const SubcategoryPage = () => {
     fetchSubcategories();
   }, [categoryId, categoryName]);
 
-  useEffect(() => {
-    if (showSubModal) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "";
-    }
-    return () => {
-      document.body.style.overflow = "";
-    };
-  }, [showSubModal]);
+  useScrollLock(!!showSubModal);
 
   const fetchSubcategories = async () => {
     setLoadingSubcategories(true);
