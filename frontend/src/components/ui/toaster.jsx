@@ -6,7 +6,6 @@ export function Toaster() {
     const isDestructive = props.variant === "destructive";
     const isWarning = props.variant === "warning";
     const duration = isDestructive ? 9e3 : isWarning ? 6e3 : props.duration || 2e3;
-    const showClose = isDestructive || isWarning;
-    return <Toast key={id} {...props} duration={duration}><div className="grid gap-1">{title && <ToastTitle>{title}</ToastTitle>}{description && <ToastDescription>{description}</ToastDescription>}</div>{action}{showClose && <ToastClose />}</Toast>;
+    return <Toast key={id} {...props} duration={duration}><div className="grid gap-1">{title && <ToastTitle>{title}</ToastTitle>}{description && <ToastDescription>{description}</ToastDescription>}</div>{action}<ToastClose /></Toast>;
   })}<ToastViewport /></ToastProvider>;
 }
