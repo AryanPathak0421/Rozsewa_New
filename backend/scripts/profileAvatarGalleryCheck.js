@@ -19,12 +19,13 @@ const feRead = (rel) => fs.readFileSync(
 let passed = 0;
 const check = (label, fn) => { fn(); passed += 1; console.log(`  ok  ${label}`); };
 
-const page = feRead('modules/user/pages/Profile.jsx');
+const page = feRead('modules/user/components/ProfilePhoto.jsx');
 
 console.log('\nEdit Profile\'s avatar picker offers the gallery, not just the camera');
 
 check('the avatar file input has no capture attribute forcing the camera', () => {
-    const inputLine = page.split('\n').find(l => l.includes('type="file"') && l.includes('handleImageUpload'));
+    assert.ok(feRead('modules/user/pages/Profile.jsx').includes('<ProfilePhoto'), 'Edit Profile uses this picker');
+    const inputLine = page.split('\n').find(l => l.includes('type="file"'));
     assert.ok(inputLine, 'the avatar upload input exists');
     assert.ok(!/capture=/.test(inputLine),
         'capture="user"/"environment" skips the OS chooser and opens a camera directly, hiding the gallery option');

@@ -5,6 +5,7 @@ import { User, MapPin, Phone, Mail, ChevronRight, Wallet, Star, Clock, Settings,
 import { useNavigate } from "react-router-dom";
 import TopNav from "@/modules/user/components/TopNav";
 import BottomNav from "@/modules/user/components/BottomNav";
+import ProfilePhoto from "@/modules/user/components/ProfilePhoto";
 import { useAuth } from "@/context/AuthContext";
 import { useTheme } from "@/context/ThemeContext";
 import { LANGUAGES, getLanguage, setLanguage, LANGUAGE_EVENT } from "@/lib/language";
@@ -32,7 +33,7 @@ const menuItems = [
 
 const Profile = () => {
   const navigate = useNavigate();
-  const { user, logout, syncFCMToken } = useAuth();
+  const { user, logout, updateUser, syncFCMToken } = useAuth();
   const { toast } = useToast();
   const confirm = useConfirm();
   const { isDark, toggleTheme } = useTheme();
@@ -113,12 +114,8 @@ const Profile = () => {
         email: user.email,
         avatar: user.avatar
       });
-      setEditForm({
-        name: user.name,
-        phone: user.mobile,
-        email: user.email,
-        avatar: user.avatar
-      });
+      // The open form is left alone: this also runs when the profile is
+      // refreshed in the background, which wiped what was being typed.
     }
   }, [user]);
 
@@ -185,43 +182,20 @@ const Profile = () => {
     }
     setIsSaving(true);
     try {
-      const res = await API.put("/auth/profile", {
+      await API.put("/auth/profile", {
         name: updatedForm.name,
         email: updatedForm.email,
         mobile: updatedForm.phone,
-        avatar: updatedForm.avatar,
         location: updatedForm.location
       });
-      setProfile(updatedForm);
+      setProfile(p => ({ ...p, name: updatedForm.name, email: updatedForm.email, phone: updatedForm.phone }));
+      updateUser({ name: updatedForm.name, email: updatedForm.email, mobile: updatedForm.phone });
       toast({ title: "Profile Updated Successfully" });
       setShowEdit(false);
     } catch (err) {
       toast({ title: "Update Failed", description: err.response?.data?.message || "Something went wrong", variant: "destructive" });
     } finally {
       setIsSaving(false);
-    }
-  };
-
-  const handleImageUpload = async (e) => {
-    const file = e.target.files[0];
-    if (file) {
-      setIsSaving(true);
-      try {
-        const { compressImage } = await import('@/lib/imageCompression');
-        const compressedFile = await compressImage(file, 800, 800, 0.7);
-        
-        const formData = new FormData();
-        formData.append("image", compressedFile);
-        const { data } = await API.post("/upload", formData, {
-          headers: { "Content-Type": "multipart/form-data" }
-        });
-        setEditForm({ ...editForm, avatar: data.url });
-        toast({ title: "Image Uploaded", description: "Profile photo updated. Click Save to confirm." });
-      } catch (err) {
-        toast({ title: "Upload Failed", description: "Could not upload image.", variant: "destructive" });
-      } finally {
-        setIsSaving(false);
-      }
     }
   };
 
@@ -598,30 +572,8 @@ const Profile = () => {
               </div>
               <form onSubmit={handleSaveProfile} className="flex min-h-0 flex-1 flex-col">
                 <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-5 pb-5 pt-2">
-                  {/* Photo */}
-                  <div className="flex items-center gap-4 rounded-2xl bg-slate-50 p-3.5 dark:bg-slate-950">
-                    <div className="relative shrink-0">
-                      <div className="h-[72px] w-[72px] overflow-hidden rounded-full bg-white ring-1 ring-slate-200 dark:bg-slate-800 dark:ring-slate-700">
-                        {isSaving ? (
-                          <div className="flex h-full w-full items-center justify-center">
-                            <Loader2 className="h-6 w-6 animate-spin text-blue-600" />
-                          </div>
-                        ) : editForm.avatar && !editForm.avatar.startsWith('blob:') ? (
-                          <img src={editForm.avatar} className="h-full w-full object-cover" alt="Avatar" />
-                        ) : (
-                          <User className="h-full w-full p-4 text-slate-400" />
-                        )}
-                      </div>
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <p className="text-[14.5px] font-semibold text-slate-900 dark:text-white">Profile photo</p>
-                      <p className="text-[12.5px] text-slate-500 dark:text-slate-400">JPG or PNG, a clear photo of you</p>
-                      <label className="mt-2 inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-[13px] font-medium text-slate-900 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-white dark:hover:bg-slate-800">
-                        <Edit3 className="h-3.5 w-3.5" /> Change photo
-                        <input type="file" accept="image/*" className="hidden" onChange={handleImageUpload} />
-                      </label>
-                    </div>
-                  </div>
+                  {/* Photo: saved on its own, at once */}
+                  <ProfilePhoto avatar={profile.avatar} onSaved={(avatar) => { setProfile(p => ({ ...p, avatar })); updateUser({ avatar }); }} />
 
                   <div>
                     <label htmlFor="ep-name" className="mb-1.5 block text-[13px] font-medium text-slate-700 dark:text-slate-300">Full name</label>

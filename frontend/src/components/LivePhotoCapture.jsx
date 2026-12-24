@@ -14,7 +14,7 @@ import { useToast } from "@/components/ui/use-toast";
 const isTouchDevice = () =>
   typeof window !== "undefined" && (window.matchMedia?.("(pointer: coarse)").matches || "ontouchstart" in window);
 
-const LivePhotoCapture = ({ open, onClose, onCapture, title = "Take a live photo", facing = "user" }) => {
+const LivePhotoCapture = ({ open, onClose, onCapture, title = "Take a live photo", facing = "user", hint }) => {
   useScrollLock(open);
   const selfie = facing === "user";
   const { toast } = useToast();
@@ -85,7 +85,7 @@ const LivePhotoCapture = ({ open, onClose, onCapture, title = "Take a live photo
                 </div>
               )}
             </div>
-            <p className="px-5 pt-3 text-center text-xs font-medium text-muted-foreground">{selfie ? "Look at the camera." : "Show the work clearly."} Photos from the gallery are not accepted.</p>
+            <p className="px-5 pt-3 text-center text-xs font-medium text-muted-foreground">{hint || `${selfie ? "Look at the camera." : "Show the work clearly."} Photos from the gallery are not accepted.`}</p>
             <div className="p-5">
               <button
                 type="button"

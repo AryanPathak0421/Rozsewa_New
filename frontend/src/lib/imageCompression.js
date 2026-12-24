@@ -1,6 +1,7 @@
 export const compressImage = (file, maxWidth = 1024, maxHeight = 1024, quality = 0.7) => {
   return new Promise((resolve, reject) => {
-    if (!file || !file.type.startsWith('image/')) {
+    // Some Android galleries give no type; such a file is tried as an image.
+    if (!file || (file.type && !file.type.startsWith('image/'))) {
       resolve(file); // return original if not image
       return;
     }

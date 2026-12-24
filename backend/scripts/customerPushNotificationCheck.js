@@ -61,7 +61,7 @@ check("notifyUser attempts the FCM push unconditionally, before any role branchi
 console.log('\nThe customer Profile screen now offers the same opt-in/test flow the provider app already had');
 
 check('Profile.jsx reuses the shared syncFCMToken from AuthContext, not a duplicated implementation', () => {
-    assert.ok(/const \{ user, logout, syncFCMToken \} = useAuth\(\)/.test(profileUi));
+    assert.ok(/const \{[^}]*\bsyncFCMToken\b[^}]*\} = useAuth\(\)/.test(profileUi));
     assert.ok(/await syncFCMToken\(\);/.test(profileUi));
 });
 
