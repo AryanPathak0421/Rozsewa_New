@@ -192,6 +192,7 @@ const settle = async (job) => {
             settledAt: new Date()
         };
 
+        await require('./DuesSettlementService').settleDues(provider._id);
         return { ok: true, adminCommission, providerPayout };
     } catch (err) {
         console.error('[InstaWork] Settlement failed:', err.message);

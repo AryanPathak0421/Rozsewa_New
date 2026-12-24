@@ -123,6 +123,7 @@ const runKitDueDeductions = async () => {
                     taken = true;
                 });
                 if (!taken) continue;
+                await require('../services/DuesSettlementService').settleDues(due.sewakId);
 
                 if (left <= 0) {
                     await notify(

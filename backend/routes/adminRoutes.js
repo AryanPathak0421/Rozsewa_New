@@ -256,6 +256,8 @@ router.get('/settings/service-radius', protect, admin, getServiceRadiusLimits);
 router.put('/settings/service-radius', protect, admin, updateServiceRadiusLimits);
 router.get('/settings/cash-limits', protect, admin, getCashLimitsConfig);
 router.put('/settings/cash-limits', protect, admin, updateCashLimitsConfig);
+router.get('/settings/auto-dues', protect, admin, require('../services/DuesSettlementService').getAutoDues);
+router.put('/settings/auto-dues', protect, admin, require('../services/DuesSettlementService').setAutoDues);
 router.post('/profile', protect, employee, updateAdminProfile);
 
 // Booking management

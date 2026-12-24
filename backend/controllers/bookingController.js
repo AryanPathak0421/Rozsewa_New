@@ -2372,6 +2372,7 @@ const updateBookingStatusByProvider = async (req, res) => {
                         bookingId: booking._id,
                         description: 'Penalty for cancelling a booking'
                     });
+                    await require('../services/DuesSettlementService').settleDues(req.user._id);
 
                     // 2. Send compensation to the user (customer)
                     await addToWallet({ userId: booking.userId }, 'balance', creditAmount);
@@ -3268,10 +3269,9 @@ const verifyEndOTP = async (req, res) => {
                                     bonusEarned: bonusAmount
                                 });
 
-                                let wSession = await Wallet.findOne({ providerId: provider._id });
+                                // Added in the database, so a payout or dues moving at this moment is not lost.
+                                const wSession = await require('../utils/addToWallet')({ providerId: provider._id }, 'balance', bonusAmount);
                                 if (wSession) {
-                                    wSession.balance += bonusAmount;
-                                    await wSession.save();
                                     await Transaction.create({
                                         providerId: provider._id,
                                         title: `Daily Performance Bonus`,
@@ -3289,6 +3289,8 @@ const verifyEndOTP = async (req, res) => {
                             console.error("Incentive Calculation Error:", incError);
                         }
                     }
+
+                    await require('../services/DuesSettlementService').settleDues(provider._id);
 
                     return res.json({
                         message: 'Service completed successfully',

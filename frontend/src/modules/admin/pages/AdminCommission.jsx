@@ -3,6 +3,7 @@ import { useScrollLock } from "@/lib/scrollLock";
 import { useOutletContext } from "react-router-dom";
 import { Landmark, ArrowRightLeft, CalendarCheck, TrendingUp, IndianRupee, Percent, CreditCard, AlertTriangle, CheckCircle, Clock, XCircle, ShieldAlert, ArrowDownToLine, RefreshCw } from "lucide-react";
 import API from "@/lib/api";
+import AutoDuesCard from "@/modules/admin/components/AutoDuesCard";
 import { useConfirm } from "@/hooks/useConfirm";
 import { useToast } from "@/components/ui/use-toast";
 
@@ -410,6 +411,7 @@ const AdminCommission = () => {
             {/* === TAB: CASH LIMIT === */}
             {activeTab === 'cash_limit' && (
                 <div className="space-y-4">
+                    <AutoDuesCard onChanged={() => fetchData(commissionPage, settlementPage)} />
                     {settlementsTotals.inDebtCount > 0 && (
                         <div className="flex items-center gap-3 bg-rose-50 border border-rose-200 rounded-2xl px-5 py-3">
                             <AlertTriangle className="h-5 w-5 text-rose-600 shrink-0" />

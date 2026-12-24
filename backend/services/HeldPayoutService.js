@@ -108,6 +108,7 @@ const settleHeldPayout = async (bookingId) => {
         if (result.settled) {
             const { emitToProvider } = require('../config/socket');
             emitToProvider(result.providerId, 'WALLET_UPDATED', { balance: result.balance });
+            await require('./DuesSettlementService').settleDues(result.providerId);
         }
         return result;
     } finally {
@@ -157,6 +158,7 @@ const creditLateExtras = async (bookingId) => {
             }
             await PaymentOrder.updateMany({ _id: { $in: orders.map(o => o._id) } }, { $set: { 'meta.credited': true } }, { session });
         });
+        if (change > 0) await require('./DuesSettlementService').settleDues(settled.providerId);
     } finally {
         await session.endSession();
     }

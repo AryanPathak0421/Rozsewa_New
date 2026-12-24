@@ -65,9 +65,14 @@ const requestWithdrawal = async (req, res) => {
             return res.status(400).json({ message: 'Please link your bank account first.' });
         }
 
+        // What they owe is taken first; only the rest can be withdrawn.
+        const duesTaken = await require('../services/DuesSettlementService').settleDues(req.user._id);
         let wallet = await Wallet.findOne({ providerId: req.user._id });
 
         if (!wallet || wallet.availableBalance < amount) {
+            if (duesTaken > 0) {
+                return res.status(400).json({ message: `₹${duesTaken} of your earnings went towards your RozSewa dues. ${wallet.availableBalance > 0 ? `You can now withdraw up to ₹${wallet.availableBalance}.` : 'Nothing is left to withdraw right now.'}` });
+            }
             return res.status(400).json({ message: 'Insufficient Available Balance.' });
         }
 
@@ -322,6 +327,7 @@ const updateWithdrawalStatus = async (req, res) => {
                 tx.title = 'Withdrawal Rejected';
                 tx.description = `Payout rejected. Reason: ${reason || 'N/A'}`;
             });
+            await require('../services/DuesSettlementService').settleDues(withdrawal.providerId);
         }
 
         // Push Notification for Provider (in background)

@@ -21,7 +21,8 @@ const getWallet = async (req, res) => {
         const [totals] = await Transaction.aggregate([
             // A failed row (a rejected payout) moved no money, so it is neither
             // earned nor spent.
-            { $match: { ...query, status: { $ne: 'failed' } } },
+            // Dues paid from earnings were already counted as the commission.
+            { $match: { ...query, status: { $ne: 'failed' }, kind: { $ne: 'dues_settlement' } } },
             {
                 $group: {
                     _id: null,
@@ -37,6 +38,8 @@ const getWallet = async (req, res) => {
             // the wallet only once it sees this.
             usableAtCheckout: req.user.role === 'customer',
             availableBalance: wallet ? wallet.availableBalance : 0,
+            // Tells the partner's wallet page that earnings clear the dues.
+            duesFromEarnings: req.user.role === 'provider' && await require('../services/DuesSettlementService').isAllowed(),
             transactions: transactions,
             // How many there are in total, so a statement showing one page can
             // page through the rest instead of stopping at what it was handed.

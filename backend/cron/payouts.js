@@ -31,14 +31,18 @@ const runWeeklyPayouts = async () => {
     const KitDue = require('../models/KitDue');
 
     const wallets = await Wallet.find({ providerId: { $ne: null }, availableBalance: { $gte: MIN_WEEKLY_PAYOUT } })
-        .select('providerId availableBalance balance').lean();
+        .select('providerId').lean();
     let created = 0;
-    for (const { providerId, availableBalance: amount, balance } of wallets) {
+    for (const { providerId } of wallets) {
         const session = await mongoose.startSession();
         try {
             // Same conditions as a manual withdrawal.
             const provider = await Provider.findById(providerId).select('kycVerified bankDetails').lean();
             if (!provider?.kycVerified || !provider.bankDetails?.accountNumber) continue;
+            // Dues first; the payout is what is left, if that is still enough.
+            await require('../services/DuesSettlementService').settleDues(providerId);
+            const { availableBalance: amount, balance } = await Wallet.findOne({ providerId }).select('availableBalance balance').lean();
+            if (amount < MIN_WEEKLY_PAYOUT) continue;
             if (balance < 0 && await KitDue.exists({ sewakId: providerId, status: 'active' })) continue;
             if (await Withdrawal.exists({ providerId, status: 'pending' })) continue;
 
@@ -94,6 +98,10 @@ cron.schedule('20 * * * *', async () => {
         console.error('Error in refund sweep:', err);
     }
 });
+
+// 1c. Dues taken from earnings: anything missed when the money moved (daily, 1:30 AM)
+cron.schedule('30 1 * * *', () => require('../services/DuesSettlementService').sweepDues()
+    .catch(err => console.error('Error in dues sweep:', err)));
 
 // 2. Monthly Attendance Bonus Tracker (1st of every month at 1:00 AM)
 cron.schedule('0 1 1 * *', async () => {

@@ -72,7 +72,7 @@ const getCommissionData = async (req, res) => {
                     pipeline: [
                         {
                             $match: {
-                                title: 'Debt Settlement',
+                                title: { $in: ['Debt Settlement', require('../services/DuesSettlementService').TITLE] },
                                 status: 'completed',
                                 $expr: { $eq: ['$providerId', '$$pid'] }
                             }

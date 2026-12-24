@@ -94,6 +94,7 @@ const formatDateTime = (value) => {
 const txnTag = (txn) => {
   const t = txn.title || "";
   const d = txn.description || "";
+  if (txn.kind === "dues_settlement") return { label: "From earnings", tone: "bg-blue-50 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300" };
   if (t.includes("Cash Collected")) return { label: "Cash", tone: "bg-amber-50 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300" };
   if (t.includes("Commission Deducted")) return { label: "Commission", tone: "bg-rose-50 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300" };
   if (t.includes("Service Earnings")) return { label: "Online", tone: "bg-blue-50 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300" };
@@ -107,6 +108,7 @@ const ProviderWallet = () => {
   const { toast } = useToast();
   const [balance, setBalance] = useState(0);
   const [availableBalance, setAvailableBalance] = useState(0);
+  const [duesFromEarnings, setDuesFromEarnings] = useState(false);
   const [transactions, setTransactions] = useState([]);
   const [withdrawals, setWithdrawals] = useState([]);
   const [provider, setProvider] = useState(null);
@@ -197,6 +199,7 @@ const ProviderWallet = () => {
       });
       setBalance(data.balance);
       setAvailableBalance(data.availableBalance || 0);
+      setDuesFromEarnings(data.duesFromEarnings === true);
       setTransactions(data.transactions);
       setTransactionsTotal(data.transactionsTotal ?? data.transactions.length);
     } catch (err) {
@@ -743,7 +746,9 @@ const ProviderWallet = () => {
               </div>
               <p className={`mt-0.5 text-[11px] ${balance < 0 ? "text-rose-700/90 dark:text-rose-300/90" : "text-muted-foreground"}`}>
                 {balance < 0
-                  ? "Commission owed to RozSewa. Pay it to keep receiving bookings."
+                  ? duesFromEarnings
+                    ? "Owed to RozSewa. Your next earnings pay this by themselves, or pay it now."
+                    : "Commission owed to RozSewa. Pay it to keep receiving bookings."
                   : "Prepaid balance used for commission and lead unlocks. No dues pending."}
               </p>
               <div className="mt-auto pt-3">
@@ -767,6 +772,13 @@ const ProviderWallet = () => {
               </div>
             </section>
           </div>
+
+          {duesFromEarnings && (
+            <p className="flex items-start gap-2 rounded-xl border border-border bg-card px-3.5 py-2.5 text-xs text-muted-foreground" data-dues-note>
+              <ArrowUpRight className="mt-0.5 h-3.5 w-3.5 shrink-0 text-blue-600 dark:text-blue-400" />
+              Commission, penalties and kit instalments you owe are taken from your earnings by themselves. What you see in "Available to withdraw" is yours to take out.
+            </p>
+          )}
 
           {/* Payout account */}
           <section className="space-y-3">

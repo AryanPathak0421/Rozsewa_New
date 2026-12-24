@@ -34,6 +34,9 @@ const transactionSchema = new mongoose.Schema({
     description: {
         type: String
     },
+    // 'dues_settlement': the partner's own money moved from earnings to dues.
+    // It is neither earned nor spent, so the totals leave it out.
+    kind: { type: String },
     // Online payments (wallet recharge): the gateway's ids, how it was paid,
     // and the balance it left, for the statement.
     paymentId: { type: String },

@@ -10,7 +10,8 @@ const round = (n) => Math.round(n * 100) / 100;
  *
  * The money goes back where it was taken from: paid online, the payout was
  * short, so it is added to withdrawable earnings; on a cash job it was added
- * to the dues, so the dues come down. With the online bill still unpaid
+ * to the dues, so the dues come down (or, if those dues were since paid from
+ * earnings, back to earnings). With the online bill still unpaid
  * nothing has moved, and HeldPayoutService will pay the corrected amount.
  *
  * If the partner has a free service left this uses it, as the job would have;
@@ -52,15 +53,26 @@ const waiveCommission = async (bookingId, { by, reason } = {}) => {
             if (free) await Provider.updateOne({ _id: provider._id }, { $inc: { 'freeTrial.usedServices': 1 } }, { session });
 
             if (!booking.onlinePayoutHeld) {
-                const field = booking.paymentMode === 'now' ? 'availableBalance' : 'balance';
+                let toEarnings = amount;
+                if (booking.paymentMode !== 'now') {
+                    // Dues still open come down first. Of the rest, what was
+                    // taken from earnings for dues since this job goes back there.
+                    const before = await Wallet.findOne({ providerId: provider._id }).session(session).lean();
+                    const beyondDues = Math.max(0, round(amount - Math.max(0, -(before?.balance || 0))));
+                    const taken = await require('./DuesSettlementService').takenSince(provider._id, booking.completedAt || booking.updatedAt, session);
+                    toEarnings = Math.min(beyondDues, taken);
+                }
+                const parts = { availableBalance: toEarnings, balance: round(amount - toEarnings) };
                 const wallet = await Wallet.findOneAndUpdate({ providerId: provider._id },
-                    { $inc: { [field]: amount }, $set: { updatedAt: new Date() } }, { new: true, upsert: true, session });
+                    { $inc: parts, $set: { updatedAt: new Date() } }, { new: true, upsert: true, session });
                 const ref = `#${String(booking._id).slice(-6)}`;
-                await FinancialLedger.create([{
-                    transactionId: `COMBACK-${booking._id}`, booking: booking._id, provider: provider._id, ledgerType: 'ADJUSTMENT',
-                    amount, previousBalance: round(wallet[field] - amount), newBalance: wallet[field],
-                    description: `Commission returned for booking ${ref}`, metadata: { paymentMode: booking.paymentMode, reason, by }
-                }], { session });
+                const rows = Object.entries(parts).filter(([, part]) => part > 0);
+                await FinancialLedger.create(rows.map(([field, part], i) => ({
+                    transactionId: `COMBACK-${booking._id}${i ? '-2' : ''}`, booking: booking._id, provider: provider._id, ledgerType: 'ADJUSTMENT',
+                    amount: part, previousBalance: round(wallet[field] - part), newBalance: wallet[field],
+                    description: `Commission returned for booking ${ref}`,
+                    metadata: { paymentMode: booking.paymentMode, reason, by, duesReturned: field === 'availableBalance' && booking.paymentMode !== 'now' }
+                })), { session, ordered: true });
                 await Transaction.create([{
                     providerId: provider._id, title: `Commission Returned: ${booking.serviceName}`, amount, type: 'credit',
                     status: 'completed', bookingId: booking._id, description: `Booking ID ${ref}`
@@ -70,6 +82,7 @@ const waiveCommission = async (bookingId, { by, reason } = {}) => {
             }
             result = { ...result, amount, free, held: !!booking.onlinePayoutHeld, booking, providerId: provider._id };
         });
+        if (result && !result.held) await require('./DuesSettlementService').settleDues(result.providerId);
         return result;
     } finally {
         await session.endSession();

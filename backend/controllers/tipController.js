@@ -120,6 +120,7 @@ const creditTip = async ({ booking, amount, customerId, orderId, paymentId, trig
             bookingId: booking._id,
             description: `100% customer tip for ${booking.serviceName} — no commission deducted.`
         });
+        await require('../services/DuesSettlementService').settleDues(provider._id);
 
         const tip = await Tip.create({
             bookingId: booking._id,
