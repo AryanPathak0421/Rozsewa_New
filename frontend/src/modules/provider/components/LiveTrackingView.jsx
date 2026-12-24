@@ -1,3 +1,4 @@
+import { openMap } from "@/lib/openMap";
 import React, { useState, useEffect, useCallback } from 'react';
 import { GoogleMap, useJsApiLoader, Marker, DirectionsRenderer } from '@react-google-maps/api';
 import { Loader2, Navigation, MapPin, X, ExternalLink } from 'lucide-react';
@@ -160,14 +161,14 @@ const LiveTrackingView = ({ destination, onClose }) => {
                         <button
                             onClick={() => {
                                 if (destination && destination.length >= 2 && destination[0] !== undefined && destination[1] !== undefined) {
-                                    window.open(`https://www.google.com/maps/dir/?api=1&destination=${destination[1]},${destination[0]}`, "_blank");
+                                    openMap({ lat: destination[1], lng: destination[0] }, { directions: true });
                                 } else {
                                     alert("Destination coordinates are not available for this booking.");
                                 }
                             }}
                             className="flex-1 bg-white text-slate-900 border border-slate-200 py-3 rounded-2xl text-xs font-semibold shadow-lg flex items-center justify-center gap-2"
                         >
-                            <ExternalLink className="h-4 w-4" /> Open External Maps
+                            <ExternalLink className="h-4 w-4" /> Open in Google Maps
                         </button>
                     </div>
                 </div>

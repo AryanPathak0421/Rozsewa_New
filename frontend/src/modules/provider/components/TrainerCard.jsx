@@ -1,3 +1,4 @@
+import { mapLink } from "@/lib/openMap";
 import { CalendarDays, MapPin, Phone, UserRound } from "lucide-react";
 
 const dateText = (iso) => {
@@ -52,7 +53,7 @@ const TrainerCard = ({ trainer }) => {
           </a>
         )}
         {map && (
-          <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(map)}`} target="_blank" rel="noreferrer"
+          <a {...mapLink(map)}
             className="flex h-11 flex-1 items-center justify-center gap-2 rounded-xl border border-slate-200 text-[14.5px] font-semibold text-slate-900 transition-colors hover:bg-slate-50 dark:border-white/15 dark:text-white dark:hover:bg-white/5">
             <MapPin className="h-4 w-4" aria-hidden="true" /> Directions
           </a>

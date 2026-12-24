@@ -1,3 +1,4 @@
+import { mapLink } from "@/lib/openMap";
 import { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import {
@@ -166,10 +167,7 @@ const BazaarAdDetails = () => {
             )}
             {(contactDetails.exactAddress || contactDetails.areaName) && (
               <a
-                href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-                  [contactDetails.houseNumber, contactDetails.exactAddress, contactDetails.areaName, contactDetails.city].filter(Boolean).join(', ')
-                )}`}
-                target="_blank" rel="noopener noreferrer"
+                {...mapLink([contactDetails.houseNumber, contactDetails.exactAddress, contactDetails.areaName, contactDetails.city].filter(Boolean).join(', '))}
                 className="flex items-center gap-3 bg-white rounded-xl px-4 py-3 border border-emerald-100 active:scale-[0.98] transition-transform"
               >
                 <div className="w-9 h-9 rounded-full bg-blue-100 flex items-center justify-center shrink-0">

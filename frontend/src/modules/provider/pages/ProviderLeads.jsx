@@ -1,3 +1,4 @@
+import { openMap } from "@/lib/openMap";
 import LeadReadinessBanner from "@/modules/provider/components/LeadReadinessBanner";
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useSearchParams, Link } from "react-router-dom";
@@ -146,14 +147,6 @@ const LeadCard = ({ lead, onUnlock, onDispute, onBook, onRefresh }) => {
   const closedAs = CLOSED_AS[["disputed", "refunded"].includes(lead.status) && !lead.myDispute ? "closed" : lead.status];
   const working = isUnlocked && !lead.myDispute && !isShut(lead);
 
-  const openMap = () => {
-    // Use platform-appropriate map link to avoid WebView "Not Available" errors
-    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
-    window.open(isIOS
-      ? `maps://maps.apple.com/?q=${lat},${lng}&label=${encodeURIComponent(title)}`
-      : `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`, "_blank");
-  };
-
   return (
     <article className="overflow-hidden rounded-2xl border border-slate-200 bg-white p-4 text-left dark:border-white/10 dark:bg-white/[0.04]" data-lead={lead._id}>
       <div className="flex items-center justify-between gap-3">
@@ -210,7 +203,7 @@ const LeadCard = ({ lead, onUnlock, onDispute, onBook, onRefresh }) => {
             {fullAddress && <p className="mt-0.5 text-[13.5px] leading-relaxed text-slate-600 dark:text-slate-300">{fullAddress}</p>}
             <div className="mt-3 flex gap-2">
               {lead.customer?.mobile && <a href={`tel:${lead.customer.mobile}`} className={`${working && !lead.myBooking ? PRIMARY : OUTLINE} flex-1`}><Phone className="h-4 w-4" /> Call</a>}
-              {(lat || lng) ? <button type="button" onClick={openMap} className={`${OUTLINE} flex-1`}><MapPin className="h-4 w-4" /> Map</button> : null}
+              {(lat || lng) ? <button type="button" onClick={() => openMap({ lat, lng }, { label: title })} className={`${OUTLINE} flex-1`}><MapPin className="h-4 w-4" /> Map</button> : null}
             </div>
           </div>
 

@@ -8,6 +8,7 @@ import { useToast } from "@/components/ui/use-toast";
 import { useScrollLock } from "@/lib/scrollLock";
 import API from "@/lib/api";
 import { jobMoney } from "@/lib/jobMoney";
+import { openMap } from "@/lib/openMap";
 import { actionToast, requestWhen } from "@/lib/bookingText";
 import ChatModal from "@/components/ChatModal";
 import { useSocket } from "@/context/SocketContext";
@@ -890,7 +891,7 @@ const RecentBookingsList = ({ hideCompletedAndCancelled = false, surface = 'book
                     <button type="button" aria-label="Open directions"
                       onClick={() => {
                         const [lng, lat] = req.location.coordinates;
-                        window.open(`https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`, "_blank");
+                        openMap({ lat, lng }, { directions: true, label: req.address });
                       }}
                       className="flex h-10 shrink-0 items-center gap-1.5 rounded-xl bg-blue-50 px-3 text-[13px] font-semibold text-blue-700 hover:bg-blue-100 dark:bg-blue-500/15 dark:text-blue-200 dark:hover:bg-blue-500/25">
                       <Navigation className="h-4 w-4" /> Map
@@ -1166,19 +1167,21 @@ const RecentBookingsList = ({ hideCompletedAndCancelled = false, surface = 'book
                     >
                       Enter OTP and start work
                     </button>
-                    <button
-                      onClick={() => {
-                        if (req.location?.coordinates && req.location.coordinates.length >= 2 && req.location.coordinates[0] !== 0) {
-                          setActiveTracking(req.location.coordinates);
-                        } else {
-                          toast({ title: "Location missing. Opening Google Maps with address.", variant: "warning" });
-                          window.open(`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(req.address)}`, "_blank");
-                        }
-                      }}
-                      className={OUTLINE}
-                    >
-                      <MapIcon className="h-4 w-4" /> Live map
-                    </button>
+                    {/* For a shop booking the customer does the travelling. */}
+                    {req.serviceLocation !== 'shop' && (
+                      <button
+                        onClick={() => {
+                          if (req.location?.coordinates && req.location.coordinates.length >= 2 && req.location.coordinates[0] !== 0) {
+                            setActiveTracking(req.location.coordinates);
+                          } else {
+                            openMap(req.address, { directions: true });
+                          }
+                        }}
+                        className={OUTLINE}
+                      >
+                        <MapIcon className="h-4 w-4" /> Live map
+                      </button>
+                    )}
                     <button
                       onClick={() => handleCancelBookingByProvider(req._id)}
                       className={DANGER}

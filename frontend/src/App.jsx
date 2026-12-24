@@ -55,6 +55,7 @@ import Terms from "./modules/user/pages/Terms";
 import Privacy from "./modules/user/pages/Privacy";
 import ProtectedRoute from "./components/ProtectedRoute";
 import GlobalAlarm from "./components/GlobalAlarm";
+import MapSheet from "./components/MapSheet";
 import LocationGate from "./components/LocationGate";
 import AppTranslator from "./components/AppTranslator";
 import InstaPresence from "./components/InstaPresence";
@@ -208,6 +209,7 @@ const App = () => (
                       notifications sat over the bottom nav and booking buttons. */}
                   <Sonner position="top-right" expand={true} richColors />
                   <GlobalAlarm />
+                  <MapSheet />
                   <AppTranslator />
                   <InstaPresence />
                   <ReferralAutoApply />

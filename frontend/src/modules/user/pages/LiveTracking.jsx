@@ -1,3 +1,4 @@
+import { mapLink } from "@/lib/openMap";
 import LoadError from "@/components/LoadError";
 import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
@@ -992,9 +993,7 @@ const LiveTracking = () => {
                     {bookingDetails?.serviceLocation === "shop" &&
                       providerInfo.address && (
                         <a
-                          href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(providerInfo.address + (providerInfo.city ? `, ${providerInfo.city}` : ""))}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
+                          {...mapLink(providerInfo.address + (providerInfo.city ? `, ${providerInfo.city}` : ""), { directions: true })}
                           className="mt-2 block bg-blue-50 dark:bg-blue-900/20 hover:bg-blue-100 dark:hover:bg-blue-900/40 transition-colors text-blue-700 dark:text-blue-300 p-2 rounded-lg border border-blue-100 dark:border-blue-800"
                         >
                           <span className="text-[11px] font-bold flex items-center gap-1">
