@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import api from '@/lib/api';
 import { toast } from 'sonner';
+import PhotoButton from '@/components/PhotoButton';
 
 const TABS = [
   { id: 'pending', label: 'Pending Review', icon: Clock },
@@ -52,8 +53,8 @@ const ReviewModal = ({ ad, onClose, onSubmit, loading }) => {
         <div className="p-5 space-y-4">
           {/* Images preview */}
           <div className="flex gap-2 overflow-x-auto pb-1">
-            {ad.images?.slice(0, 5).map((img, i) => (
-              <img key={i} src={img} alt="" className="h-20 w-20 rounded-xl object-cover shrink-0 border border-slate-100" />
+            {ad.images?.map((img, i) => (
+              <PhotoButton key={i} photos={ad.images} index={i} className="h-20 w-20 rounded-xl border border-slate-100" />
             ))}
           </div>
 
@@ -216,11 +217,7 @@ const PendingTab = () => {
         <div key={ad._id} className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
           {/* Card Header */}
           <div className="p-4 flex gap-4">
-            <img
-              src={ad.images?.[0]}
-              alt=""
-              className="w-20 h-20 rounded-xl object-cover shrink-0 border border-slate-100"
-            />
+            <PhotoButton photos={ad.images} className="w-20 h-20 rounded-xl border border-slate-100" />
             <div className="flex-1 min-w-0">
               <p className="font-black text-slate-800 line-clamp-1">{ad.title}</p>
               <p className="text-xs text-slate-500 mt-0.5">{ad.category} · {ad.condition}</p>
@@ -247,7 +244,7 @@ const PendingTab = () => {
           {ad.images?.length > 1 && (
             <div className="px-4 pb-2 flex gap-1.5 overflow-x-auto">
               {ad.images.slice(1).map((img, i) => (
-                <img key={i} src={img} alt="" className="h-12 w-12 rounded-lg object-cover shrink-0 border border-slate-100" />
+                <PhotoButton key={i} photos={ad.images} index={i + 1} className="h-12 w-12 rounded-lg border border-slate-100" />
               ))}
             </div>
           )}
@@ -390,7 +387,7 @@ const AllAdsTab = () => {
                 <tr key={ad._id} className="hover:bg-slate-50 transition-colors">
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-3">
-                      <img src={ad.images?.[0]} alt="" className="w-10 h-10 rounded-lg object-cover border border-slate-100 shrink-0" />
+                      <PhotoButton photos={ad.images} className="w-10 h-10 rounded-lg border border-slate-100" />
                       <div className="min-w-0">
                         <p className="font-bold text-slate-800 truncate max-w-[160px]">{ad.title}</p>
                         <p className="text-[10px] text-slate-400">{ad.category}{ad.subCategory ? ` • ${ad.subCategory}` : ''}</p>
