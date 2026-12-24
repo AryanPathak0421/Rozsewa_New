@@ -4,7 +4,7 @@ import ProviderTopNav from "@/modules/provider/components/ProviderTopNav";
 import ProviderBottomNav from "@/modules/provider/components/ProviderBottomNav";
 import WelfareFundCard from "@/modules/provider/components/WelfareFundCard";
 import { motion, AnimatePresence } from "framer-motion";
-import { User, Store, MapPin, Phone, ShieldCheck, Camera, LogOut, Sparkles, Loader2, Navigation, Trash2, Bell, Share, SquarePlus, Coins, FileText, Star, Headphones, ChevronRight, Languages, Moon } from "lucide-react";
+import { User, Store, MapPin, Phone, ShieldCheck, Camera, LogOut, Sparkles, Loader2, Navigation, Trash2, Bell, Share, SquarePlus, Coins, FileText, Star, Headphones, ChevronRight, Languages, Moon, Wallet, Zap } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { useTheme } from "@/context/ThemeContext";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
@@ -35,6 +35,18 @@ const ProviderProfile = () => {
       .catch(() => {});
     return () => { cancelled = true; };
   }, [user?.vendorType]);
+  const [walletBalance, setWalletBalance] = useState(null);
+  useEffect(() => {
+    let cancelled = false;
+    const load = () => API.get("/wallet")
+      .then(({ data }) => { if (!cancelled) setWalletBalance(data?.availableBalance ?? data?.balance ?? null); })
+      .catch(() => {});
+    load();
+    window.addEventListener("WALLET_UPDATED", load);
+    return () => { cancelled = true; window.removeEventListener("WALLET_UPDATED", load); };
+  }, []);
+  // Insta Work opens once the partner is approved, as in the header.
+  const isApproved = user?.role === "sewak" || user?.providerCategory === "sewak" ? user?.kycVerified : user?.status === "verified";
   const { toast } = useToast();
   const confirm = useConfirm();
   const draft = JSON.parse(sessionStorage.getItem("provider-profile-draft") || "{}");
@@ -286,10 +298,16 @@ const ProviderProfile = () => {
           </div>
         </div>
 
-        {/* Links, language and theme. The header only has room for these on
-            the dashboard. */}
+        {/* Links, language and theme: on a phone the header has no room for
+            most of these. */}
         <div className="!mt-5">
           {[
+            {
+              icon: Wallet, label: "Wallet", path: "/provider/wallet",
+              value: walletBalance === null ? null : `${walletBalance < 0 ? "Dues " : ""}₹${Math.abs(walletBalance).toLocaleString("en-IN")}`,
+              valueClass: walletBalance < 0 ? "text-rose-600 dark:text-rose-400" : "text-slate-900 dark:text-white",
+            },
+            ...(isApproved ? [{ icon: Zap, label: "Insta Work", path: "/provider/insta-work" }] : []),
             { icon: Coins, label: "RozSewa Coins", path: "/provider/coins" },
             { icon: FileText, label: "Documents", path: "/provider/documents" },
             { icon: Star, label: "Reviews", path: "/provider/reviews" },
@@ -298,6 +316,7 @@ const ProviderProfile = () => {
             <button key={item.path} type="button" onClick={() => navigate(item.path)} className="flex w-full items-center gap-4 py-3.5 text-left">
               <item.icon className="h-5 w-5 shrink-0 text-slate-700 dark:text-slate-300" strokeWidth={1.75} />
               <span className="flex-1 text-[15px] text-slate-900 dark:text-white">{item.label}</span>
+              {item.value && <span className={`shrink-0 text-[14px] font-semibold ${item.valueClass}`}>{item.value}</span>}
               <ChevronRight className="h-5 w-5 shrink-0 text-slate-400" />
             </button>
           ))}
