@@ -1,3 +1,4 @@
+import { locate } from "@/lib/liveLocation";
 import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Mail, ArrowRight, Sparkles, Eye, EyeOff, MapPin } from "lucide-react";
@@ -640,20 +641,19 @@ const CustomerLogin = () => {
                   <button
                     type="button"
                     onClick={async () => {
-                      if ("geolocation" in navigator) {
-                        navigator.geolocation.getCurrentPosition(async (pos) => {
+                      locate(async (pos, stopped) => {
                           const { latitude, longitude } = pos.coords;
                           setCoords([longitude, latitude]);
                           const res = await fetch(
                             `https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}`,
                           );
                           const data = await res.json();
+                          if (stopped()) return;
                           const addr = data.address || {};
                           setProfileAddress(data.display_name || "");
                           setProfileCity(addr.city || addr.town || addr.village || "");
                           setProfileState(addr.state || "");
                         });
-                      }
                     }}
                     className={`flex items-center gap-1 text-[10px] font-semibold px-3 py-1 rounded-full uppercase tracking-tighter transition-colors ${coords[0] !== 0 ? "bg-emerald-500 text-white" : "text-primary bg-primary/5 hover:bg-primary/10"}`}
                   >
@@ -857,24 +857,21 @@ const CustomerLogin = () => {
                       <button
                         type="button"
                         onClick={async () => {
-                          if ("geolocation" in navigator) {
-                            navigator.geolocation.getCurrentPosition(
-                              async (pos) => {
+                          locate(async (pos, stopped) => {
                                 const { latitude, longitude } = pos.coords;
                                 setCoords([longitude, latitude]);
                                 const res = await fetch(
                                   `https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}`,
                                 );
                                 const data = await res.json();
+                                if (stopped()) return;
                                 const addr = data.address || {};
                                 setAddress(data.display_name || "");
                                 setCity(
                                   addr.city || addr.town || addr.village || "",
                                 );
                                 setState(addr.state || "");
-                              },
-                            );
-                          }
+                        });
                         }}
                         className={`text-[10px] font-semibold px-3 py-1 rounded-full uppercase tracking-tighter transition-colors ${coords[0] !== 0 ? "bg-emerald-500 text-white" : "text-primary bg-primary/5 hover:bg-primary/10"}`}
                       >

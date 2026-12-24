@@ -1,3 +1,4 @@
+import { locate } from "@/lib/liveLocation";
 import { useScrollLock } from "@/lib/scrollLock";
 import { useState, useEffect, useRef } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -421,7 +422,7 @@ const ProviderProfile = () => {
                     return;
                   }
                   setLocationLoading(true);
-                  navigator.geolocation.getCurrentPosition(
+                  locate(
                     async (pos) => {
                       const { latitude, longitude } = pos.coords;
                       setProfileData(prev => ({ ...prev, location: { type: 'Point', coordinates: [longitude, latitude] } }));
@@ -430,6 +431,7 @@ const ProviderProfile = () => {
                     },
                     (err) => {
                       setLocationLoading(false);
+                      if (err.cancelled) return;
                       const msg = err.code === 1
                         ? "Location permission denied. Please allow location access in your browser settings."
                         : err.code === 2

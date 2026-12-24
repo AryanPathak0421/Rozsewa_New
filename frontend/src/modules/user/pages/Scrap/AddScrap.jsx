@@ -1,11 +1,11 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, Loader2, MapPin, IndianRupee, Info } from 'lucide-react';
 import { useToast } from '@/components/ui/use-toast';
 import { z } from "zod";
 import api from '@/lib/api';
 import { useAuth } from '@/context/AuthContext';
-import ScreenLoader from '@/components/ScreenLoader';
+import { locate } from '@/lib/liveLocation';
 import PickerField from '@/modules/user/components/PickerField';
 import AdPhotos, { photosProblem, readAdPhotos, forgetAdPhotos } from '@/modules/user/components/AdPhotos';
 
@@ -18,15 +18,6 @@ const loadRazorpay = () =>
     script.onerror = () => resolve(false);
     document.body.appendChild(script);
   });
-
-// The answer, or a failure once it has taken too long.
-const within = (ms, promise) => {
-  let timer;
-  return Promise.race([
-    promise,
-    new Promise((_, reject) => { timer = setTimeout(() => reject(new Error('took too long')), ms); })
-  ]).finally(() => clearTimeout(timer));
-};
 
 const conditions = ['New', 'Like New', 'Good', 'Fair', 'Poor', 'Not Applicable'];
 
@@ -83,8 +74,6 @@ const AddScrap = () => {
   const [selectedCategoryFields, setSelectedCategoryFields] = useState([]);
   const [photos, setPhotos] = useState(() => readAdPhotos(user?._id));
   const [isUploading, setIsUploading] = useState(false);
-  const [isLocating, setIsLocating] = useState(false);
-  const locationRun = useRef(0);
 
   const visibleFields = selectedCategoryFields.filter(
     f => !f.subCategory || f.subCategory === (formData.subCategory || '')
@@ -133,63 +122,26 @@ const AddScrap = () => {
     }, 300);
   };
 
-  const fetchLiveLocation = async () => {
-    if (!("geolocation" in navigator)) {
-      toast({ title: 'Geolocation is not supported by your browser', variant: 'destructive' });
-      return;
-    }
+  const fetchLiveLocation = () => locate(async (pos, stopped) => {
+    const { latitude: lat, longitude: lng } = pos.coords;
+    setFormData(prev => ({ ...prev, location: { ...prev.location, coordinates: [lng, lat] } }));
 
-    document.activeElement?.blur?.(); // the keyboard would cover the loader
-    const mine = ++locationRun.current;
-    const cancelled = () => mine !== locationRun.current;
-    setIsLocating(true);
-    try {
-      // Some phones never answer (GPS off, permission box left open), so each
-      // wait has an end of its own.
-      const pos = await within(20000, new Promise((resolve, reject) => {
-        navigator.geolocation.getCurrentPosition(resolve, reject, { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
-      }));
-      if (cancelled()) return;
-      const { latitude: lat, longitude: lng } = pos.coords;
-      setFormData(prev => ({ ...prev, location: { ...prev.location, coordinates: [lng, lat] } }));
-
-      let data = null;
-      try {
-        data = await within(10000, fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}`).then(res => res.json()));
-      } catch (err) {
-        console.error("Reverse geocoding failed", err);
+    const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}`);
+    const data = await res.json();
+    if (stopped()) return;
+    if (!data?.address) throw new Error('no address');
+    setFormData(prev => ({
+      ...prev,
+      location: {
+        ...prev.location,
+        areaName: data.address.suburb || data.address.neighbourhood || data.address.residential || prev.location.areaName,
+        city: data.address.city || data.address.town || data.address.county || prev.location.city,
+        state: data.address.state || prev.location.state,
+        exactAddress: data.display_name || prev.location.exactAddress
       }
-      if (cancelled()) return;
-      if (!data?.address) {
-        toast({ title: 'Location found, but not its address', description: 'Please type the address yourself.' });
-        return;
-      }
-      setFormData(prev => ({
-        ...prev,
-        location: {
-          ...prev.location,
-          areaName: data.address.suburb || data.address.neighbourhood || data.address.residential || prev.location.areaName,
-          city: data.address.city || data.address.town || data.address.county || prev.location.city,
-          state: data.address.state || prev.location.state,
-          exactAddress: data.display_name || prev.location.exactAddress
-        }
-      }));
-      toast({ title: 'Location fetched successfully!' });
-    } catch (err) {
-      if (cancelled()) return;
-      toast({
-        title: 'Could not get your location',
-        description: err?.code === 1
-          ? 'Allow the location permission for RozSewa, then try again.'
-          : 'Turn on location (GPS) on your phone and try again, or type the address.',
-        variant: 'destructive'
-      });
-    } finally {
-      if (!cancelled()) setIsLocating(false);
-    }
-  };
-
-  const cancelLocation = () => { locationRun.current += 1; setIsLocating(false); };
+    }));
+    toast({ title: 'Location fetched successfully!' });
+  });
 
   const handleCreate = async (e) => {
     e.preventDefault();
@@ -286,7 +238,6 @@ const AddScrap = () => {
 
   return (
     <div className="min-h-screen pb-20 relative bg-slate-50 dark:bg-slate-950">
-      <ScreenLoader show={isLocating} title="Getting your location" text="This can take a few seconds." onCancel={cancelLocation} />
       <div className="relative z-10">
         <header className="sticky top-0 z-40 backdrop-blur-xl bg-white/70 dark:bg-slate-900/70 border-b border-black/[0.03] dark:border-white/[0.02] px-4 py-4 flex items-center gap-3">
           <button onClick={() => navigate('/scrap')} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-slate-900 dark:text-white hover:bg-slate-100 dark:hover:bg-slate-800">

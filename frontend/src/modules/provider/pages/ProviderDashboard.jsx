@@ -1,3 +1,4 @@
+import { locate, tellLocationProblem } from "@/lib/liveLocation";
 import { useState, useEffect, useRef, useCallback } from "react";
 import ProviderTopNav from "@/modules/provider/components/ProviderTopNav";
 import DocumentStatusCard from "@/modules/provider/components/DocumentStatusCard";
@@ -234,7 +235,7 @@ const ProviderDashboard = () => {
   const syncLocation = async () => {
     if ("geolocation" in navigator) {
       setIsSyncingLocation(true);
-      navigator.geolocation.getCurrentPosition(
+      locate(
         async (position) => {
           try {
             const newLocation = {
@@ -252,7 +253,7 @@ const ProviderDashboard = () => {
         },
         (error) => {
           setIsSyncingLocation(false);
-          toast({ title: "GPS Error", description: error.message, variant: "destructive" });
+          tellLocationProblem(error);
         },
         { timeout: 15000, enableHighAccuracy: true }
       );

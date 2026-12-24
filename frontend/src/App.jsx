@@ -1,3 +1,4 @@
+import ScreenLoader from "./components/ScreenLoader";
 import { Toaster } from "@/components/ui/toaster";
 import MobileOtpDialog from "@/components/MobileOtpDialog";
 import { Toaster as Sonner } from "@/components/ui/sonner";
@@ -210,6 +211,7 @@ const App = () => (
                   <Sonner position="top-right" expand={true} richColors />
                   <GlobalAlarm />
                   <MapSheet />
+                  <ScreenLoader />
                   <AppTranslator />
                   <InstaPresence />
                   <ReferralAutoApply />

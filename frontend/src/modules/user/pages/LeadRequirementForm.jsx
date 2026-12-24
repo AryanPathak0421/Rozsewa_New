@@ -1,3 +1,4 @@
+import { locate } from "@/lib/liveLocation";
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import {
@@ -339,7 +340,7 @@ const FieldRenderer = ({ field, value, onChange }) => {
             {value ? `${value.lat?.toFixed(5)}, ${value.lng?.toFixed(5)}` : 'No location captured'}
           </div>
           <button type="button" onClick={() => {
-            navigator.geolocation?.getCurrentPosition(p => onChange({ lat: p.coords.latitude, lng: p.coords.longitude }));
+            locate(p => onChange({ lat: p.coords.latitude, lng: p.coords.longitude }));
           }} className="px-4 py-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-2xl text-xs font-bold flex items-center gap-1.5 transition-all shadow-md shadow-emerald-500/20 active:scale-95">
             <MapPin className="h-3.5 w-3.5" /> Capture GPS
           </button>
@@ -1164,15 +1165,15 @@ const LeadRequirementForm = () => {
       return;
     }
     setGettingGPS(true);
-    navigator.geolocation.getCurrentPosition(
+    locate(
       pos => {
         setCoordinates([pos.coords.longitude, pos.coords.latitude]);
         setGettingGPS(false);
         toast({ title: 'GPS Location Locked', description: 'Address updated based on your coordinates.' });
       },
-      () => {
-        toast({ title: 'GPS Location unavailable', description: 'No problem, we will use the address you type.' });
+      (err) => {
         setGettingGPS(false);
+        if (!err.cancelled) toast({ title: 'GPS Location unavailable', description: 'No problem, we will use the address you type.' });
       }
     );
   };

@@ -1,10 +1,23 @@
 import axios from "axios";
 import { proveMobile } from "@/lib/mobileOtp";
+import { startWait, waitForRequest } from "@/lib/screenWait";
 
 const API = axios.create({
     baseURL: import.meta.env.VITE_API_URL || "http://localhost:5000/api",
     headers: {},
 });
+
+// Payments and bookings hold the screen while they are sent. Ended before the
+// other answers are handled: one of those may ask for an OTP.
+API.interceptors.request.use((config) => {
+    const wait = waitForRequest(config);
+    config.endWait = wait ? startWait(wait) : null;
+    return config;
+});
+API.interceptors.response.use(
+    (response) => { response.config?.endWait?.(); return response; },
+    (error) => { error?.config?.endWait?.(); return Promise.reject(error); }
+);
 
 // Add a request interceptor to attach JWT token
 API.interceptors.request.use(

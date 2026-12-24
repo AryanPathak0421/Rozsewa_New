@@ -1,3 +1,4 @@
+import { locate } from "@/lib/liveLocation";
 import { useEffect, useRef, useState } from "react";
 import { GoogleMap, MarkerF, Autocomplete, useJsApiLoader } from "@react-google-maps/api";
 import { Crosshair, Home, Briefcase, MapPin, Loader2, Check } from "lucide-react";
@@ -79,9 +80,9 @@ const InstaLocationPicker = ({ value, onChange, user }) => {
   const reverseGeocode = (lat, lng, extra = {}) => {
     if (!isLoaded || !window.google?.maps?.Geocoder) {
       set({ lat, lng, ...extra });
-      return;
+      return undefined;
     }
-    new window.google.maps.Geocoder().geocode({ location: { lat, lng } }, (results, status) => {
+    return new Promise((done) => new window.google.maps.Geocoder().geocode({ location: { lat, lng } }, (results, status) => {
       const parsed = status === "OK" && results?.[0] ? fromGeocoder(results[0]) : {};
       onChange({
         ...v,
@@ -91,7 +92,8 @@ const InstaLocationPicker = ({ value, onChange, user }) => {
         ...extra,
         details: { ...v.details, ...Object.fromEntries(Object.entries(parsed).filter(([, x]) => x)) },
       });
-    });
+      done();
+    }));
   };
 
   const useCurrent = () => {
@@ -101,13 +103,14 @@ const InstaLocationPicker = ({ value, onChange, user }) => {
       return;
     }
     setLocating(true);
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
+    locate(
+      async (pos) => {
         setLocating(false);
-        reverseGeocode(pos.coords.latitude, pos.coords.longitude, { source: "current" });
+        await reverseGeocode(pos.coords.latitude, pos.coords.longitude, { source: "current" });
       },
-      () => {
+      (err) => {
         setLocating(false);
+        if (err.cancelled) return;
         setError("Could not get your location. Allow location access, or search for your address.");
       },
       { enableHighAccuracy: true, timeout: 15000 }

@@ -1,3 +1,4 @@
+import { locate } from "@/lib/liveLocation";
 import { useRef, useState } from "react";
 import { Autocomplete, GoogleMap, MarkerF, useJsApiLoader } from "@react-google-maps/api";
 import { Crosshair, Loader2 } from "lucide-react";
@@ -43,13 +44,14 @@ const AddressLocator = ({ coords, onPlace }) => {
       return;
     }
     setLocating(true);
-    navigator.geolocation.getCurrentPosition(
+    locate(
       async (pos) => {
         await setPoint(pos.coords.latitude, pos.coords.longitude);
         setLocating(false);
       },
       (err) => {
         setLocating(false);
+        if (err?.cancelled) return;
         setError(err?.code === 1
           ? "Location is blocked. Allow it for this site, or search for your address."
           : "Could not get your location. Turn on GPS and try again, or search for your address.");

@@ -1,10 +1,12 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, fireEvent, cleanup, act } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
+import ScreenLoader from "@/components/ScreenLoader";
 import AddScrap from "@/modules/user/pages/Scrap/AddScrap";
 
-const toast = vi.fn();
+const toast = vi.hoisted(() => vi.fn());
 vi.mock("@/components/ui/use-toast", () => ({ useToast: () => ({ toast }) }));
+vi.mock("@/hooks/use-toast", () => ({ toast, useToast: () => ({ toast }) }));
 vi.mock("@/context/AuthContext", () => ({ useAuth: () => ({ user: { _id: "me" } }) }));
 vi.mock("@/lib/api", () => ({ default: { get: vi.fn(async () => ({ data: { success: true, data: [] } })) } }));
 
@@ -13,7 +15,7 @@ let found, failed;
 const loader = () => screen.queryByRole("alertdialog");
 const wait = (ms) => act(async () => { await vi.advanceTimersByTimeAsync(ms); });
 const start = async () => {
-  render(<MemoryRouter><AddScrap /></MemoryRouter>);
+  render(<MemoryRouter><AddScrap /><ScreenLoader /></MemoryRouter>);
   await wait(10);
   fireEvent.click(screen.getByRole("button", { name: /fetch live location/i }));
 };

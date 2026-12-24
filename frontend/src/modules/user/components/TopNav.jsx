@@ -1,3 +1,4 @@
+import { whileLocating } from "@/lib/liveLocation";
 import { useScrollLock } from "@/lib/scrollLock";
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -220,11 +221,9 @@ const libraries = ['places'];
     window.location.reload(); 
   };
 
-  const handleUseCurrentLocation = async () => {
-    toast({ title: "Accessing Location", description: "Fetching your current location..." });
-    try {
+  const handleUseCurrentLocation = () => whileLocating(async (stopped) => {
       const loc = await detectLocation();
-      if (loc) {
+      if (loc && !stopped()) {
         let detectedCity = "Unknown City";
         try {
           const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${loc.lat}&lon=${loc.lng}`);
@@ -233,13 +232,11 @@ const libraries = ['places'];
         } catch (e) {
           console.error("Reverse geocoding error:", e);
         }
+        if (stopped()) return;
         handleCitySelect(detectedCity, loc);
         toast({ title: "Location Updated", description: `Successfully detected ${detectedCity}.` });
       }
-    } catch (err) {
-      toast({ title: "Access Denied", description: "Please enable location services.", variant: "destructive" });
-    }
-  };
+  });
 
   const isActive = (path) => location.pathname === path;
 

@@ -1,3 +1,4 @@
+import { startWait } from "@/lib/screenWait";
 import { useState, useEffect } from "react";
 import { useScrollLock } from "@/lib/scrollLock";
 import { Link, useNavigate, Navigate, useLocation } from "react-router-dom";
@@ -71,6 +72,8 @@ const ProviderLogin = () => {
         });
 
         if (navigator.geolocation) {
+          // The button is free again by now, which looked as if nothing had happened.
+          const end = startWait({ title: "Signing you in", text: "Please wait a moment.", limit: 20000 });
           navigator.geolocation.getCurrentPosition(async (position) => {
             const { latitude, longitude } = position.coords;
             try {
@@ -80,8 +83,10 @@ const ProviderLogin = () => {
                 headers: { Authorization: `Bearer ${result.data.token}` }
               });
             } catch (err) { console.error("Location sync failed", err); }
+            end();
             navigate(from, { replace: true });
           }, () => {
+            end();
             navigate(from, { replace: true });
           // Without a timeout, a prompt left unanswered kept the partner on
           // the login screen. The home page retries location on its own.

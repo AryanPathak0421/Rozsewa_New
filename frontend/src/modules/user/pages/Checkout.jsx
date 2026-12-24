@@ -1,3 +1,4 @@
+import { locate, tellLocationProblem } from "@/lib/liveLocation";
 import { useState, useEffect, useCallback } from "react";
 import { useScrollLock } from "@/lib/scrollLock";
 import { motion, AnimatePresence } from "framer-motion";
@@ -928,7 +929,7 @@ const Checkout = () => {
   const handleDetectLocation = () => {
     if ("geolocation" in navigator) {
       setIsFetchingLocation(true);
-      navigator.geolocation.getCurrentPosition(
+      locate(
         (pos) => {
           if (window.google && window.google.maps) {
             const geocoder = new window.google.maps.Geocoder();
@@ -937,7 +938,7 @@ const Checkout = () => {
               lng: pos.coords.longitude,
             };
 
-            geocoder.geocode({ location: latlng }, (results, status) => {
+            return new Promise((done) => geocoder.geocode({ location: latlng }, (results, status) => {
               if (status === "OK" && results[0]) {
                 setNewAddress((prev) => ({
                   ...prev,
@@ -955,12 +956,13 @@ const Checkout = () => {
                 });
               }
               setIsFetchingLocation(false);
-            });
-          } else {
-            setIsFetchingLocation(false);
+              done();
+            }));
           }
+          setIsFetchingLocation(false);
+          return undefined;
         },
-        () => setIsFetchingLocation(false),
+        (err) => { setIsFetchingLocation(false); tellLocationProblem(err); },
       );
     }
   };

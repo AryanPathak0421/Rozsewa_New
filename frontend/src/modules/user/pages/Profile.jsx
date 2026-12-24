@@ -1,3 +1,4 @@
+import { locate } from "@/lib/liveLocation";
 import { useState, useEffect } from "react";
 import { useScrollLock } from "@/lib/scrollLock";
 import { motion, AnimatePresence } from "framer-motion";
@@ -602,13 +603,11 @@ const Profile = () => {
                   <button
                     type="button"
                     onClick={() => {
-                      if ("geolocation" in navigator) {
-                        navigator.geolocation.getCurrentPosition(async (pos) => {
-                          const { latitude, longitude } = pos.coords;
-                          setEditForm(f => ({ ...f, location: { type: 'Point', coordinates: [longitude, latitude] } }));
-                          toast({ title: "Coordinates Detected", description: "Save profile to update service location." });
-                        });
-                      }
+                      locate((pos) => {
+                        const { latitude, longitude } = pos.coords;
+                        setEditForm(f => ({ ...f, location: { type: 'Point', coordinates: [longitude, latitude] } }));
+                        toast({ title: "Coordinates Detected", description: "Save profile to update service location." });
+                      });
                     }}
                     className="flex w-full items-center gap-3 rounded-xl border border-slate-200 px-3.5 py-3 text-left transition-colors hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800"
                   >

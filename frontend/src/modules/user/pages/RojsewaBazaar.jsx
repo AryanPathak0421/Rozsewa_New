@@ -1,3 +1,4 @@
+import { whileLocating } from '@/lib/liveLocation';
 import { useState, useEffect } from 'react';
 import CategoryIcon from '@/components/CategoryIcon';
 import { useNavigate } from 'react-router-dom';
@@ -164,7 +165,7 @@ const RojsewaBazaar = () => {
               key={dist}
               onClick={() => {
                 setRadiusFilter(dist);
-                if (dist > 0 && !userLocation?.lat) detectLocation();
+                if (dist > 0 && !userLocation?.lat) whileLocating(() => detectLocation());
               }}
               className={chip(radiusFilter === dist)}
             >

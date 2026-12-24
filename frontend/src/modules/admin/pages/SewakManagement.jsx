@@ -1,3 +1,4 @@
+import { locate } from "@/lib/liveLocation";
 import React, { useState, useEffect, useMemo } from 'react';
 import TablePager from '@/modules/admin/components/TablePager';
 import { useScrollLock } from '@/lib/scrollLock';
@@ -60,7 +61,7 @@ const SewakManagement = () => {
         }
 
         setLocationLoading(true);
-        navigator.geolocation.getCurrentPosition(async (position) => {
+        locate(async (position) => {
             try {
                 const { latitude, longitude } = position.coords;
                 const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}`);
@@ -88,8 +89,8 @@ const SewakManagement = () => {
                 setLocationLoading(false);
             }
         }, (error) => {
-            toast.error("Location permission denied or unavailable");
             setLocationLoading(false);
+            if (!error.cancelled) toast.error("Location permission denied or unavailable");
         });
     };
 
