@@ -5,6 +5,7 @@ import { useToast } from '@/components/ui/use-toast';
 import { z } from "zod";
 import api from '@/lib/api';
 import { useAuth } from '@/context/AuthContext';
+import PickerField from '@/modules/user/components/PickerField';
 import AdPhotos, { photosProblem, readAdPhotos, forgetAdPhotos } from '@/modules/user/components/AdPhotos';
 
 const loadRazorpay = () =>
@@ -281,9 +282,7 @@ const AddScrap = () => {
             
             <div>
                 <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-2">Category</label>
-                <select className="w-full p-3 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 text-sm outline-none dark:text-white focus:border-blue-500" value={formData.category} onChange={e => handleCategoryChange(e.target.value)} onFocus={handleFocus} required>
-                  {categories.map((c, i) => <option key={i} value={c.name}>{c.name}</option>)}
-                </select>
+                <PickerField label="Category" placeholder="Select Category" required value={formData.category} onChange={handleCategoryChange} options={categories.map(c => c.name)} />
                 {(() => {
                   const selectedCat = categories.find(c => c.name === formData.category);
                   if (selectedCat && selectedCat.description) {
@@ -299,10 +298,7 @@ const AddScrap = () => {
                 return (
                   <div>
                     <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">Sub Category</label>
-                    <select className="w-full p-3 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 text-sm outline-none dark:text-white focus:border-blue-500" value={formData.subCategory} onChange={e => setFormData({ ...formData, subCategory: e.target.value })} onFocus={handleFocus} required>
-                      <option value="">Select Sub Category</option>
-                      {selectedCat.subCategories.map((sub, i) => <option key={i} value={sub}>{sub}</option>)}
-                    </select>
+                    <PickerField label="Sub Category" placeholder="Select Sub Category" required value={formData.subCategory} onChange={v => setFormData({ ...formData, subCategory: v })} options={selectedCat.subCategories} />
                   </div>
                 );
               }
@@ -326,9 +322,7 @@ const AddScrap = () => {
               </div>
               <div>
                 <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">Condition</label>
-                <select className="w-full p-3 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 text-sm font-medium outline-none dark:text-white" value={formData.condition} onChange={e => setFormData({ ...formData, condition: e.target.value })} onFocus={handleFocus}>
-                  {conditions.map(c => <option key={c} value={c}>{c}</option>)}
-                </select>
+                <PickerField label="Condition" placeholder="Select Condition" required value={formData.condition} onChange={v => setFormData({ ...formData, condition: v })} options={conditions} />
               </div>
             </div>
 
@@ -361,13 +355,8 @@ const AddScrap = () => {
                           onFocus={handleFocus} required={field.required} />
                       )}
                       {field.type === 'dropdown' && (
-                        <select className="w-full p-3 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 text-sm outline-none dark:text-white focus:border-blue-500"
-                          value={dynamicFieldsData[field.name] || ''}
-                          onChange={e => setDynamicFieldsData({...dynamicFieldsData, [field.name]: e.target.value})}
-                          onFocus={handleFocus} required={field.required}>
-                          <option value="">Select {field.label}</option>
-                          {field.options?.map(opt => <option key={opt} value={opt}>{opt}</option>)}
-                        </select>
+                        <PickerField label={field.label} placeholder={`Select ${field.label}`} required={field.required} value={dynamicFieldsData[field.name]}
+                          onChange={v => setDynamicFieldsData({...dynamicFieldsData, [field.name]: v})} options={field.options} />
                       )}
                       {field.type === 'checkbox' && (
                         <label className="flex items-center gap-3 p-3 border border-slate-200 dark:border-slate-800 rounded-xl cursor-pointer">
