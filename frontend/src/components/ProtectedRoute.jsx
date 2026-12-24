@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Navigate, useLocation } from "react-router-dom";
 import { useAuth } from "@/context/AuthContext";
 import { useToast } from "@/components/ui/use-toast";
@@ -50,6 +50,10 @@ const ProtectedRoute = ({ children, allowedRoles = ["customer"] }) => {
   // moves the dues while a page is open. The limit used to be asked about only
   // on a page change, so the pay screen came late or not at all.
   const owesDues = ["provider", "sewak"].includes(user?.role);
+  // In a ref, so a change of the dues does not restart this and drop a check
+  // that is still waiting.
+  const shown = useRef(user);
+  shown.current = user;
   useEffect(() => {
     if (!owesDues) return undefined;
     let timer;
@@ -60,7 +64,7 @@ const ProtectedRoute = ({ children, allowedRoles = ["customer"] }) => {
         try {
           const { data } = await API.get("/provider/profile");
           const now = { debtLimitExceeded: !!data.debtLimitExceeded, currentDebt: data.currentDebt || 0, allowedLimit: data.allowedLimit || 0 };
-          if (now.debtLimitExceeded !== !!user.debtLimitExceeded || now.currentDebt !== (user.currentDebt || 0)) updateUser(now);
+          if (now.debtLimitExceeded !== !!shown.current?.debtLimitExceeded || now.currentDebt !== (shown.current?.currentDebt || 0)) updateUser(now);
         } catch {
           // asked again on the next change
         }
@@ -76,7 +80,7 @@ const ProtectedRoute = ({ children, allowedRoles = ["customer"] }) => {
       document.removeEventListener("visibilitychange", check);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [owesDues, user?.debtLimitExceeded, user?.currentDebt]);
+  }, [owesDues]);
 
   if (loading) {
     return (
