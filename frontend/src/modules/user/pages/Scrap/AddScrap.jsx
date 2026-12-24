@@ -1,10 +1,11 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, CheckCircle, Image, Camera, Loader2, MapPin, X, IndianRupee, Info } from 'lucide-react';
+import { ArrowLeft, Loader2, MapPin, IndianRupee, Info } from 'lucide-react';
 import { useToast } from '@/components/ui/use-toast';
 import { z } from "zod";
 import api from '@/lib/api';
 import { useAuth } from '@/context/AuthContext';
+import AdPhotos, { photosProblem } from '@/modules/user/components/AdPhotos';
 
 const loadRazorpay = () =>
   new Promise((resolve) => {
@@ -69,7 +70,7 @@ const AddScrap = () => {
   // filling out a Mobile ad in the same category, so what's actually
   // rendered is filtered from this by the subcategory chosen below.
   const [selectedCategoryFields, setSelectedCategoryFields] = useState([]);
-  const [selectedFiles, setSelectedFiles] = useState([]);
+  const [photos, setPhotos] = useState([]);
   const [isUploading, setIsUploading] = useState(false);
 
   const visibleFields = selectedCategoryFields.filter(
@@ -165,39 +166,13 @@ const AddScrap = () => {
     });
   };
 
-  const handleImageSelect = (e) => {
-    const files = Array.from(e.target.files);
-    if (files.length + selectedFiles.length > 10) {
-      toast({ title: 'Maximum 10 images allowed', variant: 'destructive' });
-      return;
-    }
-
-    const newFiles = files.map(file => ({
-      id: Math.random().toString(36).substr(2, 9),
-      file,
-      preview: URL.createObjectURL(file),
-      progress: 0,
-      status: 'idle'
-    }));
-
-    setSelectedFiles(prev => [...prev, ...newFiles]);
-    e.target.value = null;
-  };
-
-  const removeImage = (index) => {
-    setSelectedFiles(prev => {
-      const newFiles = [...prev];
-      URL.revokeObjectURL(newFiles[index].preview);
-      newFiles.splice(index, 1);
-      return newFiles;
-    });
-  };
-
   const handleCreate = async (e) => {
     e.preventDefault();
 
-    if (selectedFiles.length < 2) {
-      toast({ title: 'Minimum 2 images are required to post an ad', variant: 'destructive' });
+    const problem = photosProblem(photos);
+    if (problem) {
+      toast({ title: problem, variant: 'destructive' });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
 
@@ -220,35 +195,7 @@ const AddScrap = () => {
     try {
       setIsUploading(true);
 
-      const imageUrls = [];
-      const updatedFiles = [...selectedFiles];
-
-      for (let i = 0; i < updatedFiles.length; i++) {
-        const item = updatedFiles[i];
-        try {
-          setSelectedFiles(prev => prev.map(f => f.id === item.id ? { ...f, status: 'uploading' } : f));
-          const uploadData = new FormData();
-          uploadData.append('image', item.file);
-
-          const uploadRes = await api.post('/upload', uploadData);
-          
-          if(uploadRes.data.url) imageUrls.push(uploadRes.data.url);
-          else imageUrls.push("https://via.placeholder.com/400"); // fallback
-
-          setSelectedFiles(prev => prev.map(f => f.id === item.id ? { ...f, status: 'done', progress: 100 } : f));
-        } catch (err) {
-          console.error('Image upload failed', err);
-          setSelectedFiles(prev => prev.map(f => f.id === item.id ? { ...f, status: 'error' } : f));
-        }
-      }
-
-      if (imageUrls.length < 2) {
-        setIsUploading(false);
-        toast({ title: 'Failed to upload enough images.', variant: 'destructive' });
-        return;
-      }
-
-      const finalData = { ...payload, images: imageUrls };
+      const finalData = { ...payload, images: photos.map(p => p.url) };
 
       // Posting an ad costs a listing fee (admin-configurable) — collected
       // via Razorpay before the ad is created, the same pattern used for
@@ -325,41 +272,7 @@ const AddScrap = () => {
         </header>
 
         <form onSubmit={handleCreate} className="p-4 space-y-4 pb-8 max-w-xl mx-auto">
-          {/* Photos */}
-          <div className="bg-white dark:bg-slate-900 p-4 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-800">
-            <label className="block text-sm font-semibold text-slate-800 dark:text-white mb-1">Add Photos</label>
-            <p className="text-[11px] text-slate-500 mb-4 font-medium">Upload 2 to 10 photos of your item.</p>
-            <div className="grid grid-cols-4 gap-2">
-              {selectedFiles.map((item, index) => (
-                <div key={item.id} className="relative aspect-square rounded-xl overflow-hidden border border-slate-100 dark:border-slate-800 group">
-                  <img src={item.preview} alt="Preview" className="w-full h-full object-cover" />
-                  {item.status === 'done' && (
-                    <div className="absolute top-1 left-1 bg-green-500 text-white rounded-full p-0.5"><CheckCircle size={10} /></div>
-                  )}
-                  {item.status === 'error' && (
-                    <div className="absolute inset-0 bg-red-500/20 flex items-center justify-center"><X className="text-red-500" /></div>
-                  )}
-                  <button type="button" onClick={() => removeImage(index)} disabled={isUploading} className="absolute top-1 right-1 w-5 h-5 bg-black/50 backdrop-blur-sm text-white rounded-full flex items-center justify-center">
-                    <X size={12} />
-                  </button>
-                </div>
-              ))}
-              {selectedFiles.length < 10 && !isUploading && (
-                <div onClick={() => document.getElementById('ad-photo-upload')?.click()} className="aspect-square rounded-xl border-2 border-dashed border-slate-200 dark:border-slate-800 flex flex-col items-center justify-center gap-1 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors">
-                  <Image className="w-5 h-5 text-slate-400" />
-                  <span className="text-[9px] font-bold text-slate-500 uppercase">Gallery</span>
-                  <input id="ad-photo-upload" type="file" className="hidden" accept="image/*" multiple onChange={handleImageSelect} />
-                </div>
-              )}
-              {selectedFiles.length < 10 && !isUploading && (
-                <div onClick={() => document.getElementById('ad-camera-upload')?.click()} className="aspect-square rounded-xl border-2 border-dashed border-slate-200 dark:border-slate-800 flex flex-col items-center justify-center gap-1 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors">
-                  <Camera className="w-5 h-5 text-slate-400" />
-                  <span className="text-[9px] font-bold text-slate-500 uppercase">Camera</span>
-                  <input id="ad-camera-upload" type="file" className="hidden" accept="image/*" onChange={handleImageSelect} />
-                </div>
-              )}
-            </div>
-          </div>
+          <AdPhotos photos={photos} setPhotos={setPhotos} disabled={isUploading} />
 
           {/* Details */}
           <div className="bg-white dark:bg-slate-900 p-4 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-800 space-y-4">
