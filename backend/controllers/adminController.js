@@ -2846,14 +2846,7 @@ const deleteProvider = async (req, res) => {
 
 const getPendingSewaks = async (req, res) => {
     try {
-        let query = {
-            providerCategory: 'sewak',
-            kycVerified: false,
-            $or: [
-                { kycSubmitted: true },
-                { status: 'pending', kycStatus: { $in: ['draft', 'submitted', 'under_review', 'partially_approved'] } }
-            ]
-        };
+        let query = { ...require('./sidebarCountsController').PENDING_SEWAKS };
 
         if (req.user.role === 'supervisor') {
             const team = await teamCodesFor(req.user._id);

@@ -4,6 +4,7 @@ const { uploadVideo } = require('../config/cloudinary');
 const partnerConfigController = require('../controllers/partnerConfigController');
 const partnerPolicyController = require('../controllers/partnerPolicyController');
 const broadcastController = require('../controllers/broadcastController');
+const { getSidebarCounts } = require('../controllers/sidebarCountsController');
 const {
     getProviders,
     getProviderById,
@@ -139,6 +140,7 @@ const { protect, admin, superadmin, supervisor, employee, supervisorWithAllScope
 // meaning for field/office staff — admin only, like the actions they point to.
 router.get('/search', protect, admin, adminGlobalSearch);
 router.get('/notifications', protect, admin, getAdminNotifications);
+router.get('/sidebar-counts', protect, admin, getSidebarCounts);
 
 // HRM Management
 

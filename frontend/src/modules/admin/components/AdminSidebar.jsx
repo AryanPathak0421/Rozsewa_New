@@ -2,7 +2,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import React, { useState } from 'react';
 import { useAuth } from "@/context/AuthContext";
 import PinModal from "./PinModal";
-import { useSocket } from "@/context/SocketContext";
+import { useSidebarCounts } from "../hooks/useSidebarCounts";
 import {
   LayoutDashboard, Users, UserCheck, CalendarDays, IndianRupee, Tag,
   MessageSquare, Briefcase, Settings, Image, ShieldCheck, CreditCard,
@@ -96,7 +96,7 @@ const AdminSidebar = ({ isOpen, setIsOpen }) => {
   const location = useLocation();
   const navigate = useNavigate();
   const { user, logout } = useAuth();
-  const { unreadSosCount, pendingWithdrawalsCount } = useSocket();
+  const counts = useSidebarCounts();
   const [isPinModalOpen, setIsPinModalOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
 
@@ -177,14 +177,9 @@ const AdminSidebar = ({ isOpen, setIsOpen }) => {
                 <Link key={link.path} to={link.path} onClick={() => setIsOpen(false)} className={menuItem(isActive)}>
                   <link.icon className={`h-[18px] w-[18px] shrink-0 ${isActive ? "text-blue-600" : "text-slate-400"}`} strokeWidth={1.75} />
                   <span className="flex-1">{label}</span>
-                  {link.path === "/admin/emergency" && unreadSosCount > 0 && (
-                    <span className="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-red-500 px-1.5 text-[11px] text-white">
-                      {unreadSosCount > 9 ? '9+' : unreadSosCount}
-                    </span>
-                  )}
-                  {link.path === "/admin/withdrawals" && pendingWithdrawalsCount > 0 && (
-                    <span className="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-amber-500 px-1.5 text-[11px] text-white">
-                      {pendingWithdrawalsCount}
+                  {counts[link.path] > 0 && (
+                    <span aria-label={`${counts[link.path]} waiting`} className={`flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full px-1.5 text-[11px] font-semibold text-white ${link.path === "/admin/emergency" ? "bg-red-600" : "bg-blue-600"}`}>
+                      {counts[link.path] > 99 ? "99+" : counts[link.path]}
                     </span>
                   )}
                 </Link>
