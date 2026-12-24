@@ -3,6 +3,7 @@ import { useOutletContext, Link } from "react-router-dom";
 import { Users, UserCheck, CalendarDays, IndianRupee, ArrowUpRight, Activity, AlertTriangle, ShieldCheck } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import API from "@/lib/api";
+import DashboardCharts from "../components/DashboardCharts";
 
 const statusColors = {
     completed: "bg-emerald-50 text-emerald-700 border-emerald-200",
@@ -85,10 +86,10 @@ const AdminDashboard = () => {
             {/* Stats Grid */}
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                 {[
-                    { label: "Total Users", link: "/admin/users", value: stats.totalUsers.toLocaleString(), icon: Users, cls: "text-blue-600 bg-blue-50" },
-                    { label: "Total Providers", link: "/admin/providers", value: stats.totalProviders.toLocaleString(), icon: UserCheck, cls: "text-emerald-600 bg-emerald-50" },
-                    { label: "Active Bookings", link: "/admin/bookings", value: stats.activeBookings.toLocaleString(), icon: CalendarDays, cls: "text-amber-600 bg-amber-50" },
-                    { label: "Daily Revenue", link: "/admin/finance", value: `₹${stats.revenue.toLocaleString()}`, icon: IndianRupee, cls: "text-violet-600 bg-violet-50" },
+                    { label: "Total Users", link: "/admin/users", value: stats.totalUsers.toLocaleString('en-IN'), icon: Users, cls: "text-blue-600 bg-blue-50" },
+                    { label: "Total Providers", link: "/admin/providers", value: stats.totalProviders.toLocaleString('en-IN'), icon: UserCheck, cls: "text-emerald-600 bg-emerald-50" },
+                    { label: "Active Bookings", link: "/admin/bookings", value: stats.activeBookings.toLocaleString('en-IN'), icon: CalendarDays, cls: "text-amber-600 bg-amber-50" },
+                    { label: "Total Revenue", link: "/admin/finance", value: `₹${stats.revenue.toLocaleString('en-IN')}`, icon: IndianRupee, cls: "text-violet-600 bg-violet-50" },
                 ].map((s, i) => (
                     <Link to={s.link} key={i} className="block rounded-2xl border border-slate-200 bg-white p-4 transition-colors hover:bg-slate-50 md:p-5">
                         <span className={`mb-3 flex h-10 w-10 items-center justify-center rounded-xl ${s.cls}`}>
@@ -99,6 +100,8 @@ const AdminDashboard = () => {
                     </Link>
                 ))}
             </div>
+
+            <DashboardCharts isTeamView={isTeamView} />
 
             {/* Two Column Layout for Desktop */}
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-4">
@@ -152,7 +155,7 @@ const AdminDashboard = () => {
                                                 <p className="text-[10px] font-bold text-gray-500">{b.bookingDate} • {b.bookingTime}</p>
                                             </div>
                                         </td>
-                                        <td className="px-6 py-4 font-black text-gray-900">₹{(b.totalAmount || 0).toLocaleString()}</td>
+                                        <td className="px-6 py-4 font-black text-gray-900">₹{(b.totalAmount || 0).toLocaleString('en-IN')}</td>
                                         <td className="px-6 py-4">
                                             <span className={`inline-flex items-center rounded-md px-2.5 py-1 text-[9px] font-black uppercase tracking-widest border ${statusColors[b.status] || 'bg-gray-50 text-gray-600 border-gray-200'}`}>
                                                 {b.status}

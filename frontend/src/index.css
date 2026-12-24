@@ -132,6 +132,13 @@
   --muted-foreground: 215 16% 47%;
   --border: 214 32% 91%;
   --input: 214 32% 91%;
+  --chart-blue: #2563eb;
+  --chart-green: #059669;
+  --chart-amber: #d97706;
+  --chart-red: #dc2626;
+  --chart-text: #64748b;
+  --chart-grid: #eef2f7;
+  --chart-surface: #fff;
 }
 .admin-panel .font-black,
 .admin-panel .font-extrabold,
@@ -228,6 +235,13 @@
   --muted-foreground: 215 20% 70%;
   --border: 219 22% 23%;
   --input: 219 22% 23%;
+  --chart-blue: #3b82f6;
+  --chart-green: #10b981;
+  --chart-amber: #f59e0b;
+  --chart-red: #ef4444;
+  --chart-text: #a3afc2;
+  --chart-grid: #262e3d;
+  --chart-surface: #151a23;
 }
 .dark .admin-panel thead th {
   color: #a3afc2;

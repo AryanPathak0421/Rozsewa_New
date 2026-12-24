@@ -1,5 +1,6 @@
 const { pageParams, paginate } = require('../utils/pagination');
 const EarningsAnalyticsService = require('../services/EarningsAnalyticsService');
+const DashboardChartsService = require('../services/DashboardChartsService');
 const mongoose = require('mongoose');
 const Provider = require('../models/Provider');
 const { withKycChecks } = require('../services/kycChecks');
@@ -539,6 +540,25 @@ const getAdminStats = async (req, res) => {
  *
  * Returns null when the user is scoped to nothing at all.
  */
+// @desc    The dashboard's graphs, for the platform or for a supervisor's team
+// @route   GET /api/admin/stats/charts?days=7|30|84
+// @access  Private/Employee
+const getDashboardCharts = async (req, res) => {
+    try {
+        const scope = {};
+        if (['supervisor', 'employee'].includes(req.user.role)) {
+            // No staff record: an empty graph, never the platform's.
+            const codes = (await teamCodesFor(req.user._id))?.codes || [];
+            scope.providerIds = await teamSewakIds(codes);
+            scope.partnerScope = sewaksOfTeam(codes);
+        }
+        res.json(await DashboardChartsService.load({ days: req.query.days, ...scope }));
+    } catch (error) {
+        console.error('[getDashboardCharts]', error);
+        res.status(500).json({ message: 'Could not load the graphs' });
+    }
+};
+
 const adminBookingScope = async (req, { includeSearch = false } = {}) => {
     const { status, search, city, from, to } = req.query;
     const query = {};
@@ -4371,6 +4391,7 @@ module.exports = {
     updateProviderStatus,
     updateProviderPlan,
     getAdminStats,
+    getDashboardCharts,
     getBookings,
     getBookingStats,
     getCategories,

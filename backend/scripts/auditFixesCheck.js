@@ -1617,6 +1617,56 @@ const tests = {
         assert.deepStrictEqual([row.comRate, row.extras], ['43.0', 1]);
         const free = await list('free');
         for (const id of [one, two, three]) assert.ok(free.some(r => r._id === id), 'listed as free');
+    }],
+    G1: ['dashboard graphs: money by the Earnings rules, on Indian days, and staff see only their team', async () => {
+        const { load } = require('../services/DashboardChartsService');
+        const { ObjectId } = mongoose.Types;
+        // Years ahead, so nothing the other tests booked is in the window.
+        const now = new Date('2035-03-20T10:00:00Z'), at = (s) => new Date(s);
+        const mine = new ObjectId(), other = new ObjectId();
+        const row = (o) => ({ _id: new ObjectId(), providerId: mine, serviceName: 'Tap', status: 'completed', totalAmount: 100, createdAt: at('2035-03-20T05:00:00Z'), ...o });
+        await model('Booking').collection.insertMany([
+            row({ totalAmount: 500, coinDiscount: 20, walletPaid: 30, commissionSnapshot: { bookingCategorySnapshot: { name: 'Plumbing' } } }),
+            row({ createdAt: at('2035-03-19T19:00:00Z'), status: 'pending' }), // 12:30 AM on the 20th in India
+            row({ createdAt: at('2035-03-19T18:00:00Z'), providerId: other }), // 11:30 PM on the 19th
+            row({ status: 'cancelled', totalAmount: 9000 }),
+            row({ onlinePayoutHeld: true, totalAmount: 7000 }),
+            row({ createdAt: at('2035-03-10T05:00:00Z'), totalAmount: 250 })
+        ]);
+        await model('InstaJob').collection.insertMany([
+            { jobCode: 'g1', providerId: mine, status: 'CLOSED', finalAmount: 60, createdAt: at('2035-03-20T05:00:00Z') },
+            { jobCode: 'g2', providerId: mine, status: 'REQUESTED', finalAmount: 999, createdAt: at('2035-03-20T05:00:00Z') }
+        ]);
+        await model('User').collection.insertOne({ name: 'C', role: 'customer', mobile: mob(), email: 'g1@t.co', createdAt: at('2035-03-20T05:00:00Z') });
+
+        const week = await load({ days: 7, now });
+        const [d19, d20] = week.series.slice(-2);
+        assert.deepStrictEqual([week.series.length, d19.key, d20.key], [7, '2035-03-19', '2035-03-20']);
+        assert.deepStrictEqual([d19.sales, d19.completed, d20.sales], [100, 1, 550 + 60]);
+        assert.deepStrictEqual([d20.bookings, d20.completed, d20.pending, d20.cancelled, d20.customers], [4, 2, 1, 1, 1]);
+        assert.deepStrictEqual([week.totals.sales, week.totals.bookings], [710, 5]);
+        assert.deepStrictEqual([week.previous.sales, week.previous.bookings], [250, 1]);
+        assert.deepStrictEqual(week.categories.map(c => [c.name, c.sales]), [['Plumbing', 550], ['Tap', 100], ['Insta Work', 60]]);
+
+        const team = await load({ days: 7, now, providerIds: [mine], partnerScope: { _id: mine } });
+        assert.deepStrictEqual([team.totals.sales, team.totals.bookings, team.totals.customers], [610, 4, 0]);
+
+        const long = await load({ days: 84, now });
+        assert.deepStrictEqual([long.series.length, long.weekly, long.totals.sales], [12, true, 960]);
+        assert.strictEqual((await load({ days: 'abc', now })).days, 30);
+
+        const a = await user('admin'), c = await user(), staff = await user('supervisor');
+        const url = '/admin/stats/charts?days=30';
+        const all = await http('GET', url, { token: a.token });
+        assert.strictEqual(all.code, 200);
+        assert.ok(all.body.totals.customers > 0);
+        refused(await http('GET', url, { token: c.token }), 'a customer');
+        const none = await http('GET', url, { token: staff.token });
+        assert.deepStrictEqual([none.code, none.body.totals.bookings, none.body.totals.customers, none.body.totals.partners], [200, 0, 0, 0], 'staff without a team see nothing');
+        // The same sales as the Earnings page over the same bookings.
+        const earn = await http('GET', '/admin/earnings?range=30d', { token: a.token });
+        assert.ok(all.body.totals.sales > 0);
+        assert.strictEqual(all.body.totals.sales, Math.round(earn.body.overview.grossSales.value * 100) / 100);
     }]
 };
 

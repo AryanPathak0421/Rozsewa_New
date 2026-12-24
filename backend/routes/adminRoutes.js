@@ -16,6 +16,7 @@ const {
     updateProviderStatus,
     updateProviderPlan,
     getAdminStats,
+    getDashboardCharts,
     getBookings,
     getBookingStats,
     getCategories,
@@ -227,6 +228,7 @@ router.delete('/provider-banners/:id', protect, admin, providerBannerController.
 
 // Dashboard stats
 router.get('/stats', protect, employee, getAdminStats);
+router.get('/stats/charts', protect, employee, getDashboardCharts);
 
 // Emergency control
 router.get('/emergency', protect, admin, getEmergencyData);
