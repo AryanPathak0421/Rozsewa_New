@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useOutletContext } from 'react-router-dom';
+import { useOutletContext, useSearchParams } from 'react-router-dom';
 import { useScrollLock } from '@/lib/scrollLock';
 import API from '@/lib/api';
 import {
@@ -15,6 +15,13 @@ import AdminPartnerPolicies from './AdminPartnerPolicies';
 // nodes (and their <select> state) across rows when one is added/removed.
 let slabKeySeq = 0;
 const makeSlabKey = () => `slab-${Date.now()}-${slabKeySeq++}`;
+
+const TABS = [
+  { id: 'rules', label: 'Onboarding & Rules' },
+  { id: 'slabs', label: 'Commission Slabs' },
+  { id: 'subscriptions', label: 'Subscription Plans' },
+  { id: 'category_policies', label: 'Category Rules & Rewards' }
+];
 
 // Slab contiguity checker
 const validateFrontendSlabs = (slabs) => {
@@ -50,7 +57,9 @@ export default function PartnerProgramConfig() {
   const [saving, setSaving] = useState(false);
   const [categories, setCategories] = useState([]);
   const [selectedCategoryId, setSelectedCategoryId] = useState('');
-  const [activeTab, setActiveTab] = useState('rules'); // 'rules', 'slabs', 'subscriptions', 'bonuses'
+  // ?tab=subscriptions opens the plans: other screens link straight to them.
+  const [searchParams] = useSearchParams();
+  const [activeTab, setActiveTab] = useState(() => (TABS.some(t => t.id === searchParams.get('tab')) ? searchParams.get('tab') : 'rules'));
 
   const [config, setConfig] = useState({
     freeTrialEnabled: true,
@@ -82,7 +91,9 @@ export default function PartnerProgramConfig() {
     commissionRate: "",
     description: "",
     status: "active",
-    features: [""],
+    settlementType: "monday",
+    displayOrder: 0,
+    otherBenefits: "",
     featuredBadge: false,
     prioritySupport: false,
     searchBoost: false,
@@ -242,10 +253,13 @@ export default function PartnerProgramConfig() {
       duration: 365,
       planType: "yearly",
       category: "",
+      providerCategory: "all",
       commissionRate: "",
       description: "",
       status: "active",
-      features: [""],
+      settlementType: "monday",
+      displayOrder: 0,
+      otherBenefits: "",
       featuredBadge: false,
       prioritySupport: false,
       searchBoost: false,
@@ -271,10 +285,13 @@ export default function PartnerProgramConfig() {
       duration: plan.duration || 365,
       planType: plan.planType || 'yearly',
       category: plan.category?._id || plan.category || "",
+      providerCategory: plan.providerCategory || "all",
       commissionRate: plan.commissionRate !== undefined ? plan.commissionRate : plan.offeredCommissionRate,
       description: plan.description || "",
-      status: plan.status || "active",
-      features: plan.features || [""],
+      status: plan.isActive === false ? "inactive" : plan.status || "active",
+      settlementType: plan.settlementType || "monday",
+      displayOrder: plan.displayOrder || 0,
+      otherBenefits: (plan.features || []).filter(Boolean).join(", "),
       featuredBadge: !!benefitsMap['featured_badge'],
       prioritySupport: !!benefitsMap['priority_support'],
       searchBoost: !!benefitsMap['search_boost'],
@@ -305,11 +322,14 @@ export default function PartnerProgramConfig() {
       duration: Number(newPlan.duration),
       planType: newPlan.planType,
       category: newPlan.category || null,
+      providerCategory: newPlan.providerCategory || 'all',
       commissionRate: Number(newPlan.commissionRate),
       offeredCommissionRate: Number(newPlan.commissionRate), // compatibility
       description: newPlan.description,
       status: newPlan.status,
-      features: newPlan.features,
+      settlementType: newPlan.settlementType,
+      displayOrder: Number(newPlan.displayOrder) || 0,
+      features: newPlan.otherBenefits.split(",").map(f => f.trim()).filter(Boolean),
       benefits: benefitsList,
       isActive: newPlan.status === 'active'
     };
@@ -376,12 +396,7 @@ export default function PartnerProgramConfig() {
 
       {/* Tabs */}
       <div className="flex border-b border-slate-200 gap-4">
-        {[
-          { id: 'rules', label: 'Onboarding & Rules' },
-          { id: 'slabs', label: 'Commission Slabs' },
-          { id: 'subscriptions', label: 'Subscription Plans' },
-          { id: 'category_policies', label: 'Category Rules & Rewards' }
-        ].map(tab => (
+        {TABS.map(tab => (
           <button
             key={tab.id}
             onClick={() => setActiveTab(tab.id)}
@@ -603,10 +618,13 @@ export default function PartnerProgramConfig() {
                       }`}>
                       {plan.providerCategory === 'sewak' ? 'Sewak Only' : plan.providerCategory === 'partner' ? 'Partner Only' : 'All Providers'}
                     </span>
+                    {(plan.isActive === false || plan.status === 'inactive') && (
+                      <span className="ml-1 text-[9px] font-black px-2 py-0.5 rounded-full uppercase tracking-wider bg-slate-200 text-slate-600">Inactive</span>
+                    )}
                   </div>
                   <div className="flex gap-2">
-                    <button onClick={() => handleEdit(plan)} className="text-slate-400 hover:text-blue-500 transition"><Edit className="h-4 w-4" /></button>
-                    <button onClick={() => deletePlan(plan._id)} className="text-slate-400 hover:text-red-500 transition"><Trash2 className="h-4 w-4" /></button>
+                    <button onClick={() => handleEdit(plan)} aria-label={`Edit ${plan.name}`} className="text-slate-400 hover:text-blue-500 transition"><Edit className="h-4 w-4" /></button>
+                    <button onClick={() => deletePlan(plan._id)} aria-label={`Delete ${plan.name}`} className="text-slate-400 hover:text-red-500 transition"><Trash2 className="h-4 w-4" /></button>
                   </div>
                 </div>
 
@@ -615,7 +633,7 @@ export default function PartnerProgramConfig() {
                 <div className="grid grid-cols-2 gap-4 mt-1 border-t border-slate-200/60 pt-3">
                   <div>
                     <label className="text-[9px] uppercase font-bold text-slate-400">Price</label>
-                    <p className="text-sm font-black text-slate-800">₹{plan.price}</p>
+                    <p className="text-sm font-black text-slate-800">₹{Number(plan.price).toLocaleString('en-IN')}{plan.planType === 'monthly' ? '/month' : '/year'}</p>
                   </div>
                   <div>
                     <label className="text-[9px] uppercase font-bold text-slate-400">Commission Rate</label>
@@ -676,8 +694,8 @@ export default function PartnerProgramConfig() {
                 <div className="p-6 md:p-8 overflow-y-auto space-y-5 custom-scrollbar">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div className="space-y-1">
-                      <label className="text-xs font-bold text-slate-500">Plan Name</label>
-                      <input
+                      <label htmlFor="plan-name" className="text-xs font-bold text-slate-500">Plan Name</label>
+                      <input id="plan-name"
                         type="text"
                         required
                         value={newPlan.name}
@@ -688,8 +706,8 @@ export default function PartnerProgramConfig() {
                     </div>
 
                     <div className="space-y-1">
-                      <label className="text-xs font-bold text-slate-500">Target Category (Optional)</label>
-                      <select
+                      <label htmlFor="plan-category" className="text-xs font-bold text-slate-500">Target Category (Optional)</label>
+                      <select id="plan-category"
                         value={newPlan.category}
                         onChange={(e) => setNewPlan({ ...newPlan, category: e.target.value })}
                         className="w-full border p-2.5 rounded-lg text-sm bg-white outline-emerald-500"
@@ -702,8 +720,8 @@ export default function PartnerProgramConfig() {
                     </div>
 
                     <div className="space-y-1">
-                      <label className="text-xs font-bold text-slate-500">Target Provider Role</label>
-                      <select
+                      <label htmlFor="plan-role" className="text-xs font-bold text-slate-500">Target Provider Role</label>
+                      <select id="plan-role"
                         value={newPlan.providerCategory || 'all'}
                         onChange={(e) => setNewPlan({ ...newPlan, providerCategory: e.target.value })}
                         className="w-full border p-2.5 rounded-lg text-sm bg-white outline-emerald-500 font-semibold"
@@ -715,8 +733,8 @@ export default function PartnerProgramConfig() {
                     </div>
 
                     <div className="space-y-1">
-                      <label className="text-xs font-bold text-slate-500">Price (₹)</label>
-                      <input
+                      <label htmlFor="plan-price" className="text-xs font-bold text-slate-500">Price (₹)</label>
+                      <input id="plan-price"
                         type="text"
                         inputMode="decimal"
                         required
@@ -728,8 +746,20 @@ export default function PartnerProgramConfig() {
                     </div>
 
                     <div className="space-y-1">
-                      <label className="text-xs font-bold text-slate-500">Duration (Days)</label>
-                      <input
+                      <label htmlFor="plan-cycle" className="text-xs font-bold text-slate-500">Billing Cycle</label>
+                      <select id="plan-cycle"
+                        value={newPlan.planType}
+                        onChange={(e) => setNewPlan({ ...newPlan, planType: e.target.value, duration: e.target.value === 'monthly' ? 30 : 365 })}
+                        className="w-full border p-2.5 rounded-lg text-sm bg-white outline-emerald-500"
+                      >
+                        <option value="monthly">Monthly</option>
+                        <option value="yearly">Yearly</option>
+                      </select>
+                    </div>
+
+                    <div className="space-y-1">
+                      <label htmlFor="plan-days" className="text-xs font-bold text-slate-500">Duration (Days)</label>
+                      <input id="plan-days"
                         type="text"
                         inputMode="numeric"
                         required
@@ -741,8 +771,8 @@ export default function PartnerProgramConfig() {
                     </div>
 
                     <div className="space-y-1">
-                      <label className="text-xs font-bold text-slate-500">Commission Rate (%)</label>
-                      <input
+                      <label htmlFor="plan-rate" className="text-xs font-bold text-slate-500">Commission Rate (%)</label>
+                      <input id="plan-rate"
                         type="text"
                         inputMode="decimal"
                         required
@@ -757,8 +787,8 @@ export default function PartnerProgramConfig() {
                     </div>
 
                     <div className="space-y-1">
-                      <label className="text-xs font-bold text-slate-500">Status</label>
-                      <select
+                      <label htmlFor="plan-status" className="text-xs font-bold text-slate-500">Status</label>
+                      <select id="plan-status"
                         value={newPlan.status}
                         onChange={(e) => setNewPlan({ ...newPlan, status: e.target.value })}
                         className="w-full border p-2.5 rounded-lg text-sm bg-white outline-emerald-500"
@@ -767,11 +797,35 @@ export default function PartnerProgramConfig() {
                         <option value="inactive">Inactive</option>
                       </select>
                     </div>
+
+                    <div className="space-y-1">
+                      <label htmlFor="plan-settlement" className="text-xs font-bold text-slate-500">Settlement Type</label>
+                      <select id="plan-settlement"
+                        value={newPlan.settlementType}
+                        onChange={(e) => setNewPlan({ ...newPlan, settlementType: e.target.value })}
+                        className="w-full border p-2.5 rounded-lg text-sm bg-white outline-emerald-500"
+                      >
+                        <option value="monday">Monday (Weekly)</option>
+                        <option value="24_hours">24 Hours (Daily)</option>
+                      </select>
+                    </div>
+
+                    <div className="space-y-1">
+                      <label htmlFor="plan-order" className="text-xs font-bold text-slate-500">Display Order</label>
+                      <input id="plan-order"
+                        type="text"
+                        inputMode="numeric"
+                        value={newPlan.displayOrder}
+                        onChange={(e) => setNewPlan({ ...newPlan, displayOrder: normalizeNonNegativeNumber(e.target.value) })}
+                        className="w-full border p-2.5 rounded-lg text-sm outline-emerald-500"
+                        placeholder="e.g. 1"
+                      />
+                    </div>
                   </div>
 
                   <div className="space-y-1">
-                    <label className="text-xs font-bold text-slate-500">Description</label>
-                    <textarea
+                    <label htmlFor="plan-description" className="text-xs font-bold text-slate-500">Description</label>
+                    <textarea id="plan-description"
                       value={newPlan.description}
                       onChange={(e) => setNewPlan({ ...newPlan, description: e.target.value })}
                       className="w-full border p-2.5 rounded-lg text-sm outline-emerald-500 min-h-[60px]"
@@ -801,6 +855,17 @@ export default function PartnerProgramConfig() {
                         </label>
                       ))}
                     </div>
+                  </div>
+
+                  <div className="space-y-1">
+                    <label htmlFor="plan-benefits" className="text-xs font-bold text-slate-500">Other Benefits (comma separated)</label>
+                    <input id="plan-benefits"
+                      type="text"
+                      value={newPlan.otherBenefits}
+                      onChange={(e) => setNewPlan({ ...newPlan, otherBenefits: e.target.value })}
+                      className="w-full border p-2.5 rounded-lg text-sm outline-emerald-500"
+                      placeholder="e.g. Dedicated RM, 24/7 Support"
+                    />
                   </div>
                 </div>
 

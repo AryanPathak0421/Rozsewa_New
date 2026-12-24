@@ -120,7 +120,6 @@ import AdminProviderBanners from "./modules/admin/pages/AdminProviderBanners";
 import AdminNotifications from "./modules/admin/pages/AdminNotifications";
 import AdminActivityLog from "./modules/admin/pages/AdminActivityLog";
 import AdminProviderSubscriptions from "./modules/admin/pages/AdminProviderSubscriptions";
-import AdminSubscriptions from "./modules/admin/pages/AdminSubscriptions";
 import AdminKYC from "./modules/admin/pages/AdminKYC";
 import AdminServiceRequests from "./modules/admin/pages/AdminServiceRequests";
 import Admin99Card from "./modules/admin/pages/Admin99Card";
@@ -327,7 +326,8 @@ const App = () => (
                         <Route path="support" element={<AdminSupport />} />
                         <Route path="services" element={<AdminServices />} />
                         <Route path="provider-subscriptions" element={<AdminProviderSubscriptions />} />
-                        <Route path="subscriptions" element={<AdminSubscriptions />} />
+                        {/* Plans are managed in Partner Program; old links still arrive. */}
+                        <Route path="subscriptions" element={<Navigate to="/admin/partner-program?tab=subscriptions" replace />} />
                         <Route path="sewak-pricing" element={<SewakPricing />} />
                         <Route path="settings" element={<AdminSettings />} />
                         <Route path="settings/cash-limits" element={<AdminCashLimits />} />

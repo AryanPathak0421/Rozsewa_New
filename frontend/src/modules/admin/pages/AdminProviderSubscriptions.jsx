@@ -216,7 +216,7 @@ const AdminProviderSubscriptions = () => {
                     <p className="mt-1 text-sm text-gray-500 font-medium">Manage, grant, and audit membership plans for Partners and Sewaks.</p>
                 </div>
                 <div className="flex items-center gap-3">
-                    <a href="/admin/subscriptions" className="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-xl text-xs font-black uppercase tracking-widest shadow-sm transition-all flex items-center gap-2">
+                    <a href="/admin/partner-program?tab=subscriptions" className="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-xl text-xs font-black uppercase tracking-widest shadow-sm transition-all flex items-center gap-2">
                         <Plus className="h-4 w-4" /> Create / Manage Plans
                     </a>
                 </div>
