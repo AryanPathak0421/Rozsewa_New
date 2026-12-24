@@ -1,3 +1,4 @@
+import { useScrollLock } from "@/lib/scrollLock";
 import { useEffect, useRef, useState } from "react";
 import { Loader2, ShieldCheck, X } from "lucide-react";
 import API from "@/lib/api";
@@ -5,6 +6,7 @@ import { onMobileOtpAsked } from "@/lib/mobileOtp";
 
 const MobileOtpDialog = () => {
   const [ask, setAsk] = useState(null); // { mobile, done }
+  useScrollLock(!!ask);
   const [otp, setOtp] = useState("");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);

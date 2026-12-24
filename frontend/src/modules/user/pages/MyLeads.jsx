@@ -1,3 +1,4 @@
+import { useScrollLock } from "@/lib/scrollLock";
 import { useState, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import {
@@ -169,6 +170,7 @@ const MyLeads = () => {
   const [totalPages, setTotalPages] = useState(1);
   const [activeTab,  setActiveTab]  = useState('all');
   const [selectedLead, setSelectedLead] = useState(null);
+  useScrollLock(!!selectedLead);
 
   const TABS = [
     { id: 'all',      label: 'All' },

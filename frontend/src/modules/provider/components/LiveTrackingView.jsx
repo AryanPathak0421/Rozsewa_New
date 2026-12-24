@@ -1,3 +1,4 @@
+import { useScrollLock } from "@/lib/scrollLock";
 import { openMap } from "@/lib/openMap";
 import React, { useState, useEffect, useCallback } from 'react';
 import { GoogleMap, useJsApiLoader, Marker, DirectionsRenderer } from '@react-google-maps/api';
@@ -11,6 +12,7 @@ const containerStyle = {
 };
 
 const LiveTrackingView = ({ destination, onClose }) => {
+    useScrollLock(true);
     const [currentPos, setCurrentPos] = useState(null);
     const [directions, setDirections] = useState(null);
     const [error, setError] = useState(null);

@@ -1,3 +1,4 @@
+import { useScrollLock } from "@/lib/scrollLock";
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Plus, MapPin, Clock, CheckCircle, Bell, ArrowLeft, Trash2, X, Recycle } from 'lucide-react';
@@ -36,6 +37,7 @@ const UserScrapPage = () => {
   const [scraps, setScraps] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selectedScrap, setSelectedScrap] = useState(null);
+  useScrollLock(!!selectedScrap);
 
   useEffect(() => {
     fetchMyScrap();

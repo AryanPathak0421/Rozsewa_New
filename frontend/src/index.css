@@ -280,8 +280,9 @@
      past the screen edge used to widen the whole page in the iPhone app (its
      WebKit does not always clip animated children), shifting everything and
      cutting off the right side. `clip`, not `hidden`: it does not make the
-     page its own scroll box, so sticky headers and scroll tracking still work. */
-  html,
+     page its own scroll box, so sticky headers and scroll tracking still work.
+     Not on `html`: the window takes body's overflow only while html has none,
+     and that is how every popup (lib/scrollLock) holds the page still. */
   body,
   #root {
     overflow-x: clip;

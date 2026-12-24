@@ -1,3 +1,4 @@
+import { useScrollLock } from "@/lib/scrollLock";
 import { useState, useEffect } from "react";
 import { X, Eye, EyeOff, ShieldCheck, Loader2, CheckCircle2 } from "lucide-react";
 import API from "@/lib/api";
@@ -8,6 +9,7 @@ import API from "@/lib/api";
 // Backend verifies the OTP and resets the account password.
 const ForgotPasswordModal = ({ open, onClose, defaultMobile = "" }) => {
   const [step, setStep] = useState(1);
+  useScrollLock(true);
   const [mobile, setMobile] = useState(defaultMobile);
   const [otp, setOtp] = useState("");
   const [password, setPassword] = useState("");

@@ -14,9 +14,9 @@ const fe = (...p) => fs.readFileSync(path.join(__dirname, '..', '..', 'frontend'
 let passed = 0;
 const check = (l, f) => { f(); passed += 1; console.log(`  ok  ${l}`); };
 
-check('no page scrolls sideways: html, body and #root clip horizontal overflow', () => {
+check('no page scrolls sideways: body and #root clip horizontal overflow', () => {
     const css = fe('index.css');
-    assert.ok(/html,\s*body,\s*#root \{\s*overflow-x: clip;\s*max-width: 100%;\s*\}/.test(css));
+    assert.ok(/\*\/\s*body,\s*#root \{\s*overflow-x: clip;\s*max-width: 100%;\s*\}/.test(css), 'not html: a popup could then no longer hold the page still');
     // clip, not hidden: hidden would make the page its own scroll box (sticky
     // header and window scroll tracking would stop working)
     assert.ok(!/html,\s*body[^{]*\{[^}]*overflow-x: hidden/.test(css));

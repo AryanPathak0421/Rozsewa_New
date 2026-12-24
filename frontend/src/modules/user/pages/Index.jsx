@@ -1,3 +1,4 @@
+import { useScrollLock } from "@/lib/scrollLock";
 import { useState, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ChevronRight, ArrowRight, Loader2, Image as ImageIcon, Briefcase, Heart, ShoppingBag, Recycle, MessageCircle, Gift, HandHeart } from "lucide-react";
@@ -32,6 +33,7 @@ const defaultBanners = [
 const Index = () => {
   const navigate = useNavigate();
   const { userLocation, userCity, userState, userDistrict, userPincode, detectLocation, serviceMode, setServiceMode, user } = useAuth();
+  useScrollLock(!serviceMode); // the mode chooser is open
   // Two carousels, each with its own source:
   //  - TOP: admin promotional banners (Banner model, managed at /admin/banners).
   //  - LOWER (above Bazaar Chats): paid partner banners (ProviderBanner model,

@@ -1,3 +1,4 @@
+import { useScrollLock } from "@/lib/scrollLock";
 import { useState, useEffect, useRef } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import ProviderTopNav from "@/modules/provider/components/ProviderTopNav";
@@ -64,6 +65,7 @@ const ProviderProfile = () => {
   // "Delete my account" in Settings opens the question here.
   const { hash } = useLocation();
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(hash === "#delete-account");
+  useScrollLock(showDeleteConfirm);
   const [isDeleting, setIsDeleting] = useState(false);
   const [testingNotification, setTestingNotification] = useState(false);
 

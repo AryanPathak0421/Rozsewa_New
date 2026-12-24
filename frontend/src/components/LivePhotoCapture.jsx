@@ -1,3 +1,4 @@
+import { useScrollLock } from "@/lib/scrollLock";
 import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { Camera, X, Loader2 } from "lucide-react";
@@ -14,6 +15,7 @@ const isTouchDevice = () =>
   typeof window !== "undefined" && (window.matchMedia?.("(pointer: coarse)").matches || "ontouchstart" in window);
 
 const LivePhotoCapture = ({ open, onClose, onCapture, title = "Take a live photo", facing = "user" }) => {
+  useScrollLock(open);
   const selfie = facing === "user";
   const { toast } = useToast();
   const fallbackRef = useRef(null);

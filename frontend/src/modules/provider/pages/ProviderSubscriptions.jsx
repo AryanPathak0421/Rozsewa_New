@@ -1,3 +1,4 @@
+import { useScrollLock } from "@/lib/scrollLock";
 import { useState, useEffect } from "react";
 import ProviderTopNav from "@/modules/provider/components/ProviderTopNav";
 import ProviderBottomNav from "@/modules/provider/components/ProviderBottomNav";
@@ -64,6 +65,7 @@ const ProviderSubscriptions = () => {
   };
 
   const [paymentModalPlan, setPaymentModalPlan] = useState(null);
+  useScrollLock(!!paymentModalPlan);
   const [isProcessingOnline, setIsProcessingOnline] = useState(false);
   // RozSewa Coins hold reserved for this purchase, or null.
   const [coinRedemption, setCoinRedemption] = useState(null);

@@ -1,3 +1,4 @@
+import { useScrollLock } from "@/lib/scrollLock";
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Star, MapPin, BadgeCheck, ArrowLeft, Filter, SortAsc, X, CheckCircle2, ChevronRight, Check } from "lucide-react";
@@ -38,6 +39,7 @@ const ShopListing = () => {
   const filterOpenParam = searchParams.get("filterOpen") === "true";
 
   const [isFilterOpen, setIsFilterOpen] = useState(filterOpenParam);
+  useScrollLock(!!isFilterOpen);
   const [activeFilterTab, setActiveFilterTab] = useState("sort");
 
 
