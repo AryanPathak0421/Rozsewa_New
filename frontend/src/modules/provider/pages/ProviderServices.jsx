@@ -580,6 +580,7 @@ const ProviderServices = () => {
     <div className="min-h-screen bg-background pb-20 md:pb-0">
       {!showForm && !showComboForm && <ProviderTopNav title="My services" />}
       <main className="mx-auto max-w-3xl px-4 pb-6 pt-3 md:pt-8 space-y-6">
+        {!loading && !isSewakUser && <HomeVisitNotice services={services} />}
         <div className="flex flex-col gap-6">
           {leadBased && (
             <div className="rounded-2xl border border-indigo-200 dark:border-indigo-900/50 bg-indigo-50 dark:bg-indigo-950/30 p-4 text-left" data-lead-based-note>
@@ -688,6 +689,44 @@ const ProviderServices = () => {
               </Link>
             )}
 
+            {/* Hidden ones are still sold inside combos. The switch is only worth
+                showing once there is one. */}
+            {activeTab === "services" && hiddenCount > 0 && (
+              <div className="flex gap-2">
+                {[["active", "On sale", listedServices.length - hiddenCount], ["hidden", "Hidden", hiddenCount]].map(([id, label, count]) => (
+                  <button key={id} type="button" onClick={() => setServiceSubTab(id)} aria-pressed={shownTab === id}
+                    className={`h-9 rounded-full border px-3.5 text-[13px] font-medium transition-colors ${shownTab === id ? "border-blue-600 bg-blue-50 text-blue-700 dark:border-blue-400 dark:bg-blue-500/15 dark:text-blue-200" : "border-slate-200 text-slate-600 hover:bg-slate-50 dark:border-white/10 dark:text-slate-300 dark:hover:bg-white/5"}`}>
+                    {label} · {count}
+                  </button>
+                ))}
+              </div>
+            )}
+            {activeTab === "services" && shownTab === "hidden" && (
+              <p className="text-[13px] leading-relaxed text-slate-500 dark:text-slate-400">Customers can't book these on their own. They are still sold inside your combos.</p>
+            )}
+
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              {activeTab === "services" && shownServices.length === 0 && (
+                <EmptyCard icon={Wrench} title={listedServices.length ? "Nothing on sale" : "No services yet"}
+                  text={listedServices.length ? "All your services are hidden. Show one so customers can book it." : "Add what you do, with your price, so customers can find and book you."} />
+              )}
+              {activeTab === "services" && groupBySubcategory(shownServices).map(group => (
+                <Fragment key={group.key}>
+                  <SubcategoryHeading group={group} className="col-span-full pt-2" />
+                  {group.items.map(s => (
+                    <MyServiceCard key={s._id} s={s} categoryName={categoryName} leadBased={leadBased} canEdit={!isSewakUser} busy={togglingId === s._id}
+                      onOpen={() => setViewService(s)} onEdit={() => handleEdit(s)} onToggle={() => toggleVisibility(s)} onRemove={() => handleDelete(s._id)} />
+                  ))}
+                </Fragment>
+              ))}
+              {activeTab === "combos" && combos.length === 0 && (
+                <EmptyCard icon={Gift} title="No combos yet" text={isSewakUser ? "RozSewa has not made a combo for your category yet." : "Put two or more services together at a lower price. Customers often book more this way."} />
+              )}
+              {activeTab === "combos" && combos.map(c => (
+                <MyComboCard key={c._id} c={c} canEdit={!isSewakUser} onEdit={() => handleEditCombo(c)} onRemove={() => handleDeleteCombo(c._id)} />
+              ))}
+            </div>
+
             {/* Catalog for this category, grouped by subcategory */}
             {catalogGroups.length > 0 && !showForm && !showComboForm && activeTab === "services" && !isSewakUser && (
               <section className="space-y-5 mb-8">
@@ -748,49 +787,9 @@ const ProviderServices = () => {
               </section>
             )}
 
-            {!isSewakUser && <HomeVisitNotice services={services} />}
-
             {activeTab === "services" && !isSewakUser && (
               <OwnServices leadBased={leadBased} subcategories={subcategories} durations={DURATION_OPTIONS} typeOptions={SERVICE_TYPE_OPTIONS} />
             )}
-
-            {/* Hidden ones are still sold inside combos. The switch is only worth
-                showing once there is one. */}
-            {activeTab === "services" && hiddenCount > 0 && (
-              <div className="flex gap-2">
-                {[["active", "On sale", listedServices.length - hiddenCount], ["hidden", "Hidden", hiddenCount]].map(([id, label, count]) => (
-                  <button key={id} type="button" onClick={() => setServiceSubTab(id)} aria-pressed={shownTab === id}
-                    className={`h-9 rounded-full border px-3.5 text-[13px] font-medium transition-colors ${shownTab === id ? "border-blue-600 bg-blue-50 text-blue-700 dark:border-blue-400 dark:bg-blue-500/15 dark:text-blue-200" : "border-slate-200 text-slate-600 hover:bg-slate-50 dark:border-white/10 dark:text-slate-300 dark:hover:bg-white/5"}`}>
-                    {label} · {count}
-                  </button>
-                ))}
-              </div>
-            )}
-            {activeTab === "services" && shownTab === "hidden" && (
-              <p className="text-[13px] leading-relaxed text-slate-500 dark:text-slate-400">Customers can't book these on their own. They are still sold inside your combos.</p>
-            )}
-
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              {activeTab === "services" && shownServices.length === 0 && (
-                <EmptyCard icon={Wrench} title={listedServices.length ? "Nothing on sale" : "No services yet"}
-                  text={listedServices.length ? "All your services are hidden. Show one so customers can book it." : "Add what you do, with your price, so customers can find and book you."} />
-              )}
-              {activeTab === "services" && groupBySubcategory(shownServices).map(group => (
-                <Fragment key={group.key}>
-                  <SubcategoryHeading group={group} className="col-span-full pt-2" />
-                  {group.items.map(s => (
-                    <MyServiceCard key={s._id} s={s} categoryName={categoryName} leadBased={leadBased} canEdit={!isSewakUser} busy={togglingId === s._id}
-                      onOpen={() => setViewService(s)} onEdit={() => handleEdit(s)} onToggle={() => toggleVisibility(s)} onRemove={() => handleDelete(s._id)} />
-                  ))}
-                </Fragment>
-              ))}
-              {activeTab === "combos" && combos.length === 0 && (
-                <EmptyCard icon={Gift} title="No combos yet" text={isSewakUser ? "RozSewa has not made a combo for your category yet." : "Put two or more services together at a lower price. Customers often book more this way."} />
-              )}
-              {activeTab === "combos" && combos.map(c => (
-                <MyComboCard key={c._id} c={c} canEdit={!isSewakUser} onEdit={() => handleEditCombo(c)} onRemove={() => handleDeleteCombo(c._id)} />
-              ))}
-            </div>
           </>
         )}
       </main>
