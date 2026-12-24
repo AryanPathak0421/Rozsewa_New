@@ -5,7 +5,7 @@ import { useToast } from "@/components/ui/use-toast";
 import API from "@/lib/api";
 
 const ProtectedRoute = ({ children, allowedRoles = ["customer"] }) => {
-  const { user, loading, isAuthenticated } = useAuth();
+  const { user, loading, isAuthenticated, updateUser } = useAuth();
   const location = useLocation();
   const { toast } = useToast();
   const [isProcessing, setIsProcessing] = useState(false);
@@ -45,6 +45,38 @@ const ProtectedRoute = ({ children, allowedRoles = ["customer"] }) => {
       .catch(() => {});
     return () => { live = false; };
   }, [user?.debtLimitExceeded]);
+
+  // Partners and Sewaks alike: a finished cash job, a penalty or a payment
+  // moves the dues while a page is open. The limit used to be asked about only
+  // on a page change, so the pay screen came late or not at all.
+  const owesDues = ["provider", "sewak"].includes(user?.role);
+  useEffect(() => {
+    if (!owesDues) return undefined;
+    let timer;
+    const check = () => {
+      if (document.visibilityState === "hidden") return;
+      clearTimeout(timer); // several of these arrive together
+      timer = setTimeout(async () => {
+        try {
+          const { data } = await API.get("/provider/profile");
+          const now = { debtLimitExceeded: !!data.debtLimitExceeded, currentDebt: data.currentDebt || 0, allowedLimit: data.allowedLimit || 0 };
+          if (now.debtLimitExceeded !== !!user.debtLimitExceeded || now.currentDebt !== (user.currentDebt || 0)) updateUser(now);
+        } catch {
+          // asked again on the next change
+        }
+      }, 400);
+    };
+    window.addEventListener("WALLET_UPDATED", check);
+    window.addEventListener("focus", check);
+    document.addEventListener("visibilitychange", check);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener("WALLET_UPDATED", check);
+      window.removeEventListener("focus", check);
+      document.removeEventListener("visibilitychange", check);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [owesDues, user?.debtLimitExceeded, user?.currentDebt]);
 
   if (loading) {
     return (
@@ -239,8 +271,8 @@ const ProtectedRoute = ({ children, allowedRoles = ["customer"] }) => {
     }
   };
 
-  // Check Debt Limit Enforcer for Providers
-  if (isPartner && user?.debtLimitExceeded) {
+  // At the dues limit this is all a partner or Sewak sees, until they pay.
+  if (owesDues && user?.debtLimitExceeded) {
     return (
       <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-900 px-4">
         <div className="w-full max-w-md bg-white rounded-3xl p-8 shadow-2xl text-center">

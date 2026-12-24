@@ -5,6 +5,7 @@ const Provider = require('../models/Provider');
 const InstaConfig = require('../services/InstaConfigService');
 const Pricing = require('../services/InstaPricingService');
 const Schedule = require('../services/InstaScheduleService');
+const { cashLimitStatus } = require('../utils/cashLimit');
 const { areaOf } = require('../utils/hideBookingOtps');
 
 const whenText = (job) => (job.bookingMode === 'scheduled' && job.scheduledFor
@@ -322,6 +323,9 @@ const acceptJob = async (req, res) => {
         if (!job) return;
         if (!['ASSIGNED', 'PARTNER_SELECTED'].includes(job.status)) {
             return res.status(400).json({ message: `This job cannot be accepted from status ${job.status}.` });
+        }
+        if ((await cashLimitStatus(req.user)).over) {
+            return res.status(403).json({ message: 'Please settle your wallet dues to accept new jobs.' });
         }
 
         job.pushStatus('ACCEPTED', 'provider', 'Worker accepted the job');

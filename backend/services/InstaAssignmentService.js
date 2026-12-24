@@ -1,3 +1,4 @@
+const { overCashLimit } = require('../utils/cashLimit');
 const Provider = require('../models/Provider');
 const InstaJob = require('../models/InstaJob');
 const DistanceChargeService = require('./DistanceChargeService');
@@ -93,7 +94,7 @@ const findCandidates = async ({ service, supplyModel, location, config, excludeI
     if (excludeIds.length) query._id = { $nin: excludeIds };
 
     const raw = await Provider.find(query)
-        .select('ownerName shopName rating reviewCount completedBookingsCount profileImage mobile location instaWork providerCategory city')
+        .select('ownerName shopName rating reviewCount completedBookingsCount profileImage mobile location instaWork providerCategory city vendorType')
         .lean();
 
     // How many of each candidate's jobs overlap the requested window, in one
@@ -113,13 +114,17 @@ const findCandidates = async ({ service, supplyModel, location, config, excludeI
         }
     }
 
+    // At the dues limit their app only shows "Pay Admin Now", so a job sent
+    // to them would just wait there.
+    const owing = ids.length ? await overCashLimit(raw) : new Set();
+
     const jobLat = location?.coordinates?.[1];
     const jobLng = location?.coordinates?.[0];
     const maxJobs = Math.max(1, Number(config.maxConcurrentJobs) || 1);
 
     const eligible = [];
     for (const p of raw) {
-        if (isRestricted(p, now)) continue;
+        if (isRestricted(p, now) || owing.has(String(p._id))) continue;
         if (scheduled) {
             // Booked ahead: what matters is the worker's hours at that time,
             // not whether their app happens to be open right now.

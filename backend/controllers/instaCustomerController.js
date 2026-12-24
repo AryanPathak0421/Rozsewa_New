@@ -3,6 +3,7 @@ const mongoose = require('mongoose');
 const InstaService = require('../models/InstaService');
 const InstaJob = require('../models/InstaJob');
 const Provider = require('../models/Provider');
+const { cashLimitStatus } = require('../utils/cashLimit');
 const InstaConfig = require('../services/InstaConfigService');
 const Pricing = require('../services/InstaPricingService');
 const Assignment = require('../services/InstaAssignmentService');
@@ -320,6 +321,10 @@ const createJob = async (req, res) => {
                         ? 'That Partner does not work at that time. Please choose another Partner or time.'
                         : 'That Partner has just gone offline. Please choose another.'
                 });
+            }
+
+            if ((await cashLimitStatus(partner)).over) {
+                return res.status(409).json({ message: 'That Partner is not taking new jobs right now. Please choose another.' });
             }
 
             assignedProviderId = partner._id;
@@ -844,6 +849,10 @@ const selectPartner = async (req, res) => {
                     ? 'That Partner does not work at that time. Please choose another.'
                     : 'That Partner has just gone offline. Please choose another.'
             });
+        }
+
+        if ((await cashLimitStatus(partner)).over) {
+            return res.status(409).json({ message: 'That Partner is not taking new jobs right now. Please choose another.' });
         }
 
         // Re-validated against the guardrail rather than trusted.

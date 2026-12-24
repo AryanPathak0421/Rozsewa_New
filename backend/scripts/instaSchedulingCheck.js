@@ -90,6 +90,7 @@ const id = () => new mongoose.Types.ObjectId();
     });
     let providers = [];
     let held = [];
+    require('../models/Wallet').Wallet.find = () => ({ select: () => ({ lean: async () => [] }) }); // nobody owes dues
     Provider.find = () => ({ select: () => ({ lean: async () => providers }) });
     InstaJob.find = (q) => ({ select: () => ({ lean: async () => held.filter(j => !q.providerId?.$in || q.providerId.$in.some(x => String(x) === String(j.providerId))) }) });
     const location = { type: 'Point', coordinates: at };
