@@ -9,6 +9,9 @@ const API = axios.create({
 // Add a request interceptor to attach JWT token
 API.interceptors.request.use(
     (config) => {
+        // A photo that gets no answer must end in "try again", not wait for ever.
+        // The server itself gives up on the photo host after a minute.
+        if (config.url === "/upload" && !config.timeout) config.timeout = 75000;
         // Determine storage key based on current path to avoid session conflicts, with fallbacks for cross-panel access
         let storageKey = "rozsewa_auth";
         const path = window.location.pathname;

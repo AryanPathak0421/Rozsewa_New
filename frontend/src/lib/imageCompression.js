@@ -1,61 +1,42 @@
+const GIVE_UP_MS = 10000;
+
+/**
+ * A smaller JPG of a photo, or the photo itself when that cannot be made.
+ *
+ * It always answers. A phone that could not draw the picture, or never
+ * finished it, used to leave the page on "uploading" for ever.
+ */
 export const compressImage = (file, maxWidth = 1024, maxHeight = 1024, quality = 0.7) => {
-  return new Promise((resolve, reject) => {
-    // Some Android galleries give no type; such a file is tried as an image.
-    if (!file || (file.type && !file.type.startsWith('image/'))) {
-      resolve(file); // return original if not image
-      return;
-    }
-    
-    const reader = new FileReader();
-    reader.readAsDataURL(file);
-    reader.onload = (event) => {
-      const img = new Image();
-      img.src = event.target.result;
-      img.onload = () => {
-        let width = img.width;
-        let height = img.height;
+  // Some Android galleries give no type; such a file is tried as an image.
+  if (!file || (file.type && !file.type.startsWith("image/"))) return Promise.resolve(file);
 
-        // Calculate the width and height, constraining the proportions
-        if (width > height) {
-          if (width > maxWidth) {
-            height = Math.round((height * maxWidth) / width);
-            width = maxWidth;
-          }
-        } else {
-          if (height > maxHeight) {
-            width = Math.round((width * maxHeight) / height);
-            height = maxHeight;
-          }
-        }
-
-        const canvas = document.createElement('canvas');
-        canvas.width = width;
-        canvas.height = height;
-
-        const ctx = canvas.getContext('2d');
-        ctx.drawImage(img, 0, 0, width, height);
-
-        canvas.toBlob((blob) => {
-          if (!blob) {
-            resolve(file); // fallback to original
-            return;
-          }
-          // Create a new File from the Blob
-          const compressedFile = new File([blob], file.name.replace(/\.[^/.]+$/, "") + ".jpg", {
-            type: 'image/jpeg',
-            lastModified: Date.now(),
-          });
-          resolve(compressedFile);
-        }, 'image/jpeg', quality);
-      };
-      img.onerror = (error) => {
-        console.error("Image loading error", error);
-        resolve(file);
-      };
-    };
-    reader.onerror = (error) => {
-      console.error("File reading error", error);
+  const url = URL.createObjectURL(file);
+  return new Promise((resolve) => {
+    const original = (why) => {
+      console.error("Photo sent as it is:", why);
       resolve(file);
     };
-  });
+    const timer = setTimeout(() => original("took too long"), GIVE_UP_MS);
+
+    const img = new Image();
+    img.onerror = () => { clearTimeout(timer); original("could not be opened"); };
+    img.onload = () => {
+      try {
+        const scale = img.width > img.height ? Math.min(1, maxWidth / img.width) : Math.min(1, maxHeight / img.height);
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+        canvas.toBlob((blob) => {
+          clearTimeout(timer);
+          if (!blob) return original("could not be made smaller");
+          resolve(new File([blob], (file.name || "photo").replace(/\.[^/.]+$/, "") + ".jpg", { type: "image/jpeg", lastModified: Date.now() }));
+        }, "image/jpeg", quality);
+      } catch (err) {
+        clearTimeout(timer);
+        original(err);
+      }
+    };
+    img.src = url;
+  }).finally(() => URL.revokeObjectURL(url));
 };
