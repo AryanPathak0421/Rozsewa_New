@@ -11,6 +11,7 @@ vi.mock("@/context/SocketContext", () => ({ useSocket: () => ({ socket: null }) 
 vi.mock("@/lib/api", () => ({ default: { get: async () => ({ data: [] }), post: async () => ({ data: {} }), patch: async () => ({ data: {} }) } }));
 const { default: ChatModal } = await import("@/components/ChatModal");
 const { default: AuthContext } = await import("@/context/AuthContext");
+const { default: ForgotPasswordModal } = await import("@/modules/user/components/ForgotPasswordModal");
 Element.prototype.scrollIntoView = () => {};
 
 const held = () => getComputedStyle(document.body).overflow === "hidden" || document.body.hasAttribute("data-scroll-locked");
@@ -30,6 +31,18 @@ describe("the page scrolls again when nothing is open", () => {
     expect(held()).toBe(false);
     rerender(ui(true));
     expect(screen.getByText("T")).toBeTruthy();
+    expect(held()).toBe(true);
+    rerender(ui(false));
+    expect(held()).toBe(false);
+  });
+
+  // It is always on the login page, closed. Holding the page there too left
+  // the Sign Up form stuck.
+  it("Forgot Password holds the page only while it is open", () => {
+    const ui = (open) => <ForgotPasswordModal open={open} onClose={() => {}} />;
+    const { rerender } = render(ui(false));
+    expect(held()).toBe(false);
+    rerender(ui(true));
     expect(held()).toBe(true);
     rerender(ui(false));
     expect(held()).toBe(false);

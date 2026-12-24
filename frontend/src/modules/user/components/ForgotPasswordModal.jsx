@@ -9,7 +9,7 @@ import API from "@/lib/api";
 // Backend verifies the OTP and resets the account password.
 const ForgotPasswordModal = ({ open, onClose, defaultMobile = "" }) => {
   const [step, setStep] = useState(1);
-  useScrollLock(true);
+  useScrollLock(!!open);
   const [mobile, setMobile] = useState(defaultMobile);
   const [otp, setOtp] = useState("");
   const [password, setPassword] = useState("");
