@@ -276,7 +276,7 @@ const SewakRegister = () => {
         toast({ title: "Mobile Verified", description: "Now choose the work you do." });
       }
     } catch (err) {
-      toast({ title: "Invalid OTP", description: "Please enter the correct verification code.", variant: "destructive" });
+      toast({ title: "Invalid OTP", description: err.response?.data?.message || "Please enter the correct verification code.", variant: "destructive" });
     } finally {
       setIsLoading(false);
     }
@@ -668,7 +668,7 @@ const SewakRegister = () => {
                         placeholder="••••••"
                       />
                       <div className="flex justify-between items-center px-1">
-                        <span className="text-[12.5px] text-slate-500">Didn't receive the code?</span>
+                        <span className="text-[12.5px] text-slate-500">Code works for 5 minutes</span>
                         {otpTimer > 0 ? (
                           <span className="text-[11px] font-bold text-slate-400">Resend in {otpTimer}s</span>
                         ) : (

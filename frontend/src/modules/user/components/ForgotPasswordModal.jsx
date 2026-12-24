@@ -123,7 +123,8 @@ const ForgotPasswordModal = ({ open, onClose, defaultMobile = "" }) => {
                   placeholder="••••••"
                   className="w-full text-center tracking-[0.4em] rounded-xl border border-border bg-background py-3 text-xl font-bold focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 placeholder:text-muted-foreground/40"
                 />
-                <div className="flex justify-end">
+                <div className="flex items-center justify-between">
+                  <span className="text-[11px] text-muted-foreground">Code works for 5 minutes</span>
                   <button type="button" disabled={countdown > 0} onClick={sendOtp}
                     className="text-[11px] font-bold text-primary disabled:text-muted-foreground hover:underline">
                     {countdown > 0 ? `Resend in ${countdown}s` : "Resend OTP"}

@@ -166,7 +166,13 @@ const CustomerLogin = () => {
   const [coords, setCoords] = useState([0, 0]);
   const [isVerifying, setIsVerifying] = useState(false);
   const [error, setError] = useState("");
-  const [showOtpInput, setShowOtpInput] = useState(false);
+  // The number a code went to. Its box shows only for that number: a code for
+  // another one could never be right.
+  const [otpSentTo, setOtpSentTo] = useState(null);
+  const showOtpInput = !!otpSentTo && otpSentTo === (mode === "signup" ? phone : email);
+  // A code works once. After a right one the number stays verified, so a
+  // sign up refused for another reason can be corrected and sent again.
+  const [verifiedPhone, setVerifiedPhone] = useState(null);
   const [otp, setOtp] = useState("");
   const [needsProfileCompletion, setNeedsProfileCompletion] = useState(false);
   const [profileMobile, setProfileMobile] = useState("");
@@ -270,7 +276,7 @@ const CustomerLogin = () => {
       setCountdown(30);
       toast.success("OTP resent successfully!");
     } catch (err) {
-      toast.error("Failed to resend OTP.");
+      toast.error(err.response?.data?.message || "Failed to resend OTP.");
     }
   };
 
@@ -325,7 +331,8 @@ const CustomerLogin = () => {
       setError("");
       try {
         await API.post("/auth/send-otp", { mobile: email });
-        setShowOtpInput(true);
+        setOtpSentTo(email);
+        setOtp("");
         setCountdown(30);
         toast.success("OTP sent successfully!");
       } catch (err) {
@@ -410,11 +417,12 @@ const CustomerLogin = () => {
 
         // Send OTP
         await API.post("/auth/send-otp", { mobile: phone });
-        setShowOtpInput(true);
+        setOtpSentTo(phone);
+        setOtp("");
         setCountdown(30);
         toast.success("OTP sent successfully!");
       } catch (err) {
-        setError("Failed to send OTP. Please try again.");
+        setError(err.response?.data?.message || "Failed to send OTP. Please try again.");
       } finally {
         setIsVerifying(false);
       }
@@ -427,11 +435,11 @@ const CustomerLogin = () => {
       setIsVerifying(true);
       setError("");
       try {
-        const { data: verifyData } = await API.post("/auth/verify-otp", {
-          mobile: phone,
-          otp,
-        });
+        const { data: verifyData } = verifiedPhone === phone
+          ? { data: { success: true } }
+          : await API.post("/auth/verify-otp", { mobile: phone, otp });
         if (verifyData.success) {
+          setVerifiedPhone(phone);
           let currentCoords = coords;
           try {
             const loc = await detectLocation();
@@ -459,7 +467,7 @@ const CustomerLogin = () => {
           setError("Invalid or expired OTP");
         }
       } catch (err) {
-        setError("Invalid or expired OTP");
+        setError(err.response?.data?.message || "Could not check the OTP. Please try again.");
       } finally {
         setIsVerifying(false);
       }
@@ -833,7 +841,7 @@ const CustomerLogin = () => {
                       />
                       <div className="flex justify-between items-center px-1 mt-2">
                         <span className="text-[10px] font-bold text-muted-foreground">
-                          Didn't receive the code?
+                          Code works for 5 minutes
                         </span>
                         <button
                           type="button"
@@ -1054,7 +1062,7 @@ const CustomerLogin = () => {
                         />
                         <div className="flex justify-between items-center px-1 mt-2">
                           <span className="text-[10px] font-bold text-muted-foreground">
-                            Didn't receive the code?
+                            Code works for 5 minutes
                           </span>
                           <button
                             type="button"
@@ -1104,7 +1112,7 @@ const CustomerLogin = () => {
                         setLoginMethod(
                           loginMethod === "password" ? "otp" : "password",
                         );
-                        setShowOtpInput(false);
+                        setOtpSentTo(null);
                         setError("");
                       }}
                       className="text-sm font-bold text-emerald-600 hover:text-emerald-700 transition-colors"

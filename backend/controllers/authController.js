@@ -6,6 +6,7 @@ const generateToken = require('../utils/generateToken');
 const OTP = require('../models/OTP');
 const { sendSMSOTP } = require('../utils/smsService');
 const otpGuard = require('../utils/otpGuard');
+const { otpFor } = require('../utils/otpCode');
 const mobileProof = require('../utils/mobileProof');
 const { sendEmail } = require('../utils/emailService');
 const LoginLog = require('../models/LoginLog');
@@ -50,15 +51,7 @@ const sendOTP = async (req, res) => {
             return res.status(429).json({ message: 'Please wait 30 seconds before asking for another OTP.' });
         }
 
-        // Generate 6 digit OTP
-        const otp = otpGuard.generateOtp();
-
-        // Save OTP to DB (upsert)
-        await OTP.findOneAndUpdate(
-            { mobile },
-            { otp, createdAt: new Date() },
-            { upsert: true, new: true }
-        );
+        const otp = await otpFor({ mobile: String(mobile) });
 
         // Send SMS
         const result = await sendSMSOTP(mobile, otp);
@@ -1091,15 +1084,7 @@ const sendEmailOtp = async (req, res) => {
             return res.status(429).json({ message: 'Please wait 30 seconds before asking for another OTP.' });
         }
 
-        // Generate 6 digit OTP
-        const otp = otpGuard.generateOtp();
-
-        // Save OTP to DB (upsert)
-        await OTP.findOneAndUpdate(
-            { email: String(email) },
-            { otp, createdAt: new Date() },
-            { upsert: true, new: true }
-        );
+        const otp = await otpFor({ email: String(email) });
 
         // Send Email
         const html = `
