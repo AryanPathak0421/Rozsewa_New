@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Bell, MapPin, IndianRupee, Clock, Check, X, ShieldAlert, Volume2 } from 'lucide-react';
 import API from '@/lib/api';
 import { requestWhen } from '@/lib/bookingText';
+import { jobMoney, rupees } from '@/lib/jobMoney';
 import { useToast } from '@/components/ui/use-toast';
 import { useSocket } from '@/context/SocketContext';
 import { useAuth } from '@/context/AuthContext';
@@ -39,12 +40,12 @@ const IncomingRequestModal = ({ request, onAction }) => {
     const nightCharge = request.extraCharges?.find(c => c.item && c.item.includes('Night Charge'));
     const travelChargeAmount = request.travelAmount || 0;
     const taxesAndFees = request.taxesAndFees || 0;
-    const walletPaid = request.walletPaid || 0;
     const nightChargeAmount = nightCharge ? (nightCharge.amount || 0) : 0;
-    const totalDiscount = request.discountAmount || 0;
-    const totalAmount = request.amount || 0;
+    // Coins are listed inside discountAmount, but RozSewa pays the partner for them.
+    const totalDiscount = Math.max(0, (request.discountAmount || 0) - (request.coinDiscount || 0));
+    const { left, fromWallet, byRozSewa, value: jobValue } = jobMoney(request);
     // The service price before any discount: every line below adds up to the total.
-    const basePrice = Math.max(0, totalAmount + totalDiscount + walletPaid - travelChargeAmount - nightChargeAmount - taxesAndFees);
+    const basePrice = Math.max(0, jobValue + totalDiscount - travelChargeAmount - nightChargeAmount - taxesAndFees);
 
     const notificationRef = useRef(null);
 
@@ -349,65 +350,75 @@ const IncomingRequestModal = ({ request, onAction }) => {
                                         <div className="space-y-1.5 text-[12.5px] text-muted-foreground">
                                             <div className="flex justify-between">
                                                 <span>Base Price</span>
-                                                <span className="text-foreground">₹{basePrice}</span>
+                                                <span className="text-foreground">{rupees(basePrice)}</span>
                                             </div>
                                             
                                             {travelChargeAmount > 0 && (
                                                 <div className="flex justify-between text-slate-500">
                                                     <span>Travel Charge</span>
-                                                    <span className="text-foreground">+ ₹{travelChargeAmount}</span>
+                                                    <span className="text-foreground">+ {rupees(travelChargeAmount)}</span>
                                                 </div>
                                             )}
                                             
                                             {nightChargeAmount > 0 && (
                                                 <div className="flex justify-between text-slate-500">
                                                     <span>Night Charge</span>
-                                                    <span className="text-foreground">+ ₹{nightChargeAmount}</span>
+                                                    <span className="text-foreground">+ {rupees(nightChargeAmount)}</span>
                                                 </div>
                                             )}
                                             
                                             {taxesAndFees > 0 && (
                                                 <div className="flex justify-between text-slate-500">
                                                     <span>Taxes & Fee</span>
-                                                    <span className="text-foreground">+ ₹{taxesAndFees}</span>
+                                                    <span className="text-foreground">+ {rupees(taxesAndFees)}</span>
                                                 </div>
                                             )}
 
                                             {totalDiscount > 0 && (
                                                 <div className="flex justify-between text-blue-600 dark:text-blue-400">
                                                     <span>Offers & Discounts</span>
-                                                    <span>- ₹{totalDiscount}</span>
+                                                    <span>- {rupees(totalDiscount)}</span>
                                                 </div>
                                             )}
                                             
-                                            {walletPaid > 0 && (
-                                                <div className="flex justify-between text-slate-500">
-                                                    <span>Paid from customer's wallet</span>
-                                                    <span className="text-foreground">- ₹{walletPaid}</span>
-                                                </div>
-                                            )}
-
                                             <div className="flex justify-between items-center pt-2 border-t border-border text-sm font-semibold text-foreground">
                                                 <span className="flex items-center gap-1.5">
-                                                    Total Billed
+                                                    Job total
                                                     {request.customerOffer ? (
                                                         <span className="text-[10.5px] text-blue-600 font-semibold bg-blue-100 dark:bg-blue-900/30 px-1.5 py-0.5 rounded-full">Proposed</span>
-                                                    ) : request.discountAmount > 0 ? (
+                                                    ) : totalDiscount > 0 ? (
                                                         <span className="text-[10.5px] text-emerald-700 font-semibold bg-emerald-100 dark:bg-emerald-900/30 px-1.5 py-0.5 rounded-full">Discounted</span>
                                                     ) : null}
                                                 </span>
-                                                <span className="text-emerald-600 dark:text-emerald-400 text-base">₹{totalAmount}</span>
+                                                <span data-job-value className="text-emerald-600 dark:text-emerald-400 text-base">{rupees(jobValue)}</span>
                                             </div>
                                         </div>
                                     </div>
 
-                                    <div className="flex justify-between items-center pt-2 border-t border-border">
-                                        <div>
-                                            <p className="text-[12.5px] text-muted-foreground">Payment Mode</p>
-                                            <p className={`font-bold text-xs ${request.paymentMode === 'now' ? 'text-blue-600' : 'text-amber-600'}`}>
-                                                {request.paymentMode === 'now' ? 'Wait for Online Pay' : 'Pay After Job (COD)'}
-                                            </p>
-                                        </div>
+                                    <div data-job-payment className="pt-3 border-t border-border">
+                                        {fromWallet > 0 || byRozSewa > 0 ? (
+                                            <div className="rounded-xl bg-emerald-50 p-3 dark:bg-emerald-500/10">
+                                                <p className="flex items-center gap-1.5 text-[14px] font-semibold text-emerald-700 dark:text-emerald-300">
+                                                    <Check className="h-4 w-4 shrink-0" />
+                                                    {left > 0 ? `${rupees(fromWallet + byRozSewa)} already paid` : 'Already paid in full'}
+                                                </p>
+                                                <p className="mt-1 text-[12.5px] leading-relaxed text-emerald-800 dark:text-emerald-200/90">
+                                                    {fromWallet > 0 ? 'Paid from the customer\'s RozSewa wallet.' : 'Paid by RozSewa.'} It is added to your wallet, after commission, when the job is done.
+                                                </p>
+                                                {left > 0 && (
+                                                    <p className="mt-2 text-[13px] font-semibold text-foreground">
+                                                        {request.paymentMode === 'now' ? `Customer pays the other ${rupees(left)} online` : `Collect ${rupees(left)} after the job`}
+                                                    </p>
+                                                )}
+                                            </div>
+                                        ) : (
+                                            <>
+                                                <p className="text-[12.5px] text-muted-foreground">Payment Mode</p>
+                                                <p className={`font-bold text-xs ${request.paymentMode === 'now' ? 'text-blue-600' : 'text-amber-600'}`}>
+                                                    {request.paymentMode === 'now' ? 'Wait for Online Pay' : 'Pay After Job (COD)'}
+                                                </p>
+                                            </>
+                                        )}
                                     </div>
                                 </div>
 

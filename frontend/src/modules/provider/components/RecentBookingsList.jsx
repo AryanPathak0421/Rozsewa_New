@@ -7,6 +7,7 @@ import { useState, useEffect, useRef } from "react";
 import { useToast } from "@/components/ui/use-toast";
 import { useScrollLock } from "@/lib/scrollLock";
 import API from "@/lib/api";
+import { jobMoney } from "@/lib/jobMoney";
 import { actionToast, requestWhen } from "@/lib/bookingText";
 import ChatModal from "@/components/ChatModal";
 import { useSocket } from "@/context/SocketContext";
@@ -53,6 +54,14 @@ const STATUS = {
   started: ["Work started", "bg-blue-600 text-white"],
   completed: ["Completed", "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300"],
   cancelled: ["Cancelled", "bg-red-50 text-red-700 dark:bg-red-500/15 dark:text-red-300"],
+};
+// Below the price: what has been paid already, and what is left to pay.
+const prepaidLine = (req) => {
+  const { fromWallet, byRozSewa, prepaid, left } = jobMoney(req);
+  if (!(prepaid > 0) || req.status === "cancelled") return null;
+  const by = fromWallet > 0 && byRozSewa > 0 ? "customer's wallet and RozSewa" : fromWallet > 0 ? "customer's wallet" : "RozSewa";
+  if (!(left > 0)) return `Already paid by ${by}`;
+  return `${inr(prepaid)} already paid by ${by}, ${inr(left)} ${req.paymentStatus === "paid" ? "paid by the customer" : req.paymentMode === "now" ? "to be paid online" : "to collect"}`;
 };
 const inr = (n) => `₹${(Number(n) || 0).toLocaleString("en-IN")}`;
 const statusOf = (req) => (req.status === "completed" && req.paymentStatus !== "paid"
@@ -909,7 +918,7 @@ const RecentBookingsList = ({ hideCompletedAndCancelled = false, surface = 'book
                             counter_accepted: { price: req.baseServiceAmount, label: 'Agreed' },
                             // Reverting to fixed price clears the discount, so there
                             // is no struck-through figure to show for it.
-                            rejected_fixed_price: { price: req.totalAmount, label: 'Fixed price', noOriginal: true },
+                            rejected_fixed_price: { price: jobMoney(req).value, label: 'Fixed price', noOriginal: true },
                           }[req.offerStatus];
                           const price = decided ? decided.price : (req.customerOffer || req.negotiation?.userProposedAmount);
                           const tone = decided
@@ -928,14 +937,14 @@ const RecentBookingsList = ({ hideCompletedAndCancelled = false, surface = 'book
                       </div>
                     ) : req.discountAmount > 0 ? (
                       <div className="flex flex-col">
-                        <div className="text-[13px] text-slate-500 line-through dark:text-slate-400">{inr((req.totalAmount || 0) + req.discountAmount)}</div>
+                        <div className="text-[13px] text-slate-500 line-through dark:text-slate-400">{inr(jobMoney(req).value + req.discountAmount)}</div>
                         <div className="flex items-center gap-2">
-                          <div className="text-[19px] font-semibold text-slate-900 dark:text-white">{inr(req.totalAmount)}</div>
+                          <div className="text-[19px] font-semibold text-slate-900 dark:text-white">{inr(jobMoney(req).value)}</div>
                           <span className="rounded-md bg-emerald-50 px-1.5 py-0.5 text-[12px] font-medium text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">Discounted</span>
                         </div>
                       </div>
                     ) : (
-                      <div className="text-[19px] font-semibold text-slate-900 dark:text-white">{inr(req.totalAmount)}</div>
+                      <div className="text-[19px] font-semibold text-slate-900 dark:text-white">{inr(jobMoney(req).value)}</div>
                     )}
                     {/* Provider payout vs commission breakdown */}
                     {req.status !== "cancelled" && req.providerPayout > 0 ? (
@@ -947,8 +956,13 @@ const RecentBookingsList = ({ hideCompletedAndCancelled = false, surface = 'book
                       <p className="mt-0.5 text-[13px] text-slate-500 dark:text-slate-400">
                         {req.status === "cancelled" ? 'Booking amount'
                           : req.customerOffer !== undefined && req.customerOffer !== null && req.offerStatus !== 'rejected_fixed_price'
-                          ? `Service price. Customer pays ₹${req.totalAmount || 0} with travel, taxes & fee`
+                          ? `Service price. Job total ${inr(jobMoney(req).value)} with travel, taxes & fee`
                           : 'Total billed to customer'}
+                      </p>
+                    )}
+                    {prepaidLine(req) && (
+                      <p data-prepaid className="mt-1 flex items-start gap-1.5 text-[13px] font-medium text-emerald-700 dark:text-emerald-400">
+                        <Check className="mt-0.5 h-3.5 w-3.5 shrink-0" /> {prepaidLine(req)}
                       </p>
                     )}
                     {req.extraCharges && req.extraCharges.length > 0 && (
@@ -1341,7 +1355,7 @@ const RecentBookingsList = ({ hideCompletedAndCancelled = false, surface = 'book
                       <h4 className="text-sm font-semibold text-foreground mb-3 text-center">Payment Collection</h4>
                       <div className="flex justify-between text-[12.5px] text-muted-foreground mb-2">
                         <span>Base Price</span>
-                        <span>₹{(req.totalAmount || 0) - ((req.extraCharges || []).filter(c => c.item.includes('Travel Charge') || c.item.includes('Night Charge')).reduce((sum, c) => sum + (c.amount || 0), 0) || 0)}</span>
+                        <span>₹{jobMoney(req).value - ((req.extraCharges || []).filter(c => c.item.includes('Travel Charge') || c.item.includes('Night Charge')).reduce((sum, c) => sum + (c.amount || 0), 0) || 0)}</span>
                       </div>
                       {req.extraCharges && req.extraCharges.filter(c => c.status !== 'declined').length > 0 && (
                         <div className="flex justify-between text-[12.5px] text-muted-foreground mb-2">
@@ -1349,8 +1363,14 @@ const RecentBookingsList = ({ hideCompletedAndCancelled = false, surface = 'book
                           <span>₹{req.extraCharges.filter(c => c.status !== 'declined').reduce((sum, c) => sum + (c.amount || 0), 0)}</span>
                         </div>
                       )}
+                      {jobMoney(req).prepaid > 0 && (
+                        <div className="flex justify-between text-[12.5px] text-emerald-700 dark:text-emerald-400 mb-2">
+                          <span>Already paid</span>
+                          <span>- {inr(jobMoney(req).prepaid)}</span>
+                        </div>
+                      )}
                       <div className="flex justify-between text-sm font-semibold text-blue-700 dark:text-blue-400 mt-3 pt-3 border-t border-blue-100 dark:border-blue-900">
-                        <span>Total Bill</span>
+                        <span>{jobMoney(req).prepaid > 0 ? "Left to pay" : "Total Bill"}</span>
                         <span>₹{(req.totalAmount || 0) + ((req.extraCharges || []).filter(c => c.status !== 'declined' && !c.item.includes('Travel Charge') && !c.item.includes('Night Charge')).reduce((sum, c) => sum + (c.amount || 0), 0) || 0)}</span>
                       </div>
                       {req.cashTip > 0 && req.paymentMode !== 'now' && (
