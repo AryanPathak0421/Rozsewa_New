@@ -5,7 +5,7 @@ import { useToast } from '@/components/ui/use-toast';
 import { z } from "zod";
 import api from '@/lib/api';
 import { useAuth } from '@/context/AuthContext';
-import AdPhotos, { photosProblem } from '@/modules/user/components/AdPhotos';
+import AdPhotos, { photosProblem, readAdPhotos, forgetAdPhotos } from '@/modules/user/components/AdPhotos';
 
 const loadRazorpay = () =>
   new Promise((resolve) => {
@@ -70,7 +70,7 @@ const AddScrap = () => {
   // filling out a Mobile ad in the same category, so what's actually
   // rendered is filtered from this by the subcategory chosen below.
   const [selectedCategoryFields, setSelectedCategoryFields] = useState([]);
-  const [photos, setPhotos] = useState([]);
+  const [photos, setPhotos] = useState(() => readAdPhotos(user?._id));
   const [isUploading, setIsUploading] = useState(false);
 
   const visibleFields = selectedCategoryFields.filter(
@@ -220,6 +220,7 @@ const AddScrap = () => {
           try {
             const res = await api.post('/bazaar/post', { ...finalData, ...response });
             if (res.data.success) {
+              forgetAdPhotos(user?._id);
               toast({ title: 'Ad submitted for review!' });
               navigate('/bazaar');
             }
@@ -272,7 +273,7 @@ const AddScrap = () => {
         </header>
 
         <form onSubmit={handleCreate} className="p-4 space-y-4 pb-8 max-w-xl mx-auto">
-          <AdPhotos photos={photos} setPhotos={setPhotos} disabled={isUploading} />
+          <AdPhotos owner={user?._id} photos={photos} setPhotos={setPhotos} disabled={isUploading} />
 
           {/* Details */}
           <div className="bg-white dark:bg-slate-900 p-4 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-800 space-y-4">

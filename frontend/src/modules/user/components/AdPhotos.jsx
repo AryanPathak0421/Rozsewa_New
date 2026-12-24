@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Camera, CheckCircle, Image as ImageIcon, Loader2, RotateCcw, X } from "lucide-react";
 import API from "@/lib/api";
 import LivePhotoCapture from "@/components/LivePhotoCapture";
@@ -14,6 +14,31 @@ export const photosProblem = (photos) => {
   return "";
 };
 
+// What is uploaded is kept for an hour: opening the gallery can make a phone
+// short of memory restart the page, which emptied the form.
+const KEEP_MS = 60 * 60 * 1000;
+const PICKING = "rozsewa_ad_picking";
+const keyOf = (owner) => `rozsewa_ad_photos_${owner || "guest"}`;
+export const readAdPhotos = (owner) => {
+  try {
+    const { at, urls } = JSON.parse(localStorage.getItem(keyOf(owner)));
+    return Date.now() - at < KEEP_MS ? urls.map((url) => ({ id: url, url })) : [];
+  } catch {
+    return [];
+  }
+};
+export const forgetAdPhotos = (owner) => localStorage.removeItem(keyOf(owner));
+const keepAdPhotos = (owner, photos) => {
+  const urls = photos.filter((p) => p.url).map((p) => p.url);
+  try {
+    if (urls.length) localStorage.setItem(keyOf(owner), JSON.stringify({ at: Date.now(), urls }));
+    else forgetAdPhotos(owner);
+  } catch { /* storage full or blocked: the photos are still on screen */ }
+};
+const setPicking = (on) => {
+  try { if (on) localStorage.setItem(PICKING, String(Date.now())); else localStorage.removeItem(PICKING); } catch { /* as above */ }
+};
+
 const tile = "flex aspect-square flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-slate-200 transition-colors hover:bg-slate-50 dark:border-slate-800 dark:hover:bg-slate-800";
 
 /**
@@ -23,10 +48,48 @@ const tile = "flex aspect-square flex-col items-center justify-center gap-1 roun
  * sent full size only on "Pay & Post", so big phone photos failed at the very
  * end, with no reason given.
  */
-const AdPhotos = ({ photos, setPhotos, disabled }) => {
+const AdPhotos = ({ owner, photos, setPhotos, disabled }) => {
   const fileRef = useRef(null);
   const [cameraOpen, setCameraOpen] = useState(false);
   const [note, setNote] = useState("");
+  const picking = useRef(false);
+
+  useEffect(() => keepAdPhotos(owner, photos), [owner, photos]);
+
+  // Whatever happens to a chosen photo is said: nothing on screen looks like
+  // the button does not work.
+  useEffect(() => {
+    if (Date.now() - Number(localStorage.getItem(PICKING) || 0) < 10 * 60 * 1000) {
+      setNote("Your phone restarted the page while you were choosing a photo. Close other apps and choose it again, or use Camera.");
+    }
+    setPicking(false);
+    let timer;
+    const back = () => {
+      if (!picking.current || document.visibilityState === "hidden") return;
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        if (!picking.current) return;
+        picking.current = false;
+        setPicking(false);
+        setNote("No photo came back from the gallery. Choose it again, or use Camera.");
+      }, 3000);
+    };
+    window.addEventListener("focus", back);
+    document.addEventListener("visibilitychange", back);
+    return () => {
+      clearTimeout(timer);
+      setPicking(false);
+      window.removeEventListener("focus", back);
+      document.removeEventListener("visibilitychange", back);
+    };
+  }, []);
+
+  const openGallery = () => {
+    setNote("");
+    picking.current = true;
+    setPicking(true);
+    fileRef.current?.click();
+  };
 
   const change = (id, to) => setPhotos((all) => all.map((p) => (p.id === id ? { ...p, ...to } : p)));
 
@@ -35,7 +98,14 @@ const AdPhotos = ({ photos, setPhotos, disabled }) => {
     try {
       const { compressImage } = await import("@/lib/imageCompression");
       const body = new FormData();
-      body.append("image", await compressImage(photo.file, 1280, 1280, 0.75));
+      const small = await compressImage(photo.file, 1280, 1280, 0.75);
+      // Only the small one is shown: a full-size phone photo takes hundreds of
+      // MB to show, enough for the phone to restart the page.
+      if (small !== photo.file && !photo.preview) {
+        photo.preview = URL.createObjectURL(small);
+        change(photo.id, { preview: photo.preview });
+      }
+      body.append("image", small);
       const { data } = await API.post("/upload", body);
       if (!data?.url) throw new Error("no link");
       // Most phones cannot show HEIC; the image host serves the same photo as JPG.
@@ -48,7 +118,7 @@ const AdPhotos = ({ photos, setPhotos, disabled }) => {
   const add = async (list) => {
     const images = list.filter((f) => !f.type || f.type.startsWith("image/"));
     const taken = images.slice(0, MAX - photos.length).map((file) => ({
-      id: Math.random().toString(36).slice(2), file, preview: URL.createObjectURL(file), busy: true, url: "", error: "",
+      id: Math.random().toString(36).slice(2), file, preview: "", busy: true, url: "", error: "",
     }));
     setNote(images.length < list.length ? "Only photos can be added." : taken.length < images.length ? `Only ${MAX} photos can be added.` : "");
     setPhotos((all) => [...all, ...taken]);
@@ -57,7 +127,7 @@ const AdPhotos = ({ photos, setPhotos, disabled }) => {
   };
 
   const remove = (photo) => {
-    URL.revokeObjectURL(photo.preview);
+    if (photo.preview) URL.revokeObjectURL(photo.preview);
     setPhotos((all) => all.filter((p) => p.id !== photo.id));
   };
 
@@ -71,7 +141,7 @@ const AdPhotos = ({ photos, setPhotos, disabled }) => {
       <div className="grid grid-cols-4 gap-2">
         {photos.map((p) => (
           <div key={p.id} className="relative aspect-square overflow-hidden rounded-xl border border-slate-100 bg-slate-100 dark:border-slate-800 dark:bg-slate-800">
-            <img src={p.url || p.preview} alt="" className="h-full w-full object-cover" />
+            {(p.url || p.preview) && <img src={p.url || p.preview} alt="" className="h-full w-full object-cover" />}
             {p.busy && <div className="absolute inset-0 flex items-center justify-center bg-black/40"><Loader2 className="h-5 w-5 animate-spin text-white" aria-label="Uploading" /></div>}
             {p.url && <CheckCircle className="absolute left-1 top-1 h-4 w-4 rounded-full bg-green-600 text-white" aria-label="Uploaded" />}
             {p.error && (
@@ -88,7 +158,7 @@ const AdPhotos = ({ photos, setPhotos, disabled }) => {
         ))}
         {!full && !disabled && (
           <>
-            <button type="button" onClick={() => fileRef.current?.click()} className={tile}>
+            <button type="button" onClick={openGallery} className={tile}>
               <ImageIcon className="h-5 w-5 text-slate-400" />
               <span className="text-[9px] font-bold uppercase text-slate-500">Gallery</span>
             </button>
@@ -105,6 +175,8 @@ const AdPhotos = ({ photos, setPhotos, disabled }) => {
       <input
         ref={fileRef} type="file" accept="image/*" multiple className="hidden" aria-label="Choose photos"
         onChange={(e) => {
+          picking.current = false;
+          setPicking(false);
           const list = Array.from(e.target.files || []);
           e.target.value = ""; // so the same photo can be chosen again
           if (list.length) add(list);

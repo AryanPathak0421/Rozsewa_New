@@ -12,17 +12,17 @@ URL.revokeObjectURL = () => {};
 
 import API from "@/lib/api";
 import { compressImage } from "@/lib/imageCompression";
-import AdPhotos, { photosProblem } from "@/modules/user/components/AdPhotos";
+import AdPhotos, { photosProblem, readAdPhotos, forgetAdPhotos } from "@/modules/user/components/AdPhotos";
 
 let photos;
-const Form = () => { const [p, set] = useState([]); photos = p; return <AdPhotos photos={p} setPhotos={set} />; };
+const Form = () => { const [p, set] = useState(() => readAdPhotos("me")); photos = p; return <AdPhotos owner="me" photos={p} setPhotos={set} />; };
 const img = (name, type = "image/jpeg") => new File(["x"], name, { type });
 const pick = (...files) => fireEvent.change(document.querySelector("input[type=file]"), { target: { files } });
 const urls = () => photos.map((p) => p.url);
 
 describe("the photos of a Bazaar ad", () => {
   let n;
-  beforeEach(() => { vi.clearAllMocks(); n = 0; API.post.mockImplementation(async () => ({ data: { url: `https://x/${(n += 1)}.jpg` } })); });
+  beforeEach(() => { localStorage.clear(); vi.clearAllMocks(); n = 0; API.post.mockImplementation(async () => ({ data: { url: `https://x/${(n += 1)}.jpg` } })); });
 
   it("are made smaller and uploaded as soon as they are chosen", async () => {
     render(<Form />);
@@ -53,6 +53,45 @@ describe("the photos of a Bazaar ad", () => {
 
   it("hold back the payment while still uploading", () => {
     expect(photosProblem([{ url: "a" }, { url: "b" }, { busy: true }])).toMatch(/still uploading/);
+  });
+
+  it("never open the full-size photo on screen, only the small one", async () => {
+    render(<Form />);
+    let done; compressImage.mockImplementationOnce(() => new Promise((r) => { done = r; }));
+    pick(img("huge.jpg"));
+    await waitFor(() => expect(photos).toHaveLength(1));
+    expect(document.querySelector("img")).toBeNull();
+    await waitFor(() => expect(done).toBeTruthy());
+    done(new File(["s"], "small.jpg", { type: "image/jpeg" }));
+    await waitFor(() => expect(document.querySelector("img")).toBeTruthy());
+  });
+
+  it("are still there when the phone restarts the page, until the ad is posted", async () => {
+    const { unmount } = render(<Form />);
+    pick(img("a.jpg"));
+    await waitFor(() => expect(urls()).toEqual(["https://x/1.jpg"]));
+    unmount();
+    expect(readAdPhotos("me").map((p) => p.url)).toEqual(["https://x/1.jpg"]);
+    expect(readAdPhotos("someone else")).toEqual([]);
+    forgetAdPhotos("me");
+    expect(readAdPhotos("me")).toEqual([]);
+  });
+
+  it("say so when the phone restarted the page while a photo was being chosen", () => {
+    localStorage.setItem("rozsewa_ad_picking", String(Date.now()));
+    const { unmount } = render(<Form />);
+    expect(screen.getByRole("status").textContent).toMatch(/restarted the page/);
+    unmount();
+    render(<Form />);
+    expect(screen.queryByRole("status")).toBeNull();
+  });
+
+  it("say so when the gallery gives nothing back", async () => {
+    render(<Form />);
+    document.querySelector("input[type=file]").click = () => {};
+    fireEvent.click(screen.getByRole("button", { name: /gallery/i }));
+    fireEvent.focus(window);
+    expect((await screen.findByRole("status", {}, { timeout: 4000 })).textContent).toMatch(/No photo came back/);
   });
 
   it("keep the first ten and refuse what is not a photo", async () => {
