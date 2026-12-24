@@ -148,13 +148,18 @@ exports.postAd = async (req, res) => {
     // (bazaar_rules.listingFee), charged here — before the ad exists — via
     // the same atomic order-claim every other paid action in the app uses,
     // so the payment can only ever be spent once and only by this account.
+    // A fee of 0 is free: Razorpay takes no order for 0, so there is no payment
+    // to claim. One made just before it became free is still claimed and kept.
+    const currentListingFee = await resolveListingFee();
+    const isFree = !(Number(currentListingFee) > 0);
     const { claimPayment } = require('./paymentController');
-    const claim = await claimPayment(req, { purpose: 'bazaar', principal: userId });
+    const claim = isFree && !req.body.razorpay_payment_id
+      ? { order: { amount: 0 } }
+      : await claimPayment(req, { purpose: 'bazaar', principal: userId });
     if (claim.error) {
       return res.status(claim.status).json({ success: false, message: claim.error });
     }
-    const currentListingFee = await resolveListingFee();
-    if (Number(claim.order.amount) !== Number(currentListingFee)) {
+    if (!isFree && Number(claim.order.amount) !== Number(currentListingFee)) {
       // The fee changed between the order being raised and this request —
       // the seller was quoted a stale amount, so refuse rather than either
       // under- or over-charge against today's real fee.

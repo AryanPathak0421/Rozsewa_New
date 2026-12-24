@@ -28,8 +28,10 @@ export const useScreenWait = () => useSyncExternalStore(subscribe, () => waits[w
 const OPENING = { kind: "payment", title: "Opening payment", text: "Please wait a moment." };
 const CONFIRMING = { kind: "payment", title: "Confirming your payment", text: "Please don't close the app or go back." };
 const REQUESTS = [
-  [/^\/(payment\/order|kit-store\/payment-order|provider\/banners\/order|tips\/order|welfare-fund\/order|insta\/jobs\/[^/]+\/payment-order|bazaar\/post|bazaar\/unlock)$/, OPENING],
+  [/^\/(payment\/order|kit-store\/payment-order|provider\/banners\/order|tips\/order|welfare-fund\/order|insta\/jobs\/[^/]+\/payment-order)$/, OPENING],
   [/^\/(payment\/verify(-[a-z-]+)?|tips\/verify|welfare-fund\/verify)$/, CONFIRMING],
+  [/^\/bazaar\/post$/, { kind: "send", title: "Posting your ad", text: "Please wait a moment." }],
+  [/^\/bazaar\/unlock$/, { kind: "send", title: "Unlocking the contact", text: "Please wait a moment." }],
   [/^\/bookings$/, { kind: "send", title: "Placing your booking", text: "Please wait a moment." }],
   [/^\/(leads|insta\/jobs|provider\/withdraw)$/, { kind: "send", title: "Sending your request", text: "Please wait a moment." }],
 ];

@@ -1784,7 +1784,7 @@ const SettingsTab = () => {
       />
       <SettingField
         label="Seller Listing Fee"
-        description="The fee (₹) a seller pays via Razorpay to post an ad, charged before the ad is created."
+        description="The fee (₹) a seller pays via Razorpay to post an ad, charged before the ad is created. 0 makes posting free."
         value={settings.listingFee}
         onChange={val => updateSettingField('listingFee', val)}
         prefix="₹"

@@ -174,9 +174,35 @@ const AddScrap = () => {
 
       const finalData = { ...payload, images: photos.map(p => p.url) };
 
-      // Posting an ad costs a listing fee (admin-configurable) — collected
-      // via Razorpay before the ad is created, the same pattern used for
-      // every other paid action in the app (Checkout.jsx, TipSection.jsx).
+      const postIt = async (payment = {}) => {
+        const res = await api.post('/bazaar/post', { ...finalData, ...payment });
+        if (res.data.success) {
+          forgetAdPhotos(user?._id);
+          toast({ title: 'Ad submitted for review!' });
+          navigate('/bazaar');
+        }
+      };
+
+      // The admin may have changed the fee since this page opened: the new
+      // one is shown first, never charged unseen.
+      const { data: settings } = await api.get('/bazaar/settings');
+      const fee = Number(settings?.data?.listingFee ?? listingFee);
+      if (fee > 0 && fee !== Number(listingFee)) {
+        setListingFee(fee);
+        setIsUploading(false);
+        toast({ title: `The listing fee is now ₹${fee}`, description: 'Tap the button again to pay it and post your ad.' });
+        return;
+      }
+
+      // A fee of 0 is free. Razorpay takes no order for 0.
+      if (!(fee > 0)) {
+        await postIt();
+        setIsUploading(false);
+        return;
+      }
+
+      // Collected via Razorpay before the ad is created, the same pattern used
+      // for every other paid action in the app (Checkout.jsx, TipSection.jsx).
       const sdkReady = await loadRazorpay();
       if (!sdkReady) {
         setIsUploading(false);
@@ -184,7 +210,7 @@ const AddScrap = () => {
         return;
       }
 
-      const { data: order } = await api.post('/payment/order', { amount: listingFee, currency: 'INR', purpose: 'bazaar' });
+      const { data: order } = await api.post('/payment/order', { amount: fee, currency: 'INR', purpose: 'bazaar' });
 
       const options = {
         key: order.key || import.meta.env.VITE_RAZORPAY_KEY_ID,
@@ -195,12 +221,7 @@ const AddScrap = () => {
         order_id: order.id,
         handler: async (response) => {
           try {
-            const res = await api.post('/bazaar/post', { ...finalData, ...response });
-            if (res.data.success) {
-              forgetAdPhotos(user?._id);
-              toast({ title: 'Ad submitted for review!' });
-              navigate('/bazaar');
-            }
+            await postIt(response);
           } catch (err) {
             toast({ title: err.response?.data?.message || 'Failed to post ad', variant: 'destructive' });
           } finally {
@@ -412,9 +433,9 @@ const AddScrap = () => {
 
           <div className="pt-2">
             <button type="submit" disabled={isUploading} className="w-full py-4 rounded-2xl text-white font-semibold shadow-lg shadow-blue-200 dark:shadow-none active:scale-[0.98] transition-all disabled:opacity-50 disabled:scale-100 flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700">
-              {isUploading ? (<><Loader2 className="animate-spin w-5 h-5" /><span>Processing...</span></>) : `Pay ₹${listingFee} & Post Ad`}
+              {isUploading ? (<><Loader2 className="animate-spin w-5 h-5" /><span>Processing...</span></>) : (Number(listingFee) > 0 ? `Pay ₹${listingFee} & Post Ad` : 'Post Ad')}
             </button>
-            <p className="text-[10px] text-center font-semibold text-slate-500 mt-2">A one-time listing fee applies before your ad goes live for review.</p>
+            <p className="text-[10px] text-center font-semibold text-slate-500 mt-2">{Number(listingFee) > 0 ? 'A one-time listing fee applies before your ad goes live for review.' : 'Posting is free. Your ad goes live after a review.'}</p>
           </div>
         </form>
       </div>
