@@ -3180,6 +3180,7 @@ const verifyEndOTP = async (req, res) => {
                             title: 'Booking Completed ✓',
                             message: `Your booking #${booking._id.toString().slice(-6)} for ${booking.serviceName} has been successfully completed.`,
                             type: 'booking',
+                            push: { type: 'booking_completed', link: '/provider/bookings' }, // not the new-job alarm
                             bookingId: booking._id
                         });
 
@@ -3189,6 +3190,7 @@ const verifyEndOTP = async (req, res) => {
                             title: 'Booking Completed ✓',
                             message: `Your service #${booking._id.toString().slice(-6)} for ${booking.serviceName} has been completed.`,
                             type: 'booking',
+                            push: { type: 'booking_completed', link: '/my-bookings' }, // not the new-job alarm
                             bookingId: booking._id
                         });
                     } catch (notiErr) {
@@ -3228,7 +3230,7 @@ const verifyEndOTP = async (req, res) => {
                                 title: 'Task Completed by Sewak',
                                 body: `Your assigned task #${booking._id.toString().slice(-6)} has been completed.`,
                                 data: {
-                                    type: 'booking',
+                                    type: 'booking_completed',
                                     id: booking._id.toString(),
                                     link: '/provider/bookings'
                                 }

@@ -746,6 +746,18 @@ const tests = {
         assert.deepStrictEqual(await both(r), [0, 300]);
         const rows = await model('FinancialLedger').find({ booking: y }).lean(); assert.strictEqual(rows.reduce((n, l) => n + l.amount, 0), 300);
     }],
+    C31: ['a finished job is told with its own calm push, not the new-job alarm', async () => {
+        const c = await user(), p = await partner(), s = await service(p), id = await book(c, p, s, { serviceLocation: 'shop' }); await start(p, id);
+        await model('Booking').updateOne({ _id: id }, { $set: { staffId: new mongoose.Types.ObjectId() } });
+        told.length = 0; sent.length = 0; assert.strictEqual((await finish(p, id)).code, 200); await wait(300);
+        const done = told.filter(m => /Completed/.test(m.title));
+        assert.deepStrictEqual(done.map(m => [m.userRole, m.type, m.push]), [
+            ['provider', 'booking', { type: 'booking_completed', link: '/provider/bookings' }],
+            ['user', 'booking', { type: 'booking_completed', link: '/my-bookings' }]
+        ]);
+        assert.strictEqual(sent.find(m => /Completed by Sewak/.test(m.title)).data.type, 'booking_completed');
+        assert.ok(![...told.map(m => m.push?.type || m.type), ...sent.map(m => m.data?.type)].includes('booking'), 'nothing rings as a new job');
+    }],
     C13: ['a verified partner does not change trade by themself', async () => {
         const other = await model('Category').create({ name: 'Other trade' }); const p = await partner({ subServices: ['Deep Clean'] });
         refused(await http('PUT', '/provider/profile', { token: p.token, body: { category: other._id } }), 'change');

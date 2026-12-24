@@ -324,8 +324,12 @@ async function sendNotificationToUser(userId, userRole, payload, bypassDuplicate
 
 /**
  * Unified notification handler (In-App DB, Socket, FCM, Email, SMS)
+ *
+ * The phone app picks the sound by the push's type ('booking' rings like a new
+ * job). `push` changes what the push alone carries, e.g. { type, link }; the
+ * saved notification, email and WhatsApp still go by `type`.
  */
-async function notifyUser({ userId, userRole, title, message, type = 'system', data = {}, bookingId = null, onPush = null }) {
+async function notifyUser({ userId, userRole, title, message, type = 'system', data = {}, bookingId = null, push: pushData = {}, onPush = null }) {
     const timestamp = new Date().toISOString();
     let inAppStatus = 'skipped';
     let socketStatus = 'skipped';
@@ -416,7 +420,7 @@ async function notifyUser({ userId, userRole, title, message, type = 'system', d
             const push = await sendNotificationToUser(userId, userRole, {
                 title,
                 body: message,
-                data: { type, bookingId: bookingId ? bookingId.toString() : '', ...data }
+                data: { type, bookingId: bookingId ? bookingId.toString() : '', ...data, ...pushData }
             }, true); // bypassDuplicateCheck = true
             // It used to say 'success' even when nothing was sent (no device).
             pushStatus = push?.status === 'sent' ? 'success' : `skipped (${push?.status || 'unknown'})`;

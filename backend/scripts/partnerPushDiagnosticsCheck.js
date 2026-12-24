@@ -42,6 +42,30 @@ const send = () => sendNotificationToUser('p1', 'provider', { title: 'T', body: 
         assert.deepStrictEqual(r.devices, { web: 0, app: 0 });
     });
 
+    await check('a finished job is pushed under its own type; the app list still files it under bookings', async () => {
+        let msg, saved;
+        const Notification = require('../models/Notification');
+        const create = Notification.create;
+        const seen = NotificationLog.findOneAndUpdate;
+        NotificationLog.findOneAndUpdate = async () => null; // not sent before
+        Notification.create = async (d) => { saved = d; return { ...d, _id: 'n1', createdAt: new Date() }; };
+        target = { fcmTokens: [], fcmTokenMobile: ['a1'], save: async () => {} };
+        fcm = async (m) => { msg = m; return { successCount: 1, failureCount: 0, responses: [{ success: true }] }; };
+        const { notifyUser } = require('../config/notificationService');
+        const tell = (extra) => notifyUser({ userId: 'p1', userRole: 'provider', title: 'Booking Completed', message: 'B', type: 'booking', ...extra });
+        await tell({ push: { type: 'booking_completed', link: '/provider/bookings' } });
+        assert.strictEqual(saved.type, 'booking');
+        assert.strictEqual(msg.data.type, 'booking_completed');
+        assert.strictEqual(msg.data.link, '/provider/bookings');
+        assert.strictEqual(msg.android.notification.channelId, 'booking_completed');
+        assert.ok(!msg.apns.payload.aps['interruption-level'] && !msg.webpush.notification.requireInteraction, 'not urgent');
+        await tell({});
+        assert.strictEqual(msg.android.notification.channelId, 'booking', 'a new job still rings as before');
+        assert.strictEqual(msg.apns.payload.aps['interruption-level'], 'time-sensitive');
+        Notification.create = create;
+        NotificationLog.findOneAndUpdate = seen;
+    });
+
     await check('sent: counts per device type', async () => {
         target = { fcmTokens: ['w1'], fcmTokenMobile: ['a1'], save: async () => {} };
         fcm = async (m) => ({ successCount: m.tokens.length, failureCount: 0, responses: m.tokens.map(() => ({ success: true })) });
