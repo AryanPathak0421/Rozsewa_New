@@ -19,12 +19,12 @@ import ServiceCard from "@/modules/user/components/ServiceCard";
 import RecentBookingTracker from "@/modules/user/components/RecentBookingTracker";
 import { useAuth } from "@/context/AuthContext";
 import API from "@/lib/api";
+import { pickTopBanners, readHomeBanners, saveHomeBanners } from "@/lib/homeBanners";
 import { mediaUrl, reportBannerSeen, rememberBannerClick } from "@/lib/bannerTracking";
 import { UserCircle, ShieldCheck, Tag, Clock, Siren, Truck, Zap } from "lucide-react";
 
 // Last-resort fallback if even the admin hasn't created a promotional banner
-// yet — never shown once at least one exists, so this never needs editing
-// from code again.
+// yet — never shown once at least one exists, nor while banners are loading.
 const defaultBanners = [
   { id: 1, title: "RozSewa Bazaar", subtitle: "Buy & sell used items near you", image: "https://images.unsplash.com/photo-1555529669-e69e7aa0ba9a?w=1200&q=80", link: "/bazaar" },
   { id: 2, title: "Got something to sell?", subtitle: "Post your ad on Bazaar today", image: "https://images.unsplash.com/photo-1607083206968-13611e3d76db?w=1200&q=80", link: "/scrap/add" },
@@ -40,7 +40,8 @@ const Index = () => {
   //    managed at /admin/provider-banners).
   // Neither ever displaces the other.
   const [partnerBanners, setPartnerBanners] = useState([]);
-  const [adminBanners, setAdminBanners] = useState([]);
+  const [adminBanners, setAdminBanners] = useState(readHomeBanners);
+  const [bannersLoaded, setBannersLoaded] = useState(false);
   // Live offer cards for the home carousel. Failing to load them must never
   // block the rest of the home page, so this is fetched on its own.
   const [homeOffers, setHomeOffers] = useState([]);
@@ -109,26 +110,31 @@ const Index = () => {
 
       const providersEndpoint = `/public/featured-providers?${params.toString()}`;
 
+      // Shown as soon as they arrive, not after the slowest request below. If
+      // they cannot be fetched, the ones from last time stay.
+      const showAdminBanners = ({ data }) => {
+        const aBanners = (data || []).map((b, i) => ({
+          id: b._id || b.id || i,
+          title: b.title || "",
+          subtitle: b.description || b.subtitle || "",
+          ctaText: b.ctaText || "",
+          link: b.ctaLink || b.link || "/shops",
+          // A video-only banner has no image: no stock picture before it plays.
+          image: mediaUrl(b.imageUrl || b.image) || (b.videoUrl ? undefined : defaultBanners[i % defaultBanners.length].image),
+          video: b.videoUrl ? mediaUrl(b.videoUrl) : null
+        }));
+        setAdminBanners(aBanners);
+        saveHomeBanners(aBanners);
+      };
+
       // Each section loads on its own: a failing banner request must not
       // empty the featured providers (or the other way round).
-      const [bannersRes, providerBannersRes, providersRes] = await Promise.allSettled([
-        API.get("/public/banners"),
+      const [, providerBannersRes, providersRes] = await Promise.allSettled([
+        API.get("/public/banners").then(showAdminBanners).finally(() => setBannersLoaded(true)),
         API.get(`/public/provider-banners/active?${params.toString()}`),
         API.get(providersEndpoint)
       ]);
       const ok = (r) => (r.status === "fulfilled" ? r.value : { data: null });
-
-      const aBanners = (ok(bannersRes).data || []).map((b, i) => ({
-        id: b._id || b.id || i,
-        title: b.title || "",
-        subtitle: b.description || b.subtitle || "",
-        ctaText: b.ctaText || "",
-        link: b.ctaLink || b.link || "/shops",
-        // A video-only banner has no image: no stock picture before it plays.
-        image: mediaUrl(b.imageUrl || b.image) || (b.videoUrl ? undefined : defaultBanners[i % defaultBanners.length].image),
-        video: b.videoUrl ? mediaUrl(b.videoUrl) : null
-      }));
-      setAdminBanners(aBanners);
 
       // Paid partner banners, already ranked and capped by the server.
       const pBanners = (ok(providerBannersRes).data?.banners || [])
@@ -260,8 +266,8 @@ const Index = () => {
   }, []);
 
   // Top carousel: admin banners only; the built-in two only if the admin has
-  // none, so the slot is never empty.
-  const topBanners = adminBanners.length > 0 ? adminBanners : defaultBanners;
+  // none. While the first ones load the slot is a plain loading block.
+  const topBanners = pickTopBanners(adminBanners, bannersLoaded, defaultBanners);
 
   // The four quick tiles. Insta Work drops out when it is off for this city.
   // A tile the admin gave an image, GIF or video (Admin → Home Tiles Media)
@@ -398,6 +404,7 @@ const Index = () => {
       <div className="relative z-30 -mt-[142px] md:-mt-[66px] h-[340px] md:h-[330px] rounded-b-[2rem] shadow-lg shadow-slate-900/20">
         {/* Banner fills the whole hero area (replaces the solid colour block) */}
         <div className="absolute inset-0 z-0 rounded-b-[2rem] overflow-hidden">
+          {topBanners.length === 0 && <div data-banner-loading className="h-full w-full animate-pulse bg-slate-300 dark:bg-slate-800" />}
           <PromoBannerCarousel fill banners={topBanners} defaultBanners={defaultBanners} onBannerClick={handleBannerClick} />
         </div>
         {/* Top scrim so the white search pill stays readable over any banner */}

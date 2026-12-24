@@ -38,7 +38,7 @@ console.log('\nTop carousel = admin banners, lower carousel = paid partner banne
 check('partner banners and admin banners are kept in separate state', () => {
     assert.ok(/const \[partnerBanners, setPartnerBanners\] = useState\(\[\]\)/.test(page));
     assert.ok(/setPartnerBanners\(pBanners\)/.test(page));
-    assert.ok(/const \[adminBanners, setAdminBanners\] = useState\(\[\]\)/.test(page));
+    assert.ok(/const \[adminBanners, setAdminBanners\] = useState\(readHomeBanners\)/.test(page));
     assert.ok(/setAdminBanners\(aBanners\)/.test(page));
 });
 
@@ -47,7 +47,7 @@ check('admin banners are fetched from the admin-managed endpoint, not hardcoded'
 });
 
 check('the top slot is admin banners, falling back to the hardcoded default only when there are none', () => {
-    assert.ok(/const topBanners = adminBanners\.length > 0 \? adminBanners : defaultBanners;/.test(page));
+    assert.ok(/const topBanners = pickTopBanners\(adminBanners, bannersLoaded, defaultBanners\);/.test(page));
     assert.ok(!/displayBanners/.test(page), 'no merged list that lets one source displace the other');
 });
 
