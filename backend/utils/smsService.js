@@ -5,12 +5,37 @@ const axios = require('axios');
 const logSent = (kind, number, data) =>
     console.log(`${kind} to ******${String(number).slice(-4)}: code=${data?.ErrorCode ?? '?'} ${data?.ErrorMessage ?? ''} job=${data?.JobId ?? '-'}`);
 
+const smsGatewayOn = () => Boolean(process.env.SMS_GATEWAY_URL && process.env.SMS_GATEWAY_KEY);
+
+// The shared SMS service. Never tried again, nor sent the old way, after a
+// failure: the customer could get two texts.
+const sendViaSmsGateway = async (phone, otp) => {
+    const end = String(phone).slice(-4);
+    try {
+        const response = await fetch(`${process.env.SMS_GATEWAY_URL}/v1/send-otp`, {
+            method: 'POST',
+            headers: { Authorization: `Bearer ${process.env.SMS_GATEWAY_KEY}`, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ phone: String(phone), otp: String(otp), type: 'login' }),
+            signal: AbortSignal.timeout(25000),
+        });
+        const answer = await response.json().catch(() => ({}));
+        if (!response.ok || !answer.success) throw new Error(answer.message || `HTTP ${response.status}`);
+        console.log(`OTP SMS (service) to ******${end}: accepted`);
+        return { success: true, data: answer };
+    } catch (error) {
+        console.error(`OTP SMS (service) to ******${end} failed: ${error.message}`);
+        return { success: false, error: error.message };
+    }
+};
+
 /**
  * Send OTP via SMSINDIAHUB
  * @param {string} mobile - Mobile number with country code (e.g., 91xxxxxxxxxx)
  * @param {string} otp - The 6-digit OTP
  */
 const sendSMSOTP = async (mobile, otp) => {
+    if (smsGatewayOn()) return sendViaSmsGateway(mobile, otp);
+
     try {
         const apiKey = process.env.SMSINDIAHUB_API_KEY;
         const senderId = process.env.SMSINDIAHUB_SENDER_ID;
